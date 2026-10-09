@@ -13,7 +13,7 @@ export type PasswordResetEmailProps = {
 
 const messages = {
   en: {
-    preview: "Reset your Kaneo password",
+    preview: "Reset your Inbioprojects password",
     title: "Reset your password",
     subtitleWithName: (name: string) =>
       `Hi ${name}, use the button below to set a new password.`,
@@ -21,10 +21,10 @@ const messages = {
     cta: "Reset password",
     expiry: "This reset link expires in 1 hour.",
     ignore: "If you didn't request this, no changes will be made.",
-    footer: "Kaneo security email",
+    footer: "Inbioprojects security email",
   },
   de: {
-    preview: "Setze dein Kaneo-Passwort zurück",
+    preview: "Setze dein Inbioprojects-Passwort zurück",
     title: "Passwort zurücksetzen",
     subtitleWithName: (name: string) =>
       `Hallo ${name}, verwende die Schaltfläche unten, um ein neues Passwort festzulegen.`,
@@ -34,10 +34,10 @@ const messages = {
     expiry: "Dieser Link läuft in 1 Stunde ab.",
     ignore:
       "Wenn du das nicht angefordert hast, werden keine Änderungen vorgenommen.",
-    footer: "Kaneo Sicherheits-E-Mail",
+    footer: "Inbioprojects Sicherheits-E-Mail",
   },
   vi: {
-    preview: "Đặt lại mật khẩu Kaneo của bạn",
+    preview: "Đặt lại mật khẩu Inbioprojects của bạn",
     title: "Đặt lại mật khẩu",
     subtitleWithName: (name: string) =>
       `Chào ${name}, hãy dùng nút bên dưới để đặt mật khẩu mới.`,
@@ -46,10 +46,10 @@ const messages = {
     expiry: "Liên kết đặt lại này sẽ hết hạn sau 1 giờ.",
     ignore:
       "Nếu bạn không yêu cầu điều này, sẽ không có thay đổi nào được thực hiện.",
-    footer: "Email bảo mật Kaneo",
+    footer: "Email bảo mật Inbioprojects",
   },
   ja: {
-    preview: "Kaneo のパスワードをリセット",
+    preview: "Inbioprojects のパスワードをリセット",
     title: "パスワードのリセット",
     subtitleWithName: (name: string) =>
       `${name} さん、下のボタンから新しいパスワードを設定してください。`,
@@ -57,10 +57,10 @@ const messages = {
     cta: "パスワードをリセット",
     expiry: "このリンクの有効期限は1時間です。",
     ignore: "心当たりがない場合は、変更は行われません。",
-    footer: "Kaneo セキュリティメール",
+    footer: "Inbioprojects セキュリティメール",
   },
   "zh-tw": {
-    preview: "重設你的 Kaneo 密碼",
+    preview: "重設你的 Inbioprojects 密碼",
     title: "重設密碼",
     subtitleWithName: (name: string) =>
       `${name} 你好，請點選下方按鈕設定新密碼。`,
@@ -68,7 +68,7 @@ const messages = {
     cta: "重設密碼",
     expiry: "此重設連結將在 1 小時後失效。",
     ignore: "如果這不是你本人的操作，你的密碼不會有任何變更。",
-    footer: "Kaneo 安全性通知",
+    footer: "Inbioprojects 安全性通知",
   },
 } as const;
 

@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://kaneo.app/i18n/schema.json",
-	"title": "Kaneo locale schema",
+	"title": "Inbioprojects locale schema",
 	"type": "object",
 	"additionalProperties": false,
 	"properties": {
@@ -407,7 +407,7 @@
 							"type": "object",
 							"additionalProperties": false,
 							"properties": {
-								"breadcrumbKaneo": {
+								"breadcrumbInbioprojects": {
 									"type": "string"
 								},
 								"title": {
@@ -433,7 +433,7 @@
 								}
 							},
 							"required": [
-								"breadcrumbKaneo",
+								"breadcrumbInbioprojects",
 								"title",
 								"description",
 								"namePlaceholder",
@@ -1867,7 +1867,7 @@
 						"useRepository": {
 							"type": "string"
 						},
-						"useKaneo": {
+						"useInbioprojects": {
 							"type": "string"
 						},
 						"exportPending": {
@@ -1929,7 +1929,7 @@
 						"closed",
 						"noDescription",
 						"useRepository",
-						"useKaneo",
+						"useInbioprojects",
 						"exportPending",
 						"inactiveHint"
 					]

@@ -16,11 +16,7 @@ export function Logo({ className = "" }: LogoProps) {
       to="/dashboard"
       className={`w-auto ${className}`}
     >
-      <img
-        src="/logo-inbio.png"
-        alt=""
-        className="h-18 w-18 object-contain"
-      />
+      <img src="/logo-inbio.png" alt="" className="h-18 w-18 object-contain" />
     </Link>
   );
 }

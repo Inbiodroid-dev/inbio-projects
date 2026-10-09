@@ -100,7 +100,7 @@
 				"errorToast": "项目创建失败"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "INBIOPROJECTS",
+				"breadcrumbInbioprojects": "INBIOPROJECTS",
 				"title": "创建新工作区",
 				"description": "为你的工作区提供一个名称即可创建。",
 				"namePlaceholder": "工作区名称",
@@ -247,7 +247,7 @@
 			"toggleMessage": "已经有账户？",
 			"toggleLink": "登录",
 			"instanceStatusError": "无法连接服务器，请稍后重试。",
-			"instanceAdminTitle": "设置你的 Kaneo 实例",
+			"instanceAdminTitle": "设置你的 Inbioprojects 实例",
 			"instanceAdminSubtitle": "此账户将成为拥有完整权限的实例管理员。"
 		},
 		"verifyOtp": {
@@ -305,7 +305,7 @@
 			"workspaceLabel": "工作区：{{workspaceName}}",
 			"joinWorkspace": "加入 {{workspaceName}}",
 			"inviteBodySignedIn": "<inviter>{{inviterName}}</inviter> 邀请你加入他们的工作区。",
-			"inviteBodySignedOut": "<inviter>{{inviterName}}</inviter> 邀请你加入他们 Kaneo 上的工作区。",
+			"inviteBodySignedOut": "<inviter>{{inviterName}}</inviter> 邀请你加入他们 Inbioprojects 上的工作区。",
 			"createAccountOrSignIn": "创建账户以接受此邀请；如已有账户，请直接登录。",
 			"createAccount": "创建账户",
 			"accepting": "接受中…",
@@ -321,7 +321,7 @@
 			}
 		},
 		"onboarding": {
-			"pageTitle": "欢迎使用 Kaneo",
+			"pageTitle": "欢迎使用 Inbioprojects",
 			"workspacePageTitle": "创建工作区",
 			"createWorkspaceTitle": "创建工作区",
 			"createWorkspaceSubtitle": "设置你的工作区以开始管理项目",
@@ -474,7 +474,7 @@
 		"notificationsPage": {
 			"pageTitle": "通知",
 			"title": "通知",
-			"subtitle": "选择 Kaneo 发送账户通知的方式和渠道。",
+			"subtitle": "选择 Inbioprojects 发送账户通知的方式和渠道。",
 			"statusConnected": "已连接",
 			"statusPaused": "已暂停",
 			"emailTitle": "邮箱",
@@ -510,7 +510,7 @@
 			"webhookUrlPlaceholder": "https://example.com/webhooks/kaneo",
 			"webhookSecretPlaceholder": "可选的共享密钥",
 			"webhookSecretHintConfigured": "已配置签名密钥（{{masked}}），输入新密钥以替换。",
-			"webhookSecretHintOptional": "可选。设置密钥后，Kaneo 会对请求体进行签名。",
+			"webhookSecretHintOptional": "可选。设置密钥后，Inbioprojects 会对请求体进行签名。",
 			"connectWebhook": "连接 Webhook",
 			"workspaceRulesTitle": "工作区通知规则",
 			"workspaceRulesDescription": "复用你的全局渠道，然后决定哪些工作区和项目可以发送账户通知。",
@@ -576,7 +576,7 @@
 		},
 		"preferencesPage": {
 			"title": "偏好设置",
-			"subtitle": "自定义你的 Kaneo 体验。",
+			"subtitle": "自定义你的 Inbioprojects 体验。",
 			"appearanceTitle": "外观",
 			"appearanceSubtitle": "视觉设置和布局偏好。",
 			"theme": "主题",
@@ -622,7 +622,7 @@
 			"title": "开发者设置",
 			"subtitle": "管理你的 API 密钥和开发者资源。",
 			"apiKeysCardTitle": "API 密钥",
-			"apiKeysCardDescription": "创建并管理用于以编程方式访问 Kaneo 的 API 密钥。",
+			"apiKeysCardDescription": "创建并管理用于以编程方式访问 Inbioprojects 的 API 密钥。",
 			"createApiKey": "创建 API 密钥",
 			"unnamedKey": "未命名密钥"
 		},
@@ -661,7 +661,7 @@
 			},
 			"createDialog": {
 				"title": "创建 API 密钥",
-				"description": "创建新的 API 密钥以编程方式访问 Kaneo API。",
+				"description": "创建新的 API 密钥以编程方式访问 Inbioprojects API。",
 				"nameLabel": "姓名",
 				"namePlaceholder": "我的 API 密钥",
 				"nameDescription": "此 API 密钥的描述性名称",
@@ -1120,7 +1120,7 @@
 				"removeError": "移除 GitHub 集成失败",
 				"issuesImported": "Issues 导入成功",
 				"importError": "导入 Issues 失败",
-				"commentOnEnabled": "Kaneo 将在新 Issue 上评论任务链接",
+				"commentOnEnabled": "Inbioprojects 将在新 Issue 上评论任务链接",
 				"commentOnDisabled": "新 Issue 的任务链接评论已关闭",
 				"settingsUpdateError": "更新 GitHub 集成失败"
 			},
@@ -1131,8 +1131,8 @@
 			"badgeNotConnected": "未连接",
 			"repository": "仓库",
 			"repositoryHint": "已连接的 GitHub 仓库",
-			"commentTaskLinkTitle": "在新 Issue 上评论 Kaneo 链接",
-			"commentTaskLinkHint": "启用后，Kaneo 会在每个新 GitHub Issue 上发布包含任务链接的评论。",
+			"commentTaskLinkTitle": "在新 Issue 上评论 Inbioprojects 链接",
+			"commentTaskLinkHint": "启用后，Inbioprojects 会在每个新 GitHub Issue 上发布包含任务链接的评论。",
 			"appStatusTitle": "GitHub App 状态",
 			"appStatusHint": "安装与权限状态",
 			"statusProperlyConfigured": "配置正确",
@@ -1191,7 +1191,7 @@
 				"removeError": "移除 Gitea 集成失败",
 				"issuesImported": "Issues 导入成功",
 				"importError": "导入 Issues 失败",
-				"commentOnEnabled": "Kaneo 将在新 Issue 上评论任务链接",
+				"commentOnEnabled": "Inbioprojects 将在新 Issue 上评论任务链接",
 				"commentOnDisabled": "新 Issue 的任务链接评论已关闭",
 				"settingsUpdateError": "更新 Gitea 集成失败",
 				"secretCopied": "已复制",
@@ -1207,8 +1207,8 @@
 			"badgeNotConnected": "未连接",
 			"repository": "仓库",
 			"repositoryHint": "已关联的 Gitea 仓库",
-			"commentTaskLinkTitle": "在新 Issue 上评论 Kaneo 链接",
-			"commentTaskLinkHint": "启用后，Kaneo 会在每个新 Issue 上发布一条包含任务链接的评论。",
+			"commentTaskLinkTitle": "在新 Issue 上评论 Inbioprojects 链接",
+			"commentTaskLinkHint": "启用后，Inbioprojects 会在每个新 Issue 上发布一条包含任务链接的评论。",
 			"webhookTitle": "Webhook",
 			"webhookHint": "在你的 Gitea 仓库中，添加使用此 URL 和密钥的 Webhook。启用 push、pull request、issues、issue comments 和 create（用于标签）。",
 			"webhookSecretLabel": "密钥（必须与 Gitea 中的 Webhook 密钥一致）",
@@ -1370,15 +1370,15 @@
 				"removeError": "移除通用 Webhook 集成失败"
 			},
 			"connectionTitle": "出站 Webhook 连接",
-			"connectionHint": "将任务事件以 JSON 形式发送到你的端点。配置密钥后会包含带签名的 X-Kaneo-Signature 头。",
+			"connectionHint": "将任务事件以 JSON 形式发送到你的端点。配置密钥后会包含带签名的 X-Inbioprojects-Signature 头。",
 			"connected": "已连接",
 			"paused": "已暂停",
 			"webhookLabel": "端点 URL",
 			"webhookPlaceholder": "https://example.com/webhooks/kaneo",
-			"webhookHint": "Kaneo 会为每个已启用的事件发送带 JSON 负载的 POST 请求。",
+			"webhookHint": "Inbioprojects 会为每个已启用的事件发送带 JSON 负载的 POST 请求。",
 			"secretLabel": "签名密钥",
 			"secretPlaceholder": "可选的共享密钥",
-			"secretHint": "可选。提供后，Kaneo 会对请求体进行签名，并通过 X-Kaneo-Signature 头发送十六进制摘要。",
+			"secretHint": "可选。提供后，Inbioprojects 会对请求体进行签名，并通过 X-Inbioprojects-Signature 头发送十六进制摘要。",
 			"secretHintConfigured": "已配置签名密钥（{{secret}}），输入新密钥以替换。",
 			"eventsTitle": "事件通知",
 			"eventsHint": "选择哪些项目变更会触发出站 Webhook。",
@@ -1432,7 +1432,7 @@
 			"threadIdHint": "可选。用于 Telegram 群组内的论坛话题。",
 			"chatLabelLabel": "聊天标签",
 			"chatLabelPlaceholder": "工程更新",
-			"chatLabelHint": "在 Kaneo 中作为参考的可选标签。",
+			"chatLabelHint": "在 Inbioprojects 中作为参考的可选标签。",
 			"eventsTitle": "事件通知",
 			"eventsHint": "选择应发布到 Telegram 的项目变更。",
 			"events": {
@@ -1621,7 +1621,7 @@
 				"active": "正常",
 				"deactivated": "已停用"
 			},
-			"subtitle": "管理这个 Kaneo 实例上注册的所有账号。",
+			"subtitle": "管理这个 Inbioprojects 实例上注册的所有账号。",
 			"title": "用户管理",
 			"toast": {
 				"actionError": "更新用户状态失败",
@@ -1674,8 +1674,8 @@
 			"browseModalHint": "你的令牌可访问的项目",
 			"browseModalTitle": "你的项目",
 			"browseNeedsCredentials": "输入 GitLab URL 和令牌以浏览",
-			"commentTaskLinkHint": "启用后，Kaneo 会在每个新 Issue 上发布一条包含任务链接的评论。",
-			"commentTaskLinkTitle": "在新 Issue 上评论 Kaneo 链接",
+			"commentTaskLinkHint": "启用后，Inbioprojects 会在每个新 Issue 上发布一条包含任务链接的评论。",
+			"commentTaskLinkTitle": "在新 Issue 上评论 Inbioprojects 链接",
 			"connect": "连接",
 			"connectedActive": "项目已连接并启用",
 			"connectionStatus": "连接状态",
@@ -1697,7 +1697,7 @@
 			"searchProjects": "搜索…",
 			"toast": {
 				"commentOnDisabled": "新 Issue 的任务链接评论已关闭",
-				"commentOnEnabled": "Kaneo 将在新 Issue 上评论任务链接",
+				"commentOnEnabled": "Inbioprojects 将在新 Issue 上评论任务链接",
 				"importError": "导入 Issues 失败",
 				"issuesImported": "Issues 导入成功",
 				"notGitlabInstance": "该 URL 不指向 GitLab 实例",
@@ -1784,7 +1784,7 @@
 				"subtitle": "此工作区当前使用的套餐和账单状态。",
 				"title": "当前套餐"
 			},
-			"disabled": "当前实例未启用账单功能。自托管的 Kaneo 包含全部功能，永久免费。",
+			"disabled": "当前实例未启用账单功能。自托管的 Inbioprojects 包含全部功能，永久免费。",
 			"expiredCallout": {
 				"action": "选择套餐",
 				"adminDescription": "你仍然可以查看所有内容，但在选择套餐之前，创建和编辑会暂停。数据不会被删除。",
@@ -1802,7 +1802,7 @@
 			},
 			"foundingFree": {
 				"badge": "免费",
-				"description": "作为早期支持者，此工作区可以免费使用 Kaneo Cloud。感谢你从一开始就支持我们。",
+				"description": "作为早期支持者，此工作区可以免费使用 Inbioprojects Cloud。感谢你从一开始就支持我们。",
 				"title": "创始免费版"
 			},
 			"interval": {
@@ -1814,7 +1814,7 @@
 			"mostPopular": "最受欢迎",
 			"opening": "正在打开…",
 			"pageTitle": "账单",
-			"planName": "Kaneo Cloud {{plan}}",
+			"planName": "Inbioprojects Cloud {{plan}}",
 			"plans": {
 				"personal": {
 					"name": "个人版",
@@ -1848,7 +1848,7 @@
 				"scheduled_cancel": "即将取消",
 				"trialing": "试用中"
 			},
-			"subtitle": "管理此工作区的 Kaneo Cloud 订阅。",
+			"subtitle": "管理此工作区的 Inbioprojects Cloud 订阅。",
 			"trial": {
 				"activeTitle": "免费试用",
 				"daysLeft_other": "免费试用还剩 {{count}} 天。选一个套餐，就能继续使用。",
@@ -1883,8 +1883,8 @@
 			"filteredBadge": "已按标签筛选",
 			"impact": "匹配任务：{{matching}} / {{total}} · 新导出：{{create}} · 将暂停关联：{{pause}} · 待确认关联：{{review}}",
 			"impactTitle": "将会发生什么变化",
-			"incoming": "仓库 → Kaneo",
-			"incomingHint": "选择允许导入或用来创建任务的 Issue。请填写仓库中标签的准确名称。已有任务关联按 Kaneo 一侧的任务规则处理。",
+			"incoming": "仓库 → Inbioprojects",
+			"incomingHint": "选择允许导入或用来创建任务的 Issue。请填写仓库中标签的准确名称。已有任务关联按 Inbioprojects 一侧的任务规则处理。",
 			"loadError": "无法加载同步规则。",
 			"loading": "正在加载同步规则…",
 			"matchLabels": "标签匹配方式",
@@ -1894,12 +1894,12 @@
 			"noDescription": "暂无描述",
 			"noLabels": "请先在工作区里创建标签，再配置任务筛选条件。",
 			"open": "打开",
-			"outgoing": "Kaneo → 仓库",
-			"outgoingHint": "选择允许同步的 Kaneo 任务。已有任务一旦不再带匹配标签，两个方向的同步都会暂停。",
+			"outgoing": "Inbioprojects → 仓库",
+			"outgoingHint": "选择允许同步的 Inbioprojects 任务。已有任务一旦不再带匹配标签，两个方向的同步都会暂停。",
 			"paused": "同步已暂停",
 			"pausedCount_other": "{{count}} 个已暂停的关联",
 			"pausedHint": "记录和关联都会保留。重新匹配上的任务需要确认一次，才会恢复同步。",
-			"preserveHint": "暂停只是停下同步：Kaneo 任务、仓库 Issue 以及两者的关联都会保留。恢复前需要对比一次；历史评论不会被重复同步。",
+			"preserveHint": "暂停只是停下同步：Inbioprojects 任务、仓库 Issue 以及两者的关联都会保留。恢复前需要对比一次；历史评论不会被重复同步。",
 			"previewing": "正在检查同步影响…",
 			"previous": "上一页",
 			"refreshComparison": "刷新对比",
@@ -1918,7 +1918,7 @@
 			"sharedHint": "这些规则对该项目的所有成员都生效。关闭高级设置并不会让规则失效。",
 			"title": "同步范围",
 			"unavailableLabel": "不可用的标签",
-			"useKaneo": "以 Kaneo 为准",
+			"useInbioprojects": "以 Inbioprojects 为准",
 			"useRepository": "以仓库为准",
 			"exportPending": "导出匹配的任务",
 			"inactiveHint": "该集成已暂停。重新启用之前，不会有任务被导出。",
@@ -1998,7 +1998,7 @@
 			"searchCount_other": "{{count}} matching workspaces",
 			"searchLabel": "Search workspaces",
 			"searchPlaceholder": "Search name or slug…",
-			"subtitle": "Manage every workspace on this Kaneo instance, including ones you don't belong to.",
+			"subtitle": "Manage every workspace on this Inbioprojects instance, including ones you don't belong to.",
 			"title": "Workspace management",
 			"toast": {
 				"added": "Member added",
@@ -2788,14 +2788,14 @@
 	},
 	"invitations": {
 		"email": {
-			"subject": "{{inviterName}} 邀请你加入 Kaneo 上的 {{workspaceName}}",
-			"preview": "你被邀请加入 Kaneo 上的 {{workspaceName}}",
+			"subject": "{{inviterName}} 邀请你加入 Inbioprojects 上的 {{workspaceName}}",
+			"preview": "你被邀请加入 Inbioprojects 上的 {{workspaceName}}",
 			"title": "加入 {{workspaceName}}",
-			"subtitle": "{{inviterName}}（{{inviterEmail}}）邀请你在 Kaneo 中协作。",
+			"subtitle": "{{inviterName}}（{{inviterEmail}}）邀请你在 Inbioprojects 中协作。",
 			"cta": "接受邀请",
 			"sameEmail": "你可以使用收到此邮件的同一邮箱接受。",
 			"ignore": "如果这不是你预期的，可以安全忽略此邮件。",
-			"footer": "Kaneo 工作区邀请"
+			"footer": "Inbioprojects 工作区邀请"
 		},
 		"pageTitle": "邀请",
 		"pendingInvitations": "待处理的邀请",
@@ -3048,65 +3048,65 @@
 	},
 	"press": {
 		"title": "媒体资源包",
-		"headline": "Kaneo 媒体资源包",
-		"intro": "供文章、视频等媒体使用的 Kaneo 标志和产品截图。",
-		"description": "Kaneo 媒体资源：产品介绍、标志、截图，以及面向记者和创作者的联络方式。",
+		"headline": "Inbioprojects 媒体资源包",
+		"intro": "供文章、视频等媒体使用的 Inbioprojects 标志和产品截图。",
+		"description": "Inbioprojects 媒体资源：产品介绍、标志、截图，以及面向记者和创作者的联络方式。",
 		"downloadKit": "下载全部素材",
-		"boilerplateTitle": "关于 Kaneo",
-		"boilerplate": "Kaneo 是由 Andrej Acevski 创建的开源项目管理平台。团队可以用看板和列表视图整理任务、指派工作、设置优先级和截止日期，并接入 GitHub。Kaneo 采用 MIT 许可，可自行托管，也可以通过 Kaneo Cloud 使用托管服务。",
+		"boilerplateTitle": "关于 Inbioprojects",
+		"boilerplate": "Inbioprojects 是由 Andrej Acevski 创建的开源项目管理平台。团队可以用看板和列表视图整理任务、指派工作、设置优先级和截止日期，并接入 GitHub。Inbioprojects 采用 MIT 许可，可自行托管，也可以通过 Inbioprojects Cloud 使用托管服务。",
 		"logosTitle": "标志",
 		"darkLogo": "深色字标",
-		"darkLogoAlt": "浅色背景上的深色 Kaneo 标志",
+		"darkLogoAlt": "浅色背景上的深色 Inbioprojects 标志",
 		"darkLogoDetail": "SVG",
 		"lightLogo": "浅色字标",
-		"lightLogoAlt": "深色背景上的浅色 Kaneo 标志",
+		"lightLogoAlt": "深色背景上的浅色 Inbioprojects 标志",
 		"lightLogoDetail": "SVG",
 		"icon": "应用图标",
-		"iconAlt": "Kaneo 应用图标",
+		"iconAlt": "Inbioprojects 应用图标",
 		"iconDetail": "PNG, 512 × 512",
 		"download": "下载",
 		"screenshotsTitle": "截图",
 		"lightScreenshot": "看板（浅色）",
-		"lightScreenshotAlt": "浅色主题下的 Kaneo 看板，任务卡片按状态排列",
+		"lightScreenshotAlt": "浅色主题下的 Inbioprojects 看板，任务卡片按状态排列",
 		"darkScreenshot": "看板（深色）",
-		"darkScreenshotAlt": "深色主题下的 Kaneo 看板，任务卡片按状态排列",
+		"darkScreenshotAlt": "深色主题下的 Inbioprojects 看板，任务卡片按状态排列",
 		"contactTitle": "媒体联络",
-		"contactBody": "产品咨询、采访邀约或索取更多素材，请联系 Kaneo 团队。",
+		"contactBody": "产品咨询、采访邀约或索取更多素材，请联系 Inbioprojects 团队。",
 		"usageContrast": "深色背景用浅色字标，浅色背景用深色字标。",
 		"usageProportions": "保持标志原有的比例和配色，不要拉伸或叠加特效。",
 		"usageSpace": "标志周围留出足够空间，保证清晰易读。",
 		"darkListScreenshot": "列表（深色）",
-		"darkListScreenshotAlt": "深色主题下的 Kaneo 任务列表，按状态分组，显示负责人、优先级、标签和截止日期",
+		"darkListScreenshotAlt": "深色主题下的 Inbioprojects 任务列表，按状态分组，显示负责人、优先级、标签和截止日期",
 		"darkTaskScreenshot": "任务详情（深色）",
-		"darkTaskScreenshotAlt": "深色主题下的 Kaneo 任务详情，包含描述、清单、团队评论和任务属性",
+		"darkTaskScreenshotAlt": "深色主题下的 Inbioprojects 任务详情，包含描述、清单、团队评论和任务属性",
 		"darkTimelineScreenshot": "时间线（深色）",
-		"darkTimelineScreenshotAlt": "深色主题下的 Kaneo 甘特时间线，展示已排期任务及其时长",
+		"darkTimelineScreenshotAlt": "深色主题下的 Inbioprojects 甘特时间线，展示已排期任务及其时长",
 		"lightListScreenshot": "列表（浅色）",
-		"lightListScreenshotAlt": "浅色主题下的 Kaneo 任务列表，按状态分组，显示负责人、优先级、标签和截止日期",
+		"lightListScreenshotAlt": "浅色主题下的 Inbioprojects 任务列表，按状态分组，显示负责人、优先级、标签和截止日期",
 		"lightTaskScreenshot": "任务详情（浅色）",
-		"lightTaskScreenshotAlt": "浅色主题下的 Kaneo 任务详情，包含描述、清单、团队评论和任务属性",
+		"lightTaskScreenshotAlt": "浅色主题下的 Inbioprojects 任务详情，包含描述、清单、团队评论和任务属性",
 		"lightTimelineScreenshot": "时间线（浅色）",
-		"lightTimelineScreenshotAlt": "浅色主题下的 Kaneo 甘特时间线，展示已排期任务及其时长"
+		"lightTimelineScreenshotAlt": "浅色主题下的 Inbioprojects 甘特时间线，展示已排期任务及其时长"
 	},
 	"landing": {
 		"sponsors": {
 			"ciSponsor": "合作伙伴"
 		},
 		"founder": {
-			"title": "Kaneo 为什么存在",
-			"intro": "我是 Andrej，做 Kaneo 的原因很简单——我受够了那些帮倒忙的项目管理工具。用了好几年臃肿又复杂的平台，注意力全被它们抢走，反而没法专心干活，我就知道一定有更好的做法。",
+			"title": "Inbioprojects 为什么存在",
+			"intro": "我是 Andrej，做 Inbioprojects 的原因很简单——我受够了那些帮倒忙的项目管理工具。用了好几年臃肿又复杂的平台，注意力全被它们抢走，反而没法专心干活，我就知道一定有更好的做法。",
 			"problem": "问题从来不在于这些工具功能太少，而在于功能太多。每一条通知、每一个多余的按钮、每一套复杂的流程，都在把团队拉离真正重要的事——把产品做好。",
-			"principle": "我始终觉得，最好的工具用起来是感觉不到它存在的。它应该顺着团队本来的工作方式放大效率，而不是逼着你去适应它。Kaneo 就是照着“少即是多”做的：每个功能都因为解决了真实的问题而存在，而不是为了在演示里显得厉害。"
+			"principle": "我始终觉得，最好的工具用起来是感觉不到它存在的。它应该顺着团队本来的工作方式放大效率，而不是逼着你去适应它。Inbioprojects 就是照着“少即是多”做的：每个功能都因为解决了真实的问题而存在，而不是为了在演示里显得厉害。"
 		},
 		"hero": {
-			"cloudCta": "试用 Kaneo Cloud",
-			"selfHostCta": "自托管 Kaneo",
+			"cloudCta": "试用 Inbioprojects Cloud",
+			"selfHostCta": "自托管 Inbioprojects",
 			"trialNote": "云端试用 14 天，无需信用卡。",
 			"github": "GitHub",
 			"productHunt": "Product Hunt",
 			"title": "项目管理",
 			"titleAccent": "不该变成另一个项目。",
-			"description": "开源项目管理工具，带看板、甘特图和 GitHub 集成。免费自托管，内置 SSO；也可以交给 Kaneo Cloud 托管。"
+			"description": "开源项目管理工具，带看板、甘特图和 GitHub 集成。免费自托管，内置 SSO；也可以交给 Inbioprojects Cloud 托管。"
 		},
 		"navigation": {
 			"product": "产品",
@@ -3120,12 +3120,12 @@
 			"community": "社区",
 			"menu": "菜单",
 			"closeMenu": "关闭菜单",
-			"home": "Kaneo 首页",
+			"home": "Inbioprojects 首页",
 			"signIn": "登录",
 			"getStarted": "快速开始"
 		},
 		"showcase": {
-			"label": "Kaneo 产品视图",
+			"label": "Inbioprojects 产品视图",
 			"controls": "切换产品视图",
 			"play": "播放产品视图轮播",
 			"pause": "暂停产品视图轮播",
@@ -3148,7 +3148,7 @@
 			"hosting": {
 				"title": "跑在你自己的服务器上。",
 				"description": "用 Docker 部署，工作区始终跑在你自己掌控的服务器上。",
-				"link": "自托管 Kaneo"
+				"link": "自托管 Inbioprojects"
 			},
 			"source": {
 				"title": "代码同样开放。",
@@ -3156,8 +3156,8 @@
 				"link": "查看源码"
 			},
 			"preview": {
-				"taskAlt": "Kaneo 任务和子任务的交互预览。",
-				"githubAlt": "用 GitHub 合并操作更新 Kaneo 任务的交互预览。",
+				"taskAlt": "Inbioprojects 任务和子任务的交互预览。",
+				"githubAlt": "用 GitHub 合并操作更新 Inbioprojects 任务的交互预览。",
 				"taskTitle": "发布新版首页",
 				"taskDescription": "下次发布前更新文案，并检查布局。",
 				"checklistDone": "校对文案",
@@ -3167,7 +3167,7 @@
 				"date": "10月12日",
 				"design": "设计",
 				"done": "已完成",
-				"relationsAlt": "Kaneo 任务依赖关系的交互预览。",
+				"relationsAlt": "Inbioprojects 任务依赖关系的交互预览。",
 				"inReview": "评审中",
 				"trySubtasks": "试着勾掉一个子任务。",
 				"tryGithub": "预览一次合并，看看任务怎么更新。",
@@ -3189,13 +3189,13 @@
 			}
 		},
 		"seo": {
-			"title": "Kaneo — 开源、可自托管的项目管理工具",
-			"description": "开源项目管理工具，带看板、甘特图和 GitHub 集成。免费自托管，内置 SSO，也可以使用 Kaneo Cloud。"
+			"title": "Inbioprojects — 开源、可自托管的项目管理工具",
+			"description": "开源项目管理工具，带看板、甘特图和 GitHub 集成。免费自托管，内置 SSO，也可以使用 Inbioprojects Cloud。"
 		},
 		"resources": {
 			"eyebrow": "按你的方式来",
 			"title": "从试用到上手，路径清清楚楚。",
-			"description": "搭好服务器、接上你的工具，或者把 Kaneo 和现在用的工具做个对比。",
+			"description": "搭好服务器、接上你的工具，或者把 Inbioprojects 和现在用的工具做个对比。",
 			"docker": {
 				"title": "用 Docker 自托管",
 				"description": "部署、备份和更新，一切都在自己的掌控之中。"
@@ -3209,22 +3209,22 @@
 				"description": "通过 AI 客户端用 MCP 处理任务和项目。"
 			},
 			"linear": {
-				"title": "Kaneo 与 Linear 对比",
+				"title": "Inbioprojects 与 Linear 对比",
 				"description": "看看在托管方式、授权许可和工作流上的差别。"
 			}
 		},
 		"product": {
 			"title": "开始之前",
 			"description": "关于自托管、规划能力和团队协作的实用细节。",
-			"overview": "Kaneo 是一个开源、MIT 许可的项目管理平台，带看板、待办、甘特图和日历视图、自定义字段、工时记录和 GitHub 集成。可以自托管在自己的服务器上，也可以使用 Kaneo Cloud。",
+			"overview": "Inbioprojects 是一个开源、MIT 许可的项目管理平台，带看板、待办、甘特图和日历视图、自定义字段、工时记录和 GitHub 集成。可以自托管在自己的服务器上，也可以使用 Inbioprojects Cloud。",
 			"hosting": {
-				"question": "Kaneo 自托管免费吗？",
-				"answer": "是的。Kaneo 采用 MIT 许可，自托管免费，并内置单点登录。用 Docker Compose 把应用和 PostgreSQL 一起跑起来，或者用官方 Helm Chart 部署。服务器、更新和备份都由你自己掌控。",
+				"question": "Inbioprojects 自托管免费吗？",
+				"answer": "是的。Inbioprojects 采用 MIT 许可，自托管免费，并内置单点登录。用 Docker Compose 把应用和 PostgreSQL 一起跑起来，或者用官方 Helm Chart 部署。服务器、更新和备份都由你自己掌控。",
 				"link": "阅读安装指南"
 			},
 			"planning": {
-				"question": "Kaneo 有甘特图吗？",
-				"answer": "有。除了看板、列表和待办规划，Kaneo 还提供甘特图和日历视图。用任务的开始日期和截止日期，就能在时间线上排期。预算管理、基线对比和冲刺燃尽图目前还不在范围内。",
+				"question": "Inbioprojects 有甘特图吗？",
+				"answer": "有。除了看板、列表和待办规划，Inbioprojects 还提供甘特图和日历视图。用任务的开始日期和截止日期，就能在时间线上排期。预算管理、基线对比和冲刺燃尽图目前还不在范围内。",
 				"link": "对比规划功能"
 			},
 			"sso": {
@@ -3233,8 +3233,8 @@
 				"link": "配置 OIDC"
 			},
 			"agents": {
-				"question": "AI 客户端可以操作 Kaneo 吗？",
-				"answer": "可以。Kaneo 通过 @kaneo/mcp 包提供 MCP 服务器，另外还有一个 HTTP 接口。兼容的 AI 客户端可以用绑定到某个用户的 API 密钥读取和更新任务，权限受工作区设置限制。",
+				"question": "AI 客户端可以操作 Inbioprojects 吗？",
+				"answer": "可以。Inbioprojects 通过 @kaneo/mcp 包提供 MCP 服务器，另外还有一个 HTTP 接口。兼容的 AI 客户端可以用绑定到某个用户的 API 密钥读取和更新任务，权限受工作区设置限制。",
 				"link": "阅读 MCP 指南"
 			}
 		},
@@ -3245,9 +3245,9 @@
 		},
 		"selfHostingGuide": {
 			"summary": "自托管要做哪些事，附上官方维护的 Docker Compose 配置和安装步骤。",
-			"answer": "自托管 Kaneo 的流程是：用 Docker Compose 把应用和 PostgreSQL 跑起来，配好公网地址和密钥，前面再挂一个 TLS 反向代理。安装指南要求至少 2 GB 内存和 10 GB 磁盘空间。另外还要考虑后续的版本更新、数据库备份，以及上传文件的存储。",
+			"answer": "自托管 Inbioprojects 的流程是：用 Docker Compose 把应用和 PostgreSQL 跑起来，配好公网地址和密钥，前面再挂一个 TLS 反向代理。安装指南要求至少 2 GB 内存和 10 GB 磁盘空间。另外还要考虑后续的版本更新、数据库备份，以及上传文件的存储。",
 			"requirements": "官方给出的最低配置是 2 GB 内存和 10 GB 磁盘空间，Docker 20.10 以上、Docker Compose V2。实际使用还要按业务量、数据库增长和上传文件量预留更多容量。",
-			"compose": "直接使用 Docker Compose 指南里维护好的 compose.yml。里面定义了 PostgreSQL、持久化的数据库卷、Kaneo 应用和健康检查。启动服务前先配好环境变量文件；生产环境建议固定镜像版本，升级节奏由你掌控。",
+			"compose": "直接使用 Docker Compose 指南里维护好的 compose.yml。里面定义了 PostgreSQL、持久化的数据库卷、Inbioprojects 应用和健康检查。启动服务前先配好环境变量文件；生产环境建议固定镜像版本，升级节奏由你掌控。",
 			"backups": "PostgreSQL 和上传文件用的对象存储都要备份。备份频率取决于团队能承受丢失多少工作，副本要放到应用服务器之外，而且在真正用到之前先做一次恢复演练。",
 			"worth": "当你需要掌控服务器和数据，并且有人负责日常维护时，自托管才划算。和托管服务比总成本时，要把服务器、存储、备份的费用和维护时间一起算进去。",
 			"minimum": "安装指南要求 Docker 20.10 或更高版本、Docker Compose V2、至少 2 GB 内存和 10 GB 磁盘空间。这套 Compose 配置已经包含 PostgreSQL。只跑一个 API 实例时，Redis 是可选的。",

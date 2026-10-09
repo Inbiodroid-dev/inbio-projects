@@ -1,4 +1,3 @@
-import { Logo } from "../common/logo";
 import {
   Card,
   CardContent,
@@ -17,7 +16,16 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
   return (
     <div className="h-svh w-full overflow-y-auto bg-background flex flex-col items-center px-4 py-6 sm:py-10">
       <div className="w-full max-w-sm space-y-4 my-auto">
-        <Logo className="mx-auto flex w-full items-end justify-center" />
+        <div className="mx-auto flex w-full items-center justify-center gap-2">
+          <img
+            src="/logo-inbio.png"
+            alt=""
+            className="h-18 w-18 object-contain"
+          />
+          <span className="text-3xl font-medium tracking-tight text-foreground">
+            Inbioprojects
+          </span>
+        </div>
 
         <Card>
           <CardHeader className="pb-3">

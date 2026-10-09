@@ -21,29 +21,29 @@ const messages = {
     actionLabel: "Open in Inbioprojects",
   },
   de: {
-    preview: "Du hast eine neue Kaneo-Benachrichtigung",
+    preview: "Du hast eine neue Inbioprojects-Benachrichtigung",
     subtitle:
       "Eine Benachrichtigung entspricht deinen Zustellungs-Einstellungen.",
-    footer: "Kaneo-Benachrichtigung",
-    actionLabel: "In Kaneo oeffnen",
+    footer: "Inbioprojects-Benachrichtigung",
+    actionLabel: "In Inbioprojects oeffnen",
   },
   vi: {
-    preview: "Bạn có thông báo mới từ Kaneo",
+    preview: "Bạn có thông báo mới từ Inbioprojects",
     subtitle: "Một thông báo khớp với tùy chọn nhận thông báo của bạn.",
-    footer: "Thông báo Kaneo",
-    actionLabel: "Mở trong Kaneo",
+    footer: "Thông báo Inbioprojects",
+    actionLabel: "Mở trong Inbioprojects",
   },
   ja: {
-    preview: "Kaneo の新しい通知",
+    preview: "Inbioprojects の新しい通知",
     subtitle: "配信設定に一致する通知がありました。",
-    footer: "Kaneo 通知",
-    actionLabel: "Kaneo で開く",
+    footer: "Inbioprojects 通知",
+    actionLabel: "Inbioprojects で開く",
   },
   "zh-tw": {
-    preview: "你有一則新的 Kaneo 通知",
+    preview: "你有一則新的 Inbioprojects 通知",
     subtitle: "有一則通知符合你的通知設定。",
-    footer: "Kaneo 通知",
-    actionLabel: "在 Kaneo 中開啟",
+    footer: "Inbioprojects 通知",
+    actionLabel: "在 Inbioprojects 中開啟",
   },
 } as const;
 
