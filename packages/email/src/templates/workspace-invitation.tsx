@@ -82,7 +82,8 @@ WorkspaceInvitationEmail.PreviewProps = {
   invitationLink: "https://inbioprojects.example/invite/abc123",
   to: "invitee@example.com",
   copy: {
-    subject: "{{inviterName}} invited you to join {{workspaceName}} on Inbioprojects",
+    subject:
+      "{{inviterName}} invited you to join {{workspaceName}} on Inbioprojects",
     preview: "You're invited to {{workspaceName}} on Inbioprojects",
     title: "Join {{workspaceName}}",
     subtitle:

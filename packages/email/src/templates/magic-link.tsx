@@ -34,7 +34,8 @@ const messages = {
   vi: {
     preview: "Đăng nhập vào Inbioprojects",
     title: "Liên kết đăng nhập an toàn của bạn",
-    subtitle: "Dùng liên kết này để tiếp tục vào không gian làm việc Inbioprojects.",
+    subtitle:
+      "Dùng liên kết này để tiếp tục vào không gian làm việc Inbioprojects.",
     cta: "Đăng nhập vào Inbioprojects",
     expiry: "Vì lý do bảo mật, liên kết này sẽ hết hạn sau 5 phút.",
     ignore: "Nếu bạn không yêu cầu điều này, bạn có thể bỏ qua email này.",
