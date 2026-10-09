@@ -125,7 +125,7 @@ function SignUp() {
         title={
           isInstanceAdminSetup
             ? t("auth:signUp.instanceAdminTitle", {
-                defaultValue: "Set up your Inbiodocs instance",
+                defaultValue: "Set up your Inbioprojects instance",
               })
             : t("auth:signUp.title")
         }

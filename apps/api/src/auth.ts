@@ -173,40 +173,40 @@ function getAuthEmailCopy(locale?: string | null) {
 
   if (localeKey === "de") {
     return {
-      magicLinkSubject: "Anmeldelink für Inbiodocs",
-      otpSubject: "Bestätigungscode für Inbiodocs",
-      passwordResetSubject: "Inbiodocs-Passwort zurücksetzen",
+      magicLinkSubject: "Anmeldelink für Inbioprojects",
+      otpSubject: "Bestätigungscode für Inbioprojects",
+      passwordResetSubject: "Inbioprojects-Passwort zurücksetzen",
     };
   }
 
   if (localeKey === "vi") {
     return {
-      magicLinkSubject: "Liên kết đăng nhập Inbiodocs",
-      otpSubject: "Mã xác minh Inbiodocs",
-      passwordResetSubject: "Đặt lại mật khẩu Inbiodocs",
+      magicLinkSubject: "Liên kết đăng nhập Inbioprojects",
+      otpSubject: "Mã xác minh Inbioprojects",
+      passwordResetSubject: "Đặt lại mật khẩu Inbioprojects",
     };
   }
 
   if (localeKey === "ja") {
     return {
-      magicLinkSubject: "Inbiodocs ログインリンク",
-      otpSubject: "Inbiodocs 認証コード",
-      passwordResetSubject: "Inbiodocs のパスワードをリセット",
+      magicLinkSubject: "Inbioprojects ログインリンク",
+      otpSubject: "Inbioprojects 認証コード",
+      passwordResetSubject: "Inbioprojects のパスワードをリセット",
     };
   }
 
   if (localeKey === "zh-tw") {
     return {
-      magicLinkSubject: "Inbiodocs 登入連結",
-      otpSubject: "Inbiodocs 驗證碼",
-      passwordResetSubject: "重設 Inbiodocs 密碼",
+      magicLinkSubject: "Inbioprojects 登入連結",
+      otpSubject: "Inbioprojects 驗證碼",
+      passwordResetSubject: "重設 Inbioprojects 密碼",
     };
   }
 
   return {
-    magicLinkSubject: "Login for Inbiodocs",
-    otpSubject: "Authentication code for Inbiodocs",
-    passwordResetSubject: "Reset your Inbiodocs password",
+    magicLinkSubject: "Login for Inbioprojects",
+    otpSubject: "Authentication code for Inbioprojects",
+    passwordResetSubject: "Reset your Inbioprojects password",
   };
 }
 

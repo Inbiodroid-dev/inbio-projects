@@ -138,7 +138,9 @@ async function sendMattermostMessage(
           },
           {
             title: "Triggered by",
-            value: data.actorName ? escapeText(data.actorName) : "Inbiodocs",
+            value: data.actorName
+              ? escapeText(data.actorName)
+              : "Inbioprojects",
             short: true,
           },
         ],

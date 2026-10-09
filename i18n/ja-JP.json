@@ -1,6 +1,6 @@
 {
 	"common": {
-		"appName": "Inbiodocs",
+		"appName": "Inbioprojects",
 		"actions": {
 			"cancel": "キャンセル",
 			"close": "閉じる",
@@ -100,7 +100,7 @@
 				"errorToast": "プロジェクトの作成に失敗しました"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "INBIODOCS",
+				"breadcrumbKaneo": "INBIOPROJECTS",
 				"title": "新しいワークスペースを作成",
 				"description": "名前を入力して新しいワークスペースを作成します。",
 				"namePlaceholder": "ワークスペース名",

@@ -632,17 +632,17 @@ export function createApp() {
     const document = api.getOpenAPI31Document({
       openapi: "3.1.0",
       info: {
-        title: "Inbiodocs API",
+        title: "Inbioprojects API",
         version: "1.0.0",
         description:
-          "Inbiodocs project management API - Manage projects, tasks, labels, and more",
+          "Inbioprojects project management API - Manage projects, tasks, labels, and more",
       },
       servers: [
         {
           url: normalizeApiServerUrl(
             process.env.KANEO_API_URL || "https://cloud.kaneo.app",
           ),
-            description: "Inbiodocs API Server",
+          description: "Inbioprojects API Server",
         },
       ],
       security: [{ bearerAuth: [] }],

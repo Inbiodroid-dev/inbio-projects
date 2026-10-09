@@ -8,7 +8,7 @@ type PageTitleProps = {
 
 export default function PageTitle({
   title,
-  suffix = "Inbiodocs",
+  suffix = "Inbioprojects",
   hideAppName = false,
 }: PageTitleProps) {
   useEffect(() => {

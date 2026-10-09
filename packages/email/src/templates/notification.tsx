@@ -15,10 +15,10 @@ export type NotificationEmailProps = {
 
 const messages = {
   en: {
-    preview: "You have a new Inbiodocs notification",
+    preview: "You have a new Inbioprojects notification",
     subtitle: "A notification matched your delivery preferences.",
-    footer: "Inbiodocs notification",
-    actionLabel: "Open in Inbiodocs",
+    footer: "Inbioprojects notification",
+    actionLabel: "Open in Inbioprojects",
   },
   de: {
     preview: "Du hast eine neue Kaneo-Benachrichtigung",

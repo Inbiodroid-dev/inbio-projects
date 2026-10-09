@@ -17,14 +17,9 @@ export function Logo({ className = "" }: LogoProps) {
       className={`w-auto ${className}`}
     >
       <img
-        src="/logo-dark.svg"
-        alt="Inbiodocs"
-        className="h-6 w-auto dark:hidden"
-      />
-      <img
-        src="/logo-light.svg"
-        alt="Inbiodocs"
-        className="hidden h-6 w-auto dark:block"
+        src="/logo-inbio.png"
+        alt=""
+        className="h-18 w-18 object-contain"
       />
     </Link>
   );

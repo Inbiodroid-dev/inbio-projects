@@ -87,7 +87,7 @@ function buildDeliveryContent(notification: {
         title: "New task created",
         body: taskTitle
           ? `A new task was created: ${taskTitle}`
-          : "A new task was created in Inbiodocs.",
+          : "A new task was created in Inbioprojects.",
       };
     }
     case "workspace_created": {
@@ -99,7 +99,7 @@ function buildDeliveryContent(notification: {
         title: "Workspace created",
         body: workspaceName
           ? `Workspace created: ${workspaceName}`
-          : "A new workspace was created in Inbiodocs.",
+          : "A new workspace was created in Inbioprojects.",
       };
     }
     case "task_status_changed": {
@@ -111,7 +111,7 @@ function buildDeliveryContent(notification: {
         body:
           taskTitle && oldStatus && newStatus
             ? `${taskTitle} moved from ${oldStatus} to ${newStatus}.`
-            : "A task status changed in Inbiodocs.",
+            : "A task status changed in Inbioprojects.",
       };
     }
     case "task_assignee_changed": {
@@ -120,7 +120,7 @@ function buildDeliveryContent(notification: {
         title: "Task assigned to you",
         body: taskTitle
           ? `You were assigned to ${taskTitle}.`
-          : "A task was assigned to you in Inbiodocs.",
+          : "A task was assigned to you in Inbioprojects.",
       };
     }
     case "time_entry_created": {
@@ -129,7 +129,7 @@ function buildDeliveryContent(notification: {
         title: "Time entry created",
         body: taskTitle
           ? `A time entry was created for ${taskTitle}.`
-          : "A time entry was created in Inbiodocs.",
+          : "A time entry was created in Inbioprojects.",
       };
     }
     case "due_date_reminder": {
@@ -165,7 +165,7 @@ function buildDeliveryContent(notification: {
           : "You were mentioned",
         body: taskTitle
           ? `You were mentioned in ${taskTitle}.`
-          : "You were mentioned in an Inbiodocs task.",
+          : "You were mentioned in an Inbioprojects task.",
       };
     }
     case "task_comment": {
@@ -180,13 +180,15 @@ function buildDeliveryContent(notification: {
           : "New task comment",
         body: taskTitle
           ? `A new comment was added to ${taskTitle}.`
-          : "A new comment was added to an Inbiodocs task.",
+          : "A new comment was added to an Inbioprojects task.",
       };
     }
     default:
       return {
-        title: notification.title ?? "New Inbiodocs notification",
-        body: notification.content ?? "You have a new notification in Inbiodocs.",
+        title: notification.title ?? "New Inbioprojects notification",
+        body:
+          notification.content ??
+          "You have a new notification in Inbioprojects.",
       };
   }
 }
@@ -481,7 +483,7 @@ export async function deliverNotification(
         title: content.title,
         message: content.body,
         actionUrl: context.taskUrl,
-        actionLabel: context.taskUrl ? "Open in Inbiodocs" : undefined,
+        actionLabel: context.taskUrl ? "Open in Inbioprojects" : undefined,
         locale: user.locale ?? null,
       }).then(() => undefined),
     );

@@ -217,7 +217,16 @@ export function OnboardingFlow() {
       transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
       className="w-full max-w-sm mx-auto"
     >
-      <Logo className="mx-auto mb-6 w-full flex items-end justify-center" />
+      <div className="mx-auto mb-6 flex w-full items-center justify-center gap-2">
+        <img
+          src="/logo-inbio.png"
+          alt=""
+          className="h-18 w-18 object-contain"
+        />
+        <span className="text-3xl font-medium tracking-tight text-foreground">
+          Inbioprojects
+        </span>
+      </div>
 
       <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
         <div className="text-center mb-6">

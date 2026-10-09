@@ -87,8 +87,13 @@ function CreateWorkspaceModal({ open, onClose }: CreateWorkspaceModalProps) {
           <DialogTitle asChild>
             <Breadcrumb>
               <BreadcrumbList>
-                <BreadcrumbItem className="text-muted-foreground font-semibold tracking-wider text-sm">
-                  {t("common:modals.createWorkspace.breadcrumbKaneo")}
+                <BreadcrumbItem className="flex items-center gap-2 text-muted-foreground font-semibold tracking-wider text-sm">
+                  <img
+                    src="/logo-inbio.png"
+                    alt=""
+                    className="h-5 w-5 object-contain"
+                  />
+                  <span>Inbioprojects</span>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem className="text-foreground font-medium text-sm">

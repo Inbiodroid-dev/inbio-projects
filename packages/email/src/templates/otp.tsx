@@ -13,13 +13,13 @@ export type OtpEmailProps = {
 
 const messages = {
   en: {
-    preview: "Your Inbiodocs verification code",
+    preview: "Your Inbioprojects verification code",
     title: "Your verification code",
     subtitle: "Enter this one-time code to finish signing in.",
-    code: "is your Inbiodocs verification code.",
+    code: "is your Inbioprojects verification code.",
     expiry: `This code expires in ${OTP_EXPIRY_SECONDS / 60} minutes.`,
     ignore: "If you didn't request this, you can ignore this email.",
-    footer: "Inbiodocs security email",
+    footer: "Inbioprojects security email",
   },
   de: {
     preview: "Dein Kaneo Bestätigungscode",

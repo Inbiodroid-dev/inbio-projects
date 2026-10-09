@@ -24,12 +24,16 @@ export function CloudAuthLayout({
     <main className="grid h-svh w-full overflow-y-auto bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div className="flex min-w-0 flex-col px-6 py-6 sm:px-10 lg:px-14 lg:py-8">
         <header>
-          <img src="/logo-dark.svg" alt="Inbiodocs" className="h-6 dark:hidden" />
-          <img
-            src="/logo-light.svg"
-            alt="Inbiodocs"
-            className="hidden h-6 dark:block"
-          />
+          <div className="flex items-center gap-2">
+            <img
+              src="/logo-inbio.png"
+              alt=""
+              className="h-8 w-8 object-contain"
+            />
+            <span className="text-lg font-semibold tracking-tight text-foreground">
+              Inbioprojects
+            </span>
+          </div>
         </header>
 
         <div className="flex flex-1 items-center justify-center py-12">

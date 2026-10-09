@@ -12,13 +12,13 @@ export type MagicLinkEmailProps = {
 
 const messages = {
   en: {
-    preview: "Sign in to Inbiodocs",
+    preview: "Sign in to Inbioprojects",
     title: "Your secure sign-in link",
-    subtitle: "Use this link to continue to your Inbiodocs workspace.",
-    cta: "Sign in to Inbiodocs",
+    subtitle: "Use this link to continue to your Inbioprojects workspace.",
+    cta: "Sign in to Inbioprojects",
     expiry: "This link expires in 5 minutes for your security.",
     ignore: "If you didn't request this, you can ignore this email.",
-    footer: "Inbiodocs security email",
+    footer: "Inbioprojects security email",
   },
   de: {
     preview: "Bei Kaneo anmelden",

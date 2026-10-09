@@ -1,6 +1,6 @@
 {
 	"common": {
-			"appName": "Inbiodocs",
+		"appName": "Inbioprojects",
 		"actions": {
 			"cancel": "Cancel",
 			"close": "Close",
@@ -106,7 +106,7 @@
 				"errorToast": "Failed to create project"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "INBIODOCS",
+			"breadcrumbKaneo": "INBIOPROJECTS",
 				"title": "Create a new workspace",
 				"description": "Create a new workspace by providing a name for your workspace.",
 				"namePlaceholder": "Workspace name",
@@ -321,7 +321,7 @@
 			}
 		},
 		"onboarding": {
-			"pageTitle": "Welcome to Inbiodocs",
+			"pageTitle": "Welcome to Inbioprojects",
 			"workspacePageTitle": "Create Workspace",
 			"createWorkspaceTitle": "Create workspace",
 			"createWorkspaceSubtitle": "Set up your workspace to start managing projects",

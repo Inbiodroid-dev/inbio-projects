@@ -1,6 +1,6 @@
 {
 	"common": {
-		"appName": "Inbiodocs",
+		"appName": "Inbioprojects",
 		"actions": {
 			"cancel": "取消",
 			"close": "关闭",
@@ -100,7 +100,7 @@
 				"errorToast": "项目创建失败"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "INBIODOCS",
+				"breadcrumbKaneo": "INBIOPROJECTS",
 				"title": "创建新工作区",
 				"description": "为你的工作区提供一个名称即可创建。",
 				"namePlaceholder": "工作区名称",

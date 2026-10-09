@@ -1,6 +1,6 @@
 {
 	"common": {
-		"appName": "Inbiodocs",
+		"appName": "Inbioprojects",
 		"actions": {
 			"cancel": "Hủy",
 			"close": "Đóng",
@@ -100,7 +100,7 @@
 				"errorToast": "Không thể tạo dự án"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "INBIODOCS",
+				"breadcrumbKaneo": "INBIOPROJECTS",
 				"title": "Tạo không gian làm việc mới",
 				"description": "Tạo một không gian làm việc mới bằng cách đặt tên cho nó.",
 				"namePlaceholder": "Tên không gian làm việc",
