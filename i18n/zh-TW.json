@@ -1,6 +1,6 @@
 {
 	"common": {
-		"appName": "Kaneo",
+		"appName": "Inbiodocs",
 		"actions": {
 			"cancel": "取消",
 			"close": "關閉",
@@ -100,7 +100,7 @@
 				"errorToast": "無法建立專案"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "KANEO",
+				"breadcrumbKaneo": "INBIODOCS",
 				"title": "建立新工作區",
 				"description": "輸入工作區名稱即可建立新工作區。",
 				"namePlaceholder": "工作區名稱",

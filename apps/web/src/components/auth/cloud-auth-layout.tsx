@@ -24,10 +24,10 @@ export function CloudAuthLayout({
     <main className="grid h-svh w-full overflow-y-auto bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div className="flex min-w-0 flex-col px-6 py-6 sm:px-10 lg:px-14 lg:py-8">
         <header>
-          <img src="/logo-dark.svg" alt="Kaneo" className="h-6 dark:hidden" />
+          <img src="/logo-dark.svg" alt="Inbiodocs" className="h-6 dark:hidden" />
           <img
             src="/logo-light.svg"
-            alt="Kaneo"
+            alt="Inbiodocs"
             className="hidden h-6 dark:block"
           />
         </header>

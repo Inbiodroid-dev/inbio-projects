@@ -173,40 +173,40 @@ function getAuthEmailCopy(locale?: string | null) {
 
   if (localeKey === "de") {
     return {
-      magicLinkSubject: "Anmeldelink für Kaneo",
-      otpSubject: "Bestätigungscode für Kaneo",
-      passwordResetSubject: "Kaneo-Passwort zurücksetzen",
+      magicLinkSubject: "Anmeldelink für Inbiodocs",
+      otpSubject: "Bestätigungscode für Inbiodocs",
+      passwordResetSubject: "Inbiodocs-Passwort zurücksetzen",
     };
   }
 
   if (localeKey === "vi") {
     return {
-      magicLinkSubject: "Liên kết đăng nhập Kaneo",
-      otpSubject: "Mã xác minh Kaneo",
-      passwordResetSubject: "Đặt lại mật khẩu Kaneo",
+      magicLinkSubject: "Liên kết đăng nhập Inbiodocs",
+      otpSubject: "Mã xác minh Inbiodocs",
+      passwordResetSubject: "Đặt lại mật khẩu Inbiodocs",
     };
   }
 
   if (localeKey === "ja") {
     return {
-      magicLinkSubject: "Kaneo ログインリンク",
-      otpSubject: "Kaneo 認証コード",
-      passwordResetSubject: "Kaneo のパスワードをリセット",
+      magicLinkSubject: "Inbiodocs ログインリンク",
+      otpSubject: "Inbiodocs 認証コード",
+      passwordResetSubject: "Inbiodocs のパスワードをリセット",
     };
   }
 
   if (localeKey === "zh-tw") {
     return {
-      magicLinkSubject: "Kaneo 登入連結",
-      otpSubject: "Kaneo 驗證碼",
-      passwordResetSubject: "重設 Kaneo 密碼",
+      magicLinkSubject: "Inbiodocs 登入連結",
+      otpSubject: "Inbiodocs 驗證碼",
+      passwordResetSubject: "重設 Inbiodocs 密碼",
     };
   }
 
   return {
-    magicLinkSubject: "Login for Kaneo",
-    otpSubject: "Authentication code for Kaneo",
-    passwordResetSubject: "Reset your Kaneo password",
+    magicLinkSubject: "Login for Inbiodocs",
+    otpSubject: "Authentication code for Inbiodocs",
+    passwordResetSubject: "Reset your Inbiodocs password",
   };
 }
 
