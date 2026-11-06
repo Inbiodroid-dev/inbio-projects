@@ -463,6 +463,73 @@ export function registerTools(
   );
 
   registerTool(
+    "create_task_resource",
+    {
+      description: "Add an external URL resource to a task.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        url: z
+          .string()
+          .url()
+          .refine(
+            (value) => /^https?:\/\//i.test(value),
+            "URL must use http or https",
+          ),
+        title: optionalNonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/external-link/task/${encodeURIComponent(args.taskId)}`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              url: args.url,
+              ...(args.title !== undefined ? { title: args.title } : {}),
+            }),
+          },
+        ),
+      ),
+  );
+
+  registerTool(
+    "list_task_resources",
+    {
+      description:
+        "List external URL resources and integration links on a task.",
+      inputSchema: z.object({ taskId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/external-link/task/${encodeURIComponent(args.taskId)}`,
+          {
+            method: "GET",
+          },
+        ),
+      ),
+  );
+
+  registerTool(
+    "delete_task_resource",
+    {
+      description: "Delete a manually added external URL resource from a task.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        resourceId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/external-link/task/${encodeURIComponent(args.taskId)}/${encodeURIComponent(args.resourceId)}`,
+          { method: "DELETE" },
+        ),
+      ),
+  );
+
+  registerTool(
     "update_task_comment",
     {
       description: "Update one of your comments on a task.",

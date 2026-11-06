@@ -47,6 +47,78 @@ describe("registerTools", () => {
       expect.any(Object),
       expect.any(Function),
     );
+    expect(server.registerTool).toHaveBeenCalledWith(
+      "create_task_resource",
+      expect.any(Object),
+      expect.any(Function),
+    );
+    expect(server.registerTool).toHaveBeenCalledWith(
+      "list_task_resources",
+      expect.any(Object),
+      expect.any(Function),
+    );
+    expect(server.registerTool).toHaveBeenCalledWith(
+      "delete_task_resource",
+      expect.any(Object),
+      expect.any(Function),
+    );
+  });
+
+  it("creates a task resource with the expected body", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ id: "resource-1" }) };
+
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("create_task_resource")?.handler({
+      taskId: "task-1",
+      url: "https://example.com/docs",
+      title: "Docs",
+    });
+
+    expect(client.json).toHaveBeenCalledWith("/api/external-link/task/task-1", {
+      method: "POST",
+      body: JSON.stringify({
+        url: "https://example.com/docs",
+        title: "Docs",
+      }),
+    });
+  });
+
+  it("lists and deletes task resources", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue([]) };
+
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("list_task_resources")?.handler({ taskId: "task-1" });
+    await tools.get("delete_task_resource")?.handler({
+      taskId: "task-1",
+      resourceId: "resource-1",
+    });
+
+    expect(client.json).toHaveBeenNthCalledWith(
+      1,
+      "/api/external-link/task/task-1",
+      { method: "GET" },
+    );
+    expect(client.json).toHaveBeenNthCalledWith(
+      2,
+      "/api/external-link/task/task-1/resource-1",
+      { method: "DELETE" },
+    );
+  });
+
+  it("rejects non-http task resource URLs", () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn() };
+
+    registerTools(server as never, { client: client as never });
+
+    const schema = tools.get("create_task_resource")?.config.inputSchema;
+    expect(() =>
+      schema?.parse({ taskId: "task-1", url: "ftp://example.com" }),
+    ).toThrow();
   });
 
   it("uses the API-key current-user endpoint for whoami", async () => {
