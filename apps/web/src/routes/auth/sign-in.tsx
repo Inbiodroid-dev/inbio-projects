@@ -233,12 +233,17 @@ function SignIn() {
     }
   };
 
-  const handleSignInSuccess = () => {
+  const handleSignInSuccess = (activeOrganizationId?: string | null) => {
     const redirectPath = getSafeRedirectPath();
     if (redirectPath) {
       navigate({ to: redirectPath });
     } else if (invitationId) {
       navigate({ to: `/invitation/accept/${invitationId}` });
+    } else if (activeOrganizationId) {
+      navigate({
+        to: "/dashboard/workspace/$workspaceId",
+        params: { workspaceId: activeOrganizationId },
+      });
     } else {
       navigate({ to: "/dashboard" });
     }
@@ -290,12 +295,10 @@ function SignIn() {
     }
   }, [config, handleCustomOAuth, search.error, captchaConfigured]);
 
-  // Treat "no users yet" as still loading so the skeleton stays visible
-  // while the useEffect above redirects to /auth/sign-up. Otherwise the
-  // form briefly paints before the redirect fires.
+  // These states change the destination or replace the login flow entirely,
+  // so keep the form hidden until their decision is known. Public config and
+  // instance status otherwise load progressively below the form.
   if (
-    isConfigLoading ||
-    isInstanceStatusLoading ||
     instanceStatus?.hasUsers === false ||
     (!captchaConfigured &&
       config?.customOAuthAutoLogin &&

@@ -62,7 +62,7 @@ function AuthProvider({ children }: PropsWithChildren) {
         user: (data?.user as User | null | undefined) ?? null,
         isLoading: isPending,
         refetchUser: async () => {
-          await refetch({ query: { disableCookieCache: true } });
+          await refetch();
         },
       }}
     >

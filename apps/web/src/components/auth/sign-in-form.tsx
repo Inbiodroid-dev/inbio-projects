@@ -24,7 +24,7 @@ export type SignInFormValues = {
 };
 
 type SignInFormProps = {
-  onSuccess?: () => void;
+  onSuccess?: (activeOrganizationId?: string | null) => void;
   defaultEmail?: string;
   canResetPassword?: boolean;
 };
@@ -64,9 +64,7 @@ export function SignInForm({
       }
 
       toast.success(t("auth:signInForm.signedInSuccess"));
-      setTimeout(() => {
-        onSuccess?.();
-      }, 500);
+      onSuccess?.(result.data?.session?.activeOrganizationId);
     } catch (error) {
       toast.error(
         error instanceof Error

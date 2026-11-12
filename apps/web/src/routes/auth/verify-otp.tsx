@@ -107,6 +107,10 @@ function VerifyOtp() {
           history.push(safeRedirect);
         } else if (invitationId) {
           history.push(`/invitation/accept/${invitationId}`);
+        } else if (result.data?.session?.activeOrganizationId) {
+          history.push(
+            `/dashboard/workspace/${result.data.session.activeOrganizationId}`,
+          );
         } else {
           history.push("/dashboard");
         }
