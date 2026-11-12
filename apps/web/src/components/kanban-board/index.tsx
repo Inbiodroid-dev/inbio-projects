@@ -27,7 +27,7 @@ import { boardCollisionDetection } from "./board-collision-detection";
 import { findTaskColumn } from "./drag-preview/find-task-column";
 import { moveBoardTask } from "./move-task";
 import { useDragPreview } from "./drag-preview/use-drag-preview";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useProjectBackground } from "@/hooks/use-project-background";
 import { cn } from "@/lib/cn";
@@ -37,12 +37,9 @@ import useProjectStore from "@/store/project";
 import type { ProjectWithTasks } from "@/types/project";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
 import Column from "./column";
+import { ParentTaskLane } from "./parent-task-lane";
 import TaskCard from "./task-card";
-import {
-  getTaskGroups,
-  TaskGroupSummary,
-  type TaskBoardView,
-} from "./task-group-summary";
+import { getParentTaskGroups, isParentTask } from "./task-groups";
 
 type KanbanBoardProps = {
   project: ProjectWithTasks;
@@ -50,7 +47,6 @@ type KanbanBoardProps = {
   disableCollectionActions?: boolean;
   sortedByNumber?: boolean;
   sortedByPriority?: boolean;
-  onParentViewChange?: (isParentView: boolean) => void;
 };
 
 function KanbanBoard({
@@ -59,7 +55,6 @@ function KanbanBoard({
   disableCollectionActions = false,
   sortedByNumber = false,
   sortedByPriority = false,
-  onParentViewChange,
 }: KanbanBoardProps) {
   const isAutomaticallySorted = sortedByNumber || sortedByPriority;
   const queryClient = useQueryClient();
@@ -75,8 +70,24 @@ function KanbanBoard({
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [sortHintColumnId, setSortHintColumnId] = useState<string | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<string | null>(null);
-  const [boardView, setBoardView] = useState<TaskBoardView>("all");
   const dragPreview = useDragPreview(project);
+  const boardTasks = useMemo(
+    () => project?.columns?.flatMap((column) => column.tasks) ?? [],
+    [project?.columns],
+  );
+  const taskGroups = useMemo(
+    () => getParentTaskGroups(boardTasks),
+    [boardTasks],
+  );
+
+  useEffect(() => {
+    if (
+      selectedParentId &&
+      !taskGroups.some((group) => group.parent.id === selectedParentId)
+    ) {
+      setSelectedParentId(null);
+    }
+  }, [selectedParentId, taskGroups]);
   const { t } = useTranslation();
   const { mutate: reorder, isPending: isReordering } = useMutation({
     mutationFn: ({
@@ -125,10 +136,6 @@ function KanbanBoard({
   const navigate = useNavigate();
 
   useEffect(() => {
-    onParentViewChange?.(boardView === "parents");
-  }, [boardView, onParentViewChange]);
-
-  useEffect(() => {
     setBackground(background);
   }, [background, setBackground]);
 
@@ -139,7 +146,9 @@ function KanbanBoard({
   useEffect(() => {
     if (project?.columns) {
       const allTaskIds = project.columns.flatMap((column) =>
-        column.tasks.map((task) => task.id),
+        column.tasks
+          .filter((task) => !isParentTask(task))
+          .map((task) => task.id),
       );
       setAvailableTasks(allTaskIds);
     }
@@ -321,12 +330,8 @@ function KanbanBoard({
   }
 
   const activeTask = activeId
-    ? project.columns
-        .flatMap((col) => col.tasks)
-        .find((task) => task.id === activeId)
+    ? boardTasks.find((task) => task.id === activeId)
     : null;
-  const boardTasks = project.columns.flatMap((column) => column.tasks);
-  const taskGroups = getTaskGroups(boardTasks);
 
   return (
     <DndContext
@@ -342,58 +347,49 @@ function KanbanBoard({
           "bg-linear-to-b from-muted/20 to-background": !background,
         })}
       >
-        <TaskGroupSummary
+        <ParentTaskLane
           groups={taskGroups}
+          workspaceId={project.workspaceId}
           statuses={project.columns.map((column) => ({
-            id: column.slug,
+            slug: column.slug,
             name: column.name,
+            isFinal: column.isFinal,
           }))}
-          view={boardView}
-          onViewChange={(view) => {
-            setBoardView(view);
-            setSelectedParentId(null);
-          }}
-          onParentSelect={(parentId) => {
-            setSelectedParentId(parentId);
-            setBoardView("all");
-          }}
           selectedParentId={selectedParentId}
           onSelect={setSelectedParentId}
         />
-        {boardView === "all" && (
-          <div className="min-h-0 flex-1 overflow-x-auto [-webkit-overflow-scrolling:touch]">
-            <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
-              {(dragPreview.preview ?? project).columns.map((column) => (
-                <div
-                  key={column.id}
-                  className={cn("h-full max-w-96 min-w-80 shrink-0 flex-1", {
-                    "h-fit": !!background,
-                  })}
-                >
-                  <Column
-                    column={column}
-                    activeTaskId={activeId?.toString() ?? null}
-                    selectedParentId={selectedParentId}
-                    sortHint={
-                      column.id === sortHintColumnId
-                        ? t("tasks:kanban.automaticallySortedHint", {
-                            sort: t(
-                              sortedByNumber
-                                ? "tasks:sort.fields.number"
-                                : "tasks:sort.fields.priority",
-                            ),
-                          })
-                        : undefined
-                    }
-                    disableDragDrop={disableDragDrop}
-                    disableSorting={isAutomaticallySorted}
-                    disableCollectionActions={disableCollectionActions}
-                  />
-                </div>
-              ))}
-            </div>
+        <div className="min-h-0 flex-1 overflow-x-auto [-webkit-overflow-scrolling:touch]">
+          <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
+            {(dragPreview.preview ?? project).columns.map((column) => (
+              <div
+                key={column.id}
+                className={cn("h-full max-w-96 min-w-80 shrink-0 flex-1", {
+                  "h-fit": !!background,
+                })}
+              >
+                <Column
+                  column={column}
+                  activeTaskId={activeId?.toString() ?? null}
+                  selectedParentId={selectedParentId}
+                  sortHint={
+                    column.id === sortHintColumnId
+                      ? t("tasks:kanban.automaticallySortedHint", {
+                          sort: t(
+                            sortedByNumber
+                              ? "tasks:sort.fields.number"
+                              : "tasks:sort.fields.priority",
+                          ),
+                        })
+                      : undefined
+                  }
+                  disableDragDrop={disableDragDrop}
+                  disableSorting={isAutomaticallySorted}
+                  disableCollectionActions={disableCollectionActions}
+                />
+              </div>
+            ))}
           </div>
-        )}
+        </div>
       </div>
       <DragOverlay dropAnimation={dropAnimation}>
         {activeTask ? (

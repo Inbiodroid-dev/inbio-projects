@@ -66,7 +66,6 @@ type BoardToolbarProps = {
   onSortChange: (sort: SortConfig) => void;
   customFieldDefinitions?: CustomFieldDefinition[];
   usedCustomFieldValues?: Record<string, string[]>;
-  showControls?: boolean;
 };
 
 function CheckSlot({ checked }: { checked: boolean }) {
@@ -165,7 +164,6 @@ export default function BoardToolbar({
   onSortChange,
   customFieldDefinitions = [],
   usedCustomFieldValues = {},
-  showControls = true,
 }: BoardToolbarProps) {
   const { t } = useTranslation();
   const selectedStatusIds = filters.status ?? [];
@@ -174,8 +172,6 @@ export default function BoardToolbar({
   const assigneeMembers = availableAssignees?.members ?? [];
   const selectedDueDateFilters = filters.dueDate ?? [];
   const { background } = useBackgroundStore();
-
-  if (!showControls) return null;
 
   const filterableCustomFields = customFieldDefinitions;
 

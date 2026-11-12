@@ -15,6 +15,7 @@ type ColumnDropzoneProps = {
   disableDragDrop?: boolean;
   disableSorting?: boolean;
   selectedParentId?: string | null;
+  tasks: ProjectWithTasks["columns"][number]["tasks"];
 };
 
 export function ColumnDropzone({
@@ -23,18 +24,19 @@ export function ColumnDropzone({
   disableDragDrop = false,
   disableSorting = false,
   selectedParentId = null,
+  tasks,
 }: ColumnDropzoneProps) {
   const reduceMotion = useReducedMotion();
   const hidden = reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 };
 
   return (
     <SortableContext
-      items={column.tasks}
+      items={tasks}
       strategy={disableSorting ? keepOrder : verticalListSortingStrategy}
     >
       <div className="flex flex-col gap-2">
         <AnimatePresence initial={false} mode="popLayout">
-          {column.tasks.map((task) => (
+          {tasks.map((task) => (
             <motion.div
               key={task.id}
               initial={task.id === activeTaskId ? false : hidden}
@@ -49,7 +51,6 @@ export function ColumnDropzone({
                   task.parentTask?.id !== selectedParentId &&
                   task.id !== selectedParentId
                 }
-                isSelectedParent={task.id === selectedParentId}
                 disableDragDrop={disableDragDrop}
                 isFinalColumn={column.isFinal}
               />

@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { memo } from "react";
 import { useBackgroundStore } from "@/store/background";
 import type { ProjectWithTasks } from "@/types/project";
+import { isParentTask } from "../task-groups";
 import { ColumnDropzone } from "./column-dropzone";
 import { ColumnHeader } from "./column-header";
 import { ColumnSortHint } from "./column-sort-hint";
@@ -73,6 +74,7 @@ function Column({
     data: { type: "column", column },
   });
   const { background } = useBackgroundStore();
+  const tasks = column.tasks.filter((task) => !isParentTask(task));
 
   return (
     <div
@@ -85,12 +87,14 @@ function Column({
       <div className="shrink-0 border-b border-border/60 px-3 py-2">
         <ColumnHeader
           column={column}
+          tasks={tasks}
           disableCollectionActions={disableCollectionActions}
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-2 [-webkit-overflow-scrolling:touch]">
         <ColumnDropzone
           column={column}
+          tasks={tasks}
           activeTaskId={activeTaskId}
           selectedParentId={selectedParentId}
           disableDragDrop={disableDragDrop}

@@ -94,7 +94,6 @@ function RouteComponent() {
   } = useGetTasks(projectId);
   const { project, setProject } = useProjectStore();
   const { viewMode, setViewMode } = useUserPreferencesStore();
-  const [isParentView, setIsParentView] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [boardSearchQuery, setBoardSearchQuery] = useState("");
   const [isBoardSearchMounted, setIsBoardSearchMounted] = useState(false);
@@ -308,7 +307,6 @@ function RouteComponent() {
           onSortChange={setSort}
           customFieldDefinitions={customFieldDefinitions}
           usedCustomFieldValues={usedCustomFieldValues}
-          showControls={viewMode === "list" || !isParentView}
         />
 
         {descriptionSearch.isLoading && (
@@ -360,7 +358,6 @@ function RouteComponent() {
                 }
                 sortedByNumber={sort.field === "number"}
                 sortedByPriority={sort.field === "priority"}
-                onParentViewChange={setIsParentView}
               />
             ) : (
               <ListView

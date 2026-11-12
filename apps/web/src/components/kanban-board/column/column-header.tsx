@@ -8,16 +8,19 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
+import type Task from "@/types/task";
 import type { ProjectWithTasks } from "@/types/project";
 import { ArchiveTasksModal } from "../../shared/modals/archive-tasks-modal";
 
 type ColumnHeaderProps = {
   column: ProjectWithTasks["columns"][number];
+  tasks?: Task[];
   disableCollectionActions?: boolean;
 };
 
 export function ColumnHeader({
   column,
+  tasks = column.tasks,
   disableCollectionActions = false,
 }: ColumnHeaderProps) {
   const { t } = useTranslation();
@@ -39,18 +42,22 @@ export function ColumnHeader({
       );
       if (!archivedColumn) return;
 
-      for (const task of archivedColumn.tasks) {
+      const archivedTaskIds = new Set(tasks.map((task) => task.id));
+
+      for (const task of tasks) {
         updateTask({
           ...task,
           status: "archived",
         });
       }
 
-      archivedColumn.tasks = [];
+      archivedColumn.tasks = archivedColumn.tasks.filter(
+        (task) => !archivedTaskIds.has(task.id),
+      );
     });
 
     setProject(updatedProject);
-    toast.success(t("tasks:archive.success", { count: column.tasks.length }));
+    toast.success(t("tasks:archive.success", { count: tasks.length }));
     setIsArchiveModalOpen(false);
   };
 
@@ -64,12 +71,12 @@ export function ColumnHeader({
           {column.name}
         </span>
         <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
-          {column.tasks.length}
+          {tasks.length}
         </span>
       </div>
 
       <div className="flex items-center">
-        {canTask && column.isFinal && column.tasks.length > 0 && (
+        {canTask && column.isFinal && tasks.length > 0 && (
           <button
             type="button"
             disabled={disableCollectionActions}
@@ -104,7 +111,7 @@ export function ColumnHeader({
         onClose={() => setIsArchiveModalOpen(false)}
         disabled={disableCollectionActions}
         onConfirm={handleConfirmArchive}
-        taskCount={column.tasks.length}
+        taskCount={tasks.length}
       />
     </div>
   );
