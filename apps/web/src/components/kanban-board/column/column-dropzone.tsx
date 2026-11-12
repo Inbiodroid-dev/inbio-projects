@@ -49,6 +49,7 @@ export function ColumnDropzone({
                   task.parentTask?.id !== selectedParentId &&
                   task.id !== selectedParentId
                 }
+                isSelectedParent={task.id === selectedParentId}
                 disableDragDrop={disableDragDrop}
                 isFinalColumn={column.isFinal}
               />

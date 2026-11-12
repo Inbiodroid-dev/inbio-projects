@@ -2805,12 +2805,20 @@
 			"taskGroups": {
 				"title": "Parent tasks",
 				"description": "Select a group to highlight its subtasks",
+				"parentLabel": "Parent task",
 				"clear": "Clear",
 				"views": {
 					"all": "All tasks",
 					"parents": "Parent tasks"
 				},
 				"progress": "{{completed}}/{{total}} subtasks completed",
+				"parentProgress": "{{status}} · {{completed}}/{{total}} subtasks completed",
+				"statuses": {
+					"todo": "To do",
+					"inProgress": "In progress",
+					"inReview": "In review",
+					"done": "Done"
+				},
 				"reviewPending": "{{completed}}/{{total}} complete · Review parent",
 				"reviewPendingShort": "All subtasks complete · Review parent",
 				"open": "Open parent task"

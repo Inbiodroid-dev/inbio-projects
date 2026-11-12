@@ -65,6 +65,7 @@ type TaskCardContentProps = {
   isDragging: boolean;
   dragListeners: DragListeners;
   isGroupDimmed: boolean;
+  isSelectedParent: boolean;
 };
 
 function TaskCardContent({
@@ -74,6 +75,7 @@ function TaskCardContent({
   isDragging,
   dragListeners,
   isGroupDimmed,
+  isSelectedParent,
 }: TaskCardContentProps) {
   const { t } = useTranslation();
   const { project } = useProjectStore();
@@ -143,7 +145,9 @@ function TaskCardContent({
   const { handleClick, handleKeyDown } = useTaskCardClick(task, dragListeners);
   const groupColor = task.parentTask
     ? colorForTask(task.parentTask.id)
-    : undefined;
+    : isSelectedParent
+      ? colorForTask(task.id)
+      : undefined;
   const isParentReviewPending =
     !task.parentTask &&
     (task.subtaskCounts?.total ?? 0) > 0 &&
@@ -190,12 +194,33 @@ function TaskCardContent({
                   : "border-border hover:border-border/90",
               isTaskFocused && "ring-2 ring-inset ring-ring/50",
               isGroupDimmed && "opacity-35 grayscale-[0.35]",
+              isSelectedParent && "bg-card shadow-md",
             )}
-            style={groupColor ? { borderLeftColor: groupColor } : undefined}
+            style={{
+              ...(groupColor ? { borderLeftColor: groupColor } : {}),
+              ...(isSelectedParent && groupColor
+                ? {
+                    borderColor: groupColor,
+                    boxShadow: `inset 0 0 0 1px ${groupColor}`,
+                  }
+                : {}),
+            }}
           >
             {showTaskNumbers && (
               <div className="mb-2 font-medium text-[11px] text-muted-foreground/90">
                 {project?.slug}-{task.number}
+              </div>
+            )}
+
+            {isSelectedParent && (
+              <div
+                className="mb-2 inline-flex items-center rounded-md border bg-accent/70 px-1.5 py-0.5 text-[10px] font-medium"
+                style={{
+                  borderColor: groupColor,
+                  color: groupColor,
+                }}
+              >
+                {t("tasks:board.taskGroups.parentLabel")}
               </div>
             )}
 
