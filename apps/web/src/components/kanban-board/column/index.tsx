@@ -14,6 +14,7 @@ type ColumnProps = {
   disableDragDrop?: boolean;
   disableSorting?: boolean;
   disableCollectionActions?: boolean;
+  selectedParentId?: string | null;
 };
 
 export const columnVariants = cva(
@@ -65,6 +66,7 @@ function Column({
   disableDragDrop = false,
   disableSorting = false,
   disableCollectionActions = false,
+  selectedParentId = null,
 }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: column.id,
@@ -90,6 +92,7 @@ function Column({
         <ColumnDropzone
           column={column}
           activeTaskId={activeTaskId}
+          selectedParentId={selectedParentId}
           disableDragDrop={disableDragDrop}
           disableSorting={disableSorting}
         />

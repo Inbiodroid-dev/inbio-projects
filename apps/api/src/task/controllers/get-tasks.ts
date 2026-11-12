@@ -215,20 +215,6 @@ async function getTasksPage(
     options.publicOnly ?? false,
     userId,
   );
-  const parentTasks = await getBoardParentTasks(
-    taskIds,
-    project.workspaceId,
-    userId,
-  );
-
-  const toBoardTask = (task: (typeof paginatedTasks)[number]) => ({
-    ...task,
-    subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
-    labels: taskLabelsMap.get(task.id) || [],
-    externalLinks: taskExternalLinksMap.get(task.id) || [],
-    parentTask: parentTasks.get(task.id) ?? null,
-  });
-
   const labelsData =
     taskIds.length > 0
       ? await db
@@ -297,6 +283,20 @@ async function getTasksPage(
       metadata: parseMetadata(externalLink.metadata),
     });
   }
+
+  const parentTasks = await getBoardParentTasks(
+    taskIds,
+    project.workspaceId,
+    userId,
+  );
+
+  const toBoardTask = (task: (typeof paginatedTasks)[number]) => ({
+    ...task,
+    subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
+    labels: taskLabelsMap.get(task.id) || [],
+    externalLinks: taskExternalLinksMap.get(task.id) || [],
+    parentTask: parentTasks.get(task.id) ?? null,
+  });
 
   const projectColumns = await db
     .select()

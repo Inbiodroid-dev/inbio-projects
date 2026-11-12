@@ -20,6 +20,13 @@ type TaskCustomFieldValue = {
   value: string | null;
 };
 
+type ParentTask = {
+  id: string;
+  title: string;
+  number: number | null;
+  projectId: string;
+};
+
 type Task = {
   id: string;
   title: string;
@@ -43,6 +50,7 @@ type Task = {
   labels?: TaskLabel[];
   externalLinks?: TaskExternalLink[];
   customFieldValues?: TaskCustomFieldValue[];
+  parentTask?: ParentTask | null;
 };
 
 export default Task;

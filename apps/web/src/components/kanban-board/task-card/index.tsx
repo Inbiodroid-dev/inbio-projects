@@ -9,12 +9,14 @@ type TaskCardProps = {
   task: Task;
   disableDragDrop?: boolean;
   isFinalColumn?: boolean;
+  isGroupDimmed?: boolean;
 };
 
 function TaskCard({
   task,
   disableDragDrop = false,
   isFinalColumn,
+  isGroupDimmed = false,
 }: TaskCardProps) {
   const {
     attributes,
@@ -55,6 +57,7 @@ function TaskCard({
         isFinalColumn={isFinalColumn}
         isDragging={isDragging}
         dragListeners={listeners}
+        isGroupDimmed={isGroupDimmed}
       />
     </div>
   );

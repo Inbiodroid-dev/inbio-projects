@@ -2801,7 +2801,23 @@
 		"descriptionLoading": "Loading description…",
 		"descriptionLoadError": "The description could not be loaded. Retry to load the current version.",
 		"board": {
-			"reorderFailed": "Could not move task. Please try again."
+			"reorderFailed": "Could not move task. Please try again.",
+			"taskGroups": {
+				"title": "Parent tasks",
+				"description": "Select a group to highlight its subtasks",
+				"clear": "Clear",
+				"views": {
+					"all": "All tasks",
+					"parents": "Parent tasks"
+				},
+				"progress": "{{completed}}/{{total}} subtasks completed",
+				"reviewPending": "{{completed}}/{{total}} complete · Review parent",
+				"reviewPendingShort": "All subtasks complete · Review parent",
+				"open": "Open parent task"
+			},
+			"parentTask": {
+				"open": "Open parent task: {{title}}"
+			}
 		}
 	},
 	"invitations": {

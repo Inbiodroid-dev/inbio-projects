@@ -46,6 +46,8 @@ import { useUserPreferencesStore } from "@/store/user-preferences";
 import type Task from "@/types/task";
 import TaskCardContextMenuContent from "../task-card-context-menu/task-card-context-menu-content";
 import { TaskLabels } from "../task-labels";
+import { TaskParentContext } from "../task-parent-context";
+import { colorForTask } from "../task-group-summary";
 import type { DragListeners } from "./drag-listeners";
 import { useTaskCardClick } from "./use-task-card-click";
 
@@ -62,6 +64,7 @@ type TaskCardContentProps = {
   isFinalColumn?: boolean;
   isDragging: boolean;
   dragListeners: DragListeners;
+  isGroupDimmed: boolean;
 };
 
 function TaskCardContent({
@@ -70,6 +73,7 @@ function TaskCardContent({
   isFinalColumn,
   isDragging,
   dragListeners,
+  isGroupDimmed,
 }: TaskCardContentProps) {
   const { t } = useTranslation();
   const { project } = useProjectStore();
@@ -137,6 +141,14 @@ function TaskCardContent({
   }, [workspaceUsers, task.userId]);
 
   const { handleClick, handleKeyDown } = useTaskCardClick(task, dragListeners);
+  const groupColor = task.parentTask
+    ? colorForTask(task.parentTask.id)
+    : undefined;
+  const isParentReviewPending =
+    !task.parentTask &&
+    (task.subtaskCounts?.total ?? 0) > 0 &&
+    task.subtaskCounts?.completed === task.subtaskCounts.total &&
+    !taskIsCompleted;
 
   const handleDeleteTask = async () => {
     try {
@@ -177,7 +189,9 @@ function TaskCardContent({
                   ? "border-destructive/70 ring-[3px] ring-destructive/10"
                   : "border-border hover:border-border/90",
               isTaskFocused && "ring-2 ring-inset ring-ring/50",
+              isGroupDimmed && "opacity-35 grayscale-[0.35]",
             )}
+            style={groupColor ? { borderLeftColor: groupColor } : undefined}
           >
             {showTaskNumbers && (
               <div className="mb-2 font-medium text-[11px] text-muted-foreground/90">
@@ -211,6 +225,15 @@ function TaskCardContent({
             )}
 
             <div className={cn("pr-6", !taskIsCompleted && "mb-2.5")}>
+              {workspace && (
+                <TaskParentContext task={task} workspaceId={workspace.id} />
+              )}
+
+              {isParentReviewPending && (
+                <div className="mb-2 text-[10px] font-medium text-warning-foreground">
+                  {t("tasks:board.taskGroups.reviewPendingShort")}
+                </div>
+              )}
               <div
                 className={cn(
                   "overflow-hidden break-words leading-5 font-medium text-[15px]",
@@ -241,6 +264,7 @@ function TaskCardContent({
                 "flex flex-wrap items-center gap-x-2.5 gap-y-1.5 empty:hidden",
                 taskIsCompleted && "hidden",
               )}
+              style={groupColor ? { borderLeftColor: groupColor } : undefined}
             >
               {showPriority && hasPriority && (
                 <span

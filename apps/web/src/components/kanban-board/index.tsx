@@ -38,6 +38,11 @@ import type { ProjectWithTasks } from "@/types/project";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
 import Column from "./column";
 import TaskCard from "./task-card";
+import {
+  getTaskGroups,
+  TaskGroupSummary,
+  type TaskBoardView,
+} from "./task-group-summary";
 
 type KanbanBoardProps = {
   project: ProjectWithTasks;
@@ -67,6 +72,8 @@ function KanbanBoard({
   const [activeIsFinal, setActiveIsFinal] = useState<boolean | undefined>();
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [sortHintColumnId, setSortHintColumnId] = useState<string | null>(null);
+  const [selectedParentId, setSelectedParentId] = useState<string | null>(null);
+  const [boardView, setBoardView] = useState<TaskBoardView>("all");
   const dragPreview = useDragPreview(project);
   const { t } = useTranslation();
   const { mutate: reorder, isPending: isReordering } = useMutation({
@@ -312,6 +319,18 @@ function KanbanBoard({
         .flatMap((col) => col.tasks)
         .find((task) => task.id === activeId)
     : null;
+  const boardTasks = project.columns.flatMap((column) => column.tasks);
+  const taskGroups = getTaskGroups(boardTasks);
+  const visibleProject =
+    boardView === "parents"
+      ? {
+          ...project,
+          columns: project.columns.map((column) => ({
+            ...column,
+            tasks: column.tasks.filter((task) => !task.parentTask),
+          })),
+        }
+      : project;
 
   return (
     <DndContext
@@ -327,9 +346,19 @@ function KanbanBoard({
           "bg-linear-to-b from-muted/20 to-background": !background,
         })}
       >
+        <TaskGroupSummary
+          groups={taskGroups}
+          view={boardView}
+          onViewChange={(view) => {
+            setBoardView(view);
+            setSelectedParentId(null);
+          }}
+          selectedParentId={selectedParentId}
+          onSelect={setSelectedParentId}
+        />
         <div className="min-h-0 flex-1 overflow-x-auto [-webkit-overflow-scrolling:touch]">
           <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
-            {(dragPreview.preview ?? project).columns.map((column) => (
+            {(dragPreview.preview ?? visibleProject).columns.map((column) => (
               <div
                 key={column.id}
                 className={cn("h-full max-w-96 min-w-80 shrink-0 flex-1", {
@@ -339,6 +368,7 @@ function KanbanBoard({
                 <Column
                   column={column}
                   activeTaskId={activeId?.toString() ?? null}
+                  selectedParentId={selectedParentId}
                   sortHint={
                     column.id === sortHintColumnId
                       ? t("tasks:kanban.automaticallySortedHint", {
