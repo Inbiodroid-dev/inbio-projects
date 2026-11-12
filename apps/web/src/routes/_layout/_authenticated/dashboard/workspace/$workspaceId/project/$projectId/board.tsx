@@ -287,13 +287,16 @@ function RouteComponent() {
                 (project?.columns ?? [])
                   .flatMap((column) => column.tasks)
                   .filter((task) => task.userId)
-                  .map((task) => [task.userId, {
-                    userId: task.userId as string,
-                    user: {
-                      name: task.assigneeName,
-                      image: task.assigneeImage,
+                  .map((task) => [
+                    task.userId,
+                    {
+                      userId: task.userId as string,
+                      user: {
+                        name: task.assigneeName,
+                        image: task.assigneeImage,
+                      },
                     },
-                  }]),
+                  ]),
               ).values(),
             ),
           }}
