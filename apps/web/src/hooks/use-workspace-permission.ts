@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import getWorkspaceCapabilities from "@/fetchers/workspace/get-workspace-capabilities";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
-import { useGetActiveWorkspaceUser } from "@/hooks/queries/workspace-users/use-active-workspace-user";
-import { authClient } from "@/lib/auth-client";
 
 export type PermissionLevel = "owner" | "admin" | "member";
 
@@ -35,7 +34,6 @@ const CAPABILITIES = {
 } as const satisfies Record<string, Record<string, string[]>>;
 
 type Capability = keyof typeof CAPABILITIES;
-
 type CapabilityMap = Record<Capability, boolean>;
 
 function emptyCapabilityMap(): CapabilityMap {
@@ -48,49 +46,16 @@ function emptyCapabilityMap(): CapabilityMap {
 
 export function useWorkspacePermission() {
   const { data: activeWorkspace } = useActiveWorkspace();
-  const { data: activeMember } = useGetActiveWorkspaceUser();
   const workspaceId = activeWorkspace?.id;
-  const role = activeMember?.role as string | undefined;
 
-  // One query that fans out to all capability checks in parallel and caches
-  // the resulting map by (workspaceId, role). Refetches when either changes,
-  // e.g., when the admin edits the role's permissions in the Roles UI and
-  // we invalidate this key.
-  const {
-    data: capabilities,
-    isLoading,
-    isFetching,
-  } = useQuery({
-    queryKey: ["workspace-capabilities", workspaceId, role],
-    enabled: Boolean(workspaceId && role),
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["workspace-capabilities", workspaceId],
+    enabled: Boolean(workspaceId),
     staleTime: 5 * 60 * 1000,
-    queryFn: async (): Promise<CapabilityMap> => {
-      const entries = Object.entries(CAPABILITIES) as Array<
-        [Capability, Record<string, string[]>]
-      >;
-      const results = await Promise.all(
-        entries.map(async ([key, permissions]) => {
-          try {
-            const res = await authClient.organization.hasPermission({
-              organizationId: workspaceId,
-              permissions,
-            });
-            return [key, res.data?.success === true] as const;
-          } catch (error) {
-            console.error(`hasPermission check failed for ${key}:`, error);
-            return [key, false] as const;
-          }
-        }),
-      );
-      const map = emptyCapabilityMap();
-      for (const [key, value] of results) {
-        map[key] = value;
-      }
-      return map;
-    },
+    queryFn: () => getWorkspaceCapabilities(workspaceId as string),
   });
 
-  const can: CapabilityMap = capabilities ?? emptyCapabilityMap();
+  const can: CapabilityMap = data?.capabilities ?? emptyCapabilityMap();
 
   const helpers = useMemo(() => {
     return {
@@ -115,33 +80,21 @@ export function useWorkspacePermission() {
       canRemoveMembers: () => can.removeMembers,
       // Escape hatch for ad-hoc permission checks (uncached). Prefer adding
       // a capability above.
-      hasPermission: async (permissions: Record<string, string[]>) => {
-        try {
-          const res = await authClient.organization.hasPermission({
-            organizationId: workspaceId,
-            permissions,
-          });
-          return res.data?.success === true;
-        } catch (error) {
-          console.error("hasPermission check failed:", error);
-          return false;
-        }
-      },
+      hasPermission: async () => false,
     };
-  }, [can, workspaceId]);
+  }, [can]);
 
   return {
     ...helpers,
     workspace: activeWorkspace,
-    member: activeMember,
-    role,
-    isOwner: role === "owner",
-    isAdmin: role === "owner" || role === "admin",
+    member: undefined,
+    role: data?.role,
+    isOwner: data?.role === "owner",
+    isAdmin: data?.role === "owner" || data?.role === "admin",
     // True while the first capability fetch is in flight. Useful for hiding
     // action UI during the initial render instead of flashing it on then
     // off when the server check resolves.
-    isCheckingPermissions:
-      Boolean(workspaceId && role) && (isLoading || !capabilities),
+    isCheckingPermissions: Boolean(workspaceId) && (isLoading || !data),
     isRefetchingPermissions: isFetching,
   };
 }

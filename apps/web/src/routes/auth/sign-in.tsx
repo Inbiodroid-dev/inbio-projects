@@ -56,10 +56,9 @@ function SignIn() {
   }, []);
   const [autoLoginFailed, setAutoLoginFailed] = useState(false);
   const lastLoginMethod = authClient.getLastUsedLoginMethod();
-  const { data: config, isLoading: isConfigLoading } = useGetConfig();
+  const { data: config } = useGetConfig();
   const {
     data: instanceStatus,
-    isLoading: isInstanceStatusLoading,
     isError: isInstanceStatusError,
     error: instanceStatusError,
   } = useInstanceStatus();

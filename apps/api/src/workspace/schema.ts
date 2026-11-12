@@ -25,3 +25,31 @@ export const updateMemberProjectAccessBody = z.object({
       'Projects the member can access when projectAccess is "selected".',
   }),
 });
+
+export const workspaceCapabilitiesSchema = z
+  .object({
+    workspaceId: z.string(),
+    role: z.string(),
+    capabilities: z.object({
+      manageProjects: z.boolean(),
+      createProjects: z.boolean(),
+      updateProjects: z.boolean(),
+      shareProjects: z.boolean(),
+      deleteProjects: z.boolean(),
+      updateTasks: z.boolean(),
+      createTasks: z.boolean(),
+      deleteTasks: z.boolean(),
+      assignTasks: z.boolean(),
+      createLabels: z.boolean(),
+      updateLabels: z.boolean(),
+      deleteLabels: z.boolean(),
+      manageWorkspace: z.boolean(),
+      manageSettings: z.boolean(),
+      deleteWorkspace: z.boolean(),
+      inviteUsers: z.boolean(),
+      manageTeam: z.boolean(),
+      updateMembers: z.boolean(),
+      removeMembers: z.boolean(),
+    }),
+  })
+  .openapi("WorkspaceCapabilities");

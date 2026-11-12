@@ -7,8 +7,7 @@ import { handleUnauthorized, isUnauthorizedError } from "@/lib/http-error";
 export const Route = createFileRoute("/_layout/_authenticated/dashboard/")({
   beforeLoad: async ({ context }) => {
     try {
-      const activeWorkspaceId =
-        context.session?.session?.activeOrganizationId;
+      const activeWorkspaceId = context.session?.session?.activeOrganizationId;
 
       if (activeWorkspaceId) {
         throw redirect({

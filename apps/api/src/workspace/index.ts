@@ -14,6 +14,7 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import getMyProjectAccessCtrl from "./controllers/get-my-project-access";
 import getWorkspaceCtrl from "./controllers/get-workspace";
 import getWorkspaceMembersCtrl from "./controllers/get-workspace-members";
+import getCapabilitiesPerMemberCtrl from "./controllers/get-capabilities";
 import listWorkspacesCtrl from "./controllers/list-workspaces";
 import updateMemberProjectAccessCtrl from "./controllers/update-member-project-access";
 import {
@@ -25,6 +26,7 @@ import {
 } from "./response";
 import {
   updateMemberProjectAccessBody,
+  workspaceCapabilitiesSchema,
   workspaceIdParam,
   workspaceMemberParam,
   workspaceMembersQuery,
@@ -155,6 +157,27 @@ const updateMemberProjectAccessRoute = createRoute({
   },
 });
 
+const getCapabilitiesPerMemberRoute = createRoute({
+  method: "get",
+  operationId: "getCapabilitiesPerMember",
+  path: "/{workspaceId}/member/capabilities/me",
+  tags: ["Workspaces"],
+  summary: "Get my capabilities in a workspace",
+  description:
+    "Returns the authenticated member's capabilities in a workspace.",
+  middleware: [workspaceAccess.fromParam("workspaceId")] as const,
+  request: {
+    params: workspaceIdParam,
+  },
+  responses: {
+    200: jsonResponse(
+      "The authenticated member's workspace capabilities",
+      workspaceCapabilitiesSchema,
+    ),
+    404: errorResponse("Workspace not found"),
+  },
+});
+
 const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listWorkspacesRoute, async (c) =>
     c.json(await listWorkspacesCtrl(c.get("userId")), 200),
@@ -200,6 +223,15 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
       }),
       200,
     );
-  });
+  })
+  .openapi(getCapabilitiesPerMemberRoute, async (c) =>
+    c.json(
+      await getCapabilitiesPerMemberCtrl({
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+      }),
+      200,
+    ),
+  );
 
 export default workspace;
