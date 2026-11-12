@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import Layout from "@/components/common/layout";
 import {
   Breadcrumb,
@@ -62,7 +63,14 @@ export default function WorkspaceLayout({
             <Breadcrumb className="flex items-center gap-1 text-xs w-full">
               <BreadcrumbList>
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="/">
+                  <BreadcrumbLink
+                    render={
+                      <Link
+                        to="/dashboard/workspace/$workspaceId"
+                        params={{ workspaceId: workspace?.id }}
+                      />
+                    }
+                  >
                     <span className="text-xs font-normal text-card-foreground">
                       {workspace?.name}
                     </span>
