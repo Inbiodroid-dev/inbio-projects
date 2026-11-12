@@ -92,6 +92,15 @@ const taskExternalLinkSchema = z
   })
   .openapi("TaskExternalLink");
 
+const boardParentTaskSchema = z
+  .object({
+    id: z.string(),
+    title: z.string(),
+    number: z.number().nullable(),
+    projectId: z.string(),
+  })
+  .openapi("BoardParentTask");
+
 export const boardTaskSchema = z
   .object({
     id: z.string(),
@@ -124,6 +133,7 @@ export const boardTaskSchema = z
       }),
     labels: z.array(taskLabelSchema),
     externalLinks: z.array(taskExternalLinkSchema),
+    parentTask: boardParentTaskSchema.nullable(),
   })
   .openapi("BoardTask");
 
