@@ -36,9 +36,9 @@ export function UserAvatar() {
 
   const handleSignOut = async () => {
     try {
-      await signOut();
       queryClient.clear();
       setProject(undefined);
+      await signOut();
       toast.success(t("navigation:userMenu.signedOutSuccess"));
     } catch (error) {
       toast.error(

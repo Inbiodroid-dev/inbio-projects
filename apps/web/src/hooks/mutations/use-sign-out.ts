@@ -2,8 +2,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { getIdToken } from "@/fetchers/oauth/get-id-token";
 import { descriptionSaveQueue } from "@/lib/description-save-queue";
-import { i18n } from "@/lib/i18n";
 import { authClient } from "@/lib/auth-client";
+import { closeUserWebSocket } from "@/hooks/use-user-websocket";
+
+const DESCRIPTION_SAVE_TIMEOUT_MS = 1000;
 
 function useSignOut(idpLogoutUrl?: string | null) {
   const navigate = useNavigate();
@@ -11,10 +13,16 @@ function useSignOut(idpLogoutUrl?: string | null) {
 
   return useMutation({
     mutationFn: async () => {
+      closeUserWebSocket();
       const resume = descriptionSaveQueue.pause(session?.user.id ?? "");
       try {
-        if (!(await descriptionSaveQueue.drain(session?.user.id ?? "")))
-          throw new Error(i18n.t("tasks:detail.editor.saveFailed"));
+        const drained = await Promise.race([
+          descriptionSaveQueue.drain(session?.user.id ?? ""),
+          new Promise<false>((resolve) =>
+            setTimeout(() => resolve(false), DESCRIPTION_SAVE_TIMEOUT_MS),
+          ),
+        ]);
+        if (!drained) descriptionSaveQueue.clear();
         let idToken: string | null = null;
 
         if (idpLogoutUrl) {
@@ -29,7 +37,6 @@ function useSignOut(idpLogoutUrl?: string | null) {
         const result = await authClient.signOut({
           fetchOptions: {
             onSuccess: () => {
-              descriptionSaveQueue.clear();
               if (idpLogoutUrl) {
                 const redirectUri = `${window.location.origin}/auth/sign-in`;
                 const url = new URL(idpLogoutUrl);

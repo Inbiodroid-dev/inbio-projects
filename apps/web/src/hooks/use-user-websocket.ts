@@ -175,7 +175,7 @@ export function useUserWebSocket() {
 
     connect();
 
-    return () => {
+    const dispose = () => {
       disposed = true;
       clearPing();
       if (retryTimeout !== null) {
@@ -183,5 +183,17 @@ export function useUserWebSocket() {
       }
       activeSocket?.close();
     };
+
+    stopUserWebSocket = dispose;
+    return () => {
+      if (stopUserWebSocket === dispose) stopUserWebSocket = null;
+      dispose();
+    };
   }, [session?.user?.id, queryClient, navigate]);
+}
+
+let stopUserWebSocket: (() => void) | null = null;
+
+export function closeUserWebSocket() {
+  stopUserWebSocket?.();
 }

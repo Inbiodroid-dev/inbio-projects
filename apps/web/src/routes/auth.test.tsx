@@ -9,6 +9,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 const beforeLoad = Route.options.beforeLoad as (context: {
   location: { pathname: string };
+  context: { user?: { id: string } | null };
 }) => Promise<unknown>;
 
 beforeEach(() => mocks.getSession.mockReset());
@@ -20,9 +21,9 @@ it.each([
 ])("allows an existing session to open %s", async (pathname) => {
   const session = { user: { id: "existing-user" } };
   mocks.getSession.mockResolvedValue({ data: session });
-  await expect(beforeLoad({ location: { pathname } })).resolves.toEqual({
-    session,
-  });
+  await expect(
+    beforeLoad({ location: { pathname }, context: { user: session.user } }),
+  ).resolves.toEqual({ session });
 });
 
 it.each(["/auth/sign-in", "/auth/sign-up", "/auth/verify-otp"])(
@@ -31,16 +32,22 @@ it.each(["/auth/sign-in", "/auth/sign-up", "/auth/verify-otp"])(
     mocks.getSession.mockResolvedValue({
       data: { user: { id: "existing-user" } },
     });
-    await expect(beforeLoad({ location: { pathname } })).rejects.toThrow(
-      "Redirect to /dashboard",
-    );
+    await expect(
+      beforeLoad({
+        location: { pathname },
+        context: { user: { id: "existing-user" } },
+      }),
+    ).rejects.toThrow("Redirect to /dashboard");
   },
 );
 
 it("allows signed-out visitors to recover their password", async () => {
   mocks.getSession.mockResolvedValue({ data: null });
   await expect(
-    beforeLoad({ location: { pathname: "/auth/reset-password" } }),
+    beforeLoad({
+      location: { pathname: "/auth/reset-password" },
+      context: { user: null },
+    }),
   ).resolves.toEqual({
     session: null,
   });
