@@ -2632,6 +2632,8 @@
 			"allStatuses": "All statuses",
 			"allPriorities": "All priorities",
 			"allAssignees": "All assignees",
+			"myTasks": "My tasks",
+			"unassigned": "Unassigned",
 			"allDueDates": "All due dates",
 			"allLabels": "All labels",
 			"noValuesUsedYet": "No values used yet",

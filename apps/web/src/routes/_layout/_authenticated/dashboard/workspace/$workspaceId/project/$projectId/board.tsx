@@ -9,6 +9,7 @@ import ListView from "@/components/list-view";
 import PageTitle from "@/components/page-title";
 import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
+import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import { Input } from "@/components/ui/input";
 import { shortcuts } from "@/constants/shortcuts";
@@ -101,6 +102,7 @@ function RouteComponent() {
     useState<HTMLInputElement | null>(null);
   const { sort, setSort } = useBoardSort(projectId);
   const { background } = useBackgroundStore();
+  const { user } = useAuth();
 
   const { data: users } = useGetActiveWorkspaceUsers(workspaceId);
   const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(workspaceId);
@@ -214,6 +216,7 @@ function RouteComponent() {
     projectId,
     boardSearchQuery,
     descriptionSearch.ids,
+    user?.id,
   );
 
   const sortedProject = useMemo(() => {
@@ -278,6 +281,22 @@ function RouteComponent() {
           clearFilters={clearFilters}
           hasActiveFilters={hasActiveFilters}
           users={users}
+          availableAssignees={{
+            members: Array.from(
+              new Map(
+                (project?.columns ?? [])
+                  .flatMap((column) => column.tasks)
+                  .filter((task) => task.userId)
+                  .map((task) => [task.userId, {
+                    userId: task.userId as string,
+                    user: {
+                      name: task.assigneeName,
+                      image: task.assigneeImage,
+                    },
+                  }]),
+              ).values(),
+            ),
+          }}
           workspaceLabels={workspaceLabels}
           viewMode={viewMode}
           setViewMode={setViewMode}

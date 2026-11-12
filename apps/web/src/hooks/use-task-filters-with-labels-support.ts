@@ -66,6 +66,7 @@ export function useTaskFiltersWithLabelsSupport(
   projectId?: string,
   textQuery?: string,
   descriptionMatches?: ReadonlySet<string>,
+  currentUserId?: string,
 ) {
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const storageKey = projectId ? `kaneo:board-filters:${projectId}` : null;
@@ -144,7 +145,13 @@ export function useTaskFiltersWithLabelsSupport(
         if (
           filters.assignee &&
           filters.assignee.length > 0 &&
-          !filters.assignee.includes(task.userId ?? "")
+          !filters.assignee.some((assignee) =>
+            assignee === "__unassigned__"
+              ? !task.userId
+              : assignee === "__me__"
+                ? task.userId === currentUserId
+                : assignee === task.userId,
+          )
         ) {
           return false;
         }
@@ -246,6 +253,7 @@ export function useTaskFiltersWithLabelsSupport(
       weekStartsOn,
       getValuesForTask,
       descriptionMatches,
+      currentUserId,
     ],
   );
 

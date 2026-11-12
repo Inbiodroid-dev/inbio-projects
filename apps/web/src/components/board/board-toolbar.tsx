@@ -58,6 +58,7 @@ type BoardToolbarProps = {
   clearFilters: () => void;
   hasActiveFilters: boolean;
   users?: ActiveUsers;
+  availableAssignees?: ActiveUsers;
   workspaceLabels: WorkspaceLabel[];
   viewMode: "board" | "list";
   setViewMode: (mode: "board" | "list") => void;
@@ -155,6 +156,7 @@ export default function BoardToolbar({
   clearFilters,
   hasActiveFilters,
   users,
+  availableAssignees,
   workspaceLabels,
   viewMode,
   setViewMode,
@@ -167,6 +169,7 @@ export default function BoardToolbar({
   const selectedStatusIds = filters.status ?? [];
   const selectedPriorityIds = filters.priority ?? [];
   const selectedAssigneeIds = filters.assignee ?? [];
+  const assigneeMembers = availableAssignees?.members ?? [];
   const selectedDueDateFilters = filters.dueDate ?? [];
   const { background } = useBackgroundStore();
 
@@ -192,6 +195,8 @@ export default function BoardToolbar({
     getPriorityLabel(priority);
 
   const getAssigneeDisplayName = (userId: string) => {
+    if (userId === "__me__") return t("tasks:boardFilters.myTasks");
+    if (userId === "__unassigned__") return t("tasks:boardFilters.unassigned");
     const member = users?.members?.find((m) => m.userId === userId);
     return member?.user?.name || t("common:people.unknown");
   };
@@ -428,7 +433,31 @@ export default function BoardToolbar({
                         <CheckSlot checked={selectedAssigneeIds.length === 0} />
                         {t("tasks:boardFilters.allAssignees")}
                       </button>
-                      {users?.members?.map((member) => (
+                      <button
+                        className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-left text-xs text-foreground/90 hover:bg-accent/60 hover:text-foreground"
+                        onClick={() => updateFilter("assignee", ["__me__"])}
+                        type="button"
+                      >
+                        <CheckSlot
+                          checked={selectedAssigneeIds.includes("__me__")}
+                        />
+                        {t("tasks:boardFilters.myTasks")}
+                      </button>
+                      <button
+                        className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-left text-xs text-foreground/90 hover:bg-accent/60 hover:text-foreground"
+                        onClick={() =>
+                          updateFilter("assignee", ["__unassigned__"])
+                        }
+                        type="button"
+                      >
+                        <CheckSlot
+                          checked={selectedAssigneeIds.includes(
+                            "__unassigned__",
+                          )}
+                        />
+                        {t("tasks:boardFilters.unassigned")}
+                      </button>
+                      {assigneeMembers.map((member) => (
                         <button
                           key={member.userId}
                           className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-left text-xs ${
