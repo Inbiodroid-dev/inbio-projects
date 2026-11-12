@@ -300,10 +300,16 @@ export function registerTools(
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
         userId: optionalNonEmptyString,
+        isParentTask: z
+          .boolean()
+          .optional()
+          .describe(
+            "Marks the task as an explicit parent task, shown in the board's parent lane even with no subtasks yet.",
+          ),
       }),
     },
     async (args) => {
-      const body: Record<string, string | undefined> = {
+      const body: Record<string, string | boolean | undefined> = {
         title: args.title,
         description: args.description,
         priority: args.priority,
@@ -317,6 +323,9 @@ export function registerTools(
       }
       if (args.userId !== undefined) {
         body.userId = args.userId;
+      }
+      if (args.isParentTask !== undefined) {
+        body.isParentTask = args.isParentTask;
       }
       return run(() =>
         client.json(`/api/task/${encodeURIComponent(args.projectId)}`, {

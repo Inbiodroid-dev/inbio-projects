@@ -39,6 +39,18 @@ describe("isParentTask", () => {
       ),
     ).toBe(false);
   });
+
+  it("treats a task explicitly marked as a parent as a parent, even with no subtasks", () => {
+    expect(
+      isParentTask(
+        makeTask({
+          id: "explicit-parent",
+          isParentTask: true,
+          subtaskCounts: { completed: 0, total: 0 },
+        }),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("getParentTaskGroups", () => {
@@ -75,6 +87,19 @@ describe("getParentTaskGroups", () => {
     const [group] = getParentTaskGroups([parent, child]);
 
     expect(group.children).toEqual([child]);
+  });
+
+  it("shows a task created as an explicit parent even with zero subtasks", () => {
+    const parent = makeTask({
+      id: "fresh-parent",
+      isParentTask: true,
+    });
+
+    const [group] = getParentTaskGroups([parent]);
+
+    expect(group.parent).toBe(parent);
+    expect(group.children).toEqual([]);
+    expect(group.total).toBe(0);
   });
 
   it("ignores leaf tasks", () => {

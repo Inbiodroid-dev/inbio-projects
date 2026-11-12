@@ -7,6 +7,7 @@ import Activity from "@/components/activity";
 import CommentInput from "@/components/activity/comment-input";
 import { isCommentActivity } from "@/components/activity/utils";
 import { ExternalLinksAccordion } from "@/components/external-links/external-links-accordion";
+import { isParentTask } from "@/components/kanban-board/task-groups";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import {
   Accordion,
@@ -658,7 +659,7 @@ export default function TaskDetailsContent({
         />
       </div>
       <div className="mt-4">
-        {task && (
+        {task && isParentTask(task) && (
           <TaskSubtasks
             taskId={taskId}
             projectId={projectId}

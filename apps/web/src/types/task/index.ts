@@ -51,6 +51,7 @@ type Task = {
   externalLinks?: TaskExternalLink[];
   customFieldValues?: TaskCustomFieldValue[];
   parentTask?: ParentTask | null;
+  isParentTask?: boolean;
 };
 
 export default Task;

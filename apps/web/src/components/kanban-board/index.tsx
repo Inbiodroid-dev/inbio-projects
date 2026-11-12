@@ -350,6 +350,7 @@ function KanbanBoard({
         <ParentTaskLane
           groups={taskGroups}
           workspaceId={project.workspaceId}
+          projectId={project.id}
           statuses={project.columns.map((column) => ({
             slug: column.slug,
             name: column.name,

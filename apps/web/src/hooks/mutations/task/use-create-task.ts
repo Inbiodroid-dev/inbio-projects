@@ -20,6 +20,7 @@ function useCreateTask() {
       priority,
       customFields,
       draftAssetIds,
+      isParentTask,
     }: CreateTaskRequest) =>
       createTask(
         title,
@@ -32,6 +33,7 @@ function useCreateTask() {
         priority,
         customFields,
         draftAssetIds,
+        isParentTask,
       ),
     onSuccess: (_data, variables) => {
       invalidateMyWork(queryClient);

@@ -85,6 +85,10 @@ export const createTaskBody = z.object({
   customFields: z
     .array(z.object({ fieldId: z.string(), value: z.string() }))
     .optional(),
+  isParentTask: z.boolean().optional().openapi({
+    description:
+      "Marks the task as an explicit parent task, shown in the board's parent lane even with no subtasks yet.",
+  }),
 });
 
 export const updateTaskBody = z.object({

@@ -1,8 +1,7 @@
 import { produce } from "immer";
-import { Archive, Plus } from "lucide-react";
+import { Archive } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
@@ -26,12 +25,10 @@ export function ColumnHeader({
   const { t } = useTranslation();
   const { project, setProject } = useProjectStore();
   const { mutate: updateTask } = useUpdateTask();
-  const { canUpdateTasks, canCreateTasks } = useWorkspacePermission();
+  const { canUpdateTasks } = useWorkspacePermission();
   const canTask = canUpdateTasks();
-  const canCreate = canCreateTasks();
 
   const [isArchiveModalOpen, setIsArchiveModalOpen] = useState(false);
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
 
   const handleConfirmArchive = () => {
     if (disableCollectionActions || !column.isFinal || !project) return;
@@ -87,24 +84,7 @@ export function ColumnHeader({
             <Archive className="w-4 h-4 text-muted-foreground" />
           </button>
         )}
-        {canCreate && (
-          <button
-            type="button"
-            onClick={() => setIsTaskModalOpen(true)}
-            className="flex items-center rounded-md px-2 py-1 text-left text-muted-foreground transition-colors hover:bg-accent/50"
-            title={t("tasks:kanban.addTask")}
-          >
-            <Plus className="w-4 h-4 text-muted-foreground" />
-          </button>
-        )}
       </div>
-
-      <CreateTaskModal
-        open={isTaskModalOpen}
-        onClose={() => setIsTaskModalOpen(false)}
-        projectId={project?.id}
-        status={column.id}
-      />
 
       <ArchiveTasksModal
         open={isArchiveModalOpen}

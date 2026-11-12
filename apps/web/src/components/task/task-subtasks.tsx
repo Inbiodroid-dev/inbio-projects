@@ -76,6 +76,9 @@ export default function TaskSubtasks({
   const todoSlug = columns.find((c) => !c.isFinal)?.slug;
   const canCreateSubtask =
     parentStatus === "planned" || (!isLoadingColumns && Boolean(todoSlug));
+  const isChildTask = relations.some(
+    (rel) => rel.relationType === "subtask" && rel.targetTaskId === taskId,
+  );
 
   const subtasks = relations
     .filter(
@@ -262,7 +265,7 @@ export default function TaskSubtasks({
   ]);
 
   const handleAddSubtask = async () => {
-    if (!canCreate || !canEdit || !newTitle.trim()) return;
+    if (!canCreate || !canEdit || !newTitle.trim() || isChildTask) return;
     const initialStatus = parentStatus === "planned" ? "planned" : todoSlug;
     if (!initialStatus) return;
 
@@ -341,7 +344,7 @@ export default function TaskSubtasks({
               </span>
             )}
           </div>
-          {canEdit && canCreate && (
+          {canEdit && canCreate && !isChildTask && (
             <Button
               variant="ghost"
               size="xs"
@@ -403,7 +406,7 @@ export default function TaskSubtasks({
             </AnimatePresence>
           </div>
 
-          {isAdding && canEdit && canCreate && (
+          {isAdding && canEdit && canCreate && !isChildTask && (
             <div className="flex items-center gap-2 mt-2">
               <Input
                 size="sm"

@@ -119,6 +119,7 @@
 				"breadcrumbTask": "TASK",
 				"selectProject": "Select project",
 				"title": "New Task",
+				"titleParent": "New Parent Task",
 				"description": "Create a new task by providing a title, description, and other details.",
 				"statusLoadError": "Project statuses couldn’t be loaded.",
 				"taskTitlePlaceholder": "Task title",
@@ -2808,7 +2809,8 @@
 				"empty": "No parent tasks in this view",
 				"progressCompact": "{{completed}}/{{total}}",
 				"reviewPendingShort": "All subtasks complete · Review parent",
-				"open": "Open parent task"
+				"open": "Open parent task",
+				"addParentTask": "Add parent task"
 			},
 			"parentTask": {
 				"open": "Open parent task: {{title}}"

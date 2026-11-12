@@ -57,6 +57,7 @@ async function createTask({
   priority,
   customFields,
   draftAssetIds,
+  isParentTask,
 }: {
   projectId: string;
   currentUserId: string;
@@ -69,6 +70,7 @@ async function createTask({
   priority?: string;
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
+  isParentTask?: boolean;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
@@ -155,6 +157,7 @@ async function createTask({
         priority: resolvedPriority,
         number: taskNumber,
         position: nextPosition,
+        isParentTask: isParentTask ?? false,
       })
       .returning();
 

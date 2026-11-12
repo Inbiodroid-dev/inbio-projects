@@ -201,6 +201,35 @@ describe("TaskSubtasks", () => {
       }),
     ).not.toBeInTheDocument();
   });
+
+  it("hides subtask creation when the task already has a parent", () => {
+    mocks.getRelations.mockReturnValue({
+      data: [
+        {
+          id: "relation-1",
+          relationType: "subtask",
+          sourceTaskId: "grandparent",
+          targetTaskId: "child-5",
+          targetTask: null,
+        },
+      ],
+    });
+
+    render(
+      <TaskSubtasks
+        taskId="child-5"
+        projectId="project-1"
+        workspaceId="workspace-1"
+        parentStatus="planned"
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", {
+        name: "tasks:subtasks.addAction tasks:subtasks.title",
+      }),
+    ).not.toBeInTheDocument();
+  });
 });
 
 vi.mock("@/fetchers/column/get-columns", () => ({

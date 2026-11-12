@@ -51,6 +51,12 @@ vi.mock("@/store/project", () => ({
 vi.mock("@/store/background", () => ({
   useBackgroundStore: () => ({ setBackground: vi.fn() }),
 }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canCreateTasks: () => true }),
+}));
+vi.mock("@/components/shared/modals/create-task-modal", () => ({
+  default: () => null,
+}));
 vi.mock("@/hooks/use-keyboard-shortcuts", () => ({
   useRegisterShortcuts: vi.fn(),
 }));

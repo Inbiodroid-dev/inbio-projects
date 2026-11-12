@@ -35,6 +35,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
       assigneeName: userTable.name,
       assigneeId: userTable.id,
       projectId: taskTable.projectId,
+      isParentTask: taskTable.isParentTask,
       workspaceId: sql<string>`(select ${projectTable.workspaceId} from ${projectTable} where ${projectTable.id} = ${taskTable.projectId})`,
     })
     .from(taskTable)
@@ -48,9 +49,19 @@ async function getTask(taskId: string, board = false, userId?: string) {
     });
   }
 
-  if (!board) return task[0];
   const { workspaceId, ...result } = task[0];
   if (!workspaceId) return result;
+
+  if (!board) {
+    const counts = await boundedTaskRead((tx) =>
+      getSubtaskCounts(tx, [taskId], workspaceId, false, userId),
+    );
+    return {
+      ...result,
+      subtaskCounts: counts.get(taskId) ?? { completed: 0, total: 0 },
+    };
+  }
+
   const parent = alias(taskTable, "parent");
   const parents = await db
     .selectDistinct({ id: parent.id })

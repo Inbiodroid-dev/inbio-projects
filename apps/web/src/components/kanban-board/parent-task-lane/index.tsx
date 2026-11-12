@@ -1,10 +1,15 @@
+import { Plus } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import CreateTaskModal from "@/components/shared/modals/create-task-modal";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ParentTaskGroup } from "../task-groups";
 import { ParentTaskCard } from "./parent-task-card";
 
 type ParentTaskLaneProps = {
   groups: ParentTaskGroup[];
   workspaceId: string;
+  projectId: string;
   statuses: Array<{ slug: string; name: string; isFinal: boolean }>;
   selectedParentId: string | null;
   onSelect: (parentId: string | null) => void;
@@ -13,11 +18,15 @@ type ParentTaskLaneProps = {
 export function ParentTaskLane({
   groups,
   workspaceId,
+  projectId,
   statuses,
   selectedParentId,
   onSelect,
 }: ParentTaskLaneProps) {
   const { t } = useTranslation();
+  const { canCreateTasks } = useWorkspacePermission();
+  const canCreate = canCreateTasks();
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   return (
     <section className="shrink-0 border-b border-border/60 bg-background/80 px-4 py-3 backdrop-blur-sm md:px-5">
@@ -29,6 +38,17 @@ export function ParentTaskLane({
           <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
             {groups.length}
           </span>
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="flex items-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent/50"
+              title={t("tasks:board.taskGroups.addParentTask")}
+              aria-label={t("tasks:board.taskGroups.addParentTask")}
+            >
+              <Plus className="size-3.5" />
+            </button>
+          )}
         </div>
         {selectedParentId && (
           <button
@@ -40,6 +60,13 @@ export function ParentTaskLane({
           </button>
         )}
       </div>
+
+      <CreateTaskModal
+        open={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        projectId={projectId}
+        isParentTask
+      />
       {groups.length === 0 ? (
         <p className="mt-2 text-xs text-muted-foreground">
           {t("tasks:board.taskGroups.empty")}

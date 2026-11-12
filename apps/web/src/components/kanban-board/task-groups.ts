@@ -24,7 +24,7 @@ export type ParentTaskGroup = {
 };
 
 export function isParentTask(task: Task) {
-  return (task.subtaskCounts?.total ?? 0) > 0;
+  return task.isParentTask === true || (task.subtaskCounts?.total ?? 0) > 0;
 }
 
 export function getParentTaskGroups(tasks: Task[]): ParentTaskGroup[] {

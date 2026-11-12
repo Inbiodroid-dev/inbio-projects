@@ -4,12 +4,27 @@ import type Task from "@/types/task";
 import { colorForTask, type ParentTaskGroup } from "../task-groups";
 import { ParentTaskLane } from ".";
 
+const m = vi.hoisted(() => ({
+  createTaskModal: {} as { open?: boolean; isParentTask?: boolean },
+}));
+
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canCreateTasks: () => true }),
+}));
+
+vi.mock("@/components/shared/modals/create-task-modal", () => ({
+  default: (props: typeof m.createTaskModal) => {
+    m.createTaskModal = props;
+    return null;
+  },
 }));
 
 const parent = {
@@ -49,6 +64,7 @@ describe("ParentTaskLane", () => {
       <ParentTaskLane
         groups={[group]}
         workspaceId="workspace-1"
+        projectId="project-1"
         statuses={statuses}
         selectedParentId={null}
         onSelect={onSelect}
@@ -66,6 +82,7 @@ describe("ParentTaskLane", () => {
       <ParentTaskLane
         groups={[group]}
         workspaceId="workspace-1"
+        projectId="project-1"
         statuses={statuses}
         selectedParentId={parent.id}
         onSelect={onSelect}
@@ -82,6 +99,7 @@ describe("ParentTaskLane", () => {
       <ParentTaskLane
         groups={[]}
         workspaceId="workspace-1"
+        projectId="project-1"
         statuses={statuses}
         selectedParentId={null}
         onSelect={vi.fn()}
@@ -89,5 +107,29 @@ describe("ParentTaskLane", () => {
     );
 
     expect(screen.getByText("tasks:board.taskGroups.empty")).toBeDefined();
+  });
+
+  it("opens the create-task modal as a parent task when the add button is clicked", () => {
+    render(
+      <ParentTaskLane
+        groups={[group]}
+        workspaceId="workspace-1"
+        projectId="project-1"
+        statuses={statuses}
+        selectedParentId={null}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(m.createTaskModal.open).toBe(false);
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "tasks:board.taskGroups.addParentTask",
+      }),
+    );
+
+    expect(m.createTaskModal.open).toBe(true);
+    expect(m.createTaskModal.isParentTask).toBe(true);
   });
 });

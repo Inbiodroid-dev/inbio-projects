@@ -28,6 +28,10 @@ export const taskSchema = z
     priority: z.string().openapi({ description: priorityDescription }),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
+    isParentTask: z.boolean().openapi({
+      description:
+        "True when the task was explicitly created as a parent task.",
+    }),
     createdAt: responseTimestamp,
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))
@@ -134,6 +138,10 @@ export const boardTaskSchema = z
     labels: z.array(taskLabelSchema),
     externalLinks: z.array(taskExternalLinkSchema),
     parentTask: boardParentTaskSchema.nullable(),
+    isParentTask: z.boolean().openapi({
+      description:
+        "True when the task was explicitly created as a parent task.",
+    }),
   })
   .openapi("BoardTask");
 

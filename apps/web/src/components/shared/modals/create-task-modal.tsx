@@ -103,6 +103,7 @@ type CreateTaskModalProps = {
   onClose: () => void;
   status?: string;
   projectId?: string;
+  isParentTask?: boolean;
 };
 
 type Priority = "no-priority" | "low" | "medium" | "high" | "urgent";
@@ -176,6 +177,7 @@ function CreateTaskModalContent({
   onClose,
   status,
   projectId,
+  isParentTask,
 }: CreateTaskModalProps) {
   const { t } = useTranslation();
   const { project, setProject } = useProjectStore();
@@ -557,6 +559,7 @@ function CreateTaskModalContent({
           draftAssetIds: stagedAssetsRef.current.filter((id) =>
             description.includes(`/asset/${id}`),
           ),
+          isParentTask,
           customFields: Object.entries(customFieldValues)
             .filter(([_, value]) => value.trim() !== "")
             .map(([fieldId, value]) => ({
@@ -997,7 +1000,9 @@ function CreateTaskModalContent({
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem className="text-foreground font-medium text-sm">
-                  {t("common:modals.createTask.title")}
+                  {isParentTask
+                    ? t("common:modals.createTask.titleParent")
+                    : t("common:modals.createTask.title")}
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>

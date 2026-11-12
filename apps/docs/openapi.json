@@ -1,14 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Kaneo API",
+    "title": "Inbioprojects API",
     "version": "1.0.0",
-    "description": "Kaneo Project Management API - Manage projects, tasks, labels, and more"
+    "description": "Inbioprojects project management API - Manage projects, tasks, labels, and more"
   },
   "servers": [
     {
       "url": "https://cloud.kaneo.app/api",
-      "description": "Kaneo API Server"
+      "description": "Inbioprojects API Server"
     }
   ],
   "security": [
@@ -300,6 +300,13 @@
             "items": {
               "$ref": "#/components/schemas/TaskExternalLink"
             }
+          },
+          "parentTask": {
+            "$ref": "#/components/schemas/BoardParentTask"
+          },
+          "isParentTask": {
+            "type": "boolean",
+            "description": "True when the task was explicitly created as a parent task."
           }
         },
         "required": [
@@ -320,7 +327,9 @@
           "projectId",
           "subtaskCounts",
           "labels",
-          "externalLinks"
+          "externalLinks",
+          "parentTask",
+          "isParentTask"
         ]
       },
       "TaskLabel": {
@@ -400,6 +409,35 @@
           "metadata",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "BoardParentTask": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "number",
+          "projectId"
         ]
       },
       "BoardPagination": {
@@ -1216,6 +1254,10 @@
             ],
             "format": "date-time"
           },
+          "isParentTask": {
+            "type": "boolean",
+            "description": "True when the task was explicitly created as a parent task."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -1251,6 +1293,7 @@
           "priority",
           "startDate",
           "dueDate",
+          "isParentTask",
           "createdAt"
         ]
       },
@@ -4451,6 +4494,105 @@
           "userId",
           "projectAccess",
           "projectIds"
+        ]
+      },
+      "WorkspaceCapabilities": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "manageProjects": {
+                "type": "boolean"
+              },
+              "createProjects": {
+                "type": "boolean"
+              },
+              "updateProjects": {
+                "type": "boolean"
+              },
+              "shareProjects": {
+                "type": "boolean"
+              },
+              "deleteProjects": {
+                "type": "boolean"
+              },
+              "updateTasks": {
+                "type": "boolean"
+              },
+              "createTasks": {
+                "type": "boolean"
+              },
+              "deleteTasks": {
+                "type": "boolean"
+              },
+              "assignTasks": {
+                "type": "boolean"
+              },
+              "createLabels": {
+                "type": "boolean"
+              },
+              "updateLabels": {
+                "type": "boolean"
+              },
+              "deleteLabels": {
+                "type": "boolean"
+              },
+              "manageWorkspace": {
+                "type": "boolean"
+              },
+              "manageSettings": {
+                "type": "boolean"
+              },
+              "deleteWorkspace": {
+                "type": "boolean"
+              },
+              "inviteUsers": {
+                "type": "boolean"
+              },
+              "manageTeam": {
+                "type": "boolean"
+              },
+              "updateMembers": {
+                "type": "boolean"
+              },
+              "removeMembers": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "manageProjects",
+              "createProjects",
+              "updateProjects",
+              "shareProjects",
+              "deleteProjects",
+              "updateTasks",
+              "createTasks",
+              "deleteTasks",
+              "assignTasks",
+              "createLabels",
+              "updateLabels",
+              "deleteLabels",
+              "manageWorkspace",
+              "manageSettings",
+              "deleteWorkspace",
+              "inviteUsers",
+              "manageTeam",
+              "updateMembers",
+              "removeMembers"
+            ]
+          }
+        },
+        "required": [
+          "workspaceId",
+          "role",
+          "capabilities"
         ]
       },
       "CustomFieldDefinition": {
@@ -10748,6 +10890,10 @@
                         "value"
                       ]
                     }
+                  },
+                  "isParentTask": {
+                    "type": "boolean",
+                    "description": "Marks the task as an explicit parent task, shown in the board's parent lane even with no subtasks yet."
                   }
                 },
                 "required": [
@@ -21418,6 +21564,61 @@
           },
           "404": {
             "description": "Workspace or member not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/workspace/{workspaceId}/member/capabilities/me": {
+      "get": {
+        "operationId": "getCapabilitiesPerMember",
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Get my capabilities in a workspace",
+        "description": "Returns the authenticated member's capabilities in a workspace.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The authenticated member's workspace capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceCapabilities"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
             "content": {
               "application/json": {
                 "schema": {

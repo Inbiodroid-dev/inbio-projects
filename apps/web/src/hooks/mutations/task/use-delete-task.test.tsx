@@ -11,14 +11,13 @@ import {
 } from "vite-plus/test";
 import deleteTask from "@/fetchers/task/delete-task";
 import useProjectStore from "@/store/project";
-import type Task from "@/types/task";
 import { useDeleteTask } from "./use-delete-task";
 
 vi.mock("@/fetchers/task/delete-task", () => ({
   default: vi.fn(),
 }));
 
-function makeTask(id: string): Task {
+function makeTask(id: string) {
   return {
     id,
     title: id,
@@ -35,6 +34,7 @@ function makeTask(id: string): Task {
     assigneeId: null,
     assigneeName: null,
     projectId: "project-1",
+    isParentTask: false,
   };
 }
 

@@ -194,6 +194,7 @@ async function getTasksPage(
     assigneeId: userTable.id,
     assigneeImage: userTable.image,
     projectId: taskTable.projectId,
+    isParentTask: taskTable.isParentTask,
   };
 
   const query = db
