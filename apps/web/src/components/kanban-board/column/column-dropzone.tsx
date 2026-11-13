@@ -29,14 +29,21 @@ export function ColumnDropzone({
   const reduceMotion = useReducedMotion();
   const hidden = reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 };
 
+  const displayTasks = selectedParentId
+    ? [
+        ...tasks.filter((task) => task.parentTask?.id === selectedParentId),
+        ...tasks.filter((task) => task.parentTask?.id !== selectedParentId),
+      ]
+    : tasks;
+
   return (
     <SortableContext
-      items={tasks}
+      items={displayTasks}
       strategy={disableSorting ? keepOrder : verticalListSortingStrategy}
     >
       <div className="flex flex-col gap-2">
         <AnimatePresence initial={false} mode="popLayout">
-          {tasks.map((task) => (
+          {displayTasks.map((task) => (
             <motion.div
               key={task.id}
               initial={task.id === activeTaskId ? false : hidden}
