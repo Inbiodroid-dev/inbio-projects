@@ -442,6 +442,13 @@
       "when": 1794512985760,
       "tag": "0062_talented_golden_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1794586081446,
+      "tag": "0063_subtask_hierarchy_trigger",
+      "breakpoints": true
     }
   ]
 }

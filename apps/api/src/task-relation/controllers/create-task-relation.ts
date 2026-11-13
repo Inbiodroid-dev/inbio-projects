@@ -9,6 +9,19 @@ import {
 import { publishEvent } from "../../events";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 
+const HIERARCHY_PREFIX = "subtask_hierarchy: ";
+
+function findSubtaskHierarchyMessage(error: unknown): string | null {
+  for (let e = error; e instanceof Error; e = e.cause) {
+    if (e.message.includes(HIERARCHY_PREFIX)) {
+      return e.message.slice(
+        e.message.indexOf(HIERARCHY_PREFIX) + HIERARCHY_PREFIX.length,
+      );
+    }
+  }
+  return null;
+}
+
 async function createTaskRelation({
   sourceTaskId,
   targetTaskId,
@@ -45,6 +58,14 @@ async function createTaskRelation({
       )
       .orderBy(projectTable.id)
       .for("share");
+    // Lock both tasks (ordered by id) so concurrent relation writes that could
+    // form a chain or give a task two parents are validated one at a time.
+    await tx
+      .select({ id: taskTable.id })
+      .from(taskTable)
+      .where(inArray(taskTable.id, [sourceTaskId, targetTaskId]))
+      .orderBy(taskTable.id)
+      .for("update");
     const [sourceTask] = await tx
       .select({
         id: taskTable.id,
@@ -93,6 +114,23 @@ async function createTaskRelation({
         throw new HTTPException(400, {
           message:
             "Cannot make a task created as a parent task into a subtask of another task",
+        });
+      }
+
+      const [targetAlreadyHasParent] = await tx
+        .select({ id: taskRelationTable.id })
+        .from(taskRelationTable)
+        .where(
+          and(
+            eq(taskRelationTable.relationType, "subtask"),
+            eq(taskRelationTable.targetTaskId, targetTaskId),
+          ),
+        )
+        .limit(1);
+
+      if (targetAlreadyHasParent) {
+        throw new HTTPException(400, {
+          message: "A subtask can only have one parent",
         });
       }
 
@@ -164,7 +202,13 @@ async function createTaskRelation({
         targetTaskId,
         relationType,
       })
-      .returning();
+      .returning()
+      .catch((error: unknown) => {
+        // The database trigger is the last line of defense for the hierarchy.
+        const message = findSubtaskHierarchyMessage(error);
+        if (message) throw new HTTPException(400, { message });
+        throw error;
+      });
 
     if (!relation) {
       throw new HTTPException(500, {
