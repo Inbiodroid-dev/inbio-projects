@@ -69,7 +69,7 @@ function Column({
   disableSorting = false,
   disableCollectionActions = false,
   selectedParentId = null,
-  onSelectParent
+  onSelectParent,
 }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: column.id,

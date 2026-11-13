@@ -5,7 +5,11 @@ import useProjectStore from "@/store/project";
 import type Task from "@/types/task";
 import type { DragListeners } from "./drag-listeners";
 
-export function useTaskCardClick(task: Task, dragListeners: DragListeners, onSelectParent?: (parentId: string | null) => void) {
+export function useTaskCardClick(
+  task: Task,
+  dragListeners: DragListeners,
+  onSelectParent?: (parentId: string | null) => void,
+) {
   const { project } = useProjectStore();
   const { data: workspace } = useActiveWorkspace();
   const navigate = useNavigate();

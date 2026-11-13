@@ -18,7 +18,7 @@ function TaskCard({
   disableDragDrop = false,
   isFinalColumn,
   isGroupDimmed = false,
-  onSelectParent
+  onSelectParent,
 }: TaskCardProps) {
   const {
     attributes,
