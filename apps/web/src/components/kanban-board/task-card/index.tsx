@@ -10,6 +10,7 @@ type TaskCardProps = {
   disableDragDrop?: boolean;
   isFinalColumn?: boolean;
   isGroupDimmed?: boolean;
+  onSelectParent?: (parentId: string | null) => void;
 };
 
 function TaskCard({
@@ -17,6 +18,7 @@ function TaskCard({
   disableDragDrop = false,
   isFinalColumn,
   isGroupDimmed = false,
+  onSelectParent
 }: TaskCardProps) {
   const {
     attributes,
@@ -30,7 +32,7 @@ function TaskCard({
     disabled: disableDragDrop,
     data: { isFinalColumn },
   });
-  const { handleKeyDown } = useTaskCardClick(task, listeners);
+  const { handleKeyDown } = useTaskCardClick(task, listeners, onSelectParent);
 
   const style: CSSProperties = {
     transform: CSS.Transform.toString(transform),
@@ -58,6 +60,7 @@ function TaskCard({
         isDragging={isDragging}
         dragListeners={listeners}
         isGroupDimmed={isGroupDimmed}
+        onSelectParent={onSelectParent}
       />
     </div>
   );

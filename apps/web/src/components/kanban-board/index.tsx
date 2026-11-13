@@ -372,6 +372,7 @@ function KanbanBoard({
                   column={column}
                   activeTaskId={activeId?.toString() ?? null}
                   selectedParentId={selectedParentId}
+                  onSelectParent={setSelectedParentId}
                   sortHint={
                     column.id === sortHintColumnId
                       ? t("tasks:kanban.automaticallySortedHint", {

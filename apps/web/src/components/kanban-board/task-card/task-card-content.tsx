@@ -65,6 +65,7 @@ type TaskCardContentProps = {
   isDragging: boolean;
   dragListeners: DragListeners;
   isGroupDimmed: boolean;
+  onSelectParent?: (parentId: string | null) => void
 };
 
 function TaskCardContent({
@@ -74,6 +75,7 @@ function TaskCardContent({
   isDragging,
   dragListeners,
   isGroupDimmed,
+  onSelectParent
 }: TaskCardContentProps) {
   const { t } = useTranslation();
   const { project } = useProjectStore();
@@ -140,7 +142,7 @@ function TaskCardContent({
     );
   }, [workspaceUsers, task.userId]);
 
-  const { handleClick, handleKeyDown } = useTaskCardClick(task, dragListeners);
+  const { handleClick, handleKeyDown } = useTaskCardClick(task, dragListeners, onSelectParent);
   const groupColor = task.parentTask
     ? colorForTask(task.parentTask.id)
     : undefined;

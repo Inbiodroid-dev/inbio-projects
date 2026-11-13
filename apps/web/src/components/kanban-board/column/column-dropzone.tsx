@@ -15,6 +15,7 @@ type ColumnDropzoneProps = {
   disableDragDrop?: boolean;
   disableSorting?: boolean;
   selectedParentId?: string | null;
+  onSelectParent?: (parentId: string | null) => void;
   tasks: ProjectWithTasks["columns"][number]["tasks"];
 };
 
@@ -24,6 +25,7 @@ export function ColumnDropzone({
   disableDragDrop = false,
   disableSorting = false,
   selectedParentId = null,
+  onSelectParent,
   tasks,
 }: ColumnDropzoneProps) {
   const reduceMotion = useReducedMotion();
@@ -53,6 +55,7 @@ export function ColumnDropzone({
             >
               <TaskCard
                 task={task}
+                onSelectParent={onSelectParent}
                 isGroupDimmed={
                   selectedParentId !== null &&
                   task.parentTask?.id !== selectedParentId &&
