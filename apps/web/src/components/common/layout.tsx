@@ -65,8 +65,8 @@ function Layout({ children, className }: LayoutProps) {
         <AppSidebar />
         <SidebarInset
           className={cn(
-            "m-2 flex flex-1 flex-col overflow-auto rounded-xl border border-border/80 bg-background shadow-sm/5",
-            "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:border-0",
+            "m-2 flex flex-1 flex-col overflow-auto rounded-xl border border-border/80 bg-background shadow-sm/5 transition-[border-color,box-shadow] duration-300 ease-out",
+            "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:border-transparent md:peer-data-[variant=inset]:peer-data-[state=collapsed]:shadow-none",
             {
               "before:content-[''] before:absolute before:inset-0 before:bg-cover before:bg-center before:bg-(image:--bg) before:pointer-events-none":
                 background,

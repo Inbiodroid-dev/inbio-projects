@@ -1,5 +1,6 @@
 import { addWeeks, endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { isParentTask } from "@/components/kanban-board/task-groups";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
@@ -257,22 +258,39 @@ export function useTaskFiltersWithLabelsSupport(
     ],
   );
 
+  const hasActiveFilters = Object.values(filters).some((filter) =>
+    Array.isArray(filter) ? filter.length > 0 : filter !== null,
+  );
+
+  // With attribute filters on, a parent task is shown only when at least one
+  // of its subtasks passes them; the parent's own status/priority don't count.
   const filteredProject = useMemo(() => {
     if (!project) return null;
+
+    const parentIdsWithMatch = new Set<string>();
+    if (hasActiveFilters) {
+      for (const column of project.columns ?? []) {
+        for (const task of filterTasks(column.tasks)) {
+          if (task.parentTask?.id) parentIdsWithMatch.add(task.parentTask.id);
+        }
+      }
+    }
 
     return {
       ...project,
       columns:
         project.columns?.map((column) => ({
           ...column,
-          tasks: filterTasks(column.tasks),
+          tasks: hasActiveFilters
+            ? column.tasks.filter((task) =>
+                isParentTask(task)
+                  ? parentIdsWithMatch.has(task.id)
+                  : filterTasks([task]).length > 0,
+              )
+            : filterTasks(column.tasks),
         })) ?? [],
     };
-  }, [project, filterTasks]);
-
-  const hasActiveFilters = Object.values(filters).some((filter) =>
-    Array.isArray(filter) ? filter.length > 0 : filter !== null,
-  );
+  }, [project, filterTasks, hasActiveFilters]);
 
   const clearFilters = () => {
     setFilters(DEFAULT_FILTERS);

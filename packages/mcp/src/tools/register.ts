@@ -453,6 +453,12 @@ export function registerTools(
           body: JSON.stringify(body),
         });
 
+      let existing: Record<string, unknown> | undefined;
+      const getExisting = async () =>
+        (existing ??= (await client.json(`/api/task/${id}`, {
+          method: "GET",
+        })) as Record<string, unknown>);
+
       // Each field group goes to the narrowest API route that owns it, so
       // permissions and side effects match the dedicated endpoints.
       const steps: Array<() => Promise<unknown>> = [];
@@ -460,18 +466,21 @@ export function registerTools(
         steps.push(() => put("hierarchy/", { isParentTask }));
       }
       if (Object.values(fields).some((value) => value !== undefined)) {
-        steps.push(async () => {
-          const existing = (await client.json(`/api/task/${id}`, {
-            method: "GET",
-          })) as Record<string, unknown>;
-          return put("", buildFullTaskUpdateBody(existing, fields));
-        });
+        steps.push(async () =>
+          put("", buildFullTaskUpdateBody(await getExisting(), fields)),
+        );
       }
       if (status !== undefined) {
         steps.push(() => put("status/", { status }));
       }
       if (userId !== undefined) {
-        steps.push(() => put("assignee/", { userId }));
+        // Assigning needs task:assign, so only call it when the assignee
+        // actually changes; resending the current one must not require it.
+        steps.push(async () => {
+          const current = (await getExisting()).userId ?? null;
+          if (current === userId) return undefined;
+          return put("assignee/", { userId });
+        });
       }
       if (dueDate !== undefined) {
         steps.push(() => put("due-date/", dueDate === null ? {} : { dueDate }));
@@ -481,8 +490,11 @@ export function registerTools(
       }
       return run(async () => {
         let result: unknown;
-        for (const step of steps) result = await step();
-        return result;
+        for (const step of steps) {
+          const stepResult = await step();
+          if (stepResult !== undefined) result = stepResult;
+        }
+        return result ?? (await getExisting());
       });
     },
   );
