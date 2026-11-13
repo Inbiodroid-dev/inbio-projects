@@ -7,6 +7,7 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { assertSubtaskLink } from "../assert-subtask-link";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 
 const HIERARCHY_PREFIX = "subtask_hierarchy: ";
@@ -110,63 +111,11 @@ async function createTaskRelation({
     await assertProjectAccess(userId, targetTask.projectId);
 
     if (relationType === "subtask") {
-      if (targetTask.isParentTask) {
-        throw new HTTPException(400, {
-          message:
-            "Cannot make a task created as a parent task into a subtask of another task",
-        });
-      }
-
-      const [targetAlreadyHasParent] = await tx
-        .select({ id: taskRelationTable.id })
-        .from(taskRelationTable)
-        .where(
-          and(
-            eq(taskRelationTable.relationType, "subtask"),
-            eq(taskRelationTable.targetTaskId, targetTaskId),
-          ),
-        )
-        .limit(1);
-
-      if (targetAlreadyHasParent) {
-        throw new HTTPException(400, {
-          message: "A subtask can only have one parent",
-        });
-      }
-
-      const [sourceAlreadyHasParent] = await tx
-        .select({ id: taskRelationTable.id })
-        .from(taskRelationTable)
-        .where(
-          and(
-            eq(taskRelationTable.relationType, "subtask"),
-            eq(taskRelationTable.targetTaskId, sourceTaskId),
-          ),
-        )
-        .limit(1);
-
-      if (sourceAlreadyHasParent) {
-        throw new HTTPException(400, {
-          message: "Cannot make a subtask the parent of another task",
-        });
-      }
-
-      const [targetAlreadyHasChildren] = await tx
-        .select({ id: taskRelationTable.id })
-        .from(taskRelationTable)
-        .where(
-          and(
-            eq(taskRelationTable.relationType, "subtask"),
-            eq(taskRelationTable.sourceTaskId, targetTaskId),
-          ),
-        )
-        .limit(1);
-
-      if (targetAlreadyHasChildren) {
-        throw new HTTPException(400, {
-          message: "Cannot make a task with subtasks into a subtask",
-        });
-      }
+      await assertSubtaskLink(tx, {
+        parentTaskId: sourceTaskId,
+        childTaskId: targetTaskId,
+        childIsParentTask: targetTask.isParentTask,
+      });
     }
 
     const existing = await tx

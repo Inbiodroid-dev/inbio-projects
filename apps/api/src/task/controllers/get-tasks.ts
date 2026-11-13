@@ -38,6 +38,8 @@ export type GetTasksOptions = {
   assigneeId?: string;
   dueAfter?: string;
   dueBefore?: string;
+  isParentTask?: "true" | "false";
+  parentTaskId?: string;
   limit?: number;
   page?: number;
   relatedPage?: number;
@@ -138,6 +140,27 @@ async function getTasksPage(
 
   if (options.dueAfter) {
     conditions.push(gte(taskTable.dueDate, new Date(options.dueAfter)));
+  }
+
+  if (options.parentTaskId) {
+    conditions.push(sql`EXISTS (
+      SELECT 1 FROM ${taskRelationTable} AS child_relation
+      WHERE child_relation.relation_type = 'subtask'
+        AND child_relation.source_task_id = ${options.parentTaskId}
+        AND child_relation.target_task_id = ${taskTable.id}
+    )`);
+  }
+
+  if (options.isParentTask) {
+    // A parent is a task flagged as one or one that already has subtasks.
+    const isParent = sql`(${taskTable.isParentTask} OR EXISTS (
+      SELECT 1 FROM ${taskRelationTable} AS parent_relation
+      WHERE parent_relation.relation_type = 'subtask'
+        AND parent_relation.source_task_id = ${taskTable.id}
+    ))`;
+    conditions.push(
+      options.isParentTask === "true" ? isParent : sql`NOT ${isParent}`,
+    );
   }
 
   const whereClause = and(...conditions);

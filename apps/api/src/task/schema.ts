@@ -54,6 +54,13 @@ export const listTasksQuery = z.object({
   sortOrder: z.enum(["asc", "desc"]).optional(),
   dueBefore: z.string().optional(),
   dueAfter: z.string().optional(),
+  parentTaskId: z.string().optional().openapi({
+    description: "Only the direct subtasks of this parent task.",
+  }),
+  isParentTask: z.enum(["true", "false"]).optional().openapi({
+    description:
+      "`true` for parent tasks only (flagged as parent or with subtasks); `false` for tasks that are not parents.",
+  }),
 });
 
 export const bulkUpdateBody = z.object({
@@ -89,6 +96,10 @@ export const createTaskBody = z.object({
     description:
       "Marks the task as an explicit parent task, shown in the board's parent lane even with no subtasks yet.",
   }),
+  parentTaskId: z.string().optional().openapi({
+    description:
+      "Creates the task as a subtask of this parent, atomically. The parent must not itself be a subtask, and cannot be combined with `isParentTask`.",
+  }),
 });
 
 export const updateTaskBody = z.object({
@@ -104,6 +115,13 @@ export const updateTaskBody = z.object({
   projectId: z.string(),
   position: z.number().int().min(0).max(MAX_TASK_POSITION),
   userId: z.string().optional(),
+});
+
+export const updateTaskHierarchyBody = z.object({
+  isParentTask: z.boolean().openapi({
+    description:
+      "Turn the task into a parent task, or back into a regular task. A subtask cannot be a parent task, and a task with subtasks cannot stop being one.",
+  }),
 });
 
 export const moveTaskBody = z.object({

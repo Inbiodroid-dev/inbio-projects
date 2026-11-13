@@ -60,6 +60,7 @@ import updateTask from "./controllers/update-task";
 import updateTaskAssignee from "./controllers/update-task-assignee";
 import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
+import updateTaskHierarchy from "./controllers/update-task-hierarchy";
 import updateTaskPriority from "./controllers/update-task-priority";
 import updateTaskStatus from "./controllers/update-task-status";
 import updateTaskTitle from "./controllers/update-task-title";
@@ -107,6 +108,7 @@ import {
   updatePriorityBody,
   updateStatusBody,
   updateTaskBody,
+  updateTaskHierarchyBody,
   updateTitleBody,
 } from "./schema";
 
@@ -301,7 +303,7 @@ const createTaskRoute = createRoute({
     403: errorResponse(
       "No access to the project, or missing task:create permission",
     ),
-    404: errorResponse("Project not found"),
+    404: errorResponse("Project or parent task not found"),
   },
 });
 
@@ -494,12 +496,20 @@ const deleteTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Delete task",
   description:
-    "Permanently delete a task and its comments, labels, and time entries.",
+    "Permanently delete a task and its comments, labels, and time entries. Set `deleteSubtasks` to delete a parent task's subtasks with it; otherwise they stay and only lose their parent.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["delete"] }),
   ] as const,
-  request: { params: taskParam },
+  request: {
+    params: taskParam,
+    query: z.object({
+      deleteSubtasks: z.enum(["true", "false"]).optional().openapi({
+        description:
+          "`true` also deletes the task's direct subtasks. Requires access to every subtask's project.",
+      }),
+    }),
+  },
   responses: {
     200: jsonResponse("The deleted task", taskSchema),
     409: errorResponse("Task changed projects; retry the operation"),
@@ -532,6 +542,38 @@ const updateTaskStatusRoute = createRoute({
   responses: {
     200: jsonResponse("The updated task", taskSchema),
     400: errorResponse("Invalid body"),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Task not found"),
+  },
+});
+
+const updateTaskHierarchyRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskHierarchy",
+  path: "/hierarchy/{id}",
+  tags: ["Tasks"],
+  summary: "Mark task as parent",
+  description:
+    "Turn a task into a parent task or back into a regular one. A task cannot become a subtask by being updated: create it as a subtask, or link it with a task relation.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateTaskHierarchyBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    400: errorResponse(
+      "Invalid body, or the change breaks the hierarchy rules",
+    ),
     403: errorResponse(
       "No access to the project, or missing task:update permission",
     ),
@@ -890,6 +932,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       customFields,
       draftAssetIds,
       isParentTask,
+      parentTaskId,
     } = c.req.valid("json");
 
     const parsedStartDate =
@@ -916,6 +959,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       customFields,
       draftAssetIds,
       isParentTask,
+      parentTaskId,
     });
 
     return c.json(task, 200);
@@ -1028,7 +1072,10 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const { id } = c.req.valid("param");
 
     const currentUserId = c.get("userId");
-    const task = await deleteTask(id, currentUserId);
+    const task = await deleteTask(id, currentUserId, {
+      deleteSubtasks: c.req.valid("query").deleteSubtasks === "true",
+      workspaceId: c.get("workspaceId"),
+    });
 
     return c.json(task, 200);
   })
@@ -1038,6 +1085,18 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const currentUserId = c.get("userId");
 
     const task = await updateTaskStatus({ id, status, currentUserId });
+
+    return c.json(task, 200);
+  })
+  .openapi(updateTaskHierarchyRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { isParentTask } = c.req.valid("json");
+
+    const task = await updateTaskHierarchy({
+      id,
+      isParentTask,
+      currentUserId: c.get("userId"),
+    });
 
     return c.json(task, 200);
   })

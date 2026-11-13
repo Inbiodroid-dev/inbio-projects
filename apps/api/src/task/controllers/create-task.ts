@@ -22,6 +22,7 @@ import {
   isCustomFieldValueEmpty,
 } from "../validate-task-fields";
 import { claimTaskNumber } from "./claim-task-numbers";
+import { linkNewSubtask, resolveParentTask } from "./link-new-subtask";
 import { nextTaskPosition } from "./next-task-position";
 
 type CustomFieldInput = {
@@ -58,6 +59,7 @@ async function createTask({
   customFields,
   draftAssetIds,
   isParentTask,
+  parentTaskId,
 }: {
   projectId: string;
   currentUserId: string;
@@ -71,6 +73,7 @@ async function createTask({
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
   isParentTask?: boolean;
+  parentTaskId?: string;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
@@ -127,6 +130,19 @@ async function createTask({
       .where(eq(userTable.id, normalizedUserId));
   }
 
+  if (parentTaskId && isParentTask) {
+    throw new HTTPException(400, {
+      message: "A subtask cannot also be created as a parent task",
+    });
+  }
+  const parent = parentTaskId
+    ? await resolveParentTask(
+        parentTaskId,
+        await getProjectWorkspaceId(projectId),
+        currentUserId,
+      )
+    : undefined;
+
   const column = await db.query.columnTable.findFirst({
     where: and(
       eq(columnTable.projectId, projectId),
@@ -134,6 +150,7 @@ async function createTask({
     ),
   });
 
+  let subtaskRelation: Awaited<ReturnType<typeof linkNewSubtask>> | undefined;
   const createdTask = await db.transaction(async (tx) => {
     const taskNumber = await claimTaskNumber(projectId, tx);
     const nextPosition = await nextTaskPosition(
@@ -199,6 +216,10 @@ async function createTask({
       }
     }
 
+    if (task && parent) {
+      subtaskRelation = await linkNewSubtask(tx, parent, task.id);
+    }
+
     if (task && mergedCustomFields.length) {
       await tx.insert(customFieldValueTable).values(
         mergedCustomFields.map(({ fieldId, value }) => ({
@@ -226,6 +247,15 @@ async function createTask({
     type: "created",
     content: null,
   });
+
+  if (subtaskRelation && parent) {
+    await publishEvent("task-relation.created", {
+      ...subtaskRelation,
+      taskId: parent.id,
+      projectId: parent.projectId,
+      userId: currentUserId,
+    });
+  }
 
   return {
     ...createdTask,

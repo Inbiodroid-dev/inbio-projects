@@ -224,13 +224,22 @@ export function registerTools(
     sortOrder: z.enum(["asc", "desc"]).optional(),
     dueBefore: optionalIsoDateTimeSchema,
     dueAfter: optionalIsoDateTimeSchema,
+    parentTaskId: optionalNonEmptyString.describe(
+      "Only the direct subtasks of this parent task.",
+    ),
+    isParentTask: z
+      .boolean()
+      .optional()
+      .describe(
+        "true: only parent tasks (flagged as parent or with subtasks). false: only tasks that are not parents.",
+      ),
   });
 
   registerTool(
     "list_tasks",
     {
       description:
-        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata.",
+        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts and parentTask; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
       inputSchema: listTasksSchema,
     },
     async (args) => {
@@ -251,7 +260,8 @@ export function registerTools(
   registerTool(
     "get_task",
     {
-      description: "Get a task by ID.",
+      description:
+        "Get a task by ID, including its parentTask (when it is a subtask) and its subtasks (when it is a parent).",
       inputSchema: z.object({ taskId: nonEmptyString }),
     },
     async (args) =>
@@ -290,7 +300,8 @@ export function registerTools(
   registerTool(
     "create_task",
     {
-      description: "Create a task in a project.",
+      description:
+        "Create a task in a project. It is created as a parent task (shown in the board's parent lane). To create a subtask under an existing parent, use create_subtask instead.",
       inputSchema: z.object({
         projectId: nonEmptyString,
         title: nonEmptyString,
@@ -304,7 +315,7 @@ export function registerTools(
           .boolean()
           .optional()
           .describe(
-            "Marks the task as an explicit parent task, shown in the board's parent lane even with no subtasks yet.",
+            "Defaults to true. Set false only for a standalone task that is not marked as a parent.",
           ),
       }),
     },
@@ -314,6 +325,7 @@ export function registerTools(
         description: args.description,
         priority: args.priority,
         status: args.status,
+        isParentTask: args.isParentTask ?? true,
       };
       if (args.startDate !== undefined) {
         body.startDate = args.startDate;
@@ -323,9 +335,6 @@ export function registerTools(
       }
       if (args.userId !== undefined) {
         body.userId = args.userId;
-      }
-      if (args.isParentTask !== undefined) {
-        body.isParentTask = args.isParentTask;
       }
       return run(() =>
         client.json(`/api/task/${encodeURIComponent(args.projectId)}`, {
@@ -337,10 +346,59 @@ export function registerTools(
   );
 
   registerTool(
+    "create_subtask",
+    {
+      description:
+        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns).",
+      inputSchema: z.object({
+        parentTaskId: nonEmptyString,
+        title: nonEmptyString,
+        description: z.string(),
+        priority: prioritySchema,
+        status: nonEmptyString,
+        projectId: optionalNonEmptyString.describe(
+          "Defaults to the parent task's project.",
+        ),
+        startDate: optionalIsoDateTimeSchema,
+        dueDate: optionalIsoDateTimeSchema,
+        userId: optionalNonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(async () => {
+        const projectId =
+          args.projectId ??
+          (
+            (await client.json(
+              `/api/task/${encodeURIComponent(args.parentTaskId)}`,
+              { method: "GET" },
+            )) as { projectId?: unknown }
+          ).projectId;
+        if (typeof projectId !== "string" || !projectId) {
+          throw new Error("Cannot find the parent task's project.");
+        }
+        const body: Record<string, string> = {
+          title: args.title,
+          description: args.description,
+          priority: args.priority,
+          status: args.status,
+          parentTaskId: args.parentTaskId,
+        };
+        if (args.startDate !== undefined) body.startDate = args.startDate;
+        if (args.dueDate !== undefined) body.dueDate = args.dueDate;
+        if (args.userId !== undefined) body.userId = args.userId;
+        return client.json(`/api/task/${encodeURIComponent(projectId)}`, {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+      }),
+  );
+
+  registerTool(
     "duplicate_task",
     {
       description:
-        "Duplicate a task in the same project, copying its fields and labels. Pass title to rename the copy.",
+        "Duplicate a task in the same project, copying its fields and labels. Pass title to rename the copy. A duplicated subtask keeps its parent; a duplicated parent is copied without its subtasks.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         title: optionalNonEmptyString,
@@ -371,27 +429,60 @@ export function registerTools(
     startDate: nullableOptionalIsoDateTimeSchema,
     dueDate: nullableOptionalIsoDateTimeSchema,
     userId: nullableOptionalNonEmptyString,
+    isParentTask: z
+      .boolean()
+      .optional()
+      .describe(
+        "true turns the task into a parent task; false back into a regular task. A subtask cannot be a parent, and a task with subtasks cannot stop being one.",
+      ),
   });
 
   registerTool(
     "update_task",
     {
       description:
-        "Update a task (fetches current task, merges fields, then full update).",
+        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (assignee; null unassigns), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
       inputSchema: updateTaskSchema,
     },
     async (args) => {
-      const { taskId, ...patch } = args;
-      return run(async () => {
-        const existing = (await client.json(
-          `/api/task/${encodeURIComponent(taskId)}`,
-          { method: "GET" },
-        )) as Record<string, unknown>;
-        const body = buildFullTaskUpdateBody(existing, patch);
-        return client.json(`/api/task/${encodeURIComponent(taskId)}`, {
+      const { taskId, isParentTask, status, userId, dueDate, ...fields } = args;
+      const id = encodeURIComponent(taskId);
+      const put = (path: string, body: unknown) =>
+        client.json(`/api/task/${path}${id}`, {
           method: "PUT",
           body: JSON.stringify(body),
         });
+
+      // Each field group goes to the narrowest API route that owns it, so
+      // permissions and side effects match the dedicated endpoints.
+      const steps: Array<() => Promise<unknown>> = [];
+      if (isParentTask !== undefined) {
+        steps.push(() => put("hierarchy/", { isParentTask }));
+      }
+      if (Object.values(fields).some((value) => value !== undefined)) {
+        steps.push(async () => {
+          const existing = (await client.json(`/api/task/${id}`, {
+            method: "GET",
+          })) as Record<string, unknown>;
+          return put("", buildFullTaskUpdateBody(existing, fields));
+        });
+      }
+      if (status !== undefined) {
+        steps.push(() => put("status/", { status }));
+      }
+      if (userId !== undefined) {
+        steps.push(() => put("assignee/", { userId }));
+      }
+      if (dueDate !== undefined) {
+        steps.push(() => put("due-date/", dueDate === null ? {} : { dueDate }));
+      }
+      if (steps.length === 0) {
+        return errorResult("Provide at least one field to update.");
+      }
+      return run(async () => {
+        let result: unknown;
+        for (const step of steps) result = await step();
+        return result;
       });
     },
   );
@@ -417,24 +508,6 @@ export function registerTools(
               ? { destinationStatus: args.destinationStatus }
               : {}),
           }),
-        }),
-      ),
-  );
-
-  registerTool(
-    "update_task_status",
-    {
-      description: "Update only the status (column) of a task.",
-      inputSchema: z.object({
-        taskId: nonEmptyString,
-        status: nonEmptyString,
-      }),
-    },
-    async (args) =>
-      run(() =>
-        client.json(`/api/task/status/${encodeURIComponent(args.taskId)}`, {
-          method: "PUT",
-          body: JSON.stringify({ status: args.status }),
         }),
       ),
   );
@@ -647,7 +720,7 @@ export function registerTools(
     "create_task_relation",
     {
       description:
-        "Create a relation between two tasks. relationType: 'subtask' (sourceTaskId is the parent, targetTaskId the child), 'blocks' (sourceTaskId blocks targetTaskId), or 'related' (bidirectional).",
+        "Create a relation between two tasks. relationType: 'subtask' (sourceTaskId is the parent, targetTaskId the child), 'blocks' (sourceTaskId blocks targetTaskId), or 'related' (bidirectional). Subtask rules: one level only (a subtask cannot have subtasks), one parent per subtask, and a task created as a parent task cannot become a subtask. To create a new subtask directly use create_subtask; a task cannot be turned into a subtask by updating it.",
       inputSchema: z.object({
         sourceTaskId: nonEmptyString,
         targetTaskId: nonEmptyString,
@@ -671,7 +744,7 @@ export function registerTools(
     "get_task_relations",
     {
       description:
-        "List all relations (subtask/blocks/related) involving a task.",
+        "List all relations (subtask/blocks/related) involving a task. For 'subtask', sourceTaskId is the parent and targetTaskId the child.",
       inputSchema: z.object({ taskId: nonEmptyString }),
     },
     async (args) =>
@@ -789,7 +862,7 @@ export function registerTools(
     "list_project_columns",
     {
       description:
-        "List a project's columns. Their slugs are the values update_task_status and create_task accept as a status.",
+        "List a project's columns. Their slugs are the values create_task and update_task accept as a status.",
       inputSchema: z.object({ projectId: nonEmptyString }),
     },
     async (args) =>
@@ -801,55 +874,16 @@ export function registerTools(
   registerTool(
     "delete_task",
     {
-      description: "Delete a task by ID.",
+      description:
+        "Delete a task by ID. Deleting a parent task also deletes all of its subtasks; deleting a subtask only removes that subtask.",
       inputSchema: z.object({ taskId: nonEmptyString }),
     },
     async (args) =>
       run(() =>
-        client.json(`/api/task/${encodeURIComponent(args.taskId)}`, {
-          method: "DELETE",
-        }),
-      ),
-  );
-
-  registerTool(
-    "update_task_assignee",
-    {
-      description:
-        "Assign a task to a workspace member, or pass a null userId to unassign it.",
-      inputSchema: z.object({
-        taskId: nonEmptyString,
-        userId: nonEmptyString
-          .nullable()
-          .describe("Member user ID, or null to unassign"),
-      }),
-    },
-    async (args) =>
-      run(() =>
-        client.json(`/api/task/assignee/${encodeURIComponent(args.taskId)}`, {
-          method: "PUT",
-          body: JSON.stringify({ userId: args.userId }),
-        }),
-      ),
-  );
-
-  registerTool(
-    "update_task_due_date",
-    {
-      description: "Set a task's due date. Omit dueDate to clear it.",
-      inputSchema: z.object({
-        taskId: nonEmptyString,
-        dueDate: optionalIsoDateTimeSchema,
-      }),
-    },
-    async (args) =>
-      run(() =>
-        client.json(`/api/task/due-date/${encodeURIComponent(args.taskId)}`, {
-          method: "PUT",
-          body: JSON.stringify(
-            args.dueDate === undefined ? {} : { dueDate: args.dueDate },
-          ),
-        }),
+        client.json(
+          `/api/task/${encodeURIComponent(args.taskId)}?deleteSubtasks=true`,
+          { method: "DELETE" },
+        ),
       ),
   );
 

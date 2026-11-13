@@ -2,6 +2,7 @@ import { boundedTaskRead } from "../bounded-read";
 import { alias } from "drizzle-orm/pg-core";
 import { boardDescription, descriptionDeferred } from "../description-pages";
 import { getSubtaskCounts } from "../get-subtask-counts";
+import { getTaskHierarchy } from "../get-task-hierarchy";
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
@@ -49,8 +50,17 @@ async function getTask(taskId: string, board = false, userId?: string) {
     });
   }
 
-  const { workspaceId, ...result } = task[0];
-  if (!workspaceId) return result;
+  const { workspaceId, ...baseResult } = task[0];
+  if (!workspaceId) return baseResult;
+
+  // Without a caller there is no way to filter by project access, so the
+  // hierarchy is only included for authenticated reads.
+  const result = userId
+    ? {
+        ...baseResult,
+        ...(await getTaskHierarchy(taskId, workspaceId, userId)),
+      }
+    : baseResult;
 
   if (!board) {
     const counts = await boundedTaskRead((tx) =>

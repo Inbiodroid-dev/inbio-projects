@@ -39,6 +39,16 @@ export const taskSchema = z
   })
   .openapi("Task");
 
+const taskRefSchema = z
+  .object({
+    id: z.string(),
+    title: z.string(),
+    number: z.number().nullable(),
+    projectId: z.string(),
+    status: z.string(),
+  })
+  .openapi("TaskRef");
+
 export const taskWithAssigneeSchema = taskSchema
   .extend({
     workspaceId: z.string().optional().openapi({
@@ -63,6 +73,14 @@ export const taskWithAssigneeSchema = taskSchema
       .optional(),
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),
+    parentTask: taskRefSchema.nullable().optional().openapi({
+      description:
+        "The task's parent, when it is a subtask the caller can access.",
+    }),
+    subtasks: z.array(taskRefSchema).optional().openapi({
+      description:
+        "Direct subtasks the caller can access, by task number, up to 200.",
+    }),
   })
   .openapi("TaskWithAssignee");
 
