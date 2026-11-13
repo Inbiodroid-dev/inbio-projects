@@ -48,10 +48,16 @@ export function ColumnDropzone({
           {displayTasks.map((task) => (
             <motion.div
               key={task.id}
+              layout={reduceMotion || activeTaskId ? false : "position"}
               initial={task.id === activeTaskId ? false : hidden}
               animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
               exit={task.id === activeTaskId ? undefined : hidden}
-              transition={{ type: "spring", duration: 0.35, bounce: 0.15 }}
+              transition={{
+                type: "spring",
+                duration: 0.35,
+                bounce: 0.15,
+                layout: { type: "spring", duration: 0.25, bounce: 0.1 },
+              }}
             >
               <TaskCard
                 task={task}
