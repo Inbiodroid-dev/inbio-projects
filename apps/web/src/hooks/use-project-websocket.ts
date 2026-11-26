@@ -197,6 +197,16 @@ export function useProjectWebSocket(projectId: string) {
             });
             return;
           }
+          if (message.type === "CUSTOM_FIELD_UPDATED") {
+            // A field edit can rewrite stored values, so refresh them as well.
+            for (const queryKey of [
+              ["custom-fields", projectId],
+              ["custom-field-values"],
+              ["custom-field-filter-values", projectId],
+            ])
+              void queryClient.invalidateQueries({ queryKey });
+            return;
+          }
           if (
             message.taskId &&
             [

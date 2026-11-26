@@ -157,6 +157,29 @@ describe("project WebSocket lifecycle", () => {
     });
   });
 
+  it("refreshes custom fields and their values after a field edit", () => {
+    renderHook(() => useProjectWebSocket("project-a"));
+    act(() =>
+      TestSocket.instances[0].onmessage?.({
+        data: JSON.stringify({
+          type: "CUSTOM_FIELD_UPDATED",
+          projectId: "project-a",
+        }),
+      }),
+    );
+    for (const queryKey of [
+      ["custom-fields", "project-a"],
+      ["custom-field-values"],
+      ["custom-field-filter-values", "project-a"],
+    ]) {
+      expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey });
+    }
+    // The edit is not a task change, so it must not reload the board.
+    expect(client.invalidateQueries).not.toHaveBeenCalledWith({
+      queryKey: ["tasks", "project-a"],
+    });
+  });
+
   it("preserves bounded exponential reconnects and active message invalidation", () => {
     const { unmount } = renderHook(() => useProjectWebSocket("project-a"));
     for (let retry = 0; retry < 5; retry++) {

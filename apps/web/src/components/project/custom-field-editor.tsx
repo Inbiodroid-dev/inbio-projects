@@ -5,6 +5,7 @@ import {
   GripVertical,
   Hash,
   List,
+  Pencil,
   Plus,
   Trash2,
   Type,
@@ -25,6 +26,7 @@ import {
   ComboboxPopup,
   ComboboxValue,
 } from "@/components/ui/combobox";
+import EditCustomFieldDialog from "@/components/project/edit-custom-field/edit-custom-field-dialog";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -97,6 +99,11 @@ export default function CustomFieldEditor({
   const { mutateAsync: deleteCustomField, isPending: deletingField } =
     useDeleteCustomField(projectId);
   const { mutateAsync: reorderCustomFields } = useReorderCustomFields();
+  // The id is kept after the dialog closes so its content survives the exit animation.
+  const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const editingField =
+    customFields.find((field) => field.id === editingFieldId) ?? null;
 
   const [name, setName] = useState("");
   const [type, setType] = useState<CustomFieldType>("text");
@@ -546,6 +553,23 @@ export default function CustomFieldEditor({
                   type="button"
                   variant="ghost"
                   size="sm"
+                  onClick={() => {
+                    setEditingFieldId(field.id);
+                    setEditOpen(true);
+                  }}
+                  className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground shrink-0"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span className="sr-only">
+                    {t("settings:customFields.editButton", {
+                      name: field.name,
+                    })}
+                  </span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
                   disabled={deletingField || deletingFieldId === field.id}
                   onClick={() => void handleDelete(field.id)}
                   className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0"
@@ -962,6 +986,12 @@ export default function CustomFieldEditor({
           {t("settings:customFields.addButton")}
         </Button>
       </div>
+
+      <EditCustomFieldDialog
+        field={editingField}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+      />
     </div>
   );
 }

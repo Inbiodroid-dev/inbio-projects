@@ -14,6 +14,7 @@ import getCustomFieldValuesByTask from "./controllers/get-custom-field-values-by
 import getCustomFieldsByProject from "./controllers/get-custom-fields-by-project";
 import reorderCustomFields from "./controllers/reorder-custom-field";
 import setCustomFieldValue from "./controllers/set-custom-field-value";
+import updateCustomField from "./controllers/update-custom-field";
 import {
   customFieldDefinitionListSchema,
   customFieldDefinitionSchema,
@@ -29,6 +30,7 @@ import {
   reorderCustomFieldsBody,
   setCustomFieldValueBody,
   taskIdParam,
+  updateCustomFieldBody,
 } from "./schema";
 
 const getCustomFieldsRoute = createRoute({
@@ -210,6 +212,38 @@ const setCustomFieldValueRoute = createRoute({
   },
 });
 
+const updateCustomFieldRoute = createRoute({
+  method: "patch",
+  operationId: "updateCustomField",
+  path: "/{id}",
+  tags: ["Custom Fields"],
+  summary: "Edit custom field",
+  description:
+    "Rename a field or edit the options of a dropdown or multiselect. Send the complete option list; give existing options their `originalValue` so renames carry over the values already saved on tasks. Options left out are removed only while no task or default value uses them. The type and the required setting cannot be changed.",
+  middleware: [
+    workspaceAccess.fromCustomField("id"),
+    requireWorkspacePermission({ project: ["update"] }),
+  ] as const,
+  request: {
+    params: customFieldIdParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateCustomFieldBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated custom field", customFieldDefinitionSchema),
+    400: errorResponse(
+      "Invalid options, the field has no options, or a removed option is in use",
+    ),
+    403: errorResponse(
+      "No access to the project, or missing project:update permission",
+    ),
+    404: errorResponse("Custom field not found"),
+    409: errorResponse("The custom field has changed since it was loaded"),
+  },
+});
+
 const deleteCustomFieldRoute = createRoute({
   method: "delete",
   operationId: "deleteCustomField",
@@ -277,6 +311,12 @@ const customField = apiRouter()
 
     return c.json(await setCustomFieldValue(taskId, fieldId, value), 200);
   })
+  .openapi(updateCustomFieldRoute, async (c) =>
+    c.json(
+      await updateCustomField(c.req.valid("param").id, c.req.valid("json")),
+      200,
+    ),
+  )
   .openapi(deleteCustomFieldRoute, async (c) =>
     c.json(await deleteCustomField(c.req.valid("param").id), 200),
   );

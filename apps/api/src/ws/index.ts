@@ -912,6 +912,15 @@ for (const eventName of taskUpdateEvents) {
   });
 }
 
+// The initiator is not excluded: an edit made over MCP or the API under the same
+// user must still refresh that user's open board.
+subscribeToEvent<{ projectId: string }>(
+  "custom-field.updated",
+  async ({ projectId }) => {
+    broadcastToProject(projectId, { type: "CUSTOM_FIELD_UPDATED", projectId });
+  },
+);
+
 subscribeToEvent<{
   projectId: string;
   userId: string;

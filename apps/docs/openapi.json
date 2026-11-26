@@ -22448,6 +22448,133 @@
       }
     },
     "/custom-field/{id}": {
+      "patch": {
+        "operationId": "updateCustomField",
+        "tags": [
+          "Custom Fields"
+        ],
+        "summary": "Edit custom field",
+        "description": "Rename a field or edit the options of a dropdown or multiselect. Send the complete option list; give existing options their `originalValue` so renames carry over the values already saved on tasks. Options left out are removed only while no task or default value uses them. The type and the required setting cannot be changed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The new name of the field."
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "originalValue": {
+                          "type": "string",
+                          "description": "The option's current text. Set it to rename or keep an option, so task selections carry over. Omit it to add a new option."
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The option's text after the edit."
+                        }
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    },
+                    "description": "The complete list of options after the edit, in order. Existing options left out are removed, which fails while a task or the default value still uses them."
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "The `updatedAt` of the definition you last read. The edit is rejected with 409 if the field has changed since."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated custom field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldDefinition"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid options, the field has no options, or a removed option is in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Custom field not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The custom field has changed since it was loaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
       "delete": {
         "operationId": "deleteCustomField",
         "tags": [

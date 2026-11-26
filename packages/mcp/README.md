@@ -123,6 +123,7 @@ For headless or sandboxed environments where opening a browser is impractical, s
 - Comments: `list_task_comments`, `create_task_comment`, `update_task_comment`, `delete_task_comment`
 - Labels: `list_workspace_labels`, `create_label`, `attach_label_to_task`, `detach_label_from_task`, `delete_label`
 - Task relations: `create_task_relation`, `get_task_relations`, `delete_task_relation`
+- Custom fields: `list_custom_fields`, `create_custom_field`, `update_custom_field`, `delete_custom_field`, `get_task_custom_fields`, `set_task_custom_field`
 
 Call `list_project_columns` before setting a status: the column slugs it
 returns are the values `create_task` and `update_task` accept as a status.
@@ -132,6 +133,15 @@ pass `workspaceId` or `projectId` to select one.
 `list_workspace_members` resolves the user IDs the assignee tools expect.
 Time entries have no delete endpoint on the API, so there is no
 `delete_time_entry` tool.
+
+### Custom fields
+
+Custom fields are columns a project defines for its tasks (text, number, date, dropdown, multiselect or yes/no), each holding one value per task.
+
+- `list_custom_fields` returns a project's definitions, including the field IDs and option lists the other tools need. `get_task_custom_fields` reads one task's values.
+- `create_task` and `create_subtask` accept `customFields` as `{ fieldId, value }` pairs; `set_task_custom_field` changes one value later. Values are always strings: numbers as `"2.5"`, yes/no as `"true"` or `"false"`, dates as ISO 8601, and a multiselect as a JSON array string such as `"[\"a\",\"b\"]"`.
+- `update_custom_field` renames a field or edits a dropdown or multiselect's options. Send the complete option list and give each existing option its `originalValue`, so renaming an option also rewrites the values already saved on tasks. An option still in use cannot be removed. The type and the required setting cannot be changed.
+- `delete_custom_field` permanently erases the field and its value on every task of the project. It needs the `project:update` permission and an explicit `confirm: true`, which an assistant should only send after you approved that exact deletion.
 
 ### Parent tasks and subtasks
 

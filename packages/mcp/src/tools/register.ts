@@ -1,7 +1,11 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { buildFullTaskUpdateBody } from "../kaneo/task-helpers.js";
-import { errorResult, textResult } from "../utils/mcp-result.js";
+import { errorResult, run } from "../utils/mcp-result.js";
+import {
+  customFieldValuesSchema,
+  registerCustomFieldTools,
+} from "./custom-field-tools.js";
 
 export type ToolClient = {
   readonly usingApiKey?: boolean;
@@ -37,14 +41,6 @@ const hexColorSchema = z
     /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
     "Expected a hex color like #FF6600",
   );
-
-function run(fn: () => Promise<unknown>): Promise<CallToolResult> {
-  return fn()
-    .then((data) => textResult(data))
-    .catch((e: unknown) =>
-      errorResult(e instanceof Error ? e.message : String(e)),
-    );
-}
 
 export function registerTools(
   server: ToolRegistrar,
@@ -317,10 +313,11 @@ export function registerTools(
           .describe(
             "Defaults to true. Set false only for a standalone task that is not marked as a parent.",
           ),
+        customFields: customFieldValuesSchema,
       }),
     },
     async (args) => {
-      const body: Record<string, string | boolean | undefined> = {
+      const body: Record<string, unknown> = {
         title: args.title,
         description: args.description,
         priority: args.priority,
@@ -335,6 +332,9 @@ export function registerTools(
       }
       if (args.userId !== undefined) {
         body.userId = args.userId;
+      }
+      if (args.customFields !== undefined) {
+        body.customFields = args.customFields;
       }
       return run(() =>
         client.json(`/api/task/${encodeURIComponent(args.projectId)}`, {
@@ -362,6 +362,7 @@ export function registerTools(
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
         userId: optionalNonEmptyString,
+        customFields: customFieldValuesSchema,
       }),
     },
     async (args) =>
@@ -377,7 +378,7 @@ export function registerTools(
         if (typeof projectId !== "string" || !projectId) {
           throw new Error("Cannot find the parent task's project.");
         }
-        const body: Record<string, string> = {
+        const body: Record<string, unknown> = {
           title: args.title,
           description: args.description,
           priority: args.priority,
@@ -387,6 +388,8 @@ export function registerTools(
         if (args.startDate !== undefined) body.startDate = args.startDate;
         if (args.dueDate !== undefined) body.dueDate = args.dueDate;
         if (args.userId !== undefined) body.userId = args.userId;
+        if (args.customFields !== undefined)
+          body.customFields = args.customFields;
         return client.json(`/api/task/${encodeURIComponent(projectId)}`, {
           method: "POST",
           body: JSON.stringify(body),
@@ -992,4 +995,6 @@ export function registerTools(
     },
     async () => run(() => client.json("/api/notification")),
   );
+
+  registerCustomFieldTools(registerTool, client);
 }
