@@ -19,6 +19,7 @@ async function createTask(
   customFields?: { fieldId: string; value: string }[],
   draftAssetIds?: string[],
   isParentTask?: boolean,
+  parentTaskId?: string,
 ) {
   if (!projectId) {
     throw new Error("No project selected for task creation");
@@ -36,6 +37,7 @@ async function createTask(
       customFields,
       draftAssetIds,
       isParentTask,
+      parentTaskId,
     },
     param: { projectId },
   });

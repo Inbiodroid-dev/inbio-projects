@@ -1,6 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence } from "framer-motion";
-import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Plus,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -19,13 +24,14 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import { Input } from "@/components/ui/input";
 import getColumns from "@/fetchers/column/get-columns";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
 import { useDeleteTask } from "@/hooks/mutations/task/use-delete-task";
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
-import useCreateTaskRelation from "@/hooks/mutations/task-relation/use-create-task-relation";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
+import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
 import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-relations";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
@@ -33,6 +39,13 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import queryClient from "@/query-client";
 import type Task from "@/types/task";
+import SubtaskCustomFieldsPanel from "./subtask-custom-fields/subtask-custom-fields-panel";
+import {
+  type CustomFieldValues,
+  countEditedFields,
+  customFieldPayload,
+  hasMissingRequiredField,
+} from "./subtask-custom-fields/custom-field-values";
 import SubtaskRow from "./subtask-row";
 
 type TaskSubtasksProps = {
@@ -53,6 +66,9 @@ export default function TaskSubtasks({
   const [isOpen, setIsOpen] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
+  // Only what the user changed; every other field starts from its default.
+  const [fieldEdits, setFieldEdits] = useState<CustomFieldValues>({});
+  const [showFields, setShowFields] = useState(false);
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -64,11 +80,13 @@ export default function TaskSubtasks({
     workspace?.id ?? "",
   );
   const createTask = useCreateTask();
-  const createRelation = useCreateTaskRelation();
   const { mutateAsync: deleteTask } = useDeleteTask();
   const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
   const { data: columns = [], isLoading: isLoadingColumns } =
     useGetColumns(projectId);
+  const { data: customFields = [] } = useGetCustomFieldsByProject(
+    projectId,
+  ) as { data: CustomFieldDefinition[] | undefined };
   const { canCreateTasks, canUpdateTasks } = useWorkspacePermission();
   const canEdit = canUpdateTasks();
   const canCreate = canCreateTasks();
@@ -264,28 +282,42 @@ export default function TaskSubtasks({
     toggleSelection,
   ]);
 
+  const closeAddForm = () => {
+    setIsAdding(false);
+    setNewTitle("");
+    setFieldEdits({});
+    setShowFields(false);
+  };
+
+  const editedFieldCount = countEditedFields(customFields, fieldEdits);
+  const missingRequiredField = hasMissingRequiredField(
+    customFields,
+    fieldEdits,
+  );
+
   const handleAddSubtask = async () => {
     if (!canCreate || !canEdit || !newTitle.trim() || isChildTask) return;
+    if (missingRequiredField) {
+      setShowFields(true);
+      return;
+    }
     const initialStatus = parentStatus === "planned" ? "planned" : todoSlug;
     if (!initialStatus) return;
 
     try {
-      const newTask = await createTask.mutateAsync({
+      // One request creates the task, links it to its parent and saves its
+      // fields, so a failure cannot leave a loose task behind.
+      await createTask.mutateAsync({
         title: newTitle.trim(),
         description: "",
         projectId,
         status: initialStatus,
         priority: "no-priority",
+        parentTaskId: taskId,
+        customFields: customFieldPayload(customFields, fieldEdits),
       });
 
-      await createRelation.mutateAsync({
-        sourceTaskId: taskId,
-        targetTaskId: newTask.id,
-        relationType: "subtask",
-      });
-
-      setNewTitle("");
-      setIsAdding(false);
+      closeAddForm();
     } catch {
       toast.error(t("tasks:subtasks.createError"));
     }
@@ -407,42 +439,72 @@ export default function TaskSubtasks({
           </div>
 
           {isAdding && canEdit && canCreate && !isChildTask && (
-            <div className="flex items-center gap-2 mt-2">
-              <Input
-                size="sm"
-                placeholder={t("tasks:subtasks.inputPlaceholder")}
-                value={newTitle}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setNewTitle(e.target.value)
-                }
-                onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                  if (e.key === "Enter") handleAddSubtask();
-                  if (e.key === "Escape") {
-                    setIsAdding(false);
-                    setNewTitle("");
+            <div className="mt-2">
+              <div className="flex items-center gap-2">
+                <Input
+                  size="sm"
+                  placeholder={t("tasks:subtasks.inputPlaceholder")}
+                  value={newTitle}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setNewTitle(e.target.value)
                   }
-                }}
-                autoFocus
-              />
-              <Button
-                size="xs"
-                onClick={handleAddSubtask}
-                disabled={
-                  !newTitle.trim() || createTask.isPending || !canCreateSubtask
-                }
-              >
-                {t("tasks:subtasks.addAction")}
-              </Button>
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={() => {
-                  setIsAdding(false);
-                  setNewTitle("");
-                }}
-              >
-                {t("common:actions.cancel")}
-              </Button>
+                  onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                    if (e.key === "Enter") handleAddSubtask();
+                    if (e.key === "Escape") closeAddForm();
+                  }}
+                  autoFocus
+                />
+                {customFields.length > 0 && (
+                  <Button
+                    variant={showFields ? "secondary" : "outline"}
+                    size="xs"
+                    aria-expanded={showFields}
+                    aria-label={t("tasks:subtasks.customFields")}
+                    title={t("tasks:subtasks.customFields")}
+                    onClick={() => setShowFields((open) => !open)}
+                    className="shrink-0 gap-1"
+                  >
+                    <SlidersHorizontal className="size-3.5" />
+                    {editedFieldCount > 0 && (
+                      <span className="tabular-nums">{editedFieldCount}</span>
+                    )}
+                  </Button>
+                )}
+                <Button
+                  size="xs"
+                  onClick={handleAddSubtask}
+                  disabled={
+                    !newTitle.trim() ||
+                    createTask.isPending ||
+                    !canCreateSubtask
+                  }
+                >
+                  {t("tasks:subtasks.addAction")}
+                </Button>
+                <Button variant="ghost" size="xs" onClick={closeAddForm}>
+                  {t("common:actions.cancel")}
+                </Button>
+              </div>
+              {showFields && customFields.length > 0 && (
+                <>
+                  <SubtaskCustomFieldsPanel
+                    fields={customFields}
+                    edits={fieldEdits}
+                    disabled={createTask.isPending}
+                    onChange={(fieldId, value) =>
+                      setFieldEdits((current) => ({
+                        ...current,
+                        [fieldId]: value,
+                      }))
+                    }
+                  />
+                  {missingRequiredField && (
+                    <p className="mt-1.5 ps-1 text-xs text-destructive">
+                      {t("tasks:subtasks.fieldsRequired")}
+                    </p>
+                  )}
+                </>
+              )}
             </div>
           )}
 

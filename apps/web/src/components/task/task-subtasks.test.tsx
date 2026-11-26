@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   createTask: vi.fn(),
   createRelation: vi.fn(),
   getColumns: vi.fn(),
+  customFields: vi.fn(),
   getRelations: vi.fn(),
   fetchColumns: vi.fn(),
   updateStatus: vi.fn(),
@@ -37,7 +38,9 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("react-i18next", () => ({
+// Partial: the select and combobox primitives pull in the real i18n setup.
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
@@ -55,6 +58,10 @@ vi.mock("@/hooks/mutations/task/use-update-task-status", () => ({
 vi.mock("@/hooks/queries/column/use-get-columns", () => ({
   useGetColumns: () => mocks.getColumns(),
 }));
+vi.mock(
+  "@/hooks/queries/custom-field/use-get-custom-fields-by-project",
+  () => ({ default: () => ({ data: mocks.customFields() }) }),
+);
 vi.mock("@/hooks/queries/task-relation/use-get-task-relations", () => ({
   default: () => mocks.getRelations(),
 }));
@@ -78,6 +85,7 @@ vi.mock("@/lib/toast", () => ({
 }));
 
 beforeEach(() => {
+  mocks.customFields.mockReturnValue([]);
   mocks.getRelations.mockReturnValue({ data: [] });
   mocks.canCreateTasks.mockReturnValue(true);
   mocks.canUpdateTasks.mockReturnValue(true);
@@ -346,6 +354,157 @@ describe("cross-project subtask progress", () => {
           taskId: "child",
         },
       }),
+    );
+  });
+});
+
+describe("creating a subtask with custom fields", () => {
+  const fields = [
+    {
+      id: "rigor",
+      projectId: "project-1",
+      name: "Rigor",
+      type: "text",
+      required: true,
+      defaultValue: "standard",
+      options: null,
+    },
+    {
+      id: "estimate",
+      projectId: "project-1",
+      name: "Estimate",
+      type: "number",
+      required: false,
+      defaultValue: null,
+      options: null,
+    },
+  ];
+
+  function openAddForm() {
+    render(
+      <TaskSubtasks
+        taskId="parent-1"
+        projectId="project-1"
+        workspaceId="workspace-1"
+        parentStatus="in-progress"
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "tasks:subtasks.addAction tasks:subtasks.title",
+      }),
+    );
+    fireEvent.change(
+      screen.getByPlaceholderText("tasks:subtasks.inputPlaceholder"),
+      { target: { value: "Write the report" } },
+    );
+  }
+
+  const add = () =>
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:subtasks.addAction" }),
+    );
+  const toggleFields = () =>
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:subtasks.customFields" }),
+    );
+
+  it("creates the task under its parent in a single request", async () => {
+    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
+    openAddForm();
+
+    add();
+
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
+    expect(mocks.createTask).toHaveBeenCalledWith(
+      expect.objectContaining({ parentTaskId: "parent-1", status: "to-do" }),
+    );
+    expect(mocks.createRelation).not.toHaveBeenCalled();
+  });
+
+  it("offers no custom fields button when the project has none", () => {
+    openAddForm();
+
+    expect(
+      screen.queryByRole("button", { name: "tasks:subtasks.customFields" }),
+    ).toBeNull();
+  });
+
+  it("sends defaults and edited values together with the subtask", async () => {
+    mocks.customFields.mockReturnValue(fields);
+    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
+    openAddForm();
+
+    toggleFields();
+    fireEvent.change(screen.getByLabelText("Estimate"), {
+      target: { value: "3" },
+    });
+    add();
+
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
+    expect(mocks.createTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        parentTaskId: "parent-1",
+        customFields: [
+          { fieldId: "rigor", value: "standard" },
+          { fieldId: "estimate", value: "3" },
+        ],
+      }),
+    );
+  });
+
+  it("does not create the subtask while a required field is empty", () => {
+    mocks.customFields.mockReturnValue(fields);
+    openAddForm();
+
+    toggleFields();
+    fireEvent.change(screen.getByLabelText(/^Rigor/), {
+      target: { value: "" },
+    });
+    add();
+
+    expect(mocks.createTask).not.toHaveBeenCalled();
+    expect(screen.getByText("tasks:subtasks.fieldsRequired")).toBeTruthy();
+  });
+
+  it("starts the next subtask from the defaults again", async () => {
+    mocks.customFields.mockReturnValue(fields);
+    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
+    openAddForm();
+    toggleFields();
+    fireEvent.change(screen.getByLabelText("Estimate"), {
+      target: { value: "3" },
+    });
+    add();
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "tasks:subtasks.addAction tasks:subtasks.title",
+      }),
+    );
+    fireEvent.change(
+      screen.getByPlaceholderText("tasks:subtasks.inputPlaceholder"),
+      { target: { value: "Second" } },
+    );
+    add();
+
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(2));
+    expect(mocks.createTask.mock.calls[1]?.[0].customFields).toEqual([
+      { fieldId: "rigor", value: "standard" },
+    ]);
+  });
+
+  it("reports a failed creation", async () => {
+    mocks.createTask.mockRejectedValue(new Error("nope"));
+    openAddForm();
+
+    add();
+
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        "tasks:subtasks.createError",
+      ),
     );
   });
 });

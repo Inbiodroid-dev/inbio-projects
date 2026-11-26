@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
+import { invalidateRelationTaskProject } from "@/hooks/mutations/task-relation/invalidate-relation-task-project";
 import createTask, {
   type CreateTaskRequest,
 } from "@/fetchers/task/create-task";
@@ -21,6 +22,7 @@ function useCreateTask() {
       customFields,
       draftAssetIds,
       isParentTask,
+      parentTaskId,
     }: CreateTaskRequest) =>
       createTask(
         title,
@@ -34,8 +36,9 @@ function useCreateTask() {
         customFields,
         draftAssetIds,
         isParentTask,
+        parentTaskId,
       ),
-    onSuccess: (_data, variables) => {
+    onSuccess: (data, variables) => {
       invalidateMyWork(queryClient);
       void queryClient.invalidateQueries({ queryKey: ["projects"] });
       trackFirstTask();
@@ -45,6 +48,16 @@ function useCreateTask() {
       void queryClient.invalidateQueries({
         queryKey: ["custom-field-values", variables.projectId],
       });
+      // Creating under a parent also links the two, which creating the link on
+      // its own would have refreshed.
+      if (variables.parentTaskId) {
+        void invalidateRelationTaskProject(queryClient, variables.parentTaskId);
+        for (const taskId of [variables.parentTaskId, data.id]) {
+          void queryClient.invalidateQueries({
+            queryKey: ["task-relations", taskId],
+          });
+        }
+      }
     },
   });
 }

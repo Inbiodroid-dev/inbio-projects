@@ -97,7 +97,7 @@ export function registerCustomFieldTools(
       }),
     },
     async ({ id, ...body }) =>
-      run(() =>
+    run(() =>
         client.json(`/api/custom-field/${encodeURIComponent(id)}`, {
           method: "PATCH",
           body: JSON.stringify(body),
