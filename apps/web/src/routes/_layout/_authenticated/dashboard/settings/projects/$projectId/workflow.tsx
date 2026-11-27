@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import PageTitle from "@/components/page-title";
 import ColumnEditor from "@/components/project/column-editor";
-import CustomFieldEditor from "@/components/project/custom-field-editor";
 import WorkflowEditor from "@/components/project/workflow-editor";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { SettingsSectionHeader } from "@/components/settings/settings-section-header";
@@ -30,14 +29,6 @@ function RouteComponent() {
             description={t("settings:projectWorkflow.columnsDescription")}
           />
           <ColumnEditor projectId={projectId} />
-        </div>
-
-        <div className="space-y-3">
-          <SettingsSectionHeader
-            title={t("settings:projectWorkflow.customFieldsTitle")}
-            description={t("settings:projectWorkflow.customFieldsDescription")}
-          />
-          <CustomFieldEditor projectId={projectId} />
         </div>
 
         <div className="space-y-3">

@@ -8,6 +8,7 @@ import CommentInput from "@/components/activity/comment-input";
 import { isCommentActivity } from "@/components/activity/utils";
 import { ExternalLinksAccordion } from "@/components/external-links/external-links-accordion";
 import { isParentTask } from "@/components/kanban-board/task-groups";
+import CustomFieldsSetupHint from "@/components/project/custom-fields-setup/custom-fields-setup-hint";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import {
   Accordion,
@@ -245,6 +246,7 @@ export default function TaskDetailsContent({
         <TaskTitle taskId={taskId} />
         <TaskDescription taskId={taskId} />
       </div>
+      <CustomFieldsSetupHint projectId={projectId} className="mt-2" />
       {customFields.length > 0 && (
         <div className="mt-2">
           <Accordion className="w-full">

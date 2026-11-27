@@ -29,6 +29,7 @@ import {
   MoreHorizontal,
   Plus,
   Settings,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useState } from "react";
@@ -352,6 +353,20 @@ export function NavProjects() {
                                 <Settings className="text-muted-foreground" />
                                 <span>
                                   {t("navigation:projectList.projectSettings")}
+                                </span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="h-7 items-start cursor-pointer text-sm"
+                                onClick={() => {
+                                  navigate({
+                                    to: "/dashboard/settings/projects/$projectId/fields",
+                                    params: { projectId: project.id },
+                                  });
+                                }}
+                              >
+                                <SlidersHorizontal className="text-muted-foreground" />
+                                <span>
+                                  {t("navigation:projectList.customFields")}
                                 </span>
                               </DropdownMenuItem>
                               {canDeleteProject && (

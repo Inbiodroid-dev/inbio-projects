@@ -160,6 +160,16 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   }),
 }));
 
+// Covered on its own; here it only matters that the modal mounts it.
+vi.mock(
+  "@/components/project/custom-fields-setup/custom-fields-setup-hint",
+  () => ({
+    default: ({ projectId }: { projectId: string }) => (
+      <div data-testid="custom-fields-setup-hint">{projectId}</div>
+    ),
+  }),
+);
+
 vi.mock("@/hooks/queries/column/use-get-columns", () => ({
   useGetColumns: () => ({
     data: projectColumns,
@@ -492,6 +502,20 @@ describe("CreateTaskModal", () => {
     expect(
       screen.queryByText("common:modals.createTask.selectProject"),
     ).toBeNull();
+  });
+
+  it("offers custom field setup for the project the task is created in", () => {
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+
+    expect(screen.getByTestId("custom-fields-setup-hint").textContent).toBe(
+      "project-1",
+    );
   });
 });
 

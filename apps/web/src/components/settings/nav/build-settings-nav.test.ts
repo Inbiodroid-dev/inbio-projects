@@ -53,6 +53,7 @@ describe("buildSettingsNav", () => {
     expect(nav.projects[0]?.links.map((link) => link.to)).toEqual([
       "/dashboard/settings/projects/p1/general",
       "/dashboard/settings/projects/p1/workflow",
+      "/dashboard/settings/projects/p1/fields",
       "/dashboard/settings/projects/p1/visibility",
       "/dashboard/settings/projects/p1/integrations",
       "/dashboard/settings/projects/p1/calendar",

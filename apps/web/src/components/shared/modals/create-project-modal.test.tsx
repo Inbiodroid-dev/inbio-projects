@@ -1,0 +1,160 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+import CreateProjectModal from "./create-project-modal";
+
+const mocks = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  createProject: vi.fn(),
+  canUpdateProjects: vi.fn(),
+  fields: vi.fn(),
+  onClose: vi.fn(),
+}));
+
+// Partial: the dialog primitive pulls in the real i18n setup.
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => ({
+    invalidateQueries: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => mocks.navigate,
+}));
+vi.mock("@/hooks/mutations/project/use-create-project", () => ({
+  default: () => ({ mutateAsync: mocks.createProject }),
+}));
+vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
+  default: () => ({ data: { id: "workspace-1", name: "Acme" } }),
+}));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    canUpdateProjects: mocks.canUpdateProjects,
+  }),
+}));
+vi.mock(
+  "@/hooks/queries/custom-field/use-get-custom-fields-by-project",
+  () => ({
+    default: () => ({ data: mocks.fields() }),
+  }),
+);
+vi.mock("@/components/project/custom-field-editor", () => ({
+  default: ({ projectId }: { projectId: string }) => (
+    <div data-testid="field-editor">{projectId}</div>
+  ),
+}));
+vi.mock("@/lib/toast", () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
+
+const BOARD = {
+  to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+  params: { workspaceId: "workspace-1", projectId: "new-project" },
+};
+
+async function createProject() {
+  render(<CreateProjectModal open onClose={mocks.onClose} />);
+  fireEvent.change(
+    screen.getByPlaceholderText("common:modals.createProject.projectName"),
+    { target: { value: "Capacity plan" } },
+  );
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "common:modals.createProject.createButton",
+    }),
+  );
+}
+
+describe("CreateProjectModal", () => {
+  afterEach(cleanup);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.createProject.mockResolvedValue({ id: "new-project" });
+    mocks.canUpdateProjects.mockReturnValue(true);
+    mocks.fields.mockReturnValue([]);
+  });
+
+  it("offers to customize the new project before opening it", async () => {
+    await createProject();
+
+    expect(
+      await screen.findByText("common:modals.createProject.fieldsStepTitle"),
+    ).toBeTruthy();
+    expect(screen.getByTestId("field-editor").textContent).toBe("new-project");
+    expect(mocks.navigate).not.toHaveBeenCalled();
+    expect(mocks.onClose).not.toHaveBeenCalled();
+  });
+
+  it("opens the board when the step is skipped", async () => {
+    await createProject();
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "common:modals.createProject.fieldsStepSkip",
+      }),
+    );
+
+    expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
+    expect(mocks.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("turns the button into Done once the project has fields", async () => {
+    mocks.fields.mockReturnValue([{ id: "estimate" }]);
+    await createProject();
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "common:modals.createProject.fieldsStepDone",
+      }),
+    );
+
+    expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
+  });
+
+  it("skips the step for someone who cannot edit projects", async () => {
+    mocks.canUpdateProjects.mockReturnValue(false);
+    await createProject();
+
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith(BOARD));
+    expect(mocks.onClose).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByText("common:modals.createProject.fieldsStepTitle"),
+    ).toBeNull();
+  });
+
+  it("still opens the new project when the step is dismissed", async () => {
+    await createProject();
+    await screen.findByText("common:modals.createProject.fieldsStepTitle");
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith(BOARD));
+  });
+
+  it("does not open the step when creating the project fails", async () => {
+    mocks.createProject.mockRejectedValue(new Error("nope"));
+    await createProject();
+
+    await waitFor(() => expect(mocks.createProject).toHaveBeenCalled());
+    expect(
+      screen.queryByText("common:modals.createProject.fieldsStepTitle"),
+    ).toBeNull();
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+});

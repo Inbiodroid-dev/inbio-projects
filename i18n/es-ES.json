@@ -97,7 +97,11 @@
 				"keyHint": "Se usa para los ID de los tickets (p. ej., {{example}}-123)",
 				"createButton": "Crear proyecto",
 				"successToast": "Proyecto creado satisfactoriamente",
-				"errorToast": "Hubo un error al crear el proyecto"
+				"errorToast": "Hubo un error al crear el proyecto",
+				"fieldsStepTitle": "Personaliza tus tareas",
+				"fieldsStepDescription": "Agrega los campos que tendrá cada tarea de este proyecto, como una estimación, un nivel o un mes planeado. Puedes cambiarlos después en los ajustes del proyecto.",
+				"fieldsStepSkip": "Omitir por ahora",
+				"fieldsStepDone": "Listo"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "KANEO",
@@ -725,6 +729,11 @@
 			"copiedToast": "URL copiada",
 			"toastUpdated": "Visibilidad actualizada",
 			"toastUpdateError": "Error al actualizar espacio la visibilidad del proyecto"
+		},
+		"projectFields": {
+			"pageTitle": "Ajustes de campos personalizados",
+			"title": "Campos personalizados",
+			"subtitle": "Agrega tus propios campos a las tareas de este proyecto, como una estimación, un nivel o un mes planeado. Cada tarea guarda un solo valor por campo."
 		},
 		"projectWorkflow": {
 			"pageTitle": "Ajustes del Flujo de trabajo",
@@ -2099,7 +2108,8 @@
 			"deleteConfirmDescription": "Esto eliminará permanentemente el proyecto y todos sus datos. Esta acción no se puede deshacer.",
 			"deletedToast": "Proyecto eliminado",
 			"deleteProject": "Eliminar proyecto",
-			"projectSettings": "Ajustes del proyecto"
+			"projectSettings": "Ajustes del proyecto",
+			"customFields": "Campos personalizados"
 		},
 		"search": {
 			"inputPlaceholder": "Busca tareas, proyectos, comentarios...",
@@ -2540,6 +2550,13 @@
 				"related": "relacionada con",
 				"blocked_by": "bloqueada por"
 			}
+		},
+		"customFieldsSetup": {
+			"title": "Campos personalizados",
+			"description": "Registra en cada tarea de este proyecto cosas como una estimación, un nivel o un mes planeado.",
+			"action": "Configurar",
+			"dialogTitle": "Campos personalizados",
+			"dialogDescription": "Estos campos aplican a todas las tareas de este proyecto."
 		},
 		"subtasks": {
 			"title": "Sub-tareas",

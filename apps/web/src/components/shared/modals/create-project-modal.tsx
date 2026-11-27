@@ -26,9 +26,11 @@ import {
 import icons from "@/constants/project-icons";
 import useCreateProject from "@/hooks/mutations/project/use-create-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import generateProjectSlug from "@/lib/generate-project-id";
 import { toast } from "@/lib/toast";
+import CreateProjectFieldsStep from "./create-project-fields-step";
 
 type CreateProjectModalProps = {
   open: boolean;
@@ -42,6 +44,8 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   const [selectedIcon, setSelectedIcon] = useState("Layout");
   const [iconPopoverOpen, setIconPopoverOpen] = useState(false);
   const [iconSearch, setIconSearch] = useState("");
+  // Set once the project exists, which moves the dialog on to customizing it.
+  const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { data: workspace } = useActiveWorkspace();
   const { mutateAsync } = useCreateProject({
@@ -56,8 +60,18 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     iconName.toLowerCase().includes(iconSearch.trim().toLowerCase()),
   );
   const navigate = useNavigate();
+  const { canUpdateProjects } = useWorkspacePermission();
+
+  const goToBoard = (projectId: string) =>
+    navigate({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+      params: { workspaceId: workspace?.id ?? "", projectId },
+    });
 
   const handleClose = () => {
+    // The project already exists, so leaving the setup step still opens it.
+    if (createdProjectId) goToBoard(createdProjectId);
+    setCreatedProjectId(null);
     setName("");
     setSlug("");
     setSelectedIcon("Layout");
@@ -75,14 +89,13 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
       toast.success("Project created successfully");
       await queryClient.invalidateQueries({ queryKey: ["projects"] });
 
-      navigate({
-        to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
-        params: {
-          workspaceId: workspace?.id ?? "",
-          projectId: id,
-        },
-      });
+      // Only someone who can edit the project is offered its custom fields.
+      if (canUpdateProjects()) {
+        setCreatedProjectId(id);
+        return;
+      }
 
+      goToBoard(id);
       handleClose();
     } catch (error) {
       toast.error(
@@ -101,144 +114,158 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md" showCloseButton={false}>
-        <DialogHeader className="px-3 pt-4 pb-1 gap-1.5">
-          <DialogTitle className="sr-only">
-            {t("common:modals.createProject.title")}
-          </DialogTitle>
-          <Breadcrumb>
-            <BreadcrumbList className="gap-1 text-xs">
-              <BreadcrumbItem className="text-muted-foreground font-medium tracking-wide">
-                {workspace?.name?.toUpperCase() ||
-                  t("common:modals.createProject.workspaceFallback")}
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="[&>svg]:size-3.5" />
-              <BreadcrumbItem className="text-foreground font-medium">
-                {t("common:modals.createProject.breadcrumbNew")}
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-          <DialogDescription className="sr-only">
-            {t("common:modals.createProject.description")}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent
+        className={cn(createdProjectId ? "max-w-xl" : "max-w-md")}
+        showCloseButton={false}
+      >
+        {createdProjectId ? (
+          <CreateProjectFieldsStep
+            projectId={createdProjectId}
+            onDone={handleClose}
+          />
+        ) : (
+          <>
+            <DialogHeader className="px-3 pt-4 pb-1 gap-1.5">
+              <DialogTitle className="sr-only">
+                {t("common:modals.createProject.title")}
+              </DialogTitle>
+              <Breadcrumb>
+                <BreadcrumbList className="gap-1 text-xs">
+                  <BreadcrumbItem className="text-muted-foreground font-medium tracking-wide">
+                    {workspace?.name?.toUpperCase() ||
+                      t("common:modals.createProject.workspaceFallback")}
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator className="[&>svg]:size-3.5" />
+                  <BreadcrumbItem className="text-foreground font-medium">
+                    {t("common:modals.createProject.breadcrumbNew")}
+                  </BreadcrumbItem>
+                </BreadcrumbList>
+              </Breadcrumb>
+              <DialogDescription className="sr-only">
+                {t("common:modals.createProject.description")}
+              </DialogDescription>
+            </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-6 px-3 pt-2">
-            <Popover
-              open={iconPopoverOpen}
-              onOpenChange={(open) => {
-                setIconPopoverOpen(open);
-                if (!open) setIconSearch("");
-              }}
-              modal={true}
-            >
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  className="h-8 w-8 p-0"
-                  title={t("common:modals.createProject.pickIcon")}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-6 px-3 pt-2">
+                <Popover
+                  open={iconPopoverOpen}
+                  onOpenChange={(open) => {
+                    setIconPopoverOpen(open);
+                    if (!open) setIconSearch("");
+                  }}
+                  modal={true}
                 >
-                  <SelectedIcon className="h-4 w-4" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-64 p-2" align="start">
-                <div className="space-y-2">
-                  <Input
-                    value={iconSearch}
-                    onChange={(e) => setIconSearch(e.target.value)}
-                    placeholder={t("common:modals.createProject.searchIcons")}
-                    className="h-8 text-xs"
-                  />
-                  <div className="max-h-[280px] overflow-y-auto pr-1">
-                    <div className="grid grid-cols-6 gap-1.5">
-                      {filteredIcons.map(([iconName, Icon]) => {
-                        const isSelected = selectedIcon === iconName;
-                        return (
-                          <Button
-                            key={iconName}
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedIcon(iconName);
-                              setIconPopoverOpen(false);
-                              setIconSearch("");
-                            }}
-                            className={cn(
-                              "h-10 items-center justify-center rounded-md p-0",
-                              isSelected &&
-                                "bg-sidebar-accent text-sidebar-accent-foreground",
-                            )}
-                            title={iconName}
-                          >
-                            <Icon className="h-4 w-4" />
-                          </Button>
-                        );
-                      })}
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-sm"
+                      className="h-8 w-8 p-0"
+                      title={t("common:modals.createProject.pickIcon")}
+                    >
+                      <SelectedIcon className="h-4 w-4" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-64 p-2" align="start">
+                    <div className="space-y-2">
+                      <Input
+                        value={iconSearch}
+                        onChange={(e) => setIconSearch(e.target.value)}
+                        placeholder={t(
+                          "common:modals.createProject.searchIcons",
+                        )}
+                        className="h-8 text-xs"
+                      />
+                      <div className="max-h-[280px] overflow-y-auto pr-1">
+                        <div className="grid grid-cols-6 gap-1.5">
+                          {filteredIcons.map(([iconName, Icon]) => {
+                            const isSelected = selectedIcon === iconName;
+                            return (
+                              <Button
+                                key={iconName}
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedIcon(iconName);
+                                  setIconPopoverOpen(false);
+                                  setIconSearch("");
+                                }}
+                                className={cn(
+                                  "h-10 items-center justify-center rounded-md p-0",
+                                  isSelected &&
+                                    "bg-sidebar-accent text-sidebar-accent-foreground",
+                                )}
+                                title={iconName}
+                              >
+                                <Icon className="h-4 w-4" />
+                              </Button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover>
+                  </PopoverContent>
+                </Popover>
 
-            <Input
-              unstyled
-              value={name}
-              onChange={handleNameChange}
-              autoFocus
-              placeholder={t("common:modals.createProject.projectName")}
-              className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-2 [&_[data-slot=input]]:text-2xl [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground [&_[data-slot=input]]:outline-none"
-              required
-            />
-          </div>
-
-          <div className="space-y-3 px-3">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 border border-border">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-muted-foreground">
-                  {t("common:modals.createProject.keyLabel")}
-                </span>
                 <Input
-                  id="project-key"
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
-                  placeholder="PRO"
-                  maxLength={8}
-                  className="w-20 h-8 text-center font-semibold text-sm bg-background border-border rounded-lg transition-colors duration-150"
+                  unstyled
+                  value={name}
+                  onChange={handleNameChange}
+                  autoFocus
+                  placeholder={t("common:modals.createProject.projectName")}
+                  className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-2 [&_[data-slot=input]]:text-2xl [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground [&_[data-slot=input]]:outline-none"
                   required
                 />
               </div>
-              <div className="flex-1 text-xs text-muted-foreground opacity-80">
-                {t("common:modals.createProject.keyHint", {
-                  example: slug || "ABC",
-                })}
-              </div>
-            </div>
-          </div>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              onClick={handleClose}
-              variant="outline"
-              size="sm"
-              className="border-border text-foreground hover:bg-accent"
-            >
-              {t("common:actions.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              disabled={!name.trim() || !slug.trim()}
-              size="sm"
-              className="bg-primary hover:bg-primary/90  disabled:opacity-50"
-            >
-              {t("common:modals.createProject.createButton")}
-            </Button>
-          </DialogFooter>
-        </form>
+              <div className="space-y-3 px-3">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 border border-border">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {t("common:modals.createProject.keyLabel")}
+                    </span>
+                    <Input
+                      id="project-key"
+                      value={slug}
+                      onChange={(e) => setSlug(e.target.value)}
+                      placeholder="PRO"
+                      maxLength={8}
+                      className="w-20 h-8 text-center font-semibold text-sm bg-background border-border rounded-lg transition-colors duration-150"
+                      required
+                    />
+                  </div>
+                  <div className="flex-1 text-xs text-muted-foreground opacity-80">
+                    {t("common:modals.createProject.keyHint", {
+                      example: slug || "ABC",
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  onClick={handleClose}
+                  variant="outline"
+                  size="sm"
+                  className="border-border text-foreground hover:bg-accent"
+                >
+                  {t("common:actions.cancel")}
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={!name.trim() || !slug.trim()}
+                  size="sm"
+                  className="bg-primary hover:bg-primary/90  disabled:opacity-50"
+                >
+                  {t("common:modals.createProject.createButton")}
+                </Button>
+              </DialogFooter>
+            </form>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

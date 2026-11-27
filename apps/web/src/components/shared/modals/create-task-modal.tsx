@@ -95,6 +95,7 @@ import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
+import CustomFieldsSetupHint from "@/components/project/custom-fields-setup/custom-fields-setup-hint";
 import type Task from "@/types/task";
 import { getInitialTaskColumn } from "./initial-task-column";
 
@@ -1039,6 +1040,8 @@ function CreateTaskModalContent({
                 uploadAsset={stageAsset}
               />
             </div>
+
+            <CustomFieldsSetupHint projectId={resolvedProjectId} />
 
             {customFields.length > 0 && (
               <div className="mt-2">

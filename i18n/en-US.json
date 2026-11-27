@@ -103,7 +103,11 @@
 				"keyHint": "Used for ticket IDs (e.g., {{example}}-123)",
 				"createButton": "Create Project",
 				"successToast": "Project created successfully",
-				"errorToast": "Failed to create project"
+				"errorToast": "Failed to create project",
+				"fieldsStepTitle": "Customize your tasks",
+				"fieldsStepDescription": "Add the fields every task in this project will have, like an estimate, a level or a planned month. You can change them later in the project settings.",
+				"fieldsStepSkip": "Skip for now",
+				"fieldsStepDone": "Done"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",
@@ -1293,6 +1297,11 @@
 			"toastUpdated": "Visibility updated",
 			"toastUpdateError": "Failed to update visibility"
 		},
+		"projectFields": {
+			"pageTitle": "Custom Fields Settings",
+			"title": "Custom Fields",
+			"subtitle": "Add your own fields to the tasks of this project, such as an estimate, a level or a planned month. Each task keeps one value per field."
+		},
 		"projectWorkflow": {
 			"pageTitle": "Workflow Settings",
 			"title": "Workflow",
@@ -2084,6 +2093,7 @@
 			"viewProject": "View Project",
 			"shareProject": "Share Project",
 			"projectSettings": "Project settings",
+			"customFields": "Custom fields",
 			"linkCopied": "Project link copied to clipboard",
 			"addProject": "Add project",
 			"deleteConfirmTitle": "Delete Project?",
@@ -2527,6 +2537,13 @@
 				"blocked_by": "blocked by",
 				"related": "relates to"
 			}
+		},
+		"customFieldsSetup": {
+			"title": "Custom fields",
+			"description": "Track things like an estimate, a level or a planned month on every task of this project.",
+			"action": "Set up",
+			"dialogTitle": "Custom fields",
+			"dialogDescription": "These fields apply to every task in this project."
 		},
 		"subtasks": {
 			"progress": "{{completed}} of {{total}} subtasks completed",
