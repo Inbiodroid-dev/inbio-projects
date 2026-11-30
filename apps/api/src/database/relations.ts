@@ -16,6 +16,7 @@ import {
   notificationTable,
   projectTable,
   sessionTable,
+  taskCollaboratorTable,
   taskRelationTable,
   taskReminderSentTable,
   taskTable,
@@ -148,6 +149,7 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
     fields: [taskTable.columnId],
     references: [columnTable.id],
   }),
+  collaborators: many(taskCollaboratorTable),
   timeEntries: many(timeEntryTable),
   activities: many(activityTable),
   comments: many(commentTable),
@@ -158,6 +160,17 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
   targetRelations: many(taskRelationTable, { relationName: "targetTask" }),
   remindersSent: many(taskReminderSentTable),
   customFieldValues: many(customFieldValueTable),
+}));
+
+export const taskCollaboratorsTableRelations = relations(taskCollaboratorTable, ({ one }) => ({
+  task: one(taskTable, {
+    fields: [taskCollaboratorTable.taskId],
+    references: [taskTable.id]
+  }),
+  user: one(userTable, {
+    fields: [taskCollaboratorTable.userId],
+    references: [userTable.id]
+  })
 }));
 
 export const timeEntryTableRelations = relations(timeEntryTable, ({ one }) => ({

@@ -536,6 +536,32 @@ export const taskTable = pgTable(
   ],
 );
 
+export const taskCollaboratorTable = pgTable(
+  "tasks_collaborator",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("task_collaborator_task_user_unique").on(table.taskId, table.userId),
+    index("task_collaborator_user_id_idx").on(table.userId)
+  ]
+);
+
 export const billingReminderSentTable = pgTable(
   "billing_reminder_sent",
   {

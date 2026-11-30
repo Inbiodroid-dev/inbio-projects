@@ -21,10 +21,7 @@ async function updateTaskAssignee({
     id,
     async (tx, existingTask) => {
       const nextAssigneeId = userId?.trim() || null;
-      if (existingTask.userId === nextAssigneeId) {
-        return existingTask;
-      }
-
+      if (existingTask.userId === nextAssigneeId) return existingTask;
       if (nextAssigneeId) {
         await assertAssignableUser(
           nextAssigneeId,
