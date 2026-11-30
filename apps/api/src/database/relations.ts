@@ -162,16 +162,19 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
   customFieldValues: many(customFieldValueTable),
 }));
 
-export const taskCollaboratorsTableRelations = relations(taskCollaboratorTable, ({ one }) => ({
-  task: one(taskTable, {
-    fields: [taskCollaboratorTable.taskId],
-    references: [taskTable.id]
+export const taskCollaboratorsTableRelations = relations(
+  taskCollaboratorTable,
+  ({ one }) => ({
+    task: one(taskTable, {
+      fields: [taskCollaboratorTable.taskId],
+      references: [taskTable.id],
+    }),
+    user: one(userTable, {
+      fields: [taskCollaboratorTable.userId],
+      references: [userTable.id],
+    }),
   }),
-  user: one(userTable, {
-    fields: [taskCollaboratorTable.userId],
-    references: [userTable.id]
-  })
-}));
+);
 
 export const timeEntryTableRelations = relations(timeEntryTable, ({ one }) => ({
   task: one(taskTable, {

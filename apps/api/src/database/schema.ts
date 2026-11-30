@@ -537,7 +537,7 @@ export const taskTable = pgTable(
 );
 
 export const taskCollaboratorTable = pgTable(
-  "tasks_collaborator",
+  "task_collaborator",
   {
     id: text("id")
       .$defaultFn(() => createId())
@@ -558,8 +558,8 @@ export const taskCollaboratorTable = pgTable(
   },
   (table) => [
     unique("task_collaborator_task_user_unique").on(table.taskId, table.userId),
-    index("task_collaborator_user_id_idx").on(table.userId)
-  ]
+    index("task_collaborator_user_id_idx").on(table.userId),
+  ],
 );
 
 export const billingReminderSentTable = pgTable(
