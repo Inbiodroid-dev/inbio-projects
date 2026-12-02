@@ -4,10 +4,13 @@ import type { bulkCreateTaskItem } from "./schema";
 
 type BulkTaskInput = z.infer<typeof bulkCreateTaskItem>;
 
+/**
+ * Validates references within a parsed batch independently of input order.
+ * Persisted parents still require database hierarchy and access checks.
+ */
 export function validateBulkTaskReferences(tasks: BulkTaskInput[]) {
   const tasksByClientId = new Map<string, BulkTaskInput>();
 
-  // 1. Indexar todas las tareas y detectar duplicados
   for (const task of tasks) {
     if (tasksByClientId.has(task.clientId)) {
       throw new HTTPException(400, {
@@ -18,7 +21,6 @@ export function validateBulkTaskReferences(tasks: BulkTaskInput[]) {
     tasksByClientId.set(task.clientId, task);
   }
 
-  // 2. Validar las relaciones padre-hija
   for (const task of tasks) {
     if (!task.parent) {
       continue;
@@ -47,6 +49,7 @@ export function validateBulkTaskReferences(tasks: BulkTaskInput[]) {
         });
       }
 
+      // The existing hierarchy permits one level, which also rules out cycles.
       if (parent.parent) {
         throw new HTTPException(400, {
           message: `Subtask ${parentClientId} cannot be a parent`,

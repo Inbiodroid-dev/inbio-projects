@@ -137,4 +137,30 @@ describe("validateBulkTaskReferences", () => {
       "cannot be both a parent and a subtask",
     );
   });
+
+  it("rejects client IDs that collide after parsing", () => {
+    expect(() =>
+      validateBulkTaskReferences([makeTask("a"), makeTask(" a ")]),
+    ).toThrow("Duplicate clientId: a");
+  });
+
+  it("rejects a subtask marked as a parent when its parent is persisted", () => {
+    expect(() =>
+      validateBulkTaskReferences([
+        makeTask("child", {
+          isParentTask: true,
+          parent: { taskId: "existing" },
+        }),
+      ]),
+    ).toThrow("cannot be both a parent and a subtask");
+  });
+
+  it("rejects a temporary parent that has a persisted parent", () => {
+    expect(() =>
+      validateBulkTaskReferences([
+        makeTask("child", { parent: { clientId: "parent" } }),
+        makeTask("parent", { parent: { taskId: "existing" } }),
+      ]),
+    ).toThrow("Subtask parent cannot be a parent");
+  });
 });

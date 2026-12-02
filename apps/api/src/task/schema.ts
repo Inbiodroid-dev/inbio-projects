@@ -104,12 +104,13 @@ export const createTaskBody = z.object({
   }),
 });
 
+// A clientId refers to this batch; a taskId refers to a persisted task.
 const bulkParentReference = z.union([
   z.strictObject({
     clientId: z.string().trim().min(1).max(128),
   }),
   z.strictObject({
-    taskId: z.string().min(1),
+    taskId: z.string().trim().min(1),
   }),
 ]);
 
@@ -120,7 +121,33 @@ export const bulkCreateTaskItem = createTaskBody
   .extend({
     clientId: z.string().trim().min(1).max(128),
     parent: bulkParentReference.optional(),
-    labelIds: z.array(z.string().min(1)).optional(),
+    labelIds: z
+      .array(z.string().trim().min(1))
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "Duplicate label IDs are not allowed",
+      })
+      .optional(),
+    customFields: z
+      .array(
+        z.strictObject({
+          fieldId: z.string().trim().min(1),
+          value: z.string(),
+        }),
+      )
+      .refine(
+        (fields) =>
+          new Set(fields.map((field) => field.fieldId)).size === fields.length,
+        { message: "Duplicate custom field IDs are not allowed" },
+      )
+      .optional(),
+    userId: z.string().trim().min(1).optional(),
+    draftAssetIds: z
+      .array(z.string().trim().min(1))
+      .max(100)
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "Duplicate draft asset IDs are not allowed",
+      })
+      .optional(),
   })
   .strict();
 
@@ -130,6 +157,85 @@ export const bulkCreateTasksBody = z
     tasks: z.array(bulkCreateTaskItem).min(1).max(MAX_BULK_TASKS),
   })
   .strict();
+
+const bulkLabelChanges = z
+  .strictObject({
+    add: z.array(z.string().trim().min(1)).min(1).optional(),
+    remove: z.array(z.string().trim().min(1)).min(1).optional(),
+  })
+  .refine((labels) => labels.add !== undefined || labels.remove !== undefined, {
+    message: "At least one label change is required",
+  })
+  .refine(
+    (labels) => {
+      const add = labels.add ?? [];
+      const remove = labels.remove ?? [];
+
+      return (
+        new Set(add).size === add.length &&
+        new Set(remove).size === remove.length
+      );
+    },
+    { message: "Duplicate label IDs are not allowed" },
+  )
+  .refine(
+    (labels) => {
+      const remove = new Set(labels.remove ?? []);
+      return !(labels.add ?? []).some((id) => remove.has(id));
+    },
+    { message: "A label cannot be added and removed simultaneously" },
+  );
+
+// Patch consumers must preserve omitted fields and clear nullable fields on null.
+export const bulkTaskChanges = z
+  .strictObject({
+    title: z.string().optional(),
+    description: z.string().optional(),
+    status: z.string().min(1).optional(),
+    priority: priority.optional(),
+    userId: z.string().trim().min(1).nullable().optional(),
+    startDate: z.string().trim().min(1).nullable().optional(),
+    dueDate: z.string().trim().min(1).nullable().optional(),
+    customFields: z
+      .array(
+        z.strictObject({
+          fieldId: z.string().trim().min(1),
+          value: z.string(),
+        }),
+      )
+      .min(1)
+      .refine(
+        (fields) =>
+          new Set(fields.map((field) => field.fieldId)).size === fields.length,
+        { message: "Duplicate custom field IDs are not allowed" },
+      )
+      .optional(),
+    labels: bulkLabelChanges.optional(),
+  })
+  .refine((changes) => Object.keys(changes).length > 0, {
+    message: "At least one change is required",
+  });
+
+export const bulkUpdateTaskItem = z.strictObject({
+  taskId: z.string().trim().min(1),
+  changes: bulkTaskChanges,
+});
+
+export const bulkPatchTasksBody = z
+  .strictObject({
+    dryRun: z.boolean().default(false),
+    tasks: z.array(bulkUpdateTaskItem).min(1).max(MAX_BULK_TASKS),
+  })
+  .refine(
+    (body) =>
+      new Set(body.tasks.map((task) => task.taskId)).size === body.tasks.length,
+    { message: "Duplicate task IDs are not allowed" },
+  );
+
+// The route must decide when the key is required; header validation is unconditional.
+export const bulkIdempotencyHeaders = z.object({
+  "idempotency-key": z.string().trim().min(1).max(128).optional(),
+});
 
 export const updateTaskBody = z.object({
   title: z.string(),
