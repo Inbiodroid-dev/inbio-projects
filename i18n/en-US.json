@@ -2888,7 +2888,8 @@
 		},
 		"projectLead": {
 			"label": "Project lead",
-			"none": "No lead"
+			"none": "No lead",
+			"open": "Open project settings"
 		}
 	},
 	"invitations": {

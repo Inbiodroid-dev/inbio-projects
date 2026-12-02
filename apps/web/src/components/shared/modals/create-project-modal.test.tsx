@@ -58,6 +58,25 @@ vi.mock("@/components/project/custom-field-editor", () => ({
     <div data-testid="field-editor">{projectId}</div>
   ),
 }));
+vi.mock(
+  "@/hooks/queries/workspace-users/use-get-active-workspace-users",
+  () => ({
+    useGetActiveWorkspaceUsers: () => ({
+      data: {
+        members: [{ userId: "user-1", user: { name: "Sam", image: null } }],
+      },
+    }),
+  }),
+);
+// The select primitive is not what is under test; this stands in for picking
+// the first member.
+vi.mock("@/components/project/project-lead-select", () => ({
+  ProjectLeadSelect: ({ onChange }: { onChange: (id: string) => void }) => (
+    <button type="button" onClick={() => onChange("user-1")}>
+      pick-lead
+    </button>
+  ),
+}));
 vi.mock("@/lib/toast", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
@@ -73,6 +92,7 @@ async function createProject() {
     screen.getByPlaceholderText("common:modals.createProject.projectName"),
     { target: { value: "Capacity plan" } },
   );
+  fireEvent.click(screen.getByText("pick-lead"));
   fireEvent.click(
     screen.getByRole("button", {
       name: "common:modals.createProject.createButton",
@@ -88,6 +108,21 @@ describe("CreateProjectModal", () => {
     mocks.createProject.mockResolvedValue({ id: "new-project" });
     mocks.canUpdateProjects.mockReturnValue(true);
     mocks.fields.mockReturnValue([]);
+  });
+
+  it("keeps the create button disabled until a lead is chosen", () => {
+    render(<CreateProjectModal open onClose={mocks.onClose} />);
+    fireEvent.change(
+      screen.getByPlaceholderText("common:modals.createProject.projectName"),
+      { target: { value: "Capacity plan" } },
+    );
+    const create = screen.getByRole("button", {
+      name: "common:modals.createProject.createButton",
+    }) as HTMLButtonElement;
+    expect(create.disabled).toBe(true);
+
+    fireEvent.click(screen.getByText("pick-lead"));
+    expect(create.disabled).toBe(false);
   });
 
   it("offers to customize the new project before opening it", async () => {

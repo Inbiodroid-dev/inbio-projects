@@ -230,6 +230,7 @@ export default function ProjectLayout({
             {unavailableReason ? null : (
               <ProjectLeadBadge
                 workspaceId={workspaceId}
+                projectId={projectId}
                 leadId={project?.leadId}
               />
             )}
