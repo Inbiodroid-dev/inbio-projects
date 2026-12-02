@@ -11,6 +11,7 @@ const DEFAULT_FILTERS: BoardFilters = {
   status: null,
   priority: null,
   assignee: null,
+  collaborator: null,
   dueDate: null,
   labels: null,
   customFields: null,
@@ -20,6 +21,7 @@ const FILTER_KEYS: Array<keyof BoardFilters> = [
   "status",
   "priority",
   "assignee",
+  "collaborator",
   "dueDate",
   "labels",
   "customFields",
@@ -155,6 +157,17 @@ export function useTaskFiltersWithLabelsSupport(
           )
         ) {
           return false;
+        }
+
+        if (filters.collaborator && filters.collaborator.length > 0) {
+          const collaboratorIds = (task.collaborators ?? []).map((c) => c.id);
+          const collaborates = filters.collaborator.some((id) =>
+            id === "__me__"
+              ? Boolean(currentUserId) &&
+                collaboratorIds.includes(currentUserId as string)
+              : collaboratorIds.includes(id),
+          );
+          if (!collaborates) return false;
         }
 
         if (filters.dueDate && filters.dueDate.length > 0) {

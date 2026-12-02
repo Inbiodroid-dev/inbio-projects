@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, notInArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, notInArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import createActivities from "../../activity/controllers/create-activities";
 import db from "../../database";
@@ -8,6 +8,7 @@ import {
   externalLinkTable,
   integrationTable,
   projectTable,
+  taskCollaboratorTable,
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
@@ -222,6 +223,43 @@ async function moveTask({
         ),
         tx,
       );
+    }
+
+    // Collaborators who cannot open the destination project stop collaborating,
+    // the same way an assignee who cannot is replaced.
+    const collaboratorIds = (
+      await tx
+        .select({ userId: taskCollaboratorTable.userId })
+        .from(taskCollaboratorTable)
+        .where(eq(taskCollaboratorTable.taskId, taskId))
+    ).map((row) => row.userId);
+    if (collaboratorIds.length > 0) {
+      const keep = await filterUsersWithProjectAccess(
+        collaboratorIds,
+        destinationProjectId,
+        tx,
+      );
+      const leaving = collaboratorIds.filter((userId) => !keep.has(userId));
+      if (leaving.length > 0) {
+        await tx
+          .delete(taskCollaboratorTable)
+          .where(
+            and(
+              eq(taskCollaboratorTable.taskId, taskId),
+              inArray(taskCollaboratorTable.userId, leaving),
+            ),
+          );
+        await createActivities(
+          leaving.map((collaboratorId) => ({
+            taskId,
+            type: "collaborator_removed",
+            userId: currentUserId,
+            content: null,
+            eventData: { collaboratorId },
+          })),
+          tx,
+        );
+      }
     }
 
     await tx

@@ -2682,7 +2682,8 @@
 				"label": "Label: {{name}}",
 				"dueThisWeek": "Due this week",
 				"dueNextWeek": "Due next week",
-				"noDueDate": "No due date"
+				"noDueDate": "No due date",
+				"collaborator": "Collaborator: {{name}}"
 			}
 		},
 		"sort": {
@@ -2719,12 +2720,15 @@
 				"priority": "Priority",
 				"assignee": "Assignee",
 				"dueDate": "Due date",
-				"labels": "Labels"
+				"labels": "Labels",
+				"collaborator": "Collaborator"
 			},
 			"operators": {
 				"isAnyOf": "is any of",
 				"includeAnyOf": "include any of"
-			}
+			},
+			"allCollaborators": "All collaborators",
+			"myCollaborations": "Tasks I collaborate on"
 		},
 		"calendar": {
 			"pageTitle": "{{name}} – Calendar",
@@ -2892,6 +2896,11 @@
 			"label": "Project lead",
 			"none": "No lead",
 			"open": "Open project settings"
+		},
+		"collaborators": {
+			"listLabel_one": "{{count}} collaborator: {{names}}",
+			"listLabel_other": "{{count}} collaborators: {{names}}",
+			"label": "Collaborator"
 		}
 	},
 	"invitations": {

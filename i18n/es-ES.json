@@ -2684,7 +2684,8 @@
 				"label": "Etiqueta: {{name}}",
 				"dueThisWeek": "Para esta semana",
 				"dueNextWeek": "Para la semana que viene",
-				"noDueDate": "Sin fecha de vencimiento"
+				"noDueDate": "Sin fecha de vencimiento",
+				"collaborator": "Colaborador: {{name}}"
 			}
 		},
 		"sort": {
@@ -2715,7 +2716,8 @@
 				"priority": "Prioridad",
 				"assignee": "Asignado",
 				"dueDate": "Fecha de vencimiento",
-				"labels": "Etiquetas"
+				"labels": "Etiquetas",
+				"collaborator": "Colaborador"
 			},
 			"operators": {
 				"isAnyOf": "es alguno de",
@@ -2724,7 +2726,9 @@
 			"all": "All",
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"allCollaborators": "Todos los colaboradores",
+			"myCollaborations": "Tareas en las que colaboro"
 		},
 		"gantt": {
 			"pageTitle": "{{name}} – Gantt",
@@ -2893,6 +2897,11 @@
 			"label": "Responsable del proyecto",
 			"none": "Sin responsable",
 			"open": "Abrir ajustes del proyecto"
+		},
+		"collaborators": {
+			"listLabel_one": "{{count}} colaborador: {{names}}",
+			"listLabel_other": "{{count}} colaboradores: {{names}}",
+			"label": "Colaborador"
 		}
 	},
 	"invitations": {

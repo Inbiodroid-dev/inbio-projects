@@ -232,6 +232,9 @@ export function registerTools(
     status: optionalNonEmptyString,
     priority: prioritySchema.optional(),
     assigneeId: optionalNonEmptyString,
+    collaboratorId: optionalNonEmptyString.describe(
+      "Only tasks where this user is a collaborator.",
+    ),
     page: z.number().int().min(1).max(1_000_000).optional(),
     relatedPage: z.number().int().min(1).max(1_000_000).optional(),
     limit: z.number().int().min(1).max(100).optional(),
@@ -256,7 +259,7 @@ export function registerTools(
     "list_tasks",
     {
       description:
-        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts and parentTask; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
+        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts, parentTask and its collaborators; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
       inputSchema: listTasksSchema,
     },
     async (args) => {
@@ -679,6 +682,50 @@ export function registerTools(
           method: "PUT",
           body: JSON.stringify({ content: args.content }),
         }),
+      ),
+  );
+
+  registerTool(
+    "add_task_collaborators",
+    {
+      description:
+        "Add people as collaborators on a task, next to its assignee. The assignee cannot also be a collaborator, and each person must be a workspace member with access to the project. People who already collaborate are ignored. Returns the task's collaborators.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        userIds: z
+          .array(nonEmptyString)
+          .min(1)
+          .max(50)
+          .describe(
+            "User ids of the people to add (see list_workspace_members).",
+          ),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/task/${encodeURIComponent(args.taskId)}/collaborators`,
+          { method: "POST", body: JSON.stringify({ userIds: args.userIds }) },
+        ),
+      ),
+  );
+
+  registerTool(
+    "remove_task_collaborator",
+    {
+      description:
+        "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing. Returns the task's collaborators.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        userId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/task/${encodeURIComponent(args.taskId)}/collaborators/${encodeURIComponent(args.userId)}`,
+          { method: "DELETE" },
+        ),
       ),
   );
 
