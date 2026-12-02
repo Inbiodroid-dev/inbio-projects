@@ -271,6 +271,13 @@
           "projectId": {
             "type": "string"
           },
+          "collaborators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCollaborator"
+            },
+            "description": "People collaborating on the task besides the assignee. Omitted on public boards."
+          },
           "subtaskCounts": {
             "type": "object",
             "properties": {
@@ -330,6 +337,28 @@
           "externalLinks",
           "parentTask",
           "isParentTask"
+        ]
+      },
+      "TaskCollaborator": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image"
         ]
       },
       "TaskLabel": {
@@ -526,6 +555,13 @@
               "string",
               "null"
             ]
+          },
+          "leadId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The project lead. Omitted on public boards."
           },
           "columns": {
             "type": "array",
@@ -835,6 +871,13 @@
             "format": "date-time",
             "description": "Non-null once archived; archived projects are hidden by default."
           },
+          "leadId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The project's lead. Null only after the lead's account was deleted, until the owner assigns another."
+          },
           "position": {
             "type": "number",
             "description": "Sidebar order, ascending."
@@ -855,6 +898,7 @@
           "createdAt",
           "isPublic",
           "archivedAt",
+          "leadId",
           "position",
           "lastTaskNumber"
         ]
@@ -923,6 +967,38 @@
           "completionPercentage",
           "totalTasks",
           "dueDate"
+        ]
+      },
+      "OwnershipGaps": {
+        "type": "object",
+        "properties": {
+          "projectsWithoutLead": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            },
+            "description": "Active projects the caller can open that have no lead, up to 50."
+          },
+          "tasksWithoutAssignee": {
+            "type": "number",
+            "description": "Open tasks in those projects that have no assignee. Counts only tasks created before an assignee was required."
+          }
+        },
+        "required": [
+          "projectsWithoutLead",
+          "tasksWithoutAssignee"
         ]
       },
       "ProjectBackgroundUpload": {
@@ -1414,6 +1490,13 @@
                   "null"
                 ]
               },
+              "collaborators": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TaskCollaborator"
+                },
+                "description": "People collaborating on the task besides the assignee. Omitted on public boards."
+              },
               "parentTask": {
                 "type": [
                   "object",
@@ -1563,6 +1646,13 @@
               "null"
             ]
           },
+          "collaboratorIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "User ids of the task's collaborators."
+          },
           "labels": {
             "type": "array",
             "items": {
@@ -1579,6 +1669,7 @@
           "dueDate",
           "startDate",
           "userId",
+          "collaboratorIds",
           "labels"
         ]
       },
@@ -2088,7 +2179,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment."
+            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, task_collaborator_added, project_lead_assigned, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment."
           },
           "eventData": {
             "description": "Type-specific payload, e.g. { taskTitle, oldStatus, newStatus, projectId, workspaceId }."
@@ -5134,6 +5225,16 @@
             },
             "required": false,
             "name": "assigneeId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Only tasks where this user is a collaborator."
+            },
+            "required": false,
+            "description": "Only tasks where this user is a collaborator.",
+            "name": "collaboratorId",
             "in": "query"
           },
           {
@@ -8701,13 +8802,19 @@
                   },
                   "slug": {
                     "type": "string"
+                  },
+                  "leadId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The project's lead, who must be a workspace member. Required: a project always has one and it is never inferred from the caller."
                   }
                 },
                 "required": [
                   "name",
                   "workspaceId",
                   "icon",
-                  "slug"
+                  "slug",
+                  "leadId"
                 ]
               }
             }
@@ -8766,6 +8873,81 @@
           },
           "409": {
             "description": "Another project in the workspace uses this key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project/ownership-gaps": {
+      "get": {
+        "operationId": "getOwnershipGaps",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "List projects and tasks missing a lead or assignee",
+        "description": "Projects without a lead and open tasks without an assignee, among the projects the caller can open. Only work created before leads and assignees became required can appear here.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What still needs an owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnershipGaps"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Workspace ID could not be determined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing project:read or task:read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -9249,6 +9431,101 @@
           },
           "404": {
             "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project/{id}/lead": {
+      "put": {
+        "operationId": "updateProjectLead",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Change the project lead",
+        "description": "Make another workspace member the project's lead. Only the workspace owner or the current lead can do this; for a project that has no lead yet, anyone allowed to update projects can. A project always has a lead, so it cannot be cleared.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The new lead, who must be a workspace member with access."
+                  }
+                },
+                "required": [
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the workspace owner or the project lead, or the new lead cannot be assigned to this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -10118,7 +10395,7 @@
           "Tasks"
         ],
         "summary": "List my assigned tasks",
-        "description": "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels.",
+        "description": "Get the open tasks assigned to the caller, or where the caller is a collaborator when role=collaborator, across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels.",
         "parameters": [
           {
             "schema": {
@@ -10141,6 +10418,20 @@
             "required": false,
             "description": "Return only the total, with an empty tasks array, without loading task rows or labels.",
             "name": "countOnly",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "assignee",
+                "collaborator"
+              ],
+              "description": "Which tasks to return: those where the caller is the assignee (default) or a collaborator."
+            },
+            "required": false,
+            "description": "Which tasks to return: those where the caller is the assignee (default) or a collaborator.",
+            "name": "role",
             "in": "query"
           }
         ],
@@ -10240,6 +10531,16 @@
             },
             "required": false,
             "name": "assigneeId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Only tasks where this user is a collaborator."
+            },
+            "required": false,
+            "description": "Only tasks where this user is a collaborator.",
+            "name": "collaboratorId",
             "in": "query"
           },
           {
@@ -10437,7 +10738,7 @@
                       "string",
                       "null"
                     ],
-                    "description": "The new value for the chosen operation. Unused by `delete`; null clears an assignee or due date."
+                    "description": "The new value for the chosen operation. Unused by `delete`; null clears a due date. `updateAssignee` needs a user id (a task cannot be left unassigned) and rejects subtasks, which take their parent's assignee."
                   }
                 },
                 "required": [
@@ -10983,7 +11284,16 @@
                   },
                   "userId": {
                     "type": "string",
-                    "description": "Assignee, if any."
+                    "description": "The assignee, who must be a workspace member with access to the project. Required, except for a subtask (`parentTaskId`), which takes its parent's assignee when omitted; the request fails if that is not possible."
+                  },
+                  "collaboratorIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 50,
+                    "description": "Workspace members to add as collaborators. The assignee cannot also be a collaborator."
                   },
                   "draftAssetIds": {
                     "type": "array",
@@ -11832,6 +12142,13 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "collaboratorIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Collaborator user ids. Ones that cannot be assigned in the project, or that match the assignee, are skipped with a warning."
                         }
                       },
                       "required": [
@@ -12199,7 +12516,7 @@
           "Tasks"
         ],
         "summary": "Update task assignee",
-        "description": "Assign a task to a workspace member, or send null to unassign it.",
+        "description": "Assign a task to a workspace member. A task always has an assignee, so it cannot be cleared. Setting a parent task's assignee also gives it to all of its subtasks, and someone who held a subtask stays on it as a collaborator. A subtask cannot be assigned directly: it takes its parent's assignee.",
         "parameters": [
           {
             "schema": {
@@ -12218,11 +12535,9 @@
                 "type": "object",
                 "properties": {
                   "userId": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Null unassigns."
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The new assignee. A task always has one, so it cannot be cleared."
                   }
                 },
                 "required": [
@@ -12275,6 +12590,235 @@
           },
           "404": {
             "description": "Task not found, or assignee is not a member of the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The task is a subtask, or the new assignee cannot access the project of one of its subtasks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/{id}/collaborators": {
+      "post": {
+        "operationId": "addTaskCollaborators",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Add task collaborators",
+        "description": "Add workspace members as collaborators on a task. The assignee cannot also be a collaborator. Members who are already collaborators are ignored.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "description": "Workspace members to add as collaborators. Already-added members are ignored."
+                  }
+                },
+                "required": [
+                  "userIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The task's collaborators",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "image": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "image"
+                    ]
+                  },
+                  "description": "The task's collaborators after the change."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or a user is the task assignee",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, missing task:assign permission, or a user cannot be assigned to this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/{id}/collaborators/{userId}": {
+      "delete": {
+        "operationId": "removeTaskCollaborator",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Remove a task collaborator",
+        "description": "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The task's collaborators",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "image": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "image"
+                    ]
+                  },
+                  "description": "The task's collaborators after the change."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:assign permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
             "content": {
               "application/json": {
                 "schema": {

@@ -81,11 +81,10 @@ export default function SubtaskAssigneePopover({
   );
 
   const shortcutOptions = useMemo(() => {
-    const unassignedOption = { onSelect: () => handleAssigneeChange("") };
-    const userOptions = (usersOptions || []).slice(0, 8).map((user) => ({
+    // There is no "unassigned" choice: every task has an assignee.
+    return (usersOptions || []).slice(0, 8).map((user) => ({
       onSelect: () => handleAssigneeChange(user.value),
     }));
-    return [unassignedOption, ...userOptions];
   }, [usersOptions, handleAssigneeChange]);
 
   const visibleUsersOptions = useMemo(() => {
@@ -127,29 +126,6 @@ export default function SubtaskAssigneePopover({
           className="max-h-80 space-y-1 overflow-y-auto p-1"
           onScroll={handleListScroll}
         >
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start gap-2 h-8 px-2"
-            onClick={() => handleAssigneeChange("")}
-          >
-            <div
-              className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center"
-              title={t("tasks:popover.assignee.unassigned")}
-            >
-              <span className="text-[10px] font-medium text-muted-foreground">
-                ?
-              </span>
-            </div>
-            <span className="text-sm">
-              {t("tasks:popover.assignee.unassigned")}
-            </span>
-            {allSameAssignee && !currentAssignee ? (
-              <Check className="ml-auto h-4 w-4" />
-            ) : (
-              <ShortcutNumber number={1} />
-            )}
-          </Button>
           {visibleUsersOptions.map((user, index) => (
             <Button
               key={user.value}
@@ -168,7 +144,7 @@ export default function SubtaskAssigneePopover({
               {currentAssignee === user.value ? (
                 <Check className="ml-auto h-4 w-4 shrink-0" />
               ) : index < 8 ? (
-                <ShortcutNumber number={index + 2} />
+                <ShortcutNumber number={index + 1} />
               ) : null}
             </Button>
           ))}

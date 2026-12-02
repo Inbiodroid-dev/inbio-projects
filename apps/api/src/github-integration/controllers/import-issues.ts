@@ -1,3 +1,4 @@
+import { getProjectLeadId } from "../../project/get-project-lead-id";
 import { acceptsIssue, readSyncRules } from "../../plugins/sync/rules";
 import { canSyncTask } from "../../plugins/sync/eligibility";
 import { importIssueLabels } from "../../plugins/sync/issue-labels";
@@ -562,7 +563,7 @@ async function importIssue(
     .insert(taskTable)
     .values({
       projectId,
-      userId: null,
+      userId: await getProjectLeadId(projectId, tx),
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
       ...(await resolveImportedStatus(tx, projectId, status)),

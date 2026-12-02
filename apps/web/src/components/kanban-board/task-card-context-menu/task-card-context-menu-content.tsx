@@ -282,27 +282,12 @@ export default function TaskCardContextMenuContent({
         </ContextMenuSub>
       )}
 
-      {canAssign && usersOptions && (
+      {canAssign && usersOptions && !task.parentTask && (
         <ContextMenuSub>
           <ContextMenuSubTrigger>
             <span>{t("tasks:assignee.label")}</span>
           </ContextMenuSubTrigger>
           <ContextMenuSubContent className="w-48">
-            <ContextMenuCheckboxItem
-              checked={!task.userId}
-              onCheckedChange={() => handleChange("userId", "")}
-              closeOnClick
-            >
-              <div
-                className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center"
-                title={t("tasks:assignee.unassigned")}
-              >
-                <span className="text-[10px] font-medium text-muted-foreground">
-                  ?
-                </span>{" "}
-              </div>
-              {t("tasks:assignee.unassigned")}
-            </ContextMenuCheckboxItem>
             {usersOptions.map((user) => (
               <ContextMenuCheckboxItem
                 key={user.value}

@@ -1,3 +1,4 @@
+import { TaskCollaboratorsStack } from "@/components/task/task-collaborators-stack";
 import { format } from "date-fns";
 import {
   Calendar,
@@ -201,7 +202,11 @@ function TaskCardContent({
             )}
 
             {showAssignees && (
-              <div className="absolute top-3 right-3">
+              <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                <TaskCollaboratorsStack
+                  collaborators={task.collaborators}
+                  variant="count"
+                />
                 {task.userId ? (
                   <Avatar className="h-5 w-5">
                     <AvatarImage
@@ -225,7 +230,12 @@ function TaskCardContent({
               </div>
             )}
 
-            <div className={cn("pr-6", !taskIsCompleted && "mb-2.5")}>
+            <div
+              className={cn(
+                task.collaborators?.length ? "pr-14" : "pr-6",
+                !taskIsCompleted && "mb-2.5",
+              )}
+            >
               {workspace && (
                 <TaskParentContext task={task} workspaceId={workspace.id} />
               )}

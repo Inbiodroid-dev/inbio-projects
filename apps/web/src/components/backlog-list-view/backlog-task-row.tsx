@@ -1,3 +1,4 @@
+import { TaskCollaboratorsStack } from "@/components/task/task-collaborators-stack";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useNavigate } from "@tanstack/react-router";
@@ -291,6 +292,10 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
                   </div>
                 </HoverCardContent>
               </HoverCard>
+            )}
+
+            {showAssignees && (
+              <TaskCollaboratorsStack collaborators={task.collaborators} />
             )}
 
             {showAssignees && (

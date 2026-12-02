@@ -47,6 +47,21 @@ export async function createWorkspaceMember(
   return { user, workspace };
 }
 
+/** A new user who also belongs to an existing workspace with the given role. */
+export async function addMemberToWorkspace(
+  workspaceId: string,
+  role = "member",
+) {
+  const { user } = await createWorkspaceMember({ role });
+  await db.insert(schema.workspaceUserTable).values({
+    workspaceId,
+    userId: user.id,
+    role,
+    joinedAt: new Date(),
+  });
+  return user;
+}
+
 export async function createProjectFixture({
   workspaceId,
   name = "Integration Project",

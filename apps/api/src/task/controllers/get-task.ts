@@ -2,6 +2,7 @@ import { boundedTaskRead } from "../bounded-read";
 import { alias } from "drizzle-orm/pg-core";
 import { boardDescription, descriptionDeferred } from "../description-pages";
 import { getSubtaskCounts } from "../get-subtask-counts";
+import { getTaskCollaborators } from "../get-task-collaborators";
 import { getTaskHierarchy } from "../get-task-hierarchy";
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
@@ -50,7 +51,10 @@ async function getTask(taskId: string, board = false, userId?: string) {
     });
   }
 
-  const { workspaceId, ...baseResult } = task[0];
+  const { workspaceId, ...taskRow } = task[0];
+  const collaborators =
+    (await getTaskCollaborators(db, [taskId])).get(taskId) ?? [];
+  const baseResult = { ...taskRow, collaborators };
   if (!workspaceId) return baseResult;
 
   // Without a caller there is no way to filter by project access, so the

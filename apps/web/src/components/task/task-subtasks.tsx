@@ -6,7 +6,7 @@ import {
   Plus,
   SlidersHorizontal,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AlertDialog,
@@ -46,6 +46,8 @@ import {
   customFieldPayload,
   hasMissingRequiredField,
 } from "./subtask-custom-fields/custom-field-values";
+import { CreateTaskCollaboratorsPicker } from "@/components/shared/modals/create-task-collaborators-picker";
+import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import SubtaskRow from "./subtask-row";
 
 type TaskSubtasksProps = {
@@ -53,6 +55,8 @@ type TaskSubtasksProps = {
   projectId: string;
   workspaceId: string;
   parentStatus: string;
+  /** The parent's assignee, who is also the subtask's and so cannot collaborate. */
+  assigneeId?: string | null;
 };
 
 export default function TaskSubtasks({
@@ -60,6 +64,7 @@ export default function TaskSubtasks({
   projectId,
   workspaceId,
   parentStatus,
+  assigneeId,
 }: TaskSubtasksProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -69,6 +74,7 @@ export default function TaskSubtasks({
   // Only what the user changed; every other field starts from its default.
   const [fieldEdits, setFieldEdits] = useState<CustomFieldValues>({});
   const [showFields, setShowFields] = useState(false);
+  const [collaboratorIds, setCollaboratorIds] = useState<string[]>([]);
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -78,6 +84,19 @@ export default function TaskSubtasks({
   const { data: workspace } = useActiveWorkspace();
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
     workspace?.id ?? "",
+  );
+  const { data: projectMembers } = useGetProjectMembers({
+    workspaceId,
+    projectId,
+  });
+  const collaboratorOptions = useMemo(
+    () =>
+      (projectMembers ?? []).map((member) => ({
+        id: member.id,
+        name: member.name,
+        image: member.image ?? null,
+      })),
+    [projectMembers],
   );
   const createTask = useCreateTask();
   const { mutateAsync: deleteTask } = useDeleteTask();
@@ -287,6 +306,7 @@ export default function TaskSubtasks({
     setNewTitle("");
     setFieldEdits({});
     setShowFields(false);
+    setCollaboratorIds([]);
   };
 
   const editedFieldCount = countEditedFields(customFields, fieldEdits);
@@ -314,6 +334,12 @@ export default function TaskSubtasks({
         status: initialStatus,
         priority: "no-priority",
         parentTaskId: taskId,
+        // Only people who can still help: not the assignee, and with access.
+        collaboratorIds: collaboratorIds.filter(
+          (id) =>
+            id !== assigneeId &&
+            collaboratorOptions.some((option) => option.id === id),
+        ),
         customFields: customFieldPayload(customFields, fieldEdits),
       });
 
@@ -453,6 +479,12 @@ export default function TaskSubtasks({
                     if (e.key === "Escape") closeAddForm();
                   }}
                   autoFocus
+                />
+                <CreateTaskCollaboratorsPicker
+                  options={collaboratorOptions}
+                  assigneeId={assigneeId ?? ""}
+                  value={collaboratorIds}
+                  onChange={setCollaboratorIds}
                 />
                 {customFields.length > 0 && (
                   <Button

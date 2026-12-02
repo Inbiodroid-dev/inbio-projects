@@ -31,14 +31,17 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import archiveProjectCtrl from "./controllers/archive-project";
 import createProjectCtrl from "./controllers/create-project";
 import deleteProjectCtrl from "./controllers/delete-project";
+import getOwnershipGapsCtrl from "./controllers/get-ownership-gaps";
 import getProjectCtrl from "./controllers/get-project";
 import getProjectsCtrl from "./controllers/get-projects";
 import moveProjectCtrl from "./controllers/move-project";
 import reorderProjectsCtrl from "./controllers/reorder-projects";
 import unarchiveProjectCtrl from "./controllers/unarchive-project";
 import updateProjectCtrl from "./controllers/update-project";
+import updateProjectLeadCtrl from "./controllers/update-project-lead";
 import {
   movedProjectSchema,
+  ownershipGapsSchema,
   projectBackgroundFinalizeSchema,
   projectBackgroundUploadSchema,
   projectListSchema,
@@ -53,6 +56,7 @@ import {
   projectParam,
   reorderProjectsBody,
   updateProjectBody,
+  updateProjectLeadBody,
   uploadProjectBackgroundBody,
   workspaceIdQuery,
 } from "./schema";
@@ -136,6 +140,27 @@ const createProjectRoute = createRoute({
   },
 });
 
+const getOwnershipGapsRoute = createRoute({
+  method: "get",
+  operationId: "getOwnershipGaps",
+  path: "/ownership-gaps",
+  tags: ["Projects"],
+  summary: "List projects and tasks missing a lead or assignee",
+  description:
+    "Projects without a lead and open tasks without an assignee, among the projects the caller can open. Only work created before leads and assignees became required can appear here.",
+  middleware: [
+    workspaceAccess.fromQuery(),
+    requireWorkspacePermission({ project: ["read"], task: ["read"] }),
+  ] as const,
+  request: { query: workspaceIdQuery },
+  responses: {
+    200: jsonResponse("What still needs an owner", ownershipGapsSchema),
+    400: errorResponse("Workspace ID could not be determined"),
+    403: errorResponse("Missing project:read or task:read permission"),
+    404: errorResponse("Workspace not found"),
+  },
+});
+
 const getProjectRoute = createRoute({
   method: "get",
   operationId: "getProject",
@@ -180,6 +205,35 @@ const reorderProjectsRoute = createRoute({
       "Missing project:update permission, or no access to a listed project",
     ),
     404: errorResponse("Workspace not found"),
+  },
+});
+
+const updateProjectLeadRoute = createRoute({
+  method: "put",
+  operationId: "updateProjectLead",
+  path: "/{id}/lead",
+  tags: ["Projects"],
+  summary: "Change the project lead",
+  description:
+    "Make another workspace member the project's lead. Only the workspace owner or the current lead can do this; for a project that has no lead yet, anyone allowed to update projects can. A project always has a lead, so it cannot be cleared.",
+  middleware: [
+    workspaceAccess.fromProject(),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
+  request: {
+    params: projectParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateProjectLeadBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated project", projectSchema),
+    400: errorResponse("Invalid body"),
+    403: errorResponse(
+      "Not the workspace owner or the project lead, or the new lead cannot be assigned to this project",
+    ),
+    404: errorResponse("Project not found"),
   },
 });
 
@@ -433,7 +487,7 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
     return c.json(projects.map(toPublicProject), 200);
   })
   .openapi(createProjectRoute, async (c) => {
-    const { name, icon, slug } = c.req.valid("json");
+    const { name, icon, slug, leadId } = c.req.valid("json");
     const workspaceId = c.get("workspaceId");
     const newProject = await createProjectCtrl(
       workspaceId,
@@ -441,8 +495,15 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       icon,
       slug,
       c.get("userId"),
+      leadId,
     );
     return c.json(toPublicProject(newProject), 200);
+  })
+  .openapi(getOwnershipGapsRoute, async (c) => {
+    return c.json(
+      await getOwnershipGapsCtrl(c.get("workspaceId"), c.get("userId")),
+      200,
+    );
   })
   .openapi(getProjectRoute, async (c) => {
     const { id } = c.req.valid("param");
@@ -524,6 +585,20 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       projects,
     );
     return c.json(reordered.map(toPublicProject), 200);
+  })
+  .openapi(updateProjectLeadRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { leadId } = c.req.valid("json");
+    const updatedProject = await updateProjectLeadCtrl({
+      id,
+      workspaceId: c.get("workspaceId"),
+      leadId,
+      currentUserId: c.get("userId"),
+      canFillMissingLead: await hasWorkspacePermission(c, {
+        project: ["update"],
+      }),
+    });
+    return c.json(toPublicProject(updatedProject), 200);
   })
   .openapi(updateProjectRoute, async (c) => {
     const { id } = c.req.valid("param");

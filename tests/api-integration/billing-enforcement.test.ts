@@ -25,6 +25,7 @@ const saved: Record<string, string | undefined> = {};
 function createTask(
   app: ReturnType<typeof createApp>["app"],
   projectId: string,
+  userId: string,
 ) {
   return app.request(`/api/task/${projectId}`, {
     method: "POST",
@@ -34,6 +35,7 @@ function createTask(
       description: "",
       priority: "low",
       status: "to-do",
+      userId,
     }),
   });
 }
@@ -83,7 +85,7 @@ describe("API integration: billing enforcement", () => {
     mockAuthenticatedSession(member.user);
     const { app } = createApp();
 
-    const response = await createTask(app, project.id);
+    const response = await createTask(app, project.id, member.user.id);
     expect(response.status).toBe(402);
   });
 
@@ -100,7 +102,7 @@ describe("API integration: billing enforcement", () => {
     mockAuthenticatedSession(member.user);
     const { app } = createApp();
 
-    const response = await createTask(app, project.id);
+    const response = await createTask(app, project.id, member.user.id);
     expect(response.status).toBe(200);
   });
 
@@ -117,7 +119,7 @@ describe("API integration: billing enforcement", () => {
     mockAuthenticatedSession(member.user);
     const { app } = createApp();
 
-    const response = await createTask(app, project.id);
+    const response = await createTask(app, project.id, member.user.id);
     expect(response.status).toBe(200);
   });
 
@@ -137,7 +139,7 @@ describe("API integration: billing enforcement", () => {
     mockAuthenticatedSession(member.user);
     const { app } = createApp();
 
-    const response = await createTask(app, project.id);
+    const response = await createTask(app, project.id, member.user.id);
     expect(response.status).toBe(200);
   });
 });

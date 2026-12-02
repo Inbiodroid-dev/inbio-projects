@@ -17,6 +17,13 @@ import { removeLabelFromGitea } from "../../plugins/gitea/utils/sync-label-to-gi
 import { removeLabelFromGitHub } from "../../plugins/github/utils/sync-label-to-github";
 import { removeLabelFromGitlab } from "../../plugins/gitlab/utils/sync-label-to-gitlab";
 import { assertAssignableUser } from "../../utils/assert-assignable-user";
+import {
+  assertNoSubtasks,
+  cascadeAssigneeToSubtasks,
+  publishSubtaskReassignment,
+  type ReassignedSubtask,
+} from "../subtask-assignment";
+import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { publishTaskMutation } from "./task-mutation-effects";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
 import {
@@ -243,22 +250,26 @@ async function bulkUpdateTasks({
     }
 
     case "updateAssignee": {
-      const assigneeId = value?.trim() || null;
-
-      if (assigneeId) {
-        await assertAssignableUser(
-          assigneeId,
-          workspaceId,
-          tasks.map((task) => task.projectId),
-        );
+      const assigneeId = value?.trim();
+      if (!assigneeId) {
+        throw new HTTPException(400, {
+          message: "An assignee is required: tasks cannot be left unassigned",
+        });
       }
 
-      const assignee = assigneeId
-        ? await db.query.userTable.findFirst({
-            columns: { name: true },
-            where: eq(userTable.id, assigneeId),
-          })
-        : undefined;
+      await assertAssignableUser(
+        assigneeId,
+        workspaceId,
+        tasks.map((task) => task.projectId),
+      );
+      // Subtasks take their parent's assignee, so they cannot be picked here.
+      await assertNoSubtasks(db, foundIds);
+
+      let reassignedSubtasks: ReassignedSubtask[] = [];
+      const assignee = await db.query.userTable.findFirst({
+        columns: { name: true },
+        where: eq(userTable.id, assigneeId),
+      });
       const before = await db.transaction(async (tx) => {
         const locked = await tx
           .select({
@@ -283,10 +294,16 @@ async function bulkUpdateTasks({
           throw new HTTPException(409, {
             message: "Tasks changed projects; retry the operation",
           });
+        await removeAssigneeFromCollaborators(tx, foundIds, assigneeId);
         await tx
           .update(taskTable)
           .set({ userId: assigneeId })
           .where(inArray(taskTable.id, foundIds));
+        reassignedSubtasks = await cascadeAssigneeToSubtasks(tx, {
+          parentIds: foundIds,
+          assigneeId,
+          actorId: userId,
+        });
         return locked;
       });
       updatedCount = before.length;
@@ -300,6 +317,7 @@ async function bulkUpdateTasks({
           userId,
           { fields: ["userId"], assigneeName: assignee?.name ?? null },
         );
+      await publishSubtaskReassignment(reassignedSubtasks, userId);
       break;
     }
 

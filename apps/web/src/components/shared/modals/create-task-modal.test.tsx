@@ -150,7 +150,11 @@ vi.mock(
 );
 
 vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
-  default: () => ({ data: undefined }),
+  default: () => ({
+    data: [
+      { id: "user-1", name: "Sam", email: "sam@example.com", image: null },
+    ],
+  }),
 }));
 
 vi.mock("@/hooks/use-workspace-permission", () => ({
@@ -295,6 +299,7 @@ describe("CreateTaskModal", () => {
     );
     fireEvent.click(pickerTrigger);
     fireEvent.click(await screen.findByText("Beta"));
+    await chooseAssignee();
 
     fireEvent.change(
       screen.getByPlaceholderText(
@@ -338,6 +343,26 @@ describe("CreateTaskModal", () => {
         expect.objectContaining({ status: "ready-for-work" }),
       ),
     );
+  });
+
+  it("does not create a task until an assignee is chosen", async () => {
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByText("common:modals.createTask.selectProject"));
+    fireEvent.click(await screen.findByText("Beta"));
+    enterTitle();
+
+    expect(
+      screen.getByText("common:modals.createTask.createButton"),
+    ).toBeDisabled();
+    submit();
+    expect(createTask).not.toHaveBeenCalled();
+
+    await chooseAssignee();
+    expect(
+      screen.getByText("common:modals.createTask.createButton"),
+    ).toBeEnabled();
   });
 
   it("waits for the chosen project's columns before submitting", async () => {
@@ -530,9 +555,16 @@ function enterTitle(title = "Private task") {
   );
 }
 
+// A task needs an assignee before it can be created.
+async function chooseAssignee() {
+  fireEvent.click(screen.getByText("common:modals.createTask.assign"));
+  fireEvent.click(await screen.findByText("Sam"));
+}
+
 async function chooseBeta() {
   fireEvent.click(screen.getByText("common:modals.createTask.selectProject"));
   fireEvent.click(await screen.findByText("Beta"));
+  await chooseAssignee();
 }
 
 function submit() {

@@ -3,12 +3,14 @@ import {
   Bell,
   CalendarClock,
   CalendarX,
+  Crown,
   History,
   type LucideIcon,
   MessageSquare,
   SquarePlus,
   Timer,
   UserRound,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -16,6 +18,8 @@ const icons: Record<string, LucideIcon> = {
   task_mention: AtSign,
   task_comment: MessageSquare,
   task_assignee_changed: UserRound,
+  task_collaborator_added: Users,
+  project_lead_assigned: Crown,
   task_status_changed: History,
   task_created: SquarePlus,
   due_date_reminder: CalendarClock,

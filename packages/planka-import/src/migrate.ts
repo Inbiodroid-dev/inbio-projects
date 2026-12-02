@@ -49,6 +49,7 @@ export type MigrateOptions = {
   planka: PlankaClient;
   kaneo: KaneoClient;
   workspaceId: string;
+  leadId: string;
   targets: BoardTarget[];
   dryRun: boolean;
   skipComments: boolean;
@@ -61,6 +62,7 @@ export async function migrate(options: MigrateOptions): Promise<BoardReport[]> {
     planka,
     kaneo,
     workspaceId,
+    leadId,
     targets,
     dryRun,
     skipComments,
@@ -114,6 +116,7 @@ export async function migrate(options: MigrateOptions): Promise<BoardReport[]> {
         planka,
         kaneo,
         workspaceId,
+        leadId,
         target,
         projectName,
         projectIcon,
@@ -139,6 +142,7 @@ async function migrateBoard(context: {
   planka: PlankaClient;
   kaneo: KaneoClient;
   workspaceId: string;
+  leadId: string;
   target: BoardTarget;
   projectName: string;
   projectIcon: string;
@@ -153,6 +157,7 @@ async function migrateBoard(context: {
     planka,
     kaneo,
     workspaceId,
+    leadId,
     target,
     projectName,
     projectIcon,
@@ -234,6 +239,7 @@ async function migrateBoard(context: {
     workspaceId,
     icon: projectIcon,
     slug: projectKey,
+    leadId,
   });
   report.kaneoProjectId = project.id;
 
@@ -298,7 +304,9 @@ async function migrateBoard(context: {
       status,
       priority: DEFAULT_PRIORITY,
       ...(dueDate ? { dueDate } : {}),
-      ...(assignee.userId ? { userId: assignee.userId } : {}),
+      // A task always has an assignee: cards nobody could be matched to go to
+      // the lead of the project.
+      userId: assignee.userId ?? leadId,
     });
 
     taskIdByCardId.set(card.id, task.id);

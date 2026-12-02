@@ -1,8 +1,10 @@
+import db from "../database";
 import { syncWorkspaceSeats } from "../billing/controllers/sync-seats";
 import { publishEvent } from "../events";
 import { clearMemberProjectAccess } from "../project-access/clear-member-project-access";
 import { hasInstanceAdminRole } from "../utils/instance-admin-role";
 import { revokeWorkspaceConnections } from "../ws";
+import { handOverMemberWork } from "./hand-over-member-work";
 
 export async function handleMemberRemoved(removal: {
   workspaceId: string;
@@ -10,6 +12,11 @@ export async function handleMemberRemoved(removal: {
   userRole: string | null | undefined;
 }) {
   const { workspaceId, userId, userRole } = removal;
+  await db
+    .transaction((tx) => handOverMemberWork(tx, { workspaceId, userId }))
+    .catch((error) => {
+      console.error("Handing over the member's work failed:", error);
+    });
   await clearMemberProjectAccess(workspaceId, userId).catch((error) => {
     console.error("Project access cleanup failed:", error);
   });

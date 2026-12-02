@@ -9,6 +9,7 @@ import {
   customFieldValueTable,
   labelTable,
   projectTable,
+  taskCollaboratorTable,
   taskRelationTable,
   taskTable,
   userTable,
@@ -18,14 +19,12 @@ import { projectAccessCondition } from "../../project-access/project-access-cond
 import { contentReferencesAsset } from "../../storage/cleanup-assets";
 import { copyTaskAssetObject, deleteS3Object } from "../../storage/s3";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
-import {
-  filterAssignableUsers,
-  NOT_ASSIGNABLE,
-} from "../../utils/assert-assignable-user";
+import { filterAssignableUsers } from "../../utils/assert-assignable-user";
 import {
   assertRequiredCustomFields,
   assertValidTaskStatus,
 } from "../validate-task-fields";
+import { getProjectLeadId } from "../../project/get-project-lead-id";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -155,21 +154,50 @@ async function duplicateTask({
   }
 
   await assertValidTaskStatus(sourceTask.status, sourceTask.projectId);
-  let assigneeId = sourceTask.userId;
-  if (assigneeId) {
+  // The copy keeps the assignee while that person can still hold the task,
+  // since a task always needs one.
+  let assigneeId: string | null = null;
+  if (sourceTask.userId) {
     const members = await filterAssignableUsers(
-      [assigneeId],
+      [sourceTask.userId],
       project.workspaceId,
     );
-    if (!members.has(assigneeId)) {
-      throw new HTTPException(403, { message: NOT_ASSIGNABLE });
-    }
-    const permitted = await filterUsersWithProjectAccess(
-      [assigneeId],
-      sourceTask.projectId,
-    );
-    if (!permitted.has(assigneeId)) assigneeId = null;
+    const permitted = members.has(sourceTask.userId)
+      ? await filterUsersWithProjectAccess(
+          [sourceTask.userId],
+          sourceTask.projectId,
+        )
+      : new Set<string>();
+    if (permitted.has(sourceTask.userId)) assigneeId = sourceTask.userId;
   }
+  // Then the project's lead, and failing that whoever is duplicating the task.
+  if (!assigneeId) {
+    assigneeId =
+      (await getProjectLeadId(sourceTask.projectId)) ?? currentUserId;
+  }
+
+  // Collaborators are copied only while they are still workspace members with
+  // access to the project; the rest are dropped silently.
+  const sourceCollaboratorIds = (
+    await db
+      .select({ userId: taskCollaboratorTable.userId })
+      .from(taskCollaboratorTable)
+      .where(eq(taskCollaboratorTable.taskId, sourceTask.id))
+  )
+    .map((row) => row.userId)
+    .filter((userId) => userId !== assigneeId);
+  const collaboratorMembers = await filterAssignableUsers(
+    sourceCollaboratorIds,
+    project.workspaceId,
+  );
+  const collaboratorsWithAccess = await filterUsersWithProjectAccess(
+    [...collaboratorMembers],
+    sourceTask.projectId,
+  );
+  const collaboratorIds = sourceCollaboratorIds.filter((userId) =>
+    collaboratorsWithAccess.has(userId),
+  );
+
   const column = await db.query.columnTable.findFirst({
     where: and(
       eq(columnTable.projectId, sourceTask.projectId),
@@ -314,6 +342,14 @@ async function duplicateTask({
           .values(customFields.map((field) => ({ ...field, taskId: task.id })));
       }
 
+      if (collaboratorIds.length > 0) {
+        await tx
+          .insert(taskCollaboratorTable)
+          .values(
+            collaboratorIds.map((userId) => ({ taskId: task.id, userId })),
+          );
+      }
+
       if (sourceLabels.length > 0) {
         await tx.insert(labelTable).values(
           sourceLabels.map((label) => ({
@@ -367,6 +403,17 @@ async function duplicateTask({
     type: "created",
     content: null,
   });
+
+  for (const collaboratorId of collaboratorIds) {
+    await publishEvent("task.collaborator_added", {
+      taskId: duplicatedTask.id,
+      projectId: duplicatedTask.projectId,
+      userId: currentUserId,
+      title: duplicatedTask.title,
+      collaboratorId,
+      type: "collaborator_added",
+    });
+  }
 
   for (const relation of duplicated.relations) {
     const parentProjectId = parentRelations.find(

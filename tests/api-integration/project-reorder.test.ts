@@ -314,6 +314,7 @@ describe("API integration: project reorder", () => {
           workspaceId: member.workspace.id,
           icon: "Folder",
           slug: "newest",
+          leadId: member.user.id,
         }),
       },
     );

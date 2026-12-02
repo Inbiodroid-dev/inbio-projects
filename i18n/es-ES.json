@@ -101,7 +101,9 @@
 				"fieldsStepTitle": "Personaliza tus tareas",
 				"fieldsStepDescription": "Agrega los campos que tendrá cada tarea de este proyecto, como una estimación, un nivel o un mes planeado. Puedes cambiarlos después en los ajustes del proyecto.",
 				"fieldsStepSkip": "Omitir por ahora",
-				"fieldsStepDone": "Listo"
+				"fieldsStepDone": "Listo",
+				"leadLabel": "Responsable del proyecto",
+				"leadPlaceholder": "Selecciona al responsable"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "KANEO",
@@ -158,7 +160,8 @@
 					"rose": "Rosa",
 					"crimson": "Carmesí"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"assignNeededHint": "Elige un responsable para crear la tarea"
 			}
 		},
 		"boolean": {
@@ -685,7 +688,13 @@
 			"toastMoved": "Proyecto movido correctamente",
 			"toastMovedWithUnassigned": "Proyecto movido correctamente. {{taskCount}} tarea(s) quedaron sin asignar.",
 			"toastMoveError": "No se pudo mover el proyecto",
-			"moveTargetsError": "No se pudo comprobar a qué espacios de trabajo puedes mover este proyecto. Vuelve a cargar la página para intentarlo de nuevo."
+			"moveTargetsError": "No se pudo comprobar a qué espacios de trabajo puedes mover este proyecto. Vuelve a cargar la página para intentarlo de nuevo.",
+			"leadLabel": "Responsable del proyecto",
+			"leadHint": "La persona a cargo de este proyecto.",
+			"leadReadOnlyHint": "Solo el propietario del espacio de trabajo o el responsable actual pueden cambiarlo.",
+			"leadUnassigned": "Sin responsable",
+			"leadUpdated": "Responsable del proyecto actualizado",
+			"leadUpdateError": "Error al actualizar el responsable del proyecto"
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integraciones del Proyecto",
@@ -2227,6 +2236,15 @@
 			"task_overdue": {
 				"title": "Tarea vencida",
 				"content": "{{taskTitle}} ha superado su fecha de vencimiento"
+			},
+			"task_collaborator_added": {
+				"title": "Te añadieron como colaborador",
+				"content": "Te añadieron como colaborador en: {{taskTitle}}",
+				"contentMany": "Te añadieron como colaborador en {{taskCount}} tareas"
+			},
+			"project_lead_assigned": {
+				"title": "Ahora eres responsable de un proyecto",
+				"content": "Ahora eres el responsable de {{projectName}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -2375,7 +2393,11 @@
 			"importedBy": "Imported by {{name}}",
 			"commentedOnForge": "comentado en {{forge}}"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"collaboratorAdded": "añadido a {{name}} como colaborador",
+		"collaboratorRemoved": "quitado a {{name}} como colaborador",
+		"collaboratorJoined": "se unió como colaborador",
+		"collaboratorLeft": "dejó de ser colaborador"
 	},
 	"tasks": {
 		"title": "Tareas",
@@ -2585,12 +2607,16 @@
 			"taskBranchCopied": "Nombre de la rama copiado",
 			"start": "Comenzar",
 			"startDate": "Fecha de inicio",
-			"noDate": "Sin fecha"
+			"noDate": "Sin fecha",
+			"collaborators": "Colaboradores",
+			"collaboratorsCount_one": "{{count}} colaborador",
+			"collaboratorsCount_other": "{{count}} colaboradores"
 		},
 		"popover": {
 			"assignee": {
 				"unassigned": "No asignada",
-				"updateError": "Error al actualizar el asignado a esta tarea"
+				"updateError": "Error al actualizar el asignado a esta tarea",
+				"inheritedFromParent": "El responsable es el de la tarea padre"
 			},
 			"status": {
 				"updateError": "Error al actualizar el estado de esta tarea"
@@ -2629,6 +2655,10 @@
 					"rose": "Rosa",
 					"crimson": "Carmesí"
 				}
+			},
+			"collaborators": {
+				"updateError": "Error al actualizar los colaboradores de esta tarea",
+				"empty": "No hay más miembros disponibles"
 			}
 		},
 		"backlog": {
@@ -2654,7 +2684,8 @@
 				"label": "Etiqueta: {{name}}",
 				"dueThisWeek": "Para esta semana",
 				"dueNextWeek": "Para la semana que viene",
-				"noDueDate": "Sin fecha de vencimiento"
+				"noDueDate": "Sin fecha de vencimiento",
+				"collaborator": "Colaborador: {{name}}"
 			}
 		},
 		"sort": {
@@ -2685,7 +2716,8 @@
 				"priority": "Prioridad",
 				"assignee": "Asignado",
 				"dueDate": "Fecha de vencimiento",
-				"labels": "Etiquetas"
+				"labels": "Etiquetas",
+				"collaborator": "Colaborador"
 			},
 			"operators": {
 				"isAnyOf": "es alguno de",
@@ -2694,7 +2726,9 @@
 			"all": "All",
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"allCollaborators": "Todos los colaboradores",
+			"myCollaborations": "Tareas en las que colaboro"
 		},
 		"gantt": {
 			"pageTitle": "{{name}} – Gantt",
@@ -2858,6 +2892,16 @@
 		},
 		"board": {
 			"reorderFailed": "Could not move task. Please try again."
+		},
+		"projectLead": {
+			"label": "Responsable del proyecto",
+			"none": "Sin responsable",
+			"open": "Abrir ajustes del proyecto"
+		},
+		"collaborators": {
+			"listLabel_one": "{{count}} colaborador: {{names}}",
+			"listLabel_other": "{{count}} colaboradores: {{names}}",
+			"label": "Colaborador"
 		}
 	},
 	"invitations": {
@@ -2997,7 +3041,13 @@
 				"project": "Project"
 			},
 			"pageTitle": "My tasks",
-			"truncated": "Showing the first {{shown}} of {{total}} tasks."
+			"truncated": "Showing the first {{shown}} of {{total}} tasks.",
+			"role": {
+				"label": "Mostrar tareas donde soy",
+				"assignee": "Responsable",
+				"collaborator": "Colaborador"
+			},
+			"emptyCollaboratorDescription": "Las tareas en las que colaboras en este espacio de trabajo aparecen aquí."
 		},
 		"myWork": {
 			"due": {
@@ -3010,6 +3060,25 @@
 			},
 			"empty": "Nothing assigned to you",
 			"loadError": "Your tasks couldn't be loaded."
+		},
+		"ownershipGaps": {
+			"title": "Ahora cada tarea y proyecto necesita un responsable",
+			"description": "A partir de ahora, cada tarea y cada proyecto debe tener a alguien responsable. Puedes asignarlos tú mismo desde la interfaz o, si prefieres, pedirle a tu agente de confianza que lo haga usando el MCP de la aplicación.",
+			"goToProjects": "Ir a los proyectos",
+			"dismiss": "Entendido",
+			"projectsLabel_one": "proyecto sin responsable",
+			"projectsLabel_other": "proyectos sin responsable",
+			"tasksLabel_one": "tarea abierta sin responsable",
+			"tasksLabel_other": "tareas abiertas sin responsable"
+		},
+		"subtaskAssigneeNotice": {
+			"title": "Las subtareas ahora siguen al responsable de su tarea padre",
+			"description": "A partir de ahora, una subtarea siempre tiene el mismo responsable que su tarea padre. Las subtareas que ya existían se actualizaron para coincidir.",
+			"assigneeTitle": "Una sola persona responde",
+			"assigneeBody": "Al cambiar el responsable de una tarea padre, cambia en todas sus subtareas. El responsable de una subtarea no se puede cambiar por separado.",
+			"helpersTitle": "Los ayudantes son colaboradores",
+			"helpersBody": "Quien trabaje en una subtarea entra como colaborador. Quienes tenían una subtarea antes ahora son sus colaboradores.",
+			"dismiss": "Entendido"
 		}
 	},
 	"team": {

@@ -247,7 +247,7 @@ describe("every assignee write path is workspace scoped", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         tasks: [
-          { title: "Good", status: "to-do", priority: "low" },
+          { title: "Good", status: "to-do", priority: "low", userId: user.id },
           {
             title: "Bad",
             status: "to-do",
@@ -337,7 +337,7 @@ describe("every assignee write path is workspace scoped", () => {
     expect(stored.userId).toBe(user.id);
   });
 
-  it("treats a whitespace-only assignee as an unassignment", async () => {
+  it("refuses a whitespace-only assignee instead of unassigning the task", async () => {
     const { user, workspace } = await createWorkspaceMember({ role: "owner" });
     const { project, columns } = await createProjectFixture({
       workspaceId: workspace.id,
@@ -367,14 +367,14 @@ describe("every assignee write path is workspace scoped", () => {
       body: JSON.stringify({ userId: "   " }),
     });
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(400);
 
     const [after] = await db
       .select({ userId: schema.taskTable.userId })
       .from(schema.taskTable)
       .where(eq(schema.taskTable.id, task.id));
 
-    expect(after.userId).toBeNull();
+    expect(after.userId).toBe(user.id);
   });
 
   it("assigns a padded but valid member id", async () => {
