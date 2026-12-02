@@ -4,6 +4,8 @@ import {
   assertValidCollaborators,
   normalizeCollaboratorIds,
 } from "./collaborator-rules";
+import { getParentOfSubtask } from "../subtask-assignment";
+import { assertCollaboratorsOfParent } from "../subtask-collaborators";
 import { listTaskCollaborators } from "./list-task-collaborators";
 import { withLockedTask } from "./with-locked-task";
 
@@ -26,6 +28,9 @@ async function addTaskCollaborators({
         assigneeId: task.userId,
         projectId: task.projectId,
       });
+      // A subtask can only be helped by the parent's collaborators.
+      const parent = await getParentOfSubtask(tx, id);
+      if (parent) await assertCollaboratorsOfParent(tx, parent.id, requested);
 
       const inserted = await tx
         .insert(taskCollaboratorTable)

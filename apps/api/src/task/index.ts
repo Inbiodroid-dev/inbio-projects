@@ -657,7 +657,7 @@ const addTaskCollaboratorsRoute = createRoute({
   tags: ["Tasks"],
   summary: "Add task collaborators",
   description:
-    "Add workspace members as collaborators on a task. The assignee cannot also be a collaborator. Members who are already collaborators are ignored.",
+    "Add workspace members as collaborators on a task. The assignee cannot also be a collaborator. Members who are already collaborators are ignored. On a subtask, only people who already collaborate on its parent task can be added; anyone else is rejected until they are added to the parent.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["assign"] }),
@@ -687,7 +687,7 @@ const removeTaskCollaboratorRoute = createRoute({
   tags: ["Tasks"],
   summary: "Remove a task collaborator",
   description:
-    "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing.",
+    "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing. Removing a collaborator from a parent task also removes them from its subtasks.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["assign"] }),

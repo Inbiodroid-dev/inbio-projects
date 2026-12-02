@@ -16,6 +16,8 @@ type CreateTaskCollaboratorsPickerProps = {
   assigneeId: string;
   value: string[];
   onChange: (value: string[]) => void;
+  /** Shown when there is nobody to offer; defaults to the generic message. */
+  emptyLabel?: string;
 };
 
 export function CreateTaskCollaboratorsPicker({
@@ -23,6 +25,7 @@ export function CreateTaskCollaboratorsPicker({
   assigneeId,
   value,
   onChange,
+  emptyLabel,
 }: CreateTaskCollaboratorsPickerProps) {
   const { t } = useTranslation();
   // The assignee cannot also be a collaborator.
@@ -59,7 +62,7 @@ export function CreateTaskCollaboratorsPicker({
         <div className="max-h-72 space-y-1 overflow-y-auto">
           {available.length === 0 ? (
             <p className="px-2 py-1.5 text-muted-foreground text-sm">
-              {t("tasks:popover.collaborators.empty")}
+              {emptyLabel ?? t("tasks:popover.collaborators.empty")}
             </p>
           ) : (
             available.map((member) => (
