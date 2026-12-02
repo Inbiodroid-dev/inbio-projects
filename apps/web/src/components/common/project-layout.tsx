@@ -11,6 +11,7 @@ import MobileProjectNav from "@/components/common/header/mobile-project-nav";
 import ProjectCrumbSelect from "@/components/common/header/project-crumb-select";
 import WorkspaceCrumbSelect from "@/components/common/header/workspace-crumb-select";
 import Layout from "@/components/common/layout";
+import { ProjectLeadBadge } from "@/components/project/project-lead-badge";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
 import { Button } from "@/components/ui/button";
 import { KbdSequence } from "@/components/ui/kbd";
@@ -226,6 +227,12 @@ export default function ProjectLayout({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {unavailableReason ? null : (
+              <ProjectLeadBadge
+                workspaceId={workspaceId}
+                leadId={project?.leadId}
+              />
+            )}
             {unavailableReason ? null : headerActions}
           </div>
         </div>

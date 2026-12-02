@@ -2885,6 +2885,10 @@
 			"parentTask": {
 				"open": "Open parent task: {{title}}"
 			}
+		},
+		"projectLead": {
+			"label": "Project lead",
+			"none": "No lead"
 		}
 	},
 	"invitations": {
