@@ -13,7 +13,10 @@ import {
 import { publishEvent } from "../../events";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
+import { getProjectLeadId } from "../../project/get-project-lead-id";
+import { reassignmentActivities } from "../reassignment-activities";
 import { claimTaskNumber } from "./claim-task-numbers";
+import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { nextTaskPosition } from "./next-task-position";
 
 function isSameProjectMove(
@@ -179,22 +182,22 @@ async function moveTask({
         )
       ).has(assigneeId)
     ) {
-      const [unassignedTask] = await tx
+      // The assignee cannot reach the destination project, so the task goes to
+      // that project's lead; only a project without one leaves it unassigned.
+      const leadId = await getProjectLeadId(destinationProjectId, tx);
+      const [reassignedTask] = await tx
         .update(taskTable)
-        .set({ userId: null })
+        .set({ userId: leadId })
         .where(eq(taskTable.id, taskId))
         .returning();
-      movedTask = unassignedTask ?? { ...updatedTask, userId: null };
+      movedTask = reassignedTask ?? { ...updatedTask, userId: leadId };
+      if (leadId) await removeAssigneeFromCollaborators(tx, [taskId], leadId);
       await createActivities(
-        [
-          {
-            taskId,
-            type: "unassigned",
-            userId: currentUserId,
-            content: null,
-            eventData: {},
-          },
-        ],
+        await reassignmentActivities(
+          tx,
+          [{ taskId, newAssigneeId: leadId }],
+          currentUserId,
+        ),
         tx,
       );
     }

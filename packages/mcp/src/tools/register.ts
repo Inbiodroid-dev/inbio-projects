@@ -29,7 +29,6 @@ const prioritySchema = z.enum([
 
 const nonEmptyString = z.string().trim().min(1);
 const optionalNonEmptyString = nonEmptyString.optional();
-const nullableOptionalNonEmptyString = nonEmptyString.nullable().optional();
 const isoDateTimeSchema = z.string().datetime({ offset: true });
 const optionalIsoDateTimeSchema = isoDateTimeSchema.optional();
 const nullableOptionalIsoDateTimeSchema = isoDateTimeSchema
@@ -143,6 +142,25 @@ export function registerTools(
             slug: args.slug,
             leadId: args.leadId,
           }),
+        }),
+      ),
+  );
+
+  registerTool(
+    "update_project_lead",
+    {
+      description:
+        "Set a project's lead. Every project must have one. Only the workspace owner or the current lead can change it; for a project with no lead yet, anyone allowed to update projects can set it. leadId is a workspace member's user id (see list_workspace_members).",
+      inputSchema: z.object({
+        id: nonEmptyString,
+        leadId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/project/${encodeURIComponent(args.id)}/lead`, {
+          method: "PUT",
+          body: JSON.stringify({ leadId: args.leadId }),
         }),
       ),
   );
@@ -309,7 +327,9 @@ export function registerTools(
         status: nonEmptyString,
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
-        userId: optionalNonEmptyString,
+        userId: nonEmptyString.describe(
+          "The assignee's user id. Required: every task has an assignee.",
+        ),
         isParentTask: z
           .boolean()
           .optional()
@@ -333,9 +353,7 @@ export function registerTools(
       if (args.dueDate !== undefined) {
         body.dueDate = args.dueDate;
       }
-      if (args.userId !== undefined) {
-        body.userId = args.userId;
-      }
+      body.userId = args.userId;
       if (args.customFields !== undefined) {
         body.customFields = args.customFields;
       }
@@ -364,7 +382,9 @@ export function registerTools(
         ),
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
-        userId: optionalNonEmptyString,
+        userId: optionalNonEmptyString.describe(
+          "Defaults to the parent task's assignee; the request fails if that person cannot be assigned in the subtask's project.",
+        ),
         customFields: customFieldValuesSchema,
       }),
     },
@@ -434,7 +454,7 @@ export function registerTools(
     position: z.number().optional(),
     startDate: nullableOptionalIsoDateTimeSchema,
     dueDate: nullableOptionalIsoDateTimeSchema,
-    userId: nullableOptionalNonEmptyString,
+    userId: optionalNonEmptyString,
     isParentTask: z
       .boolean()
       .optional()
@@ -447,7 +467,7 @@ export function registerTools(
     "update_task",
     {
       description:
-        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (assignee; null unassigns), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
+        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (the assignee: it can be changed but never cleared), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
       inputSchema: updateTaskSchema,
     },
     async (args) => {

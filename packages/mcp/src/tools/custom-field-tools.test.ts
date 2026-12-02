@@ -134,6 +134,7 @@ describe("custom field tools", () => {
       description: "",
       priority: "low",
       status: "to-do",
+      userId: "u1",
       customFields,
     });
 
@@ -150,6 +151,7 @@ describe("custom field tools", () => {
       description: "",
       priority: "low",
       status: "to-do",
+      userId: "u1",
     });
 
     const [, init] = client.json.mock.calls[0] as [string, RequestInit];

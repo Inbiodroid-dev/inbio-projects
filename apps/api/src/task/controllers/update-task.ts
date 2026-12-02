@@ -128,7 +128,8 @@ async function updateTask(
         description,
         priority,
         position,
-        userId: normalizedUserId ?? null,
+        // Omitting the assignee keeps it: a task is never left unassigned here.
+        userId: normalizedUserId ?? existingTask.userId,
       })
       .where(and(eq(taskTable.id, id), eq(taskTable.projectId, projectId)))
       .returning({

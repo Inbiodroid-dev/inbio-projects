@@ -244,22 +244,23 @@ async function bulkUpdateTasks({
     }
 
     case "updateAssignee": {
-      const assigneeId = value?.trim() || null;
-
-      if (assigneeId) {
-        await assertAssignableUser(
-          assigneeId,
-          workspaceId,
-          tasks.map((task) => task.projectId),
-        );
+      const assigneeId = value?.trim();
+      if (!assigneeId) {
+        throw new HTTPException(400, {
+          message: "An assignee is required: tasks cannot be left unassigned",
+        });
       }
 
-      const assignee = assigneeId
-        ? await db.query.userTable.findFirst({
-            columns: { name: true },
-            where: eq(userTable.id, assigneeId),
-          })
-        : undefined;
+      await assertAssignableUser(
+        assigneeId,
+        workspaceId,
+        tasks.map((task) => task.projectId),
+      );
+
+      const assignee = await db.query.userTable.findFirst({
+        columns: { name: true },
+        where: eq(userTable.id, assigneeId),
+      });
       const before = await db.transaction(async (tx) => {
         const locked = await tx
           .select({
@@ -284,8 +285,7 @@ async function bulkUpdateTasks({
           throw new HTTPException(409, {
             message: "Tasks changed projects; retry the operation",
           });
-        if (assigneeId)
-          await removeAssigneeFromCollaborators(tx, foundIds, assigneeId);
+        await removeAssigneeFromCollaborators(tx, foundIds, assigneeId);
         await tx
           .update(taskTable)
           .set({ userId: assigneeId })

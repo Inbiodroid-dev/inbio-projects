@@ -304,7 +304,9 @@ async function migrateBoard(context: {
       status,
       priority: DEFAULT_PRIORITY,
       ...(dueDate ? { dueDate } : {}),
-      ...(assignee.userId ? { userId: assignee.userId } : {}),
+      // A task always has an assignee: cards nobody could be matched to go to
+      // the lead of the project.
+      userId: assignee.userId ?? leadId,
     });
 
     taskIdByCardId.set(card.id, task.id);

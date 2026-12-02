@@ -96,7 +96,7 @@ export const createTaskBody = z.object({
   status: z.string().openapi({ description: "The target column's slug." }),
   userId: z.string().optional().openapi({
     description:
-      "Assignee, if any. A subtask created without one takes its parent's assignee when that person can be assigned in the project.",
+      "The assignee, who must be a workspace member with access to the project. Required, except for a subtask (`parentTaskId`), which takes its parent's assignee when omitted; the request fails if that is not possible.",
   }),
   collaboratorIds: z.array(z.string().min(1)).max(50).optional().openapi({
     description:
@@ -166,7 +166,10 @@ export const importTasksBody = z.object({
 export const updateStatusBody = z.object({ status: z.string() });
 export const updatePriorityBody = z.object({ priority });
 export const updateAssigneeBody = z.object({
-  userId: z.string().nullable().openapi({ description: "Null unassigns." }),
+  userId: z.string().min(1).openapi({
+    description:
+      "The new assignee. A task always has one, so it cannot be cleared.",
+  }),
 });
 export const addCollaboratorsBody = z.object({
   userIds: z.array(z.string().min(1)).min(1).max(50).openapi({

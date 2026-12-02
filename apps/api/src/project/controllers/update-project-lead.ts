@@ -19,11 +19,14 @@ async function updateProjectLead({
   workspaceId,
   leadId,
   currentUserId,
+  canFillMissingLead,
 }: {
   id: string;
   workspaceId: string;
   leadId: string;
   currentUserId: string;
+  /** Whoever may edit projects can name a lead for one that has none. */
+  canFillMissingLead: boolean;
 }) {
   const result = await db.transaction(async (tx) => {
     const [project] = await tx
@@ -46,7 +49,10 @@ async function updateProjectLead({
         ),
       )
       .limit(1);
-    if (!isOwnerRole(membership?.role) && project.leadId !== currentUserId) {
+    const isOwner = isOwnerRole(membership?.role);
+    const isLead = project.leadId === currentUserId;
+    const fillsMissingLead = project.leadId === null && canFillMissingLead;
+    if (!isOwner && !isLead && !fillsMissingLead) {
       throw new HTTPException(403, { message: LEAD_CHANGE_FORBIDDEN });
     }
 

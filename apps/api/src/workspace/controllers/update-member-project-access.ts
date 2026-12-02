@@ -73,12 +73,13 @@ async function updateMemberProjectAccess(request: {
           ...[...before].filter((projectId) => !after.has(projectId)),
           ...[...after].filter((projectId) => !before.has(projectId)),
         ],
-        unassigned: await unassignInaccessibleTasks(tx, {
+        // Leads first, so the tasks below land on the new lead.
+        reassignedLeads: await reassignInaccessibleProjectLeads(tx, {
           workspaceId,
           userId,
           actorId,
         }),
-        reassignedLeads: await reassignInaccessibleProjectLeads(tx, {
+        unassigned: await unassignInaccessibleTasks(tx, {
           workspaceId,
           userId,
           actorId,

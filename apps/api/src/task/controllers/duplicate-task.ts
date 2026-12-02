@@ -19,14 +19,12 @@ import { projectAccessCondition } from "../../project-access/project-access-cond
 import { contentReferencesAsset } from "../../storage/cleanup-assets";
 import { copyTaskAssetObject, deleteS3Object } from "../../storage/s3";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
-import {
-  filterAssignableUsers,
-  NOT_ASSIGNABLE,
-} from "../../utils/assert-assignable-user";
+import { filterAssignableUsers } from "../../utils/assert-assignable-user";
 import {
   assertRequiredCustomFields,
   assertValidTaskStatus,
 } from "../validate-task-fields";
+import { getProjectLeadId } from "../../project/get-project-lead-id";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -156,20 +154,28 @@ async function duplicateTask({
   }
 
   await assertValidTaskStatus(sourceTask.status, sourceTask.projectId);
-  let assigneeId = sourceTask.userId;
-  if (assigneeId) {
+  // The copy keeps the assignee while that person can still hold the task;
+  // otherwise it goes to the project lead, since a task needs an assignee.
+  let assigneeId: string | null = null;
+  if (sourceTask.userId) {
     const members = await filterAssignableUsers(
-      [assigneeId],
+      [sourceTask.userId],
       project.workspaceId,
     );
-    if (!members.has(assigneeId)) {
-      throw new HTTPException(403, { message: NOT_ASSIGNABLE });
-    }
-    const permitted = await filterUsersWithProjectAccess(
-      [assigneeId],
-      sourceTask.projectId,
-    );
-    if (!permitted.has(assigneeId)) assigneeId = null;
+    const permitted = members.has(sourceTask.userId)
+      ? await filterUsersWithProjectAccess(
+          [sourceTask.userId],
+          sourceTask.projectId,
+        )
+      : new Set<string>();
+    if (permitted.has(sourceTask.userId)) assigneeId = sourceTask.userId;
+  }
+  if (!assigneeId) assigneeId = await getProjectLeadId(sourceTask.projectId);
+  if (!assigneeId) {
+    throw new HTTPException(409, {
+      message:
+        "This task's assignee is no longer available and the project has no lead to take over; assign the original task first",
+    });
   }
   // Collaborators are copied only while they are still workspace members with
   // access to the project; the rest are dropped silently.

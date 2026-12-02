@@ -75,14 +75,10 @@ export function buildFullTaskUpdateBody(
     throw new Error("Cannot update task: missing projectId.");
   }
 
-  // When patch.userId is explicitly null, we set userId to "" so the API clears assignee; the API
-  // treats "" as unassigned (userId || null). When patch.userId is undefined, keep existing.userId
-  // unchanged (leave assignee as-is).
+  // A task always has an assignee, so the update only ever keeps or replaces it.
   const userId =
-    patch.userId !== undefined
-      ? patch.userId === null
-        ? ""
-        : patch.userId
+    typeof patch.userId === "string"
+      ? patch.userId
       : typeof existing.userId === "string"
         ? existing.userId
         : undefined;

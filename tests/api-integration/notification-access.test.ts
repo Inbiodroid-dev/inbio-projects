@@ -255,7 +255,7 @@ describe("notification recipient boundaries", () => {
       importTasks(
         project.id,
         [
-          { title: "Valid", status: "to-do" },
+          { title: "Valid", status: "to-do", userId: actor.user.id },
           { title: "Invalid", status: "to-do", userId: outsider.user.id },
         ],
         actor.user.id,
@@ -278,7 +278,7 @@ describe("notification recipient boundaries", () => {
     expect(tasks).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: task.id, userId: member.user.id }),
-        expect.objectContaining({ title: "Valid", userId: null }),
+        expect.objectContaining({ title: "Valid", userId: actor.user.id }),
       ]),
     );
     expect(tasks.some((row) => row.userId === outsider.user.id)).toBe(false);
@@ -292,10 +292,10 @@ describe("notification recipient boundaries", () => {
     await expect(
       updateAssignee({
         id: task.id,
-        userId: null,
+        userId: "",
         currentUserId: actor.user.id,
       }),
-    ).resolves.toHaveProperty("userId", null);
+    ).rejects.toMatchObject({ status: 400 });
   });
 
   it("uses bounded non-redirecting requests and safe errors for all external channels", async () => {

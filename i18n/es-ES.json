@@ -3049,6 +3049,16 @@
 			},
 			"empty": "Nothing assigned to you",
 			"loadError": "Your tasks couldn't be loaded."
+		},
+		"ownershipGaps": {
+			"title": "Ahora cada tarea y proyecto necesita un responsable",
+			"description": "A partir de ahora, cada tarea y cada proyecto debe tener a alguien responsable. Puedes asignarlos tú mismo desde la interfaz o, si prefieres, pedirle a tu agente de confianza que lo haga usando el MCP de la aplicación.",
+			"goToProjects": "Ir a los proyectos",
+			"dismiss": "Entendido",
+			"projectsLabel_one": "proyecto sin responsable",
+			"projectsLabel_other": "proyectos sin responsable",
+			"tasksLabel_one": "tarea abierta sin responsable",
+			"tasksLabel_other": "tareas abiertas sin responsable"
 		}
 	},
 	"team": {

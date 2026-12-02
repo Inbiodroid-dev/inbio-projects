@@ -162,8 +162,13 @@ subscribeToEvent<{
   currentUserId?: string;
   title: string;
   projectId: string;
+  skipNotification?: boolean;
 }>("task.created", async (data) => {
-  if (data.userId && data.userId !== data.currentUserId) {
+  if (
+    data.userId &&
+    data.userId !== data.currentUserId &&
+    !data.skipNotification
+  ) {
     const [project] = await db
       .select({ workspaceId: projectTable.workspaceId })
       .from(projectTable)

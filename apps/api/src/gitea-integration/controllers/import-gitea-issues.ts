@@ -1,3 +1,4 @@
+import { getProjectLeadId } from "../../project/get-project-lead-id";
 import { acceptsIssue } from "../../plugins/sync/rules";
 import { canSyncTask } from "../../plugins/sync/eligibility";
 import { sameConfig } from "../../plugins/sync/same-config";
@@ -309,7 +310,7 @@ async function importSingleIssue(
 
       const taskValues: typeof taskTable.$inferInsert = {
         projectId,
-        userId: null,
+        userId: await getProjectLeadId(projectId, tx),
         title: issue.title,
         description: formatTaskDescriptionFromIssue(issue.body),
         status: status || "to-do",
@@ -360,6 +361,8 @@ async function importSingleIssue(
     type: "task",
     content: null,
     source: "gitea-import",
+    // A bulk import must not notify the lead once per issue.
+    skipNotification: true,
     integrationId,
     externalId: issue.number.toString(),
   });

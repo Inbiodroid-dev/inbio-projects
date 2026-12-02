@@ -17,6 +17,7 @@ import {
 } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { grantProjectToRestrictedMember } from "../../project-access/grant-project-to-restricted-member";
+import { reassignmentActivities } from "../../task/reassignment-activities";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import { closeProjectConnections } from "../../ws";
 import { findProjectKeyConflict } from "../project-key";
@@ -224,9 +225,11 @@ async function moveProject(
         // Predicated on the assignees rather than the task ids: the member set
         // is bounded by workspace size, while the task list isn't, and Postgres
         // caps a statement at 65535 bind parameters.
+        // Their tasks go to the project's lead rather than being left without
+        // an assignee.
         await tx
           .update(taskTable)
-          .set({ userId: null })
+          .set({ userId: leadId ?? currentUserId })
           .where(
             and(
               eq(taskTable.projectId, id),
@@ -236,6 +239,24 @@ async function moveProject(
                 : undefined,
             ),
           );
+        // The lead cannot also be a collaborator on a task they now hold.
+        await tx.delete(taskCollaboratorTable).where(
+          and(
+            eq(taskCollaboratorTable.userId, leadId ?? currentUserId),
+            inArray(
+              taskCollaboratorTable.taskId,
+              tx
+                .select({ id: taskTable.id })
+                .from(taskTable)
+                .where(
+                  and(
+                    eq(taskTable.projectId, id),
+                    eq(taskTable.userId, leadId ?? currentUserId),
+                  ),
+                ),
+            ),
+          ),
+        );
       }
     }
 
@@ -352,13 +373,14 @@ async function moveProject(
 
     // Keep history atomic with the move while bounding each insert's size.
     await createActivities(
-      unassigned.map((task) => ({
-        taskId: task.id,
-        type: "unassigned",
-        userId: currentUserId,
-        content: null,
-        eventData: {},
-      })),
+      await reassignmentActivities(
+        tx,
+        unassigned.map((task) => ({
+          taskId: task.id,
+          newAssigneeId: leadId ?? currentUserId,
+        })),
+        currentUserId,
+      ),
       tx,
     );
 

@@ -15,13 +15,18 @@ async function updateTaskAssignee({
   currentUserId,
 }: {
   id: string;
-  userId: string | null;
+  userId: string;
   currentUserId: string;
 }) {
   const { before: existingTask, after: updatedTask } = await withLockedTask(
     id,
     async (tx, existingTask) => {
-      const nextAssigneeId = userId?.trim() || null;
+      const nextAssigneeId = userId.trim();
+      if (!nextAssigneeId) {
+        throw new HTTPException(400, {
+          message: "A task must have an assignee",
+        });
+      }
       if (existingTask.userId === nextAssigneeId) return existingTask;
       if (nextAssigneeId) {
         await assertAssignableUser(

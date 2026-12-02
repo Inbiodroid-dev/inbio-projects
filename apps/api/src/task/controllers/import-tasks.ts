@@ -20,6 +20,7 @@ import {
   getValidTaskStatuses,
 } from "../validate-task-fields";
 import { notifyCollaboratorAdded } from "../../notification/controllers/notify-collaborator-added";
+import { getProjectLeadId } from "../../project/get-project-lead-id";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { normalizeCollaboratorIds } from "./collaborator-rules";
 
@@ -90,13 +91,30 @@ async function importTasks(
     { count: number; taskId: string; title: string }
   >();
 
-  for (const taskData of tasksToImport) {
-    const assigneeId = taskData.userId?.trim() || null;
+  const projectLeadId = await getProjectLeadId(projectId);
 
-    if (assigneeId && !assignableIds.has(assigneeId)) {
+  for (const taskData of tasksToImport) {
+    const requestedAssigneeId = taskData.userId?.trim() || null;
+
+    if (requestedAssigneeId && !assignableIds.has(requestedAssigneeId)) {
       results.push({
         success: false,
-        error: memberIds.has(assigneeId) ? NO_PROJECT_ACCESS : NOT_ASSIGNABLE,
+        error: memberIds.has(requestedAssigneeId)
+          ? NO_PROJECT_ACCESS
+          : NOT_ASSIGNABLE,
+        task: taskData,
+      });
+      continue;
+    }
+
+    // A task always has an assignee: without one in the file, it goes to the
+    // project lead.
+    const assigneeId = requestedAssigneeId ?? projectLeadId;
+    if (!assigneeId) {
+      results.push({
+        success: false,
+        error:
+          "The task has no assignee and the project has no lead to default to",
         task: taskData,
       });
       continue;
@@ -111,6 +129,8 @@ async function importTasks(
         taskData.priority || "low",
       );
       const warnings = [statusWarning, priorityWarning].filter(Boolean);
+      if (!requestedAssigneeId)
+        warnings.push("No assignee given: assigned to the project lead");
 
       // Unlike the assignee, an unusable collaborator does not fail the task:
       // it is skipped and reported, so a file exported elsewhere still loads.

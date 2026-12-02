@@ -202,7 +202,7 @@ describe("custom fields API", () => {
   });
 
   it("sets and retrieves a custom field value for a task", async () => {
-    const { app, project } = await createFixture();
+    const { member, app, project } = await createFixture();
 
     const fieldResponse = await app.request("/api/custom-field", {
       method: "POST",
@@ -234,6 +234,7 @@ describe("custom fields API", () => {
         description: "",
         status,
         priority: "no-priority",
+        userId: member.user.id,
       }),
     });
 
@@ -286,7 +287,7 @@ describe("custom fields API", () => {
   });
 
   it("rejects an invalid value according to the field type", async () => {
-    const { app, project } = await createFixture();
+    const { member, app, project } = await createFixture();
 
     const fieldResponse = await app.request("/api/custom-field", {
       method: "POST",
@@ -318,6 +319,7 @@ describe("custom fields API", () => {
         description: "",
         status,
         priority: "no-priority",
+        userId: member.user.id,
       }),
     });
 
@@ -391,6 +393,7 @@ describe("custom fields API", () => {
           description: "",
           status: secondStatus,
           priority: "no-priority",
+          userId: secondMember.user.id,
         }),
       },
     );
@@ -506,7 +509,7 @@ describe("custom fields API", () => {
   });
 
   it("validates optional multiselect task values while allowing empty selections", async () => {
-    const { app, project } = await createFixture();
+    const { member, app, project } = await createFixture();
     const fieldResponse = await app.request("/api/custom-field", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -561,6 +564,7 @@ describe("custom fields API", () => {
           description: "",
           status,
           priority: "no-priority",
+          userId: member.user.id,
           customFields: [{ fieldId: field.id, value }],
         }),
       });
@@ -569,7 +573,7 @@ describe("custom fields API", () => {
   });
 
   it("creates a multiselect field with options and applies its default to existing tasks", async () => {
-    const { app, project } = await createFixture();
+    const { member, app, project } = await createFixture();
 
     const status = await getProjectStatus(project.id);
 
@@ -583,6 +587,7 @@ describe("custom fields API", () => {
         description: "",
         status,
         priority: "no-priority",
+        userId: member.user.id,
       }),
     });
 
@@ -713,7 +718,7 @@ describe("custom fields API", () => {
   });
 
   it("uses the default for required fields and rejects an explicit empty value", async () => {
-    const { app, project } = await createFixture();
+    const { member, app, project } = await createFixture();
 
     const defaultValue = JSON.stringify(["frontend"]);
 
@@ -751,6 +756,7 @@ describe("custom fields API", () => {
         description: "",
         status,
         priority: "no-priority",
+        userId: member.user.id,
       }),
     });
 
@@ -812,7 +818,7 @@ describe("custom fields API", () => {
   });
 
   it("updates, clears, and validates a multiselect value", async () => {
-    const { app, project } = await createFixture();
+    const { member, app, project } = await createFixture();
 
     const fieldResponse = await app.request("/api/custom-field", {
       method: "POST",
@@ -847,6 +853,7 @@ describe("custom fields API", () => {
         description: "",
         status,
         priority: "no-priority",
+        userId: member.user.id,
       }),
     });
 

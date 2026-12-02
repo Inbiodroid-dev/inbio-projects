@@ -97,7 +97,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(200);
     });
 
@@ -110,7 +112,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(403);
       expect(await readErrorBody(response)).toEqual({
         message: "Insufficient permissions",
@@ -505,7 +509,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(403);
     });
 
@@ -522,7 +528,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(200);
     });
 
@@ -542,7 +550,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(200);
     });
 
@@ -558,7 +568,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(403);
     });
 
@@ -582,7 +594,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(200);
     });
 
@@ -598,7 +612,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(200);
     });
 
@@ -614,7 +630,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(403);
       expect(await readErrorBody(response)).toEqual({
         message: "Insufficient permissions",
@@ -640,7 +658,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(200);
     });
 
@@ -654,7 +674,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(200);
     });
   });
@@ -1159,7 +1181,9 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(refreshedUser);
       const { app } = createApp();
 
-      const response = await postCreateTask(app, project.id);
+      const response = await postCreateTask(app, project.id, {
+        userId: member.user.id,
+      });
       expect(response.status).toBe(200);
     });
 

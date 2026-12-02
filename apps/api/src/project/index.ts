@@ -31,6 +31,7 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import archiveProjectCtrl from "./controllers/archive-project";
 import createProjectCtrl from "./controllers/create-project";
 import deleteProjectCtrl from "./controllers/delete-project";
+import getOwnershipGapsCtrl from "./controllers/get-ownership-gaps";
 import getProjectCtrl from "./controllers/get-project";
 import getProjectsCtrl from "./controllers/get-projects";
 import moveProjectCtrl from "./controllers/move-project";
@@ -40,6 +41,7 @@ import updateProjectCtrl from "./controllers/update-project";
 import updateProjectLeadCtrl from "./controllers/update-project-lead";
 import {
   movedProjectSchema,
+  ownershipGapsSchema,
   projectBackgroundFinalizeSchema,
   projectBackgroundUploadSchema,
   projectListSchema,
@@ -138,6 +140,27 @@ const createProjectRoute = createRoute({
   },
 });
 
+const getOwnershipGapsRoute = createRoute({
+  method: "get",
+  operationId: "getOwnershipGaps",
+  path: "/ownership-gaps",
+  tags: ["Projects"],
+  summary: "List projects and tasks missing a lead or assignee",
+  description:
+    "Projects without a lead and open tasks without an assignee, among the projects the caller can open. Only work created before leads and assignees became required can appear here.",
+  middleware: [
+    workspaceAccess.fromQuery(),
+    requireWorkspacePermission({ project: ["read"], task: ["read"] }),
+  ] as const,
+  request: { query: workspaceIdQuery },
+  responses: {
+    200: jsonResponse("What still needs an owner", ownershipGapsSchema),
+    400: errorResponse("Workspace ID could not be determined"),
+    403: errorResponse("Missing project:read or task:read permission"),
+    404: errorResponse("Workspace not found"),
+  },
+});
+
 const getProjectRoute = createRoute({
   method: "get",
   operationId: "getProject",
@@ -192,7 +215,7 @@ const updateProjectLeadRoute = createRoute({
   tags: ["Projects"],
   summary: "Change the project lead",
   description:
-    "Make another workspace member the project's lead. Only the workspace owner or the current lead can do this. A project always has a lead, so it cannot be cleared.",
+    "Make another workspace member the project's lead. Only the workspace owner or the current lead can do this; for a project that has no lead yet, anyone allowed to update projects can. A project always has a lead, so it cannot be cleared.",
   middleware: [
     workspaceAccess.fromProject(),
     requireWorkspacePermission({ project: ["read"] }),
@@ -476,6 +499,12 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
     );
     return c.json(toPublicProject(newProject), 200);
   })
+  .openapi(getOwnershipGapsRoute, async (c) => {
+    return c.json(
+      await getOwnershipGapsCtrl(c.get("workspaceId"), c.get("userId")),
+      200,
+    );
+  })
   .openapi(getProjectRoute, async (c) => {
     const { id } = c.req.valid("param");
     const workspaceId = c.get("workspaceId");
@@ -565,6 +594,9 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       workspaceId: c.get("workspaceId"),
       leadId,
       currentUserId: c.get("userId"),
+      canFillMissingLead: await hasWorkspacePermission(c, {
+        project: ["update"],
+      }),
     });
     return c.json(toPublicProject(updatedProject), 200);
   })

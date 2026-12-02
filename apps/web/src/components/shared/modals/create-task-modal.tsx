@@ -540,6 +540,7 @@ function CreateTaskModalContent({
       !title.trim() ||
       !resolvedProjectId ||
       assigneeUnconfirmed ||
+      !selectedUser ||
       !workspace?.id
     )
       return;
@@ -602,7 +603,6 @@ function CreateTaskModalContent({
         setTitle("");
         setDescription("");
         setPriority("no-priority");
-        setAssigneeId("");
         setCollaboratorIds([]);
         setStartDate(undefined);
         setDueDate(undefined);
@@ -1312,26 +1312,6 @@ function CreateTaskModalContent({
                 </PopoverTrigger>
                 <PopoverContent className="w-48 p-1" align="start">
                   <div className="space-y-1">
-                    <button
-                      type="button"
-                      className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                      onClick={() => setAssigneeId("")}
-                    >
-                      <div
-                        className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center"
-                        title={t(
-                          "common:modals.createTask.assignUnassignedTitle",
-                        )}
-                      >
-                        <span className="text-[10px] font-medium text-muted-foreground">
-                          ?
-                        </span>
-                      </div>
-                      <span className="text-sm">
-                        {t("common:modals.createTask.assignUnassigned")}
-                      </span>
-                      {!selectedUser && <Check className="ml-auto h-4 w-4" />}
-                    </button>
                     {assigneeOptions.map((member) => (
                       <button
                         key={member.id}
@@ -1592,6 +1572,7 @@ function CreateTaskModalContent({
                 !title.trim() ||
                 !resolvedProjectId ||
                 assigneeUnconfirmed ||
+                !selectedUser ||
                 isSubmitting ||
                 awaitingColumns ||
                 isPreparingDraft

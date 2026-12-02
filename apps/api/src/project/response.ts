@@ -97,3 +97,18 @@ export function toPublicProject<
   } = project;
   return publicProject;
 }
+
+export const ownershipGapsSchema = z
+  .object({
+    projectsWithoutLead: z
+      .array(z.object({ id: z.string(), name: z.string() }))
+      .openapi({
+        description:
+          "Active projects the caller can open that have no lead, up to 50.",
+      }),
+    tasksWithoutAssignee: z.number().openapi({
+      description:
+        "Open tasks in those projects that have no assignee. Counts only tasks created before an assignee was required.",
+    }),
+  })
+  .openapi("OwnershipGaps");

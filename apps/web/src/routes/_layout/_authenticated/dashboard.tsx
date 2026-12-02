@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { OwnershipGapsDialog } from "@/components/ownership-gaps/ownership-gaps-dialog";
 import PageTitle from "@/components/page-title";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { usePendingCheckout } from "@/hooks/use-pending-checkout";
@@ -20,6 +21,7 @@ function DashboardLayoutComponent() {
         hideAppName={!workspace?.name}
       />
       <Outlet />
+      <OwnershipGapsDialog />
     </>
   );
 }

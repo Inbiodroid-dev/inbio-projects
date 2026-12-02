@@ -257,6 +257,7 @@ describe("API integration: task creation", () => {
         description: "Status does not map to a seeded column",
         priority: "low",
         status: "planned",
+        userId: member.user.id,
       }),
     });
 
@@ -377,8 +378,9 @@ describe("API integration: task creation", () => {
   it.each([
     ["empty", ""],
     ["whitespace only", "   "],
+    ["missing", undefined],
   ])(
-    "creates an unassigned task when the assignee userId is %s",
+    "rejects a task without an assignee when userId is %s",
     async (label, userId) => {
       const member = await createWorkspaceMember();
       const { project } = await createProjectFixture({
@@ -396,30 +398,88 @@ describe("API integration: task creation", () => {
         },
         body: JSON.stringify({
           title,
-          description: "Blank userId means unassigned",
+          description: "Every task needs an assignee",
           priority: "low",
           status: "to-do",
           userId,
         }),
       });
 
-      expect(response.status).toBe(200);
-      const payload = (await response.json()) as {
-        userId: string | null;
-        assigneeName?: string;
-      };
-
-      expect(payload.userId).toBeNull();
-      expect(payload.assigneeName).toBeUndefined();
-
+      expect(response.status).toBe(400);
       const persistedTask = await db.query.taskTable.findFirst({
         where: and(
           eq(schema.taskTable.projectId, project.id),
           eq(schema.taskTable.title, title),
         ),
       });
-
-      expect(persistedTask?.userId).toBeNull();
+      expect(persistedTask).toBeUndefined();
     },
   );
+
+  it("cannot clear a task's assignee", async () => {
+    const member = await createWorkspaceMember({ role: "admin" });
+    const { project } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+    mockAuthenticatedSession(member.user);
+    const { app } = createApp();
+    const created = await app.request(`/api/task/${project.id}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        title: "Keep my assignee",
+        description: "",
+        priority: "low",
+        status: "to-do",
+        userId: member.user.id,
+      }),
+    });
+    const { id } = (await created.json()) as { id: string };
+
+    const response = await app.request(`/api/task/assignee/${id}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ userId: "" }),
+    });
+
+    expect(response.status).toBe(400);
+    const persisted = await db.query.taskTable.findFirst({
+      where: eq(schema.taskTable.id, id),
+    });
+    expect(persisted?.userId).toBe(member.user.id);
+  });
+
+  it("gives a subtask its parent's assignee when none is passed", async () => {
+    const member = await createWorkspaceMember({ role: "admin" });
+    const { project } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+    mockAuthenticatedSession(member.user);
+    const { app } = createApp();
+    const post = (body: Record<string, unknown>) =>
+      app.request(`/api/task/${project.id}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          description: "",
+          priority: "low",
+          status: "to-do",
+          ...body,
+        }),
+      });
+    const parent = (await (
+      await post({
+        title: "Parent",
+        userId: member.user.id,
+        isParentTask: true,
+      })
+    ).json()) as { id: string };
+
+    const child = await post({ title: "Child", parentTaskId: parent.id });
+
+    expect(child.status).toBe(200);
+    expect(((await child.json()) as { userId: string }).userId).toBe(
+      member.user.id,
+    );
+  });
 });

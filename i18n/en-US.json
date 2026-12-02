@@ -3044,6 +3044,16 @@
 				"collaborator": "Collaborator"
 			},
 			"emptyCollaboratorDescription": "Tasks where you collaborate across this workspace show up here."
+		},
+		"ownershipGaps": {
+			"title": "Every task and project now needs a lead",
+			"description": "From now on, every task and every project must have someone responsible. You can set them yourself in the interface, or ask your trusted AI agent to do it using the app's MCP.",
+			"goToProjects": "Go to projects",
+			"dismiss": "Got it",
+			"projectsLabel_one": "project without a lead",
+			"projectsLabel_other": "projects without a lead",
+			"tasksLabel_one": "open task without an assignee",
+			"tasksLabel_other": "open tasks without an assignee"
 		}
 	},
 	"team": {

@@ -27,7 +27,7 @@ import {
   assertValidCollaborators,
   normalizeCollaboratorIds,
 } from "./collaborator-rules";
-import { inheritableAssigneeId } from "./inherit-parent-assignee";
+import { inheritedAssigneeId } from "./inherit-parent-assignee";
 import { linkNewSubtask, resolveParentTask } from "./link-new-subtask";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -136,17 +136,23 @@ async function createTask({
       )
     : undefined;
 
-  // Without an explicit assignee, a subtask takes its parent's.
-  let assigneeId = normalizedUserId ?? null;
+  // A task always has an assignee: explicit, or for a subtask the parent's.
+  if (!normalizedUserId && !parent) {
+    throw new HTTPException(400, {
+      message: "userId is required: a task must be created with an assignee",
+    });
+  }
+  let assigneeId: string;
   if (normalizedUserId) {
     await assertAssignableUser(
       normalizedUserId,
       await getProjectWorkspaceId(projectId),
       projectId,
     );
-  } else if (parent) {
-    assigneeId = await inheritableAssigneeId(
-      parent.userId,
+    assigneeId = normalizedUserId;
+  } else {
+    assigneeId = await inheritedAssigneeId(
+      parent?.userId ?? null,
       await getProjectWorkspaceId(projectId),
       projectId,
     );
@@ -159,12 +165,10 @@ async function createTask({
     projectId,
   });
 
-  const [assignee] = assigneeId
-    ? await db
-        .select({ name: userTable.name })
-        .from(userTable)
-        .where(eq(userTable.id, assigneeId))
-    : [];
+  const [assignee] = await db
+    .select({ name: userTable.name })
+    .from(userTable)
+    .where(eq(userTable.id, assigneeId));
 
   const column = await db.query.columnTable.findFirst({
     where: and(
