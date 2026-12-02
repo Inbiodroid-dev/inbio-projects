@@ -23,7 +23,7 @@ async function createProject(
   icon: string,
   slug: string,
   userId: string,
-  leadId: string = userId,
+  leadId: string,
 ) {
   // The lead must belong to the workspace. Access to the new project is
   // granted below, so it cannot be checked against the project yet.

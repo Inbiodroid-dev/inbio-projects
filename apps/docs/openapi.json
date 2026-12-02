@@ -8774,14 +8774,15 @@
                   "leadId": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "The project's lead, who must be a workspace member. Defaults to the caller; a project always has one."
+                    "description": "The project's lead, who must be a workspace member. Required: a project always has one and it is never inferred from the caller."
                   }
                 },
                 "required": [
                   "name",
                   "workspaceId",
                   "icon",
-                  "slug"
+                  "slug",
+                  "leadId"
                 ]
               }
             }

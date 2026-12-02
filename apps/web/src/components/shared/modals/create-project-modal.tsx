@@ -28,7 +28,6 @@ import icons from "@/constants/project-icons";
 import useCreateProject from "@/hooks/mutations/project/use-create-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
-import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import generateProjectSlug from "@/lib/generate-project-id";
@@ -51,14 +50,12 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { data: workspace } = useActiveWorkspace();
-  const { user } = useAuth();
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
     workspace?.id ?? "",
   );
-  // The lead is required: it starts as the creator and can only be swapped for
-  // another member, never cleared.
-  const [pickedLeadId, setPickedLeadId] = useState<string | null>(null);
-  const leadId = pickedLeadId ?? user?.id ?? "";
+  // The lead is required and must be chosen explicitly: it is not inferred from
+  // who is creating the project.
+  const [leadId, setLeadId] = useState("");
   const leadOptions = useMemo(
     () =>
       (workspaceUsers?.members ?? []).map((member) => ({
@@ -96,7 +93,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     setName("");
     setSlug("");
     setSelectedIcon("Layout");
-    setPickedLeadId(null);
+    setLeadId("");
     setIconPopoverOpen(false);
     setIconSearch("");
     onClose();
@@ -271,7 +268,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
                   <ProjectLeadSelect
                     options={leadOptions}
                     value={leadId}
-                    onChange={setPickedLeadId}
+                    onChange={setLeadId}
                     placeholder={t(
                       "common:modals.createProject.leadPlaceholder",
                     )}

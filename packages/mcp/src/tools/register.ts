@@ -122,12 +122,14 @@ export function registerTools(
   registerTool(
     "create_project",
     {
-      description: "Create a project in a workspace.",
+      description:
+        "Create a project in a workspace. leadId (a workspace member's user id) is required.",
       inputSchema: z.object({
         name: nonEmptyString,
         workspaceId: nonEmptyString,
         icon: nonEmptyString,
         slug: nonEmptyString,
+        leadId: nonEmptyString,
       }),
     },
     async (args) =>
@@ -139,6 +141,7 @@ export function registerTools(
             workspaceId: args.workspaceId,
             icon: args.icon,
             slug: args.slug,
+            leadId: args.leadId,
           }),
         }),
       ),

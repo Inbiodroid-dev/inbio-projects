@@ -888,6 +888,7 @@ describe("API integration: workspace RBAC enforcement", () => {
           workspaceId: member.workspace.id,
           slug: "MEM",
           icon: "Folder",
+          leadId: member.user.id,
         }),
       });
       expect(response.status).toBe(200);
