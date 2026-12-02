@@ -1,5 +1,4 @@
 import { pagingNumber, z } from "../openapi";
-import { TaskRole } from "./enum";
 import { MAX_TASK_POSITION } from "./controllers/next-task-position";
 import { TICKET_ID_PATTERN } from "./ticket-id";
 import { VALID_PRIORITIES } from "./validate-task-fields";
@@ -36,7 +35,7 @@ export const assignedTasksQuery = z.object({
     description:
       "Return only the total, with an empty tasks array, without loading task rows or labels.",
   }),
-  role: z.enum(TaskRole).optional().openapi({
+  role: z.enum(["assignee", "collaborator"]).optional().openapi({
     description:
       "Which tasks to return: those where the caller is the assignee (default) or a collaborator.",
   }),

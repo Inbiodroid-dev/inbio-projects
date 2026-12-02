@@ -2225,6 +2225,11 @@
 				"title": "Time tracking started",
 				"contentWithTask": "Time tracking started on task: {{taskTitle}}",
 				"contentWithoutTask": "Time tracking started on a task"
+			},
+			"task_collaborator_added": {
+				"title": "Added as a collaborator",
+				"content": "You were added as a collaborator on: {{taskTitle}}",
+				"contentMany": "You were added as a collaborator on {{taskCount}} tasks"
 			}
 		},
 		"inbox": {
@@ -2361,7 +2366,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}"
-		}
+		},
+		"collaboratorAdded": "added {{name}} as a collaborator",
+		"collaboratorRemoved": "removed {{name}} as a collaborator",
+		"collaboratorJoined": "joined as a collaborator",
+		"collaboratorLeft": "stopped being a collaborator"
 	},
 	"tasks": {
 		"checklistProgress": "{{completed}} of {{total}} checklist items completed",
@@ -2572,7 +2581,10 @@
 			"taskBranchCopied": "Copied branch name",
 			"start": "Start",
 			"startDate": "Start date",
-			"noDate": "No date"
+			"noDate": "No date",
+			"collaborators": "Collaborators",
+			"collaboratorsCount_one": "{{count}} collaborator",
+			"collaboratorsCount_other": "{{count}} collaborators"
 		},
 		"move": {
 			"title": "Move task",
@@ -2627,6 +2639,10 @@
 					"rose": "Rose",
 					"crimson": "Crimson"
 				}
+			},
+			"collaborators": {
+				"updateError": "Failed to update the collaborators of this task",
+				"empty": "No other members available"
 			}
 		},
 		"backlog": {
@@ -3004,7 +3020,13 @@
 				"dueDate": "Due date",
 				"project": "Project"
 			},
-			"truncated": "Showing the first {{shown}} of {{total}} tasks."
+			"truncated": "Showing the first {{shown}} of {{total}} tasks.",
+			"role": {
+				"label": "Show tasks where I am",
+				"assignee": "Assignee",
+				"collaborator": "Collaborator"
+			},
+			"emptyCollaboratorDescription": "Tasks where you collaborate across this workspace show up here."
 		}
 	},
 	"team": {

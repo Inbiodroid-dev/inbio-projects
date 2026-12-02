@@ -2227,6 +2227,11 @@
 			"task_overdue": {
 				"title": "Tarea vencida",
 				"content": "{{taskTitle}} ha superado su fecha de vencimiento"
+			},
+			"task_collaborator_added": {
+				"title": "Te añadieron como colaborador",
+				"content": "Te añadieron como colaborador en: {{taskTitle}}",
+				"contentMany": "Te añadieron como colaborador en {{taskCount}} tareas"
 			}
 		},
 		"reminderLeadTime": {
@@ -2375,7 +2380,11 @@
 			"importedBy": "Imported by {{name}}",
 			"commentedOnForge": "comentado en {{forge}}"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"collaboratorAdded": "añadido a {{name}} como colaborador",
+		"collaboratorRemoved": "quitado a {{name}} como colaborador",
+		"collaboratorJoined": "se unió como colaborador",
+		"collaboratorLeft": "dejó de ser colaborador"
 	},
 	"tasks": {
 		"title": "Tareas",
@@ -2585,7 +2594,10 @@
 			"taskBranchCopied": "Nombre de la rama copiado",
 			"start": "Comenzar",
 			"startDate": "Fecha de inicio",
-			"noDate": "Sin fecha"
+			"noDate": "Sin fecha",
+			"collaborators": "Colaboradores",
+			"collaboratorsCount_one": "{{count}} colaborador",
+			"collaboratorsCount_other": "{{count}} colaboradores"
 		},
 		"popover": {
 			"assignee": {
@@ -2629,6 +2641,10 @@
 					"rose": "Rosa",
 					"crimson": "Carmesí"
 				}
+			},
+			"collaborators": {
+				"updateError": "Error al actualizar los colaboradores de esta tarea",
+				"empty": "No hay más miembros disponibles"
 			}
 		},
 		"backlog": {
@@ -2997,7 +3013,13 @@
 				"project": "Project"
 			},
 			"pageTitle": "My tasks",
-			"truncated": "Showing the first {{shown}} of {{total}} tasks."
+			"truncated": "Showing the first {{shown}} of {{total}} tasks.",
+			"role": {
+				"label": "Mostrar tareas donde soy",
+				"assignee": "Responsable",
+				"collaborator": "Colaborador"
+			},
+			"emptyCollaboratorDescription": "Las tareas en las que colaboras en este espacio de trabajo aparecen aquí."
 		},
 		"myWork": {
 			"due": {

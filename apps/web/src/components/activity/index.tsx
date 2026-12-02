@@ -59,6 +59,8 @@ function getActivityTypeIcon(type: string) {
       return <Calendar className={iconClass} />;
     case "assignee_changed":
     case "unassigned":
+    case "collaborator_added":
+    case "collaborator_removed":
       return <UserRound className={iconClass} />;
     default:
       return <History className={iconClass} />;
@@ -282,6 +284,34 @@ function renderActivityContent({
     }
 
     return <span className="text-sm text-muted-foreground">{content}</span>;
+  }
+
+  if (
+    (activity.type === "collaborator_added" ||
+      activity.type === "collaborator_removed") &&
+    eventData
+  ) {
+    const collaboratorId = String(eventData.collaboratorId ?? "");
+    const name =
+      workspaceUsers?.find((member) => member.user?.id === collaboratorId)?.user
+        ?.name ?? String(eventData.collaboratorName ?? "");
+    const added = activity.type === "collaborator_added";
+    return (
+      <span className="text-sm text-muted-foreground">
+        {eventData.isSelf
+          ? t(
+              added
+                ? "activity:collaboratorJoined"
+                : "activity:collaboratorLeft",
+            )
+          : t(
+              added
+                ? "activity:collaboratorAdded"
+                : "activity:collaboratorRemoved",
+              { name },
+            )}
+      </span>
+    );
   }
 
   if (activity.type === "unassigned") {

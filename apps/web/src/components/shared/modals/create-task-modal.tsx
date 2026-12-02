@@ -84,6 +84,7 @@ import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-cu
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { CreateTaskCollaboratorsPicker } from "./create-task-collaborators-picker";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -254,6 +255,7 @@ function CreateTaskModalContent({
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("no-priority");
   const [assigneeId, setAssigneeId] = useState("");
+  const [collaboratorIds, setCollaboratorIds] = useState<string[]>([]);
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [createMore, setCreateMore] = useState(false);
@@ -311,6 +313,12 @@ function CreateTaskModalContent({
     (projectMembersPending
       ? workspaceAssigneeOptions.find((option) => option.id === assigneeId)
       : undefined);
+  // Only people who can still be collaborators on the chosen project and are
+  // not the assignee are sent, even if the project or assignee changed after
+  // they were picked.
+  const submittedCollaboratorIds = collaboratorIds.filter(
+    (id) => id !== selectedUser?.id && assigneeOptions.some((o) => o.id === id),
+  );
   const {
     data: projectColumns,
     isError: columnsError,
@@ -406,6 +414,7 @@ function CreateTaskModalContent({
     description.trim() ||
     priority !== "no-priority" ||
     assigneeId ||
+    collaboratorIds.length > 0 ||
     startDate ||
     dueDate ||
     selectedProjectId ||
@@ -552,6 +561,7 @@ function CreateTaskModalContent({
           title: title.trim(),
           description: description.trim() || "",
           userId: selectedUser?.id ?? "",
+          collaboratorIds: submittedCollaboratorIds,
           priority,
           projectId: resolvedProjectId,
           startDate: startDate ? startDate.toISOString() : undefined,
@@ -593,6 +603,7 @@ function CreateTaskModalContent({
         setDescription("");
         setPriority("no-priority");
         setAssigneeId("");
+        setCollaboratorIds([]);
         setStartDate(undefined);
         setDueDate(undefined);
         setLabels([]);
@@ -1346,6 +1357,13 @@ function CreateTaskModalContent({
                   </div>
                 </PopoverContent>
               </Popover>
+
+              <CreateTaskCollaboratorsPicker
+                options={assigneeOptions}
+                assigneeId={selectedUser?.id ?? ""}
+                value={collaboratorIds}
+                onChange={setCollaboratorIds}
+              />
 
               <Popover>
                 <PopoverTrigger asChild>

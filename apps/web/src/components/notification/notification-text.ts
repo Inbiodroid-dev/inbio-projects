@@ -56,6 +56,11 @@ export function getNotificationTitle(
           ...eventData,
           defaultValue: notification.title ?? notification.type,
         });
+      case "task_collaborator_added":
+        return t("notifications:events.task_collaborator_added.title", {
+          ...eventData,
+          defaultValue: notification.title ?? notification.type,
+        });
       case "time_entry_created":
         return t("notifications:events.time_entry_created.title", {
           ...eventData,
@@ -118,6 +123,16 @@ export function getNotificationContent(
           ...eventData,
           defaultValue: notification.content ?? "",
         });
+      case "task_collaborator_added":
+        return Number(eventData.taskCount) > 1
+          ? t("notifications:events.task_collaborator_added.contentMany", {
+              ...eventData,
+              defaultValue: notification.content ?? "",
+            })
+          : t("notifications:events.task_collaborator_added.content", {
+              ...eventData,
+              defaultValue: notification.content ?? "",
+            });
       case "time_entry_created":
         return eventData.taskTitle
           ? t("notifications:events.time_entry_created.contentWithTask", {

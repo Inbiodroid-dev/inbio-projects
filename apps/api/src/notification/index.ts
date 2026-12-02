@@ -10,6 +10,7 @@ import {
 } from "../openapi";
 import clearNotifications from "./controllers/clear-notifications";
 import createNotification from "./controllers/create-notification";
+import { notifyCollaboratorAdded } from "./controllers/notify-collaborator-added";
 import getNotifications from "./controllers/get-notifications";
 import markAllNotificationsAsRead from "./controllers/mark-all-notifications-as-read";
 import markAsRead from "./controllers/mark-notification-as-read";
@@ -284,27 +285,20 @@ subscribeToEvent<{
   collaboratorId: string;
   title: string;
   projectId: string;
+  skipNotification?: boolean;
 }>("task.collaborator_added", async (data) => {
-  // Adding yourself is not news to you.
-  if (!data.collaboratorId || data.collaboratorId === data.userId) return;
-  const [project] = await db
-    .select({ workspaceId: projectTable.workspaceId })
-    .from(projectTable)
-    .where(eq(projectTable.id, data.projectId))
-    .limit(1);
-
-  await createNotification({
-    userId: data.collaboratorId,
-    type: "task_collaborator_added",
-    title: "Added as a collaborator",
-    content: `You were added as a collaborator on ${data.title}.`,
-    eventData: {
-      taskTitle: data.title,
-      projectId: data.projectId,
-      workspaceId: project?.workspaceId ?? null,
-    },
-    resourceId: data.taskId,
-    resourceType: "task",
+  // Adding yourself is not news to you; batches notify once on their own.
+  if (
+    !data.collaboratorId ||
+    data.collaboratorId === data.userId ||
+    data.skipNotification
+  )
+    return;
+  await notifyCollaboratorAdded({
+    collaboratorId: data.collaboratorId,
+    taskId: data.taskId,
+    taskTitle: data.title,
+    projectId: data.projectId,
   });
 });
 

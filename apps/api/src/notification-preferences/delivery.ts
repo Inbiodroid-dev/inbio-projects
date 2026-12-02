@@ -125,11 +125,15 @@ function buildDeliveryContent(notification: {
     }
     case "task_collaborator_added": {
       const taskTitle = getStringValue(notification.eventData, "taskTitle");
+      const taskCount = getNumberValue(notification.eventData, "taskCount");
       return {
         title: "Added as a collaborator",
-        body: taskTitle
-          ? `You were added as a collaborator on ${taskTitle}.`
-          : "You were added as a collaborator on a task in Inbioprojects.",
+        body:
+          taskCount && taskCount > 1
+            ? `You were added as a collaborator on ${taskCount} tasks.`
+            : taskTitle
+              ? `You were added as a collaborator on ${taskTitle}.`
+              : "You were added as a collaborator on a task in Inbioprojects.",
       };
     }
     case "time_entry_created": {

@@ -19,6 +19,7 @@ import {
   coerceStatus,
   getValidTaskStatuses,
 } from "../validate-task-fields";
+import { notifyCollaboratorAdded } from "../../notification/controllers/notify-collaborator-added";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { normalizeCollaboratorIds } from "./collaborator-rules";
 
@@ -84,6 +85,10 @@ async function importTasks(
   const validStatuses = await getValidTaskStatuses(projectId);
 
   const results = [];
+  const collaborationsByUser = new Map<
+    string,
+    { count: number; taskId: string; title: string }
+  >();
 
   for (const taskData of tasksToImport) {
     const assigneeId = taskData.userId?.trim() || null;
@@ -185,7 +190,17 @@ async function importTasks(
             title: createdTask.title,
             collaboratorId,
             type: "collaborator_added",
+            // Imports notify each collaborator once, after the whole batch.
+            skipNotification: true,
           });
+          const entry = collaborationsByUser.get(collaboratorId);
+          if (entry) entry.count += 1;
+          else
+            collaborationsByUser.set(collaboratorId, {
+              count: 1,
+              taskId: createdTask.id,
+              title: createdTask.title,
+            });
         }
 
         results.push({
@@ -210,6 +225,17 @@ async function importTasks(
         task: taskData,
       });
     }
+  }
+
+  for (const [collaboratorId, entry] of collaborationsByUser) {
+    if (collaboratorId === currentUserId) continue;
+    await notifyCollaboratorAdded({
+      collaboratorId,
+      taskId: entry.taskId,
+      taskTitle: entry.title,
+      projectId,
+      taskCount: entry.count,
+    });
   }
 
   return {

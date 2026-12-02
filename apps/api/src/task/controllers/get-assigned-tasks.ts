@@ -36,7 +36,7 @@ async function getAssignedTasks(
   workspaceId: string,
   userId: string,
   countOnly = false,
-  role: TaskRole = TaskRole.Assignee,
+  role: `${TaskRole}` = TaskRole.Assignee,
 ) {
   const mine =
     role === TaskRole.Collaborator

@@ -20,6 +20,7 @@ async function createTask(
   draftAssetIds?: string[],
   isParentTask?: boolean,
   parentTaskId?: string,
+  collaboratorIds?: string[],
 ) {
   if (!projectId) {
     throw new Error("No project selected for task creation");
@@ -38,6 +39,7 @@ async function createTask(
       draftAssetIds,
       isParentTask,
       parentTaskId,
+      ...(collaboratorIds?.length ? { collaboratorIds } : {}),
     },
     param: { projectId },
   });

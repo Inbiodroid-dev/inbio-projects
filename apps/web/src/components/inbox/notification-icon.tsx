@@ -9,6 +9,7 @@ import {
   SquarePlus,
   Timer,
   UserRound,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -16,6 +17,7 @@ const icons: Record<string, LucideIcon> = {
   task_mention: AtSign,
   task_comment: MessageSquare,
   task_assignee_changed: UserRound,
+  task_collaborator_added: Users,
   task_status_changed: History,
   task_created: SquarePlus,
   due_date_reminder: CalendarClock,

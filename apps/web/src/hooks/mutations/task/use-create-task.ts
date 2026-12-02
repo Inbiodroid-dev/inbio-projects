@@ -14,6 +14,7 @@ function useCreateTask() {
       title,
       description,
       userId,
+      collaboratorIds,
       projectId,
       status,
       startDate,
@@ -37,6 +38,7 @@ function useCreateTask() {
         draftAssetIds,
         isParentTask,
         parentTaskId,
+        collaboratorIds,
       ),
     onSuccess: (data, variables) => {
       invalidateMyWork(queryClient);
