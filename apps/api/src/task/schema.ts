@@ -39,6 +39,8 @@ export const assignedTasksQuery = z.object({
 
 const priority = z.enum(VALID_PRIORITIES);
 
+export const MAX_BULK_TASKS = 500;
+
 // Required object of optional filters: a RouteParameter cannot itself be optional.
 export const listTasksQuery = z.object({
   status: z.string().optional(),
@@ -101,6 +103,33 @@ export const createTaskBody = z.object({
       "Creates the task as a subtask of this parent, atomically. The parent must not itself be a subtask, and cannot be combined with `isParentTask`.",
   }),
 });
+
+const bulkParentReference = z.union([
+  z.strictObject({
+    clientId: z.string().trim().min(1).max(128),
+  }),
+  z.strictObject({
+    taskId: z.string().min(1),
+  }),
+]);
+
+export const bulkCreateTaskItem = createTaskBody
+  .omit({
+    parentTaskId: true,
+  })
+  .extend({
+    clientId: z.string().trim().min(1).max(128),
+    parent: bulkParentReference.optional(),
+    labelIds: z.array(z.string().min(1)).optional(),
+  })
+  .strict();
+
+export const bulkCreateTasksBody = z
+  .object({
+    dryRun: z.boolean().default(false),
+    tasks: z.array(bulkCreateTaskItem).min(1).max(MAX_BULK_TASKS),
+  })
+  .strict();
 
 export const updateTaskBody = z.object({
   title: z.string(),
