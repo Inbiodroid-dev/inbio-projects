@@ -57,6 +57,8 @@ import {
   requireTaskAssigneePermission,
 } from "./controllers/require-task-permission";
 import updateTask from "./controllers/update-task";
+import addTaskCollaborators from "./controllers/add-task-collaborators";
+import removeTaskCollaborator from "./controllers/remove-task-collaborator";
 import updateTaskAssignee from "./controllers/update-task-assignee";
 import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
@@ -81,6 +83,7 @@ import {
   taskExportSchema,
   taskImportResultSchema,
   taskSchema,
+  taskCollaboratorsSchema,
   taskWithAssigneeSchema,
 } from "./response";
 import {
@@ -102,6 +105,8 @@ import {
   taskParam,
   ticketIdParam,
   ticketIdQuery,
+  addCollaboratorsBody,
+  collaboratorParam,
   updateAssigneeBody,
   updateDescriptionBody,
   updateDueDateBody,
@@ -642,6 +647,59 @@ const updateTaskAssigneeRoute = createRoute({
   },
 });
 
+const addTaskCollaboratorsRoute = createRoute({
+  method: "post",
+  operationId: "addTaskCollaborators",
+  path: "/{id}/collaborators",
+  tags: ["Tasks"],
+  summary: "Add task collaborators",
+  description:
+    "Add workspace members as collaborators on a task. The assignee cannot also be a collaborator. Members who are already collaborators are ignored.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["assign"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: addCollaboratorsBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The task's collaborators", taskCollaboratorsSchema),
+    400: errorResponse("Invalid body, or a user is the task assignee"),
+    403: errorResponse(
+      "No access to the project, missing task:assign permission, or a user cannot be assigned to this project",
+    ),
+    404: errorResponse("Task not found"),
+  },
+});
+
+const removeTaskCollaboratorRoute = createRoute({
+  method: "delete",
+  operationId: "removeTaskCollaborator",
+  path: "/{id}/collaborators/{userId}",
+  tags: ["Tasks"],
+  summary: "Remove a task collaborator",
+  description:
+    "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["assign"] }),
+    requireEntitlement,
+  ] as const,
+  request: { params: collaboratorParam },
+  responses: {
+    200: jsonResponse("The task's collaborators", taskCollaboratorsSchema),
+    403: errorResponse(
+      "No access to the project, or missing task:assign permission",
+    ),
+    404: errorResponse("Task not found"),
+  },
+});
+
 const updateTaskDueDateRoute = createRoute({
   method: "put",
   operationId: "updateTaskDueDate",
@@ -1117,6 +1175,31 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const task = await updateTaskAssignee({ id, userId, currentUserId });
 
     return c.json(task, 200);
+  })
+  .openapi(addTaskCollaboratorsRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { userIds } = c.req.valid("json");
+    const currentUserId = c.get("userId");
+
+    const collaborators = await addTaskCollaborators({
+      id,
+      userIds,
+      currentUserId,
+    });
+
+    return c.json(collaborators, 200);
+  })
+  .openapi(removeTaskCollaboratorRoute, async (c) => {
+    const { id, userId } = c.req.valid("param");
+    const currentUserId = c.get("userId");
+
+    const collaborators = await removeTaskCollaborator({
+      id,
+      collaboratorId: userId,
+      currentUserId,
+    });
+
+    return c.json(collaborators, 200);
   })
   .openapi(updateTaskDueDateRoute, async (c) => {
     const { id } = c.req.valid("param");

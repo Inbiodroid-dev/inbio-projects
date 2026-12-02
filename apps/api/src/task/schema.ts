@@ -44,6 +44,9 @@ export const listTasksQuery = z.object({
   status: z.string().optional(),
   priority: z.string().optional(),
   assigneeId: z.string().optional(),
+  collaboratorId: z.string().optional().openapi({
+    description: "Only tasks where this user is a collaborator.",
+  }),
   // Number("abc") is NaN, which used to reach the limit/offset clause unchecked.
   page: pagingNumber(1, 1_000_000).optional(),
   relatedPage: pagingNumber(1, 1_000_000).optional(),
@@ -149,6 +152,16 @@ export const updateStatusBody = z.object({ status: z.string() });
 export const updatePriorityBody = z.object({ priority });
 export const updateAssigneeBody = z.object({
   userId: z.string().nullable().openapi({ description: "Null unassigns." }),
+});
+export const addCollaboratorsBody = z.object({
+  userIds: z.array(z.string().min(1)).min(1).max(50).openapi({
+    description:
+      "Workspace members to add as collaborators. Already-added members are ignored.",
+  }),
+});
+export const collaboratorParam = z.object({
+  id: z.string(),
+  userId: z.string(),
 });
 export const updateDueDateBody = z.object({ dueDate: z.string().optional() });
 export const updateTitleBody = z.object({ title: z.string() });

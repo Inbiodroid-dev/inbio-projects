@@ -18,6 +18,7 @@ import {
   externalLinkTable,
   labelTable,
   projectTable,
+  taskCollaboratorTable,
   taskTable,
   taskRelationTable,
   userTable,
@@ -32,10 +33,12 @@ import {
 import { taskIsCompleted } from "../task-is-completed";
 import { getSubtaskCounts } from "../get-subtask-counts";
 import { getBoardParentTasks } from "../get-board-parent-tasks";
+import { getTaskCollaborators } from "../get-task-collaborators";
 
 export type GetTasksOptions = {
   publicOnly?: boolean;
   assigneeId?: string;
+  collaboratorId?: string;
   dueAfter?: string;
   dueBefore?: string;
   isParentTask?: "true" | "false";
@@ -132,6 +135,14 @@ async function getTasksPage(
 
   if (options.assigneeId) {
     conditions.push(eq(taskTable.userId, options.assigneeId));
+  }
+
+  if (options.collaboratorId) {
+    conditions.push(sql`EXISTS (
+      SELECT 1 FROM ${taskCollaboratorTable} AS collaborator_filter
+      WHERE collaborator_filter.task_id = ${taskTable.id}
+        AND collaborator_filter.user_id = ${options.collaboratorId}
+    )`);
   }
 
   if (options.dueBefore) {
@@ -308,6 +319,12 @@ async function getTasksPage(
     });
   }
 
+  // Public boards already expose the assignee; collaborators stay private.
+  // One bounded query for the whole page, never one per task.
+  const collaboratorsByTask = options.publicOnly
+    ? new Map()
+    : await getTaskCollaborators(db, taskIds, 1000);
+
   const parentTasks = await getBoardParentTasks(
     taskIds,
     project.workspaceId,
@@ -318,6 +335,9 @@ async function getTasksPage(
     ...task,
     subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
     labels: taskLabelsMap.get(task.id) || [],
+    ...(options.publicOnly
+      ? {}
+      : { collaborators: collaboratorsByTask.get(task.id) ?? [] }),
     externalLinks: taskExternalLinksMap.get(task.id) || [],
     parentTask: parentTasks.get(task.id) ?? null,
   });
