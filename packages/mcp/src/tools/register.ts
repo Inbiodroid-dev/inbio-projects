@@ -278,6 +278,53 @@ export function registerTools(
   );
 
   registerTool(
+    "list_assigned_tasks",
+    {
+      description:
+        "List the caller's open tasks across a workspace's active projects, soonest due date first (at most 100; total counts all of them). role chooses which: 'assignee' (default) for tasks the caller is responsible for, or 'collaborator' for tasks where the caller is a collaborator. Set countOnly to get just the total.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString.describe("Workspace ID"),
+        role: z
+          .enum(["assignee", "collaborator"])
+          .optional()
+          .describe(
+            "assignee (default): tasks the caller is responsible for. collaborator: tasks the caller collaborates on.",
+          ),
+        countOnly: z
+          .boolean()
+          .optional()
+          .describe("Return only the total, without loading the tasks."),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams({ workspaceId: args.workspaceId });
+      if (args.role !== undefined) qs.set("role", args.role);
+      if (args.countOnly === true) qs.set("countOnly", "true");
+      return run(() =>
+        client.json(`/api/task/assigned?${qs.toString()}`, { method: "GET" }),
+      );
+    },
+  );
+
+  registerTool(
+    "get_ownership_gaps",
+    {
+      description:
+        "List what still has no owner in a workspace, among the projects the caller can open: projects without a lead (up to 50, with id and name) and the number of open tasks without an assignee. Only work created before leads and assignees became required can appear. Fix them with update_project_lead and update_task (userId); find the tasks with list_tasks.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString.describe("Workspace ID"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/project/ownership-gaps?workspaceId=${encodeURIComponent(args.workspaceId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
     "get_task",
     {
       description:
@@ -442,7 +489,7 @@ export function registerTools(
     "duplicate_task",
     {
       description:
-        "Duplicate a task in the same project, copying its fields and labels. Pass title to rename the copy. A duplicated subtask keeps its parent; a duplicated parent is copied without its subtasks.",
+        "Duplicate a task in the same project, copying its fields and labels. Pass title to rename the copy. A duplicated subtask keeps its parent; a duplicated parent is copied without its subtasks. The copy keeps the assignee if that person can still hold the task; otherwise it goes to the project's lead, or to you when the project has none. Collaborators who can still open the project are copied.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         title: optionalNonEmptyString,
@@ -547,7 +594,7 @@ export function registerTools(
     "move_task",
     {
       description:
-        "Move a task to another project (and optional column status).",
+        "Move a task to another project (and optional column status). If the task's assignee cannot open the destination project, the task goes to that project's lead instead (and its subtasks follow); a subtask cannot be moved this way, because its assignee is its parent's. Collaborators who cannot open the destination project are removed.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         destinationProjectId: nonEmptyString,
@@ -820,7 +867,7 @@ export function registerTools(
     "create_task_relation",
     {
       description:
-        "Create a relation between two tasks. relationType: 'subtask' (sourceTaskId is the parent, targetTaskId the child), 'blocks' (sourceTaskId blocks targetTaskId), or 'related' (bidirectional). Subtask rules: one level only (a subtask cannot have subtasks), one parent per subtask, and a task created as a parent task cannot become a subtask. To create a new subtask directly use create_subtask; a task cannot be turned into a subtask by updating it.",
+        "Create a relation between two tasks. relationType: 'subtask' (sourceTaskId is the parent, targetTaskId the child), 'blocks' (sourceTaskId blocks targetTaskId), or 'related' (bidirectional). Subtask rules: one level only (a subtask cannot have subtasks), one parent per subtask, and a task created as a parent task cannot become a subtask. To create a new subtask directly use create_subtask; a task cannot be turned into a subtask by updating it. Linking a task as a subtask gives it its parent's assignee: whoever held it before stays on it as a collaborator.",
       inputSchema: z.object({
         sourceTaskId: nonEmptyString,
         targetTaskId: nonEmptyString,
