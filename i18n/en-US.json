@@ -107,7 +107,9 @@
 				"fieldsStepTitle": "Customize your tasks",
 				"fieldsStepDescription": "Add the fields every task in this project will have, like an estimate, a level or a planned month. You can change them later in the project settings.",
 				"fieldsStepSkip": "Skip for now",
-				"fieldsStepDone": "Done"
+				"fieldsStepDone": "Done",
+				"leadLabel": "Project lead",
+				"leadPlaceholder": "Select the lead"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",
@@ -1252,7 +1254,13 @@
 			"moveModalConfirm": "Move Project",
 			"toastMoved": "Project moved successfully",
 			"toastMovedWithUnassigned": "Project moved successfully. {{taskCount}} task(s) were unassigned.",
-			"toastMoveError": "Failed to move project"
+			"toastMoveError": "Failed to move project",
+			"leadLabel": "Project lead",
+			"leadHint": "The person accountable for this project.",
+			"leadReadOnlyHint": "Only the workspace owner or the current lead can change this.",
+			"leadUnassigned": "No lead",
+			"leadUpdated": "Project lead updated",
+			"leadUpdateError": "Failed to update the project lead"
 		},
 		"projectIntegrations": {
 			"pageTitle": "Project Integrations",
@@ -2230,6 +2238,10 @@
 				"title": "Added as a collaborator",
 				"content": "You were added as a collaborator on: {{taskTitle}}",
 				"contentMany": "You were added as a collaborator on {{taskCount}} tasks"
+			},
+			"project_lead_assigned": {
+				"title": "You are now a project lead",
+				"content": "You are now the lead of {{projectName}}"
 			}
 		},
 		"inbox": {

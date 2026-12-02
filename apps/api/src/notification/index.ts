@@ -303,6 +303,30 @@ subscribeToEvent<{
 });
 
 subscribeToEvent<{
+  projectId: string;
+  workspaceId: string;
+  projectName: string;
+  userId: string;
+  newLeadId: string | null;
+}>("project.lead_changed", async (data) => {
+  // Taking the project yourself is not news to you.
+  if (!data.newLeadId || data.newLeadId === data.userId) return;
+  await createNotification({
+    userId: data.newLeadId,
+    type: "project_lead_assigned",
+    title: "You are now a project lead",
+    content: `You are now the lead of ${data.projectName}.`,
+    eventData: {
+      projectName: data.projectName,
+      projectId: data.projectId,
+      workspaceId: data.workspaceId,
+    },
+    resourceId: data.workspaceId,
+    resourceType: "workspace",
+  });
+});
+
+subscribeToEvent<{
   timeEntryId: string;
   taskId: string;
   userId: string;

@@ -556,6 +556,13 @@
               "null"
             ]
           },
+          "leadId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The project lead. Omitted on public boards."
+          },
           "columns": {
             "type": "array",
             "items": {
@@ -864,6 +871,13 @@
             "format": "date-time",
             "description": "Non-null once archived; archived projects are hidden by default."
           },
+          "leadId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The project's lead. Null only after the lead's account was deleted, until the owner assigns another."
+          },
           "position": {
             "type": "number",
             "description": "Sidebar order, ascending."
@@ -884,6 +898,7 @@
           "createdAt",
           "isPublic",
           "archivedAt",
+          "leadId",
           "position",
           "lastTaskNumber"
         ]
@@ -2132,7 +2147,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, task_collaborator_added, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment."
+            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, task_collaborator_added, project_lead_assigned, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment."
           },
           "eventData": {
             "description": "Type-specific payload, e.g. { taskTitle, oldStatus, newStatus, projectId, workspaceId }."
@@ -8755,6 +8770,11 @@
                   },
                   "slug": {
                     "type": "string"
+                  },
+                  "leadId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The project's lead, who must be a workspace member. Defaults to the caller; a project always has one."
                   }
                 },
                 "required": [
@@ -9303,6 +9323,101 @@
           },
           "404": {
             "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/project/{id}/lead": {
+      "put": {
+        "operationId": "updateProjectLead",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Change the project lead",
+        "description": "Make another workspace member the project's lead. Only the workspace owner or the current lead can do this. A project always has a lead, so it cannot be cleared.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The new lead, who must be a workspace member with access."
+                  }
+                },
+                "required": [
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the workspace owner or the project lead, or the new lead cannot be assigned to this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
             "content": {
               "application/json": {
                 "schema": {

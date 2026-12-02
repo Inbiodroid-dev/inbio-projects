@@ -101,7 +101,9 @@
 				"fieldsStepTitle": "Personaliza tus tareas",
 				"fieldsStepDescription": "Agrega los campos que tendrá cada tarea de este proyecto, como una estimación, un nivel o un mes planeado. Puedes cambiarlos después en los ajustes del proyecto.",
 				"fieldsStepSkip": "Omitir por ahora",
-				"fieldsStepDone": "Listo"
+				"fieldsStepDone": "Listo",
+				"leadLabel": "Responsable del proyecto",
+				"leadPlaceholder": "Selecciona al responsable"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "KANEO",
@@ -685,7 +687,13 @@
 			"toastMoved": "Proyecto movido correctamente",
 			"toastMovedWithUnassigned": "Proyecto movido correctamente. {{taskCount}} tarea(s) quedaron sin asignar.",
 			"toastMoveError": "No se pudo mover el proyecto",
-			"moveTargetsError": "No se pudo comprobar a qué espacios de trabajo puedes mover este proyecto. Vuelve a cargar la página para intentarlo de nuevo."
+			"moveTargetsError": "No se pudo comprobar a qué espacios de trabajo puedes mover este proyecto. Vuelve a cargar la página para intentarlo de nuevo.",
+			"leadLabel": "Responsable del proyecto",
+			"leadHint": "La persona a cargo de este proyecto.",
+			"leadReadOnlyHint": "Solo el propietario del espacio de trabajo o el responsable actual pueden cambiarlo.",
+			"leadUnassigned": "Sin responsable",
+			"leadUpdated": "Responsable del proyecto actualizado",
+			"leadUpdateError": "Error al actualizar el responsable del proyecto"
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integraciones del Proyecto",
@@ -2232,6 +2240,10 @@
 				"title": "Te añadieron como colaborador",
 				"content": "Te añadieron como colaborador en: {{taskTitle}}",
 				"contentMany": "Te añadieron como colaborador en {{taskCount}} tareas"
+			},
+			"project_lead_assigned": {
+				"title": "Ahora eres responsable de un proyecto",
+				"content": "Ahora eres el responsable de {{projectName}}"
 			}
 		},
 		"reminderLeadTime": {

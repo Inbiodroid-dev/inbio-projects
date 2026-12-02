@@ -456,6 +456,13 @@
       "when": 1796068169893,
       "tag": "0064_yielding_emma_frost",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796229330057,
+      "tag": "0065_yielding_arclight",
+      "breakpoints": true
     }
   ]
 }

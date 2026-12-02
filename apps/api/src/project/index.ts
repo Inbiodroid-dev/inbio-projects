@@ -37,6 +37,7 @@ import moveProjectCtrl from "./controllers/move-project";
 import reorderProjectsCtrl from "./controllers/reorder-projects";
 import unarchiveProjectCtrl from "./controllers/unarchive-project";
 import updateProjectCtrl from "./controllers/update-project";
+import updateProjectLeadCtrl from "./controllers/update-project-lead";
 import {
   movedProjectSchema,
   projectBackgroundFinalizeSchema,
@@ -53,6 +54,7 @@ import {
   projectParam,
   reorderProjectsBody,
   updateProjectBody,
+  updateProjectLeadBody,
   uploadProjectBackgroundBody,
   workspaceIdQuery,
 } from "./schema";
@@ -180,6 +182,35 @@ const reorderProjectsRoute = createRoute({
       "Missing project:update permission, or no access to a listed project",
     ),
     404: errorResponse("Workspace not found"),
+  },
+});
+
+const updateProjectLeadRoute = createRoute({
+  method: "put",
+  operationId: "updateProjectLead",
+  path: "/{id}/lead",
+  tags: ["Projects"],
+  summary: "Change the project lead",
+  description:
+    "Make another workspace member the project's lead. Only the workspace owner or the current lead can do this. A project always has a lead, so it cannot be cleared.",
+  middleware: [
+    workspaceAccess.fromProject(),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
+  request: {
+    params: projectParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateProjectLeadBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated project", projectSchema),
+    400: errorResponse("Invalid body"),
+    403: errorResponse(
+      "Not the workspace owner or the project lead, or the new lead cannot be assigned to this project",
+    ),
+    404: errorResponse("Project not found"),
   },
 });
 
@@ -433,7 +464,7 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
     return c.json(projects.map(toPublicProject), 200);
   })
   .openapi(createProjectRoute, async (c) => {
-    const { name, icon, slug } = c.req.valid("json");
+    const { name, icon, slug, leadId } = c.req.valid("json");
     const workspaceId = c.get("workspaceId");
     const newProject = await createProjectCtrl(
       workspaceId,
@@ -441,6 +472,7 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       icon,
       slug,
       c.get("userId"),
+      leadId,
     );
     return c.json(toPublicProject(newProject), 200);
   })
@@ -524,6 +556,17 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       projects,
     );
     return c.json(reordered.map(toPublicProject), 200);
+  })
+  .openapi(updateProjectLeadRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { leadId } = c.req.valid("json");
+    const updatedProject = await updateProjectLeadCtrl({
+      id,
+      workspaceId: c.get("workspaceId"),
+      leadId,
+      currentUserId: c.get("userId"),
+    });
+    return c.json(toPublicProject(updatedProject), 200);
   })
   .openapi(updateProjectRoute, async (c) => {
     const { id } = c.req.valid("param");

@@ -123,6 +123,15 @@ function buildDeliveryContent(notification: {
           : "A task was assigned to you in Inbioprojects.",
       };
     }
+    case "project_lead_assigned": {
+      const projectName = getStringValue(notification.eventData, "projectName");
+      return {
+        title: "You are now a project lead",
+        body: projectName
+          ? `You are now the lead of ${projectName}.`
+          : "You are now the lead of a project in Inbioprojects.",
+      };
+    }
     case "task_collaborator_added": {
       const taskTitle = getStringValue(notification.eventData, "taskTitle");
       const taskCount = getNumberValue(notification.eventData, "taskCount");

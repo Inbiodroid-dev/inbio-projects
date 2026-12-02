@@ -56,6 +56,11 @@ export function getNotificationTitle(
           ...eventData,
           defaultValue: notification.title ?? notification.type,
         });
+      case "project_lead_assigned":
+        return t("notifications:events.project_lead_assigned.title", {
+          ...eventData,
+          defaultValue: notification.title ?? notification.type,
+        });
       case "task_collaborator_added":
         return t("notifications:events.task_collaborator_added.title", {
           ...eventData,
@@ -120,6 +125,11 @@ export function getNotificationContent(
         });
       case "task_assignee_changed":
         return t("notifications:events.task_assignee_changed.content", {
+          ...eventData,
+          defaultValue: notification.content ?? "",
+        });
+      case "project_lead_assigned":
+        return t("notifications:events.project_lead_assigned.content", {
           ...eventData,
           defaultValue: notification.content ?? "",
         });

@@ -6,14 +6,16 @@ function useCreateProject({
   slug,
   workspaceId,
   icon,
+  leadId,
 }: {
   name: string;
   slug: string;
   workspaceId: string;
   icon: string;
+  leadId: string;
 }) {
   return useMutation({
-    mutationFn: () => createProject({ name, slug, workspaceId, icon }),
+    mutationFn: () => createProject({ name, slug, workspaceId, icon, leadId }),
   });
 }
 

@@ -2,6 +2,11 @@ import { eq, max, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { columnTable, projectTable } from "../../database/schema";
+import { publishEvent } from "../../events";
+import {
+  filterAssignableUsers,
+  NOT_ASSIGNABLE,
+} from "../../utils/assert-assignable-user";
 import { grantProjectToRestrictedMember } from "../../project-access/grant-project-to-restricted-member";
 import { findProjectKeyConflict, projectKeyTakenMessage } from "../project-key";
 
@@ -18,8 +23,15 @@ async function createProject(
   icon: string,
   slug: string,
   userId: string,
+  leadId: string = userId,
 ) {
-  return db.transaction(async (tx) => {
+  // The lead must belong to the workspace. Access to the new project is
+  // granted below, so it cannot be checked against the project yet.
+  if (!(await filterAssignableUsers([leadId], workspaceId)).has(leadId)) {
+    throw new HTTPException(403, { message: NOT_ASSIGNABLE });
+  }
+
+  const created = await db.transaction(async (tx) => {
     // Serialize ordering writes per workspace: without this, two concurrent
     // creates can read the same max(position) and land on the same slot, and a
     // create can interleave with a reorder's renumber. `reorderProjects` takes
@@ -48,6 +60,7 @@ async function createProject(
         name,
         icon,
         slug,
+        leadId,
         position: maxPosition === null ? 0 : maxPosition + 1,
       })
       .returning();
@@ -68,10 +81,31 @@ async function createProject(
         userId,
         projectId: createdProject.id,
       });
+      // Leading a project implies being able to open it.
+      if (leadId !== userId) {
+        await grantProjectToRestrictedMember(tx, {
+          workspaceId,
+          userId: leadId,
+          projectId: createdProject.id,
+        });
+      }
     }
 
     return createdProject;
   });
+
+  if (created && leadId !== userId) {
+    await publishEvent("project.lead_changed", {
+      projectId: created.id,
+      workspaceId,
+      projectName: created.name,
+      userId,
+      oldLeadId: null,
+      newLeadId: leadId,
+    });
+  }
+
+  return created;
 }
 
 export default createProject;

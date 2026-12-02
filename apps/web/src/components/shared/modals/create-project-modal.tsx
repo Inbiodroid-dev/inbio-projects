@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Breadcrumb,
@@ -23,9 +23,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { ProjectLeadSelect } from "@/components/project/project-lead-select";
 import icons from "@/constants/project-icons";
 import useCreateProject from "@/hooks/mutations/project/use-create-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
+import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import generateProjectSlug from "@/lib/generate-project-id";
@@ -48,11 +51,29 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { data: workspace } = useActiveWorkspace();
+  const { user } = useAuth();
+  const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
+    workspace?.id ?? "",
+  );
+  // The lead is required: it starts as the creator and can only be swapped for
+  // another member, never cleared.
+  const [pickedLeadId, setPickedLeadId] = useState<string | null>(null);
+  const leadId = pickedLeadId ?? user?.id ?? "";
+  const leadOptions = useMemo(
+    () =>
+      (workspaceUsers?.members ?? []).map((member) => ({
+        id: member.userId,
+        name: member.user?.name ?? "",
+        image: member.user?.image ?? null,
+      })),
+    [workspaceUsers?.members],
+  );
   const { mutateAsync } = useCreateProject({
     name,
     slug,
     workspaceId: workspace?.id ?? "",
     icon: selectedIcon,
+    leadId,
   });
   const SelectedIcon =
     icons[selectedIcon as keyof typeof icons] || icons.Layout;
@@ -75,6 +96,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     setName("");
     setSlug("");
     setSelectedIcon("Layout");
+    setPickedLeadId(null);
     setIconPopoverOpen(false);
     setIconSearch("");
     onClose();
@@ -82,7 +104,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !leadId) return;
 
     try {
       const { id } = await mutateAsync();
@@ -242,6 +264,20 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
                     })}
                   </div>
                 </div>
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 border border-border">
+                  <span className="text-sm font-medium text-muted-foreground">
+                    {t("common:modals.createProject.leadLabel")}
+                  </span>
+                  <ProjectLeadSelect
+                    options={leadOptions}
+                    value={leadId}
+                    onChange={setPickedLeadId}
+                    placeholder={t(
+                      "common:modals.createProject.leadPlaceholder",
+                    )}
+                    className="h-8 w-48 text-sm"
+                  />
+                </div>
               </div>
 
               <DialogFooter>
@@ -256,7 +292,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
                 </Button>
                 <Button
                   type="submit"
-                  disabled={!name.trim() || !slug.trim()}
+                  disabled={!name.trim() || !slug.trim() || !leadId}
                   size="sm"
                   className="bg-primary hover:bg-primary/90  disabled:opacity-50"
                 >

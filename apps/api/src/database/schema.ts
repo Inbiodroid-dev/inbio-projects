@@ -338,8 +338,15 @@ export const projectTable = pgTable(
     backgroundObjectKey: text("background_object_key"),
     backgroundMimeType: text("background_mime_type"),
     backgroundVersion: text("background_version"),
+    // The person accountable for the project. Nullable only so deleting an
+    // account does not fail; the API always sets one and never clears it.
+    leadId: text("lead_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
   },
   (table) => [
+    index("project_lead_id_idx").on(table.leadId),
     index("project_background_object_key_idx")
       .on(table.backgroundObjectKey)
       .where(sql`${table.backgroundObjectKey} is not null`),

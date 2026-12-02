@@ -203,6 +203,9 @@ export const boardSchema = z
         isPublic: z.boolean().nullable(),
         workspaceId: z.string(),
         backgroundVersion: z.string().nullable(),
+        leadId: z.string().nullable().optional().openapi({
+          description: "The project lead. Omitted on public boards.",
+        }),
         columns: z.array(boardColumnSchema),
         archivedTasks: z.array(boardTaskSchema),
         plannedTasks: z.array(boardTaskSchema),

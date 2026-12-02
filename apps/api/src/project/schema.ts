@@ -16,6 +16,16 @@ export const createProjectBody = z.object({
   workspaceId: z.string(),
   icon: z.string(),
   slug: z.string(),
+  leadId: z.string().min(1).optional().openapi({
+    description:
+      "The project's lead, who must be a workspace member. Defaults to the caller; a project always has one.",
+  }),
+});
+
+export const updateProjectLeadBody = z.object({
+  leadId: z.string().min(1).openapi({
+    description: "The new lead, who must be a workspace member with access.",
+  }),
 });
 
 export const updateProjectBody = z.object({

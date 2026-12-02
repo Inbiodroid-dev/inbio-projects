@@ -506,6 +506,8 @@ async function getTasksPage(
       isPublic: project.isPublic,
       workspaceId: project.workspaceId,
       backgroundVersion: project.backgroundVersion,
+      // Public boards do not reveal who leads the project.
+      ...(options.publicOnly ? {} : { leadId: project.leadId }),
       columns,
       archivedTasks,
       plannedTasks,
