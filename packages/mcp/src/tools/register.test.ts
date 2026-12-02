@@ -3,7 +3,12 @@ import { registerTools } from "./register.js";
 
 type RegisteredTool = {
   name: string;
-  config: { inputSchema?: { parse: (args: unknown) => unknown } };
+  config: {
+    inputSchema?: {
+      parse: (args: unknown) => unknown;
+      safeParse?: (args: unknown) => { success: boolean };
+    };
+  };
   handler: (args: Record<string, unknown>) => Promise<{
     content: Array<{ type: string; text: string }>;
     isError?: boolean;
@@ -525,5 +530,61 @@ describe("registerTools", () => {
         text: expect.stringContaining('"pendingDeletion": true'),
       }),
     ]);
+  });
+
+  it("lists the caller's tasks by role", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ tasks: [], total: 0 }) };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("list_assigned_tasks")?.handler({
+      workspaceId: "w1",
+      role: "collaborator",
+    });
+    await tools.get("list_assigned_tasks")?.handler({
+      workspaceId: "w1",
+      countOnly: true,
+    });
+
+    expect(client.json).toHaveBeenNthCalledWith(
+      1,
+      "/api/task/assigned?workspaceId=w1&role=collaborator",
+      { method: "GET" },
+    );
+    // Without a role the API keeps its default: the tasks the caller is
+    // responsible for.
+    expect(client.json).toHaveBeenNthCalledWith(
+      2,
+      "/api/task/assigned?workspaceId=w1&countOnly=true",
+      { method: "GET" },
+    );
+  });
+
+  it("only accepts the roles the API knows", () => {
+    const { server, tools } = createServerMock();
+    registerTools(server as never, { client: { json: vi.fn() } as never });
+    const schema = tools.get("list_assigned_tasks")?.config.inputSchema;
+
+    expect(
+      schema?.safeParse?.({ workspaceId: "w1", role: "admin" }).success,
+    ).toBe(false);
+  });
+
+  it("reads the projects and tasks that still have no owner", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi.fn().mockResolvedValue({
+        projectsWithoutLead: [],
+        tasksWithoutAssignee: 0,
+      }),
+    };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("get_ownership_gaps")?.handler({ workspaceId: "w 1" });
+
+    expect(client.json).toHaveBeenCalledWith(
+      "/api/project/ownership-gaps?workspaceId=w%201",
+      { method: "GET" },
+    );
   });
 });

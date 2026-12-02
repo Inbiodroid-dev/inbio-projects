@@ -52,6 +52,7 @@ describe("missing and deleted resources return 404", () => {
         name: "Short lived",
         icon: "Folder",
         slug: "short-lived",
+        leadId: own.user.id,
       },
     });
     expect(created.status).toBe(200);

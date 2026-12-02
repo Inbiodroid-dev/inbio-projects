@@ -734,15 +734,21 @@ describe("API integration: task duplication", () => {
     expect(await response.json()).toMatchObject({ position: 2 });
   });
 
-  it("does not carry a foreign assignee into a new task", async () => {
+  it("does not carry a foreign assignee into a new task, and assigns the copy to whoever duplicated it", async () => {
     const own = await fixture();
     const other = await createWorkspaceMember();
     await db
       .update(schema.taskTable)
       .set({ userId: other.user.id })
       .where(eq(schema.taskTable.id, own.task.id));
-    expect((await requestDuplicate(own.app, own.task.id)).status).toBe(403);
-    expect(await db.query.taskTable.findMany()).toHaveLength(1);
+    const response = await requestDuplicate(own.app, own.task.id);
+    // The foreign assignee is not carried over; the copy goes to whoever
+    // duplicated it, since a task always has an assignee.
+    expect(response.status).toBe(200);
+    expect(((await response.json()) as { userId: string }).userId).toBe(
+      own.user.id,
+    );
+    expect(await db.query.taskTable.findMany()).toHaveLength(2);
   });
 
   it("cleans up partial asset copies and returns a safe error", async () => {

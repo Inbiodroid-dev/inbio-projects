@@ -22,6 +22,10 @@ export const projectSchema = z
       description:
         "Non-null once archived; archived projects are hidden by default.",
     }),
+    leadId: z.string().nullable().openapi({
+      description:
+        "The project's lead. Null only after the lead's account was deleted, until the owner assigns another.",
+    }),
     position: z.number().openapi({ description: "Sidebar order, ascending." }),
     lastTaskNumber: z.number().openapi({
       description:
@@ -93,3 +97,18 @@ export function toPublicProject<
   } = project;
   return publicProject;
 }
+
+export const ownershipGapsSchema = z
+  .object({
+    projectsWithoutLead: z
+      .array(z.object({ id: z.string(), name: z.string() }))
+      .openapi({
+        description:
+          "Active projects the caller can open that have no lead, up to 50.",
+      }),
+    tasksWithoutAssignee: z.number().openapi({
+      description:
+        "Open tasks in those projects that have no assignee. Counts only tasks created before an assignee was required.",
+    }),
+  })
+  .openapi("OwnershipGaps");

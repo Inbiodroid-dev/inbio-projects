@@ -12,6 +12,7 @@ import {
   workspaceTable,
   workspaceUserTable,
 } from "../../database/schema";
+import { handOverMemberWork } from "../../workspace-members/hand-over-member-work";
 import { instanceAdminRoleSql } from "../../utils/instance-admin-role";
 import {
   formatBlockedWorkspacesMessage,
@@ -108,6 +109,14 @@ export async function deleteAccountData(userId: string) {
   }
 
   if (plan.workspaceIdsToLeave.length > 0) {
+    // Their projects and tasks pass to the people who stay, so none is left
+    // without someone accountable once the account is gone.
+    for (const workspaceId of plan.workspaceIdsToLeave) {
+      await db.transaction((tx) =>
+        handOverMemberWork(tx, { workspaceId, userId }),
+      );
+    }
+
     await db
       .delete(workspaceUserTable)
       .where(

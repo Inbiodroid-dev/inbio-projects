@@ -84,6 +84,7 @@ import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-cu
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { CreateTaskCollaboratorsPicker } from "./create-task-collaborators-picker";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -254,6 +255,7 @@ function CreateTaskModalContent({
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("no-priority");
   const [assigneeId, setAssigneeId] = useState("");
+  const [collaboratorIds, setCollaboratorIds] = useState<string[]>([]);
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [createMore, setCreateMore] = useState(false);
@@ -311,6 +313,15 @@ function CreateTaskModalContent({
     (projectMembersPending
       ? workspaceAssigneeOptions.find((option) => option.id === assigneeId)
       : undefined);
+  // Only people who can still be collaborators on the chosen project and are
+  // not the assignee are sent, even if the project or assignee changed after
+  // they were picked.
+  const submittedCollaboratorIds = collaboratorIds.filter(
+    (id) => id !== selectedUser?.id && assigneeOptions.some((o) => o.id === id),
+  );
+  // Everything else is ready and only the assignee is missing.
+  const assigneeBlocksCreate =
+    !selectedUser && Boolean(title.trim()) && Boolean(resolvedProjectId);
   const {
     data: projectColumns,
     isError: columnsError,
@@ -406,6 +417,7 @@ function CreateTaskModalContent({
     description.trim() ||
     priority !== "no-priority" ||
     assigneeId ||
+    collaboratorIds.length > 0 ||
     startDate ||
     dueDate ||
     selectedProjectId ||
@@ -531,6 +543,7 @@ function CreateTaskModalContent({
       !title.trim() ||
       !resolvedProjectId ||
       assigneeUnconfirmed ||
+      !selectedUser ||
       !workspace?.id
     )
       return;
@@ -552,6 +565,7 @@ function CreateTaskModalContent({
           title: title.trim(),
           description: description.trim() || "",
           userId: selectedUser?.id ?? "",
+          collaboratorIds: submittedCollaboratorIds,
           priority,
           projectId: resolvedProjectId,
           startDate: startDate ? startDate.toISOString() : undefined,
@@ -592,7 +606,7 @@ function CreateTaskModalContent({
         setTitle("");
         setDescription("");
         setPriority("no-priority");
-        setAssigneeId("");
+        setCollaboratorIds([]);
         setStartDate(undefined);
         setDueDate(undefined);
         setLabels([]);
@@ -1191,6 +1205,74 @@ function CreateTaskModalContent({
                   <button
                     type="button"
                     className={cn(
+                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border hover:bg-accent/50",
+                      selectedUser
+                        ? "border-border bg-accent/30 text-foreground"
+                        : // The assignee is required, so while it is empty the
+                          // chip stands out; once it is the only thing keeping
+                          // the task from being created it asks for attention.
+                          "border-dashed border-foreground/40 text-foreground",
+                      assigneeBlocksCreate &&
+                        "border-solid border-primary ring-2 ring-primary/25",
+                    )}
+                  >
+                    {selectedUser ? (
+                      <>
+                        <Avatar className="h-4 w-4">
+                          <AvatarImage
+                            src={selectedUser.image ?? ""}
+                            alt={selectedUser.name}
+                          />
+                          <AvatarFallback className="text-[10px] font-medium border border-border/30">
+                            {getInitials(selectedUser.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span>{selectedUser.name}</span>
+                      </>
+                    ) : (
+                      <>
+                        <UserIcon className="w-3.5 h-3.5" />
+                        <span>{t("common:modals.createTask.assign")}</span>
+                        <span aria-hidden="true" className="text-primary">
+                          *
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-48 p-1" align="start">
+                  <div className="space-y-1">
+                    {assigneeOptions.map((member) => (
+                      <button
+                        key={member.id}
+                        type="button"
+                        className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
+                        onClick={() => setAssigneeId(member.id)}
+                      >
+                        <Avatar className="h-6 w-6">
+                          <AvatarImage
+                            src={member.image ?? ""}
+                            alt={member.name}
+                          />
+                          <AvatarFallback className="text-xs font-medium border border-border/30">
+                            {getInitials(member.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="text-sm">{member.name}</span>
+                        {selectedUser?.id === member.id && (
+                          <Check className="ml-auto h-4 w-4" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
                       "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
                       startDate
                         ? "bg-accent/30 text-foreground"
@@ -1267,85 +1349,12 @@ function CreateTaskModalContent({
                 </PopoverContent>
               </Popover>
 
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      selectedUser
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {selectedUser ? (
-                      <>
-                        <Avatar className="h-4 w-4">
-                          <AvatarImage
-                            src={selectedUser.image ?? ""}
-                            alt={selectedUser.name}
-                          />
-                          <AvatarFallback className="text-[10px] font-medium border border-border/30">
-                            {getInitials(selectedUser.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span>{selectedUser.name}</span>
-                      </>
-                    ) : (
-                      <>
-                        <UserIcon className="w-3.5 h-3.5" />
-                        <span>{t("common:modals.createTask.assign")}</span>
-                      </>
-                    )}
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-1" align="start">
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                      onClick={() => setAssigneeId("")}
-                    >
-                      <div
-                        className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center"
-                        title={t(
-                          "common:modals.createTask.assignUnassignedTitle",
-                        )}
-                      >
-                        <span className="text-[10px] font-medium text-muted-foreground">
-                          ?
-                        </span>
-                      </div>
-                      <span className="text-sm">
-                        {t("common:modals.createTask.assignUnassigned")}
-                      </span>
-                      {!selectedUser && <Check className="ml-auto h-4 w-4" />}
-                    </button>
-                    {assigneeOptions.map((member) => (
-                      <button
-                        key={member.id}
-                        type="button"
-                        className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                        onClick={() => setAssigneeId(member.id)}
-                      >
-                        <Avatar className="h-6 w-6">
-                          <AvatarImage
-                            src={member.image ?? ""}
-                            alt={member.name}
-                          />
-                          <AvatarFallback className="text-xs font-medium border border-border/30">
-                            {getInitials(member.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm">{member.name}</span>
-                        {selectedUser?.id === member.id && (
-                          <Check className="ml-auto h-4 w-4" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
+              <CreateTaskCollaboratorsPicker
+                options={assigneeOptions}
+                assigneeId={selectedUser?.id ?? ""}
+                value={collaboratorIds}
+                onChange={setCollaboratorIds}
+              />
 
               <Popover>
                 <PopoverTrigger asChild>
@@ -1568,24 +1577,33 @@ function CreateTaskModalContent({
             >
               {t("common:actions.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={
-                !title.trim() ||
-                !resolvedProjectId ||
-                assigneeUnconfirmed ||
-                isSubmitting ||
-                awaitingColumns ||
-                isPreparingDraft
+            <span
+              title={
+                assigneeBlocksCreate
+                  ? t("common:modals.createTask.assignNeededHint")
+                  : undefined
               }
-              aria-busy={isPreparingDraft || isSubmitting}
-              size="sm"
-              className="disabled:opacity-50"
             >
-              {isPreparingDraft
-                ? t("activity:comment.editor.uploadingFile")
-                : t("common:modals.createTask.createButton")}
-            </Button>
+              <Button
+                type="submit"
+                disabled={
+                  !title.trim() ||
+                  !resolvedProjectId ||
+                  assigneeUnconfirmed ||
+                  !selectedUser ||
+                  isSubmitting ||
+                  awaitingColumns ||
+                  isPreparingDraft
+                }
+                aria-busy={isPreparingDraft || isSubmitting}
+                size="sm"
+                className="disabled:opacity-50"
+              >
+                {isPreparingDraft
+                  ? t("activity:comment.editor.uploadingFile")
+                  : t("common:modals.createTask.createButton")}
+              </Button>
+            </span>
           </DialogFooter>
         </form>
       </DialogContent>

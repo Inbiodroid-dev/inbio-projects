@@ -306,8 +306,10 @@ describe("project access enforcement", () => {
       body: {},
     });
     expect(duplicated.status).toBe(200);
+    // The original assignee lost access, so the copy goes to whoever
+    // duplicated it: a task always has an assignee.
     const copy = (await duplicated.json()) as { userId: string | null };
-    expect(copy.userId).toBeNull();
+    expect(copy.userId).toBe(ctx.owner.id);
   });
 
   it("keeps a restricted member's access to projects they create", async () => {
@@ -322,6 +324,7 @@ describe("project access enforcement", () => {
         workspaceId: ctx.workspace.id,
         icon: "Layout",
         slug: "gamma",
+        leadId: ctx.restricted.id,
       },
     });
     expect(created.status).toBe(200);

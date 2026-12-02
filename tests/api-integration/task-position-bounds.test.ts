@@ -104,6 +104,7 @@ describe("task position bounds and legacy recovery", () => {
     const appended = await createTask({
       projectId: project.id,
       currentUserId: user.id,
+      userId: user.id,
       title: "Appended",
       status: "to-do",
     });
@@ -130,6 +131,7 @@ describe("task position bounds and legacy recovery", () => {
         createTask({
           projectId: project.id,
           currentUserId: user.id,
+          userId: user.id,
           title: `New ${index}`,
           status: "planned",
         }),

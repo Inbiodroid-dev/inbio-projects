@@ -106,6 +106,15 @@ export const runTaskCreate = Effect.fn("command.task.create")(
     const startDate = yield* dateFlag(options.start, now, "--start");
     yield* Effect.fromResult(checkDateRange(startDate, dueDate));
 
+    // Every task has an assignee. A subtask can leave it out and takes its
+    // parent's, so only a standalone task has to say who.
+    if (Option.isNone(options.assignee) && Option.isNone(options.parent)) {
+      return yield* new InvalidArgument({
+        message: "A task needs an assignee.",
+        hint: "Pass --assignee me, or a member by email, name or id.",
+      });
+    }
+
     const workspaceId = yield* resolveWorkspaceId();
     const parent = yield* resolveParent(options.parent, workspaceId);
     const project = yield* resolveProject(
@@ -262,7 +271,9 @@ export const taskCreate = Command.make(
     ),
     assignee: Flag.String("assignee").pipe(
       Flag.withAlias("a"),
-      Flag.withDescription('Assign to "me", or a member by email, name or id'),
+      Flag.withDescription(
+        'Assign to "me", or a member by email, name or id (required unless creating a subtask with --parent)',
+      ),
       Flag.optional,
     ),
     due: Flag.String("due").pipe(

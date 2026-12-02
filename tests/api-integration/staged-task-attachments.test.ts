@@ -60,6 +60,7 @@ describe("staged task attachments", () => {
     const task = await createTask({
       projectId: project.id,
       currentUserId: user.id,
+      userId: user.id,
       title: "submitted",
       status: "to-do",
       description: `/api/asset/${asset.id}`,
@@ -99,6 +100,7 @@ describe("staged task attachments", () => {
       createTask({
         projectId: project.id,
         currentUserId: user.id,
+        userId: user.id,
         title: "bad",
         status: "to-do",
         description: `/api/asset/${asset.id}`,
@@ -123,6 +125,7 @@ describe("staged task attachments", () => {
       createTask({
         projectId: project.id,
         currentUserId: user.id,
+        userId: user.id,
         title: "bad",
         status: "to-do",
         description: `/api/asset/${asset.id}`,
@@ -179,6 +182,7 @@ it("leaves removed draft attachments private and eligible for expiry", async () 
   await createTask({
     projectId: project.id,
     currentUserId: user.id,
+    userId: user.id,
     title: "without attachment",
     status: "to-do",
     description: "removed",
@@ -252,6 +256,9 @@ it("records and claims assets in the current workspace after a move during presi
   await createTask({
     projectId: project.id,
     currentUserId: source.user.id,
+    // The project now lives in the destination workspace, so the assignee has
+    // to be one of its members.
+    userId: destination.user.id,
     title: "submitted",
     status: "to-do",
     description: `/api/asset/${asset.id}`,

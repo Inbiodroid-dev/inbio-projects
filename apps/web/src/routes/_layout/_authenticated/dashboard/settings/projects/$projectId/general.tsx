@@ -57,6 +57,10 @@ import useDeleteProject from "@/hooks/mutations/project/use-delete-project";
 import useMoveProject from "@/hooks/mutations/project/use-move-project";
 import useRemoveProjectBackground from "@/hooks/mutations/project/use-remove-project-background";
 import useUpdateProject from "@/hooks/mutations/project/use-update-project";
+import useUpdateProjectLead from "@/hooks/mutations/project/use-update-project-lead";
+import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
+import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
+import { ProjectLeadSelect } from "@/components/project/project-lead-select";
 import useUploadProjectBackground from "@/hooks/mutations/project/use-upload-project-background";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
@@ -164,6 +168,21 @@ function RouteComponent() {
   }, [fetchedProject, setProject]);
 
   const { mutateAsync: updateProject } = useUpdateProject();
+  const { mutateAsync: updateProjectLead, isPending: isUpdatingLead } =
+    useUpdateProjectLead();
+  const { user: currentUser } = useAuth();
+  const { data: leadUsers } = useGetActiveWorkspaceUsers(
+    project?.workspaceId ?? "",
+  );
+  const leadOptions = useMemo(
+    () =>
+      (leadUsers?.members ?? []).map((member) => ({
+        id: member.userId,
+        name: member.user?.name ?? "",
+        image: member.user?.image ?? null,
+      })),
+    [leadUsers?.members],
+  );
   const { mutateAsync: deleteProject, isPending: isDeleting } =
     useDeleteProject();
   const { mutate: uploadProjectBackground, isPending: isUploadingBackground } =
@@ -214,7 +233,26 @@ function RouteComponent() {
     canMoveFromSource &&
     isCurrentProject &&
     (moveTargets.length > 0 || moveTargetsFailed);
-  const { canManageProjects, canDeleteProjects } = useWorkspacePermission();
+  const { canManageProjects, canDeleteProjects, isOwner } =
+    useWorkspacePermission();
+  // Mirrors the API rule: only the workspace owner or the current lead.
+  const canChangeLead =
+    isOwner ||
+    (Boolean(project?.leadId) && project?.leadId === currentUser?.id);
+
+  const handleLeadChange = async (leadId: string) => {
+    if (!project || leadId === project.leadId) return;
+    try {
+      await updateProjectLead({ projectId: project.id, leadId });
+      toast.success(t("settings:projectGeneral.leadUpdated"));
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t("settings:projectGeneral.leadUpdateError"),
+      );
+    }
+  };
   const canEdit = canManageProjects();
   const canDelete = canDeleteProjects();
 
@@ -725,6 +763,27 @@ function RouteComponent() {
                 />
               </form>
             </Form>
+            <Separator />
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium">
+                  {t("settings:projectGeneral.leadLabel")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {canChangeLead
+                    ? t("settings:projectGeneral.leadHint")
+                    : t("settings:projectGeneral.leadReadOnlyHint")}
+                </p>
+              </div>
+              <ProjectLeadSelect
+                options={leadOptions}
+                value={project?.leadId ?? ""}
+                onChange={handleLeadChange}
+                placeholder={t("settings:projectGeneral.leadUnassigned")}
+                disabled={!canChangeLead || isUpdatingLead}
+                className="h-8 w-full text-sm sm:w-64"
+              />
+            </div>
             <Separator />
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="space-y-0.5">

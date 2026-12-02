@@ -1,3 +1,4 @@
+import { getProjectLeadId } from "../../../project/get-project-lead-id";
 import { acceptsIssue } from "../../sync/rules";
 import { importIssueLabels } from "../../sync/issue-labels";
 import { canSyncTask } from "../../sync/eligibility";
@@ -122,7 +123,7 @@ export async function handleIssueOpened(
         .insert(taskTable)
         .values({
           projectId,
-          userId: null,
+          userId: await getProjectLeadId(projectId, tx),
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
           status: closed ? (targetColumn?.slug ?? "done") : targetStatus,

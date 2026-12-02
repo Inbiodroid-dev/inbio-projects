@@ -1,4 +1,7 @@
+import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import db from "../database";
+import { userTable } from "../database/schema";
 import { subscribeToEvent } from "../events";
 import {
   apiRouter,
@@ -317,6 +320,31 @@ subscribeToEvent<{
     isSelfAssigned: data.userId === data.newAssigneeId,
   });
 });
+
+for (const eventName of [
+  "task.collaborator_added",
+  "task.collaborator_removed",
+]) {
+  subscribeToEvent<{
+    taskId: string;
+    userId: string;
+    collaboratorId: string;
+    type: string;
+  }>(eventName, async (data) => {
+    // Imports run without an acting user, and an activity row needs one.
+    if (!data.userId) return;
+    const [collaborator] = await db
+      .select({ name: userTable.name })
+      .from(userTable)
+      .where(eq(userTable.id, data.collaboratorId))
+      .limit(1);
+    await createActivity(data.taskId, data.type, data.userId, null, {
+      collaboratorId: data.collaboratorId,
+      collaboratorName: collaborator?.name ?? null,
+      isSelf: data.userId === data.collaboratorId,
+    });
+  });
+}
 
 subscribeToEvent<{
   taskId: string;

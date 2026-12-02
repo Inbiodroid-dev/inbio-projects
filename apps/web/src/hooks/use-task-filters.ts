@@ -8,6 +8,7 @@ export type BoardFilters = {
   status: string[] | null;
   priority: string[] | null;
   assignee: string[] | null;
+  collaborator: string[] | null;
   dueDate: string[] | null;
   labels: string[] | null;
   customFields: Record<string, string[]> | null;
@@ -23,6 +24,7 @@ const DEFAULT_FILTERS: BoardFilters = {
   status: null,
   priority: null,
   assignee: null,
+  collaborator: null,
   dueDate: null,
   labels: null,
   customFields: null,
@@ -32,6 +34,7 @@ const FILTER_KEYS: Array<keyof BoardFilters> = [
   "status",
   "priority",
   "assignee",
+  "collaborator",
   "dueDate",
   "labels",
   "customFields",

@@ -9,7 +9,11 @@ import {
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { assertSubtaskLink } from "../../task-relation/assert-subtask-link";
 
-export type ParentTaskRef = { id: string; projectId: string };
+export type ParentTaskRef = {
+  id: string;
+  projectId: string;
+  userId: string | null;
+};
 
 /**
  * Resolves the parent a new subtask will hang from. The parent must live in the
@@ -21,7 +25,11 @@ export async function resolveParentTask(
   userId: string,
 ): Promise<ParentTaskRef> {
   const [parent] = await db
-    .select({ id: taskTable.id, projectId: taskTable.projectId })
+    .select({
+      id: taskTable.id,
+      projectId: taskTable.projectId,
+      userId: taskTable.userId,
+    })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
     .where(

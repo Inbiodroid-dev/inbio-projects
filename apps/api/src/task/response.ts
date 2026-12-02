@@ -39,6 +39,10 @@ export const taskSchema = z
   })
   .openapi("Task");
 
+const taskCollaboratorSchema = z
+  .object({ id: z.string(), name: z.string(), image: z.string().nullable() })
+  .openapi("TaskCollaborator");
+
 const taskRefSchema = z
   .object({
     id: z.string(),
@@ -73,6 +77,10 @@ export const taskWithAssigneeSchema = taskSchema
       .optional(),
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),
+    collaborators: z.array(taskCollaboratorSchema).optional().openapi({
+      description:
+        "People collaborating on the task besides the assignee. Omitted on public boards.",
+    }),
     parentTask: taskRefSchema.nullable().optional().openapi({
       description:
         "The task's parent, when it is a subtask the caller can access.",
@@ -144,6 +152,10 @@ export const boardTaskSchema = z
     assigneeId: z.string().nullable(),
     assigneeImage: z.string().nullable(),
     projectId: z.string(),
+    collaborators: z.array(taskCollaboratorSchema).optional().openapi({
+      description:
+        "People collaborating on the task besides the assignee. Omitted on public boards.",
+    }),
     subtaskCounts: z
       .object({
         completed: z.number().int().nonnegative(),
@@ -191,6 +203,9 @@ export const boardSchema = z
         isPublic: z.boolean().nullable(),
         workspaceId: z.string(),
         backgroundVersion: z.string().nullable(),
+        leadId: z.string().nullable().optional().openapi({
+          description: "The project lead. Omitted on public boards.",
+        }),
         columns: z.array(boardColumnSchema),
         archivedTasks: z.array(boardTaskSchema),
         plannedTasks: z.array(boardTaskSchema),
@@ -254,6 +269,9 @@ export const taskExportSchema = z
           dueDate: z.string().nullable().openapi({ format: "date-time" }),
           startDate: z.string().nullable().openapi({ format: "date-time" }),
           userId: z.string().nullable(),
+          collaboratorIds: z.array(z.string()).openapi({
+            description: "User ids of the task's collaborators.",
+          }),
           labels: z
             .array(
               z
@@ -351,3 +369,13 @@ export const assignedTasksSchema = z
     }),
   })
   .openapi("AssignedTasks");
+
+export const taskCollaboratorsSchema = z
+  .array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      image: z.string().nullable(),
+    }),
+  )
+  .openapi({ description: "The task's collaborators after the change." });

@@ -74,6 +74,14 @@ vi.mock(
     useGetActiveWorkspaceUsers: () => ({ data: { members: [] } }),
   }),
 );
+vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
+  default: () => ({
+    data: [
+      { id: "user-2", name: "Sam", email: "sam@example.com", image: null },
+      { id: "assignee", name: "Ada", email: "ada@example.com", image: null },
+    ],
+  }),
+}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateTasks: mocks.canCreateTasks,
@@ -104,6 +112,43 @@ afterEach(() => {
 });
 
 describe("TaskSubtasks", () => {
+  it("creates a subtask with the chosen collaborators, never the assignee", async () => {
+    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
+    mocks.createRelation.mockResolvedValue({});
+
+    render(
+      <TaskSubtasks
+        taskId="parent-1"
+        projectId="project-1"
+        workspaceId="workspace-1"
+        parentStatus="planned"
+        assigneeId="assignee"
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "tasks:subtasks.addAction tasks:subtasks.title",
+      }),
+    );
+    fireEvent.change(
+      screen.getByPlaceholderText("tasks:subtasks.inputPlaceholder"),
+      { target: { value: "Write the copy" } },
+    );
+    fireEvent.click(screen.getByText("tasks:properties.collaborators"));
+    // The parent's assignee is not offered as a collaborator.
+    expect(screen.queryByText("Ada")).toBeNull();
+    fireEvent.click(await screen.findByText("Sam"));
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:subtasks.addAction" }),
+    );
+
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
+    expect(mocks.createTask).toHaveBeenCalledWith(
+      expect.objectContaining({ collaboratorIds: ["user-2"] }),
+    );
+  });
+
   it("creates a subtask as planned when its parent is planned", async () => {
     mocks.createTask.mockResolvedValue({ id: "subtask-1" });
     mocks.createRelation.mockResolvedValue({});

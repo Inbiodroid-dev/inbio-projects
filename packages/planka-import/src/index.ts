@@ -115,10 +115,17 @@ async function main(): Promise<number> {
     workspaceId = await selectWorkspace(kaneo, interactive);
   }
 
+  if (!args.dryRun && !args.lead) {
+    throw new Error(
+      "A project lead is required. Pass --lead <user id> (a workspace member).",
+    );
+  }
+
   const preview = await migrate({
     planka,
     kaneo,
     workspaceId,
+    leadId: args.lead ?? "",
     targets,
     dryRun: true,
     skipComments: args.skipComments,
@@ -148,6 +155,7 @@ async function main(): Promise<number> {
     planka,
     kaneo,
     workspaceId,
+    leadId: args.lead ?? "",
     targets,
     dryRun: false,
     skipComments: args.skipComments,

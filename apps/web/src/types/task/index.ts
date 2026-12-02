@@ -4,6 +4,12 @@ type TaskLabel = {
   color: string;
 };
 
+type TaskCollaborator = {
+  id: string;
+  name: string;
+  image: string | null;
+};
+
 type TaskExternalLink = {
   id: string;
   taskId: string;
@@ -47,6 +53,7 @@ type Task = {
   projectId: string;
   columnId?: string | null;
   subtaskCounts?: { completed: number; total: number };
+  collaborators?: TaskCollaborator[];
   labels?: TaskLabel[];
   externalLinks?: TaskExternalLink[];
   customFieldValues?: TaskCustomFieldValue[];

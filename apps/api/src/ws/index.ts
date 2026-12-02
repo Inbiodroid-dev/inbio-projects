@@ -700,6 +700,8 @@ const taskUpdateEvents = [
   "task.priority_changed",
   "task.unassigned",
   "task.assignee_changed",
+  "task.collaborator_added",
+  "task.collaborator_removed",
   "task.due_date_changed",
   "task.title_changed",
   "task.description_changed",
@@ -767,20 +769,22 @@ subscribeToEvent<{
 // Project-scoped rather than per task: a project move can unassign every task
 // in the project at once, so clients refetch the board once instead of
 // receiving one message per task.
-subscribeToEvent<{
-  projectId: string;
-  userId: string;
-  initiatorId?: string;
-}>("task.bulk_unassigned", async (data) => {
-  const { projectId, initiatorId } = data;
-  if (!projectId) return;
+for (const eventName of ["task.bulk_unassigned", "task.bulk_reassigned"]) {
+  subscribeToEvent<{
+    projectId: string;
+    userId: string;
+    initiatorId?: string;
+  }>(eventName, async (data) => {
+    const { projectId, initiatorId } = data;
+    if (!projectId) return;
 
-  broadcastToProject(
-    projectId,
-    { type: "TASK_UPDATED", projectId, taskId: "" },
-    initiatorId,
-  );
-});
+    broadcastToProject(
+      projectId,
+      { type: "TASK_UPDATED", projectId, taskId: "" },
+      initiatorId,
+    );
+  });
+}
 
 subscribeToEvent<{ notificationId: string; userId: string }>(
   "notification.created",

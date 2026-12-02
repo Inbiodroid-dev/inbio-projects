@@ -62,6 +62,7 @@ describe("Gitea import task numbers", () => {
     const task = await createTask({
       projectId: project.id,
       currentUserId: user.id,
+      userId: user.id,
       title: "Next",
       status: "to-do",
     });
@@ -81,6 +82,7 @@ describe("Gitea import task numbers", () => {
         createTask({
           projectId: project.id,
           currentUserId: user.id,
+          userId: user.id,
           title: `Concurrent ${index}`,
           status: "to-do",
         }),
@@ -102,6 +104,7 @@ describe("Gitea import task numbers", () => {
     const task = await createTask({
       projectId: project.id,
       currentUserId: user.id,
+      userId: user.id,
       title: "After upgrade",
       status: "to-do",
     });

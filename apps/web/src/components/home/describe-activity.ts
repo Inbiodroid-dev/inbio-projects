@@ -65,6 +65,20 @@ export function describeActivity(activity: WorkspaceActivity, t: Translate) {
             });
       }
       break;
+    case "collaborator_added":
+    case "collaborator_removed":
+      if (eventData) {
+        const added = activity.type === "collaborator_added";
+        if (eventData.isSelf)
+          return t(
+            added ? "activity:collaboratorJoined" : "activity:collaboratorLeft",
+          );
+        return t(
+          added ? "activity:collaboratorAdded" : "activity:collaboratorRemoved",
+          { name: String(eventData.collaboratorName ?? "") },
+        );
+      }
+      break;
     case "due_date_changed":
       if (eventData) {
         if (!eventData.newDueDate) return t("activity:clearedDueDate");

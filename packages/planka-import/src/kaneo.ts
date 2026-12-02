@@ -49,6 +49,7 @@ export class KaneoClient {
     workspaceId: string;
     icon: string;
     slug: string;
+    leadId: string;
   }): Promise<KaneoProject> {
     return this.request<KaneoProject>("/api/project", {
       method: "POST",
@@ -86,7 +87,7 @@ export class KaneoClient {
       status: string;
       priority: string;
       dueDate?: string;
-      userId?: string;
+      userId: string;
     },
   ): Promise<KaneoTask> {
     return this.request<KaneoTask>(

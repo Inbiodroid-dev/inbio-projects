@@ -432,7 +432,7 @@ describe("API integration: moving a project between workspaces", () => {
     expect(sourceProjects.map((item) => item.id)).not.toContain(project.id);
   });
 
-  it("unassigns tasks whose assignee isn't a member of the target workspace", async () => {
+  it("hands over tasks whose assignee isn't a member of the target workspace", async () => {
     const owner = await createWorkspaceMember({ role: "owner" });
     const outsider = await createWorkspaceMember({ role: "member" });
     const target = await createTargetWorkspace();
@@ -488,14 +488,15 @@ describe("API integration: moving a project between workspaces", () => {
       .select()
       .from(schema.taskTable)
       .where(eq(schema.taskTable.id, droppedTask.id));
-    expect(dropped.userId).toBeNull();
+    // The assignee cannot follow the project, so the task goes to the project's
+    // lead, which is whoever moved it when the project had none.
+    expect(dropped.userId).toBe(owner.user.id);
 
-    // Losing an assignee has to land on the task's timeline, the same way a
-    // manual or bulk unassignment does — otherwise there's no record of which
-    // tasks a move touched.
+    // The handover has to land on the task's timeline, otherwise there's no
+    // record of which tasks a move touched.
     const activities = await waitForActivities(droppedTask.id);
     expect(activities).toHaveLength(1);
-    expect(activities[0].type).toBe("unassigned");
+    expect(activities[0].type).toBe("assignee_changed");
     expect(activities[0].userId).toBe(owner.user.id);
 
     const keptActivities = await db
@@ -508,7 +509,7 @@ describe("API integration: moving a project between workspaces", () => {
   // The unassignment is predicated on the target's member set rather than a
   // list of task ids, so an empty member set drops that term entirely — the
   // remaining predicate still has to stay scoped to this project.
-  it("unassigns every task when no assignee is a member of the target", async () => {
+  it("hands over every task when no assignee is a member of the target", async () => {
     const owner = await createWorkspaceMember({ role: "owner" });
     const outsider = await createWorkspaceMember({ role: "member" });
     const target = await createTargetWorkspace();
@@ -560,7 +561,7 @@ describe("API integration: moving a project between workspaces", () => {
       .select()
       .from(schema.taskTable)
       .where(eq(schema.taskTable.id, movedTask.id));
-    expect(moved.userId).toBeNull();
+    expect(moved.userId).toBe(owner.user.id);
 
     const [untouched] = await db
       .select()

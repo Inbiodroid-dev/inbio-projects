@@ -7,6 +7,7 @@ export type ParsedArgs = {
   kaneoUrl?: string;
   kaneoApiKey?: string;
   workspace?: string;
+  lead?: string;
   projects: string[];
   icon?: string;
   report?: string;
@@ -27,6 +28,7 @@ const STRING_FLAGS: Record<string, keyof ParsedArgs> = {
   "--kaneo-url": "kaneoUrl",
   "--kaneo-api-key": "kaneoApiKey",
   "--workspace": "workspace",
+  "--lead": "lead",
   "--icon": "icon",
   "--report": "report",
 };
@@ -122,6 +124,8 @@ Kaneo target:
   --kaneo-url <url>         Kaneo instance URL (default ${DEFAULT_KANEO_URL})
   --kaneo-api-key <key>     Kaneo API key (env KANEO_API_KEY)
   --workspace <id>          Target workspace ID (prompted if omitted)
+  --lead <user id>          Lead of every created project: a workspace member
+                            (required unless --dry-run)
 
 Selection:
   --project <name|id>       Migrate only this PLANKA project (repeatable)
@@ -139,5 +143,5 @@ Behaviour:
 Examples:
   npx @kaneo/planka-import --planka-url https://planka.acme.com --dry-run
   npx @kaneo/planka-import --planka-url https://planka.acme.com \\
-    --kaneo-api-key kaneo_xxx --workspace ws_123 --all
+    --kaneo-api-key kaneo_xxx --workspace ws_123 --lead usr_123 --all
 `;

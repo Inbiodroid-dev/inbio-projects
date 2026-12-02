@@ -1,9 +1,10 @@
-import { eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
   labelTable,
   projectTable,
+  taskCollaboratorTable,
   taskTable,
   userTable,
 } from "../../database/schema";
@@ -55,6 +56,28 @@ async function exportTasks(projectId: string) {
           .where(inArray(labelTable.taskId, taskIds))
       : [];
 
+  const collaboratorRows =
+    taskIds.length > 0
+      ? await db
+          .select({
+            taskId: taskCollaboratorTable.taskId,
+            userId: taskCollaboratorTable.userId,
+          })
+          .from(taskCollaboratorTable)
+          .where(inArray(taskCollaboratorTable.taskId, taskIds))
+          .orderBy(
+            asc(taskCollaboratorTable.createdAt),
+            asc(taskCollaboratorTable.userId),
+          )
+      : [];
+  const collaboratorsByTask = new Map<string, string[]>();
+  for (const { taskId, userId } of collaboratorRows) {
+    collaboratorsByTask.set(taskId, [
+      ...(collaboratorsByTask.get(taskId) ?? []),
+      userId,
+    ]);
+  }
+
   const taskLabelsMap = new Map<
     string,
     Array<{ name: string; color: string }>
@@ -86,6 +109,7 @@ async function exportTasks(projectId: string) {
       dueDate: task.dueDate ? new Date(task.dueDate).toISOString() : null,
       startDate: task.startDate ? new Date(task.startDate).toISOString() : null,
       userId: task.userId || null,
+      collaboratorIds: collaboratorsByTask.get(task.id) ?? [],
       labels: taskLabelsMap.get(task.id) || [],
     })),
   };
