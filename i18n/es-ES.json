@@ -160,7 +160,8 @@
 					"rose": "Rosa",
 					"crimson": "Carmesí"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"assignNeededHint": "Elige un responsable para crear la tarea"
 			}
 		},
 		"boolean": {

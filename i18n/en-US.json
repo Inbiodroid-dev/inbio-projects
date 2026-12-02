@@ -167,7 +167,8 @@
 					"terracotta": "Terracotta",
 					"rose": "Rose",
 					"crimson": "Crimson"
-				}
+				},
+				"assignNeededHint": "Choose who is responsible to create the task"
 			}
 		}
 	},
