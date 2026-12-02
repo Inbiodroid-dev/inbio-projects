@@ -24,24 +24,52 @@ import {
 
 // Projects and tasks made before leads and assignees were required can still
 // have none. Whoever can assign them is told once, and that is all this does.
-export function OwnershipGapsDialog() {
+export type OwnershipGapsState = {
+  /** The notice is on screen. */
+  open: boolean;
+  /** We know whether there is anything to show, so nothing else has to wait. */
+  settled: boolean;
+};
+
+type OwnershipGapsDialogProps = {
+  onStateChange?: (state: OwnershipGapsState) => void;
+};
+
+export function OwnershipGapsDialog({
+  onStateChange,
+}: OwnershipGapsDialogProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: workspace } = useActiveWorkspace();
-  const { canAssignTasks, canUpdateProjects } = useWorkspacePermission();
+  const { canAssignTasks, canUpdateProjects, isCheckingPermissions } =
+    useWorkspacePermission();
   const canFix = canAssignTasks() || canUpdateProjects();
-  const { data: gaps } = useGetOwnershipGaps(workspace?.id, canFix);
+  const {
+    data: gaps,
+    isFetched,
+    isError,
+  } = useGetOwnershipGaps(workspace?.id, canFix);
 
   const key = ownershipGapsSeenKey(user?.id, workspace?.id);
-  const [seen, setSeen] = useState(true);
+  // Null until storage has been read, so nothing else decides before then.
+  const [seen, setSeen] = useState<boolean | null>(null);
   useEffect(() => {
     setSeen(key ? hasSeenOwnershipGaps(key) : true);
   }, [key]);
 
   const projects = gaps?.projectsWithoutLead.length ?? 0;
   const tasks = gaps?.tasksWithoutAssignee ?? 0;
-  const open = Boolean(key) && canFix && !seen && (projects > 0 || tasks > 0);
+  const open =
+    Boolean(key) && canFix && seen === false && (projects > 0 || tasks > 0);
+
+  const settled =
+    seen !== null &&
+    !isCheckingPermissions &&
+    (!canFix || isFetched === true || isError === true);
+  useEffect(() => {
+    onStateChange?.({ open, settled });
+  }, [open, settled, onStateChange]);
 
   const dismiss = () => {
     if (key) markOwnershipGapsSeen(key);

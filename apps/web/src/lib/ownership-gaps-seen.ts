@@ -10,6 +10,12 @@ export function ownershipGapsSeenKey(
   return userId && workspaceId ? `${PREFIX}:${userId}:${workspaceId}` : null;
 }
 
+// Same idea for the subtask notice, which is about how the app works rather than
+// about one workspace, so it is once per person.
+export function subtaskAssigneeNoticeSeenKey(userId: string | undefined) {
+  return userId ? `subtask-assignee-notice-seen:${userId}` : null;
+}
+
 export function hasSeenOwnershipGaps(key: string) {
   try {
     return window.localStorage.getItem(key) === "1";

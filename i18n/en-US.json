@@ -3056,6 +3056,15 @@
 			"projectsLabel_other": "projects without a lead",
 			"tasksLabel_one": "open task without an assignee",
 			"tasksLabel_other": "open tasks without an assignee"
+		},
+		"subtaskAssigneeNotice": {
+			"title": "Subtasks now follow their parent's assignee",
+			"description": "From now on, a subtask always has the same assignee as its parent task. Subtasks that already existed were updated to match.",
+			"assigneeTitle": "One person is accountable",
+			"assigneeBody": "Changing the assignee of a parent task changes it on all of its subtasks. A subtask's assignee cannot be changed on its own.",
+			"helpersTitle": "Helpers are collaborators",
+			"helpersBody": "Whoever works on a subtask goes in as a collaborator. People who held a subtask before are now its collaborators.",
+			"dismiss": "Got it"
 		}
 	},
 	"team": {

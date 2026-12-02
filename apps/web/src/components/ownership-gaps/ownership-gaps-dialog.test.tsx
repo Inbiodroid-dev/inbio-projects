@@ -47,10 +47,11 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canAssignTasks: () => mocks.canFix,
     canUpdateProjects: () => false,
+    isCheckingPermissions: false,
   }),
 }));
 vi.mock("@/hooks/queries/project/use-get-ownership-gaps", () => ({
-  default: () => ({ data: mocks.gaps }),
+  default: () => ({ data: mocks.gaps, isFetched: true, isError: false }),
 }));
 
 describe("OwnershipGapsDialog", () => {

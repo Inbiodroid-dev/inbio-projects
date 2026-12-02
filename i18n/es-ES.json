@@ -3061,6 +3061,15 @@
 			"projectsLabel_other": "proyectos sin responsable",
 			"tasksLabel_one": "tarea abierta sin responsable",
 			"tasksLabel_other": "tareas abiertas sin responsable"
+		},
+		"subtaskAssigneeNotice": {
+			"title": "Las subtareas ahora siguen al responsable de su tarea padre",
+			"description": "A partir de ahora, una subtarea siempre tiene el mismo responsable que su tarea padre. Las subtareas que ya existían se actualizaron para coincidir.",
+			"assigneeTitle": "Una sola persona responde",
+			"assigneeBody": "Al cambiar el responsable de una tarea padre, cambia en todas sus subtareas. El responsable de una subtarea no se puede cambiar por separado.",
+			"helpersTitle": "Los ayudantes son colaboradores",
+			"helpersBody": "Quien trabaje en una subtarea entra como colaborador. Quienes tenían una subtarea antes ahora son sus colaboradores.",
+			"dismiss": "Entendido"
 		}
 	},
 	"team": {
