@@ -430,7 +430,7 @@ export function registerTools(
     "create_subtask",
     {
       description:
-        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns). A subtask always has its parent's assignee, so there is no userId: pass collaboratorIds for the people helping with it. The call fails if the parent's assignee cannot be assigned in the subtask's project.",
+        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns). A subtask always has its parent's assignee, so there is no userId: pass collaboratorIds for the people helping with it, who must already collaborate on the parent task. The call fails if the parent's assignee cannot be assigned in the subtask's project.",
       inputSchema: z.object({
         parentTaskId: nonEmptyString,
         title: nonEmptyString,
@@ -736,7 +736,7 @@ export function registerTools(
     "add_task_collaborators",
     {
       description:
-        "Add people as collaborators on a task, next to its assignee. The assignee cannot also be a collaborator, and each person must be a workspace member with access to the project. People who already collaborate are ignored. Returns the task's collaborators.",
+        "Add people as collaborators on a task, next to its assignee. The assignee cannot also be a collaborator, and each person must be a workspace member with access to the project. On a subtask, only people who already collaborate on its parent task can be added; add them to the parent first. People who already collaborate are ignored. Returns the task's collaborators.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         userIds: z
@@ -761,7 +761,7 @@ export function registerTools(
     "remove_task_collaborator",
     {
       description:
-        "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing. Returns the task's collaborators.",
+        "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing; removing one from a parent task also removes them from its subtasks. Returns the task's collaborators.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         userId: nonEmptyString,

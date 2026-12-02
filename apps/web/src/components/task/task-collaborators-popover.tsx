@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/popover";
 import { useAddTaskCollaborators } from "@/hooks/mutations/task/use-add-task-collaborators";
 import { useRemoveTaskCollaborator } from "@/hooks/mutations/task/use-remove-task-collaborator";
+import useGetTask from "@/hooks/queries/task/use-get-task";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getInitials } from "@/lib/get-initials";
@@ -33,9 +34,13 @@ export default function TaskCollaboratorsPopover({
     useAddTaskCollaborators();
   const { mutateAsync: removeCollaborator, isPending: isRemoving } =
     useRemoveTaskCollaborator();
+  // A subtask can only be helped by the parent's collaborators, which the parent
+  // task already carries; its project members are not requested at all.
+  const parentId = task.parentTask?.id;
+  const { data: parentTask } = useGetTask(parentId ?? "");
   const { data: projectMembers } = useGetProjectMembers({
     workspaceId,
-    projectId: task.projectId,
+    projectId: parentId ? "" : task.projectId,
   });
   const { canAssignTasks } = useWorkspacePermission();
 
@@ -44,10 +49,37 @@ export default function TaskCollaboratorsPopover({
     [task.collaborators],
   );
   // The assignee is never offered: one person cannot hold both roles.
-  const options = useMemo(
-    () => (projectMembers ?? []).filter((member) => member.id !== task.userId),
-    [projectMembers, task.userId],
-  );
+  const options = useMemo(() => {
+    const candidates = parentId
+      ? [
+          ...(parentTask?.collaborators ?? []),
+          // People already on the subtask stay listed so they can be removed.
+          ...(task.collaborators ?? []),
+        ]
+      : (projectMembers ?? []);
+    const seen = new Set<string>();
+    return candidates
+      .filter((person) => {
+        if (person.id === task.userId || seen.has(person.id)) return false;
+        seen.add(person.id);
+        return true;
+      })
+      .map((person) => ({
+        id: person.id,
+        name: person.name,
+        image: person.image ?? null,
+        email:
+          "email" in person && typeof person.email === "string"
+            ? person.email
+            : undefined,
+      }));
+  }, [
+    parentId,
+    parentTask?.collaborators,
+    task.collaborators,
+    projectMembers,
+    task.userId,
+  ]);
 
   if (!canAssignTasks()) return <>{children}</>;
 
@@ -74,7 +106,9 @@ export default function TaskCollaboratorsPopover({
         <div className="max-h-80 space-y-1 overflow-y-auto p-1">
           {options.length === 0 ? (
             <p className="px-2 py-1.5 text-muted-foreground text-sm">
-              {t("tasks:popover.collaborators.empty")}
+              {parentId
+                ? t("tasks:popover.collaborators.emptyForSubtask")
+                : t("tasks:popover.collaborators.empty")}
             </p>
           ) : (
             options.map((member) => (

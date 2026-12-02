@@ -47,7 +47,6 @@ import {
   hasMissingRequiredField,
 } from "./subtask-custom-fields/custom-field-values";
 import { CreateTaskCollaboratorsPicker } from "@/components/shared/modals/create-task-collaborators-picker";
-import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import SubtaskRow from "./subtask-row";
 
 type TaskSubtasksProps = {
@@ -57,6 +56,15 @@ type TaskSubtasksProps = {
   parentStatus: string;
   /** The parent's assignee, who is also the subtask's and so cannot collaborate. */
   assigneeId?: string | null;
+  /**
+   * Who can help with a subtask: only the people already collaborating on the
+   * parent. Taken from the parent task, so no extra request is needed.
+   */
+  parentCollaborators?: Array<{
+    id: string;
+    name: string;
+    image: string | null;
+  }>;
 };
 
 export default function TaskSubtasks({
@@ -65,6 +73,7 @@ export default function TaskSubtasks({
   workspaceId,
   parentStatus,
   assigneeId,
+  parentCollaborators,
 }: TaskSubtasksProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -85,18 +94,14 @@ export default function TaskSubtasks({
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
     workspace?.id ?? "",
   );
-  const { data: projectMembers } = useGetProjectMembers({
-    workspaceId,
-    projectId,
-  });
   const collaboratorOptions = useMemo(
     () =>
-      (projectMembers ?? []).map((member) => ({
-        id: member.id,
-        name: member.name,
-        image: member.image ?? null,
+      (parentCollaborators ?? []).map((collaborator) => ({
+        id: collaborator.id,
+        name: collaborator.name,
+        image: collaborator.image ?? null,
       })),
-    [projectMembers],
+    [parentCollaborators],
   );
   const createTask = useCreateTask();
   const { mutateAsync: deleteTask } = useDeleteTask();
@@ -485,6 +490,7 @@ export default function TaskSubtasks({
                   assigneeId={assigneeId ?? ""}
                   value={collaboratorIds}
                   onChange={setCollaboratorIds}
+                  emptyLabel={t("tasks:popover.collaborators.emptyForSubtask")}
                 />
                 {customFields.length > 0 && (
                   <Button

@@ -100,7 +100,7 @@ export const createTaskBody = z.object({
   }),
   collaboratorIds: z.array(z.string().min(1)).max(50).optional().openapi({
     description:
-      "Workspace members to add as collaborators. The assignee cannot also be a collaborator.",
+      "Workspace members to add as collaborators. The assignee cannot also be a collaborator. For a subtask (`parentTaskId`), only people who already collaborate on the parent task.",
   }),
   draftAssetIds: z.array(z.string()).max(100).optional(),
   customFields: z

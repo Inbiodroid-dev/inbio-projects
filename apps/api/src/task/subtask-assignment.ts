@@ -7,6 +7,7 @@ import type { DbOrTx } from "../project-access/db-or-tx";
 import { filterUsersWithProjectAccess } from "../project-access/filter-users-with-project-access";
 import { removeAssigneeFromCollaborators } from "./controllers/collaborator-rules";
 import { reassignmentActivities } from "./reassignment-activities";
+import { promoteSubtaskCollaboratorsToParents } from "./subtask-collaborators";
 
 export const SUBTASK_ASSIGNEE_LOCKED =
   "A subtask takes its parent's assignee: change the parent's assignee instead";
@@ -129,6 +130,10 @@ export async function cascadeAssigneeToSubtasks(
         .onConflictDoNothing();
     }
   }
+
+  // Whoever held a subtask stays on it, so they must also collaborate on the
+  // parent for the subtask rule to keep holding.
+  await promoteSubtaskCollaboratorsToParents(database, { parentIds, actorId });
 
   await createActivities(
     await reassignmentActivities(

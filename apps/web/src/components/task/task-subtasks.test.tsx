@@ -74,14 +74,6 @@ vi.mock(
     useGetActiveWorkspaceUsers: () => ({ data: { members: [] } }),
   }),
 );
-vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
-  default: () => ({
-    data: [
-      { id: "user-2", name: "Sam", email: "sam@example.com", image: null },
-      { id: "assignee", name: "Ada", email: "ada@example.com", image: null },
-    ],
-  }),
-}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateTasks: mocks.canCreateTasks,
@@ -112,7 +104,7 @@ afterEach(() => {
 });
 
 describe("TaskSubtasks", () => {
-  it("creates a subtask with the chosen collaborators, never the assignee", async () => {
+  it("offers only the parent's collaborators and creates the subtask with the chosen one", async () => {
     mocks.createTask.mockResolvedValue({ id: "subtask-1" });
     mocks.createRelation.mockResolvedValue({});
 
@@ -123,6 +115,7 @@ describe("TaskSubtasks", () => {
         workspaceId="workspace-1"
         parentStatus="planned"
         assigneeId="assignee"
+        parentCollaborators={[{ id: "user-2", name: "Sam", image: null }]}
       />,
     );
 
@@ -136,7 +129,8 @@ describe("TaskSubtasks", () => {
       { target: { value: "Write the copy" } },
     );
     fireEvent.click(screen.getByText("tasks:properties.collaborators"));
-    // The parent's assignee is not offered as a collaborator.
+    // Only the parent's collaborators are offered, never the assignee.
+    expect(await screen.findByText("Sam")).toBeTruthy();
     expect(screen.queryByText("Ada")).toBeNull();
     fireEvent.click(await screen.findByText("Sam"));
     fireEvent.click(

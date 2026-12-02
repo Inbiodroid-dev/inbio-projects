@@ -470,6 +470,13 @@
       "when": 1796234189156,
       "tag": "0066_align_subtask_assignees",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796240643742,
+      "tag": "0067_subtask_collaborators_on_parent",
+      "breakpoints": true
     }
   ]
 }

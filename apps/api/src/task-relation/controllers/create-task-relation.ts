@@ -12,6 +12,7 @@ import {
   publishSubtaskReassignment,
   type ReassignedSubtask,
 } from "../../task/subtask-assignment";
+import { promoteSubtaskCollaboratorsToParents } from "../../task/subtask-collaborators";
 import { assertSubtaskLink } from "../assert-subtask-link";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 
@@ -175,6 +176,11 @@ async function createTaskRelation({
       // as a collaborator.
       let reassigned: ReassignedSubtask[] = [];
       if (relationType === "subtask") {
+        // Its collaborators now help with a subtask, so they join the parent too.
+        await promoteSubtaskCollaboratorsToParents(tx, {
+          parentIds: [sourceTaskId],
+          actorId: userId,
+        });
         const [parent] = await tx
           .select({ userId: taskTable.userId })
           .from(taskTable)

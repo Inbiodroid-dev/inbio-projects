@@ -22,6 +22,7 @@ import {
   assertValidTaskStatus,
   isCustomFieldValueEmpty,
 } from "../validate-task-fields";
+import { assertCollaboratorsOfParent } from "../subtask-collaborators";
 import { claimTaskNumber } from "./claim-task-numbers";
 import {
   assertValidCollaborators,
@@ -172,6 +173,10 @@ async function createTask({
     assigneeId,
     projectId,
   });
+  // A subtask can only be helped by the parent's collaborators.
+  if (parent) {
+    await assertCollaboratorsOfParent(db, parent.id, collaboratorUserIds);
+  }
 
   const [assignee] = await db
     .select({ name: userTable.name })

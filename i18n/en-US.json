@@ -2656,7 +2656,8 @@
 			},
 			"collaborators": {
 				"updateError": "Failed to update the collaborators of this task",
-				"empty": "No other members available"
+				"empty": "No other members available",
+				"emptyForSubtask": "Only the parent task's collaborators can help with a subtask. Add them to the parent first."
 			}
 		},
 		"backlog": {
