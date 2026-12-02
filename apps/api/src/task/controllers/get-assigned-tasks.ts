@@ -14,10 +14,12 @@ import {
   columnTable,
   labelTable,
   projectTable,
+  taskCollaboratorTable,
   taskTable,
 } from "../../database/schema";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { taskIsCompleted } from "../task-is-completed";
+import { TaskRole } from "../enum";
 
 // Home and My tasks render this list whole, so it stays one bounded page.
 export const ASSIGNED_TASKS_LIMIT = 100;
@@ -34,11 +36,21 @@ async function getAssignedTasks(
   workspaceId: string,
   userId: string,
   countOnly = false,
+  role: TaskRole = TaskRole.Assignee,
 ) {
+  const mine =
+    role === TaskRole.Collaborator
+      ? sql`EXISTS (
+          SELECT 1 FROM ${taskCollaboratorTable} AS my_collaboration
+          WHERE my_collaboration.task_id = ${taskTable.id}
+            AND my_collaboration.user_id = ${userId}
+        )`
+      : eq(taskTable.userId, userId);
+
   const openAndMine = and(
     eq(projectTable.workspaceId, workspaceId),
     isNull(projectTable.archivedAt),
-    eq(taskTable.userId, userId),
+    mine,
     ne(taskTable.status, "archived"),
     sql`not coalesce((
       select ${columnTable.isFinal} from ${columnTable}
