@@ -1,4 +1,6 @@
-import { eq } from "drizzle-orm";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import { createApp } from "../../apps/api/src/index";
@@ -62,6 +64,16 @@ async function setup() {
         .from(schema.taskCollaboratorTable)
         .where(eq(schema.taskCollaboratorTable.taskId, taskId))
     ).map((row) => row.userId);
+  const addCollaborators = (taskId: string, userIds: string[]) =>
+    app.request(`/api/task/${taskId}/collaborators`, {
+      method: "POST",
+      headers: json,
+      body: JSON.stringify({ userIds }),
+    });
+  const removeCollaborator = (taskId: string, userId: string) =>
+    app.request(`/api/task/${taskId}/collaborators/${userId}`, {
+      method: "DELETE",
+    });
   const setAssignee = (taskId: string, userId: string) =>
     app.request(`/api/task/assignee/${taskId}`, {
       method: "PUT",
@@ -81,6 +93,8 @@ async function setup() {
     childId,
     assigneeOf,
     collaboratorsOf,
+    addCollaborators,
+    removeCollaborator,
     setAssignee,
   };
 }
@@ -110,6 +124,7 @@ describe("API integration: subtask assignees", () => {
 
   it("creates a subtask with its collaborators", async () => {
     const ctx = await setup();
+    await ctx.addCollaborators(ctx.parentId, [ctx.other.id, ctx.helper.id]);
 
     const response = await ctx.createTask({
       title: "With helpers",
@@ -123,6 +138,68 @@ describe("API integration: subtask assignees", () => {
     expect((await ctx.collaboratorsOf(id)).sort()).toEqual(
       [ctx.other.id, ctx.helper.id].sort(),
     );
+  });
+
+  it("rejects a subtask collaborator who does not collaborate on the parent", async () => {
+    const ctx = await setup();
+    await ctx.addCollaborators(ctx.parentId, [ctx.other.id]);
+
+    const response = await ctx.createTask({
+      title: "Outsider helper",
+      parentTaskId: ctx.parentId,
+      collaboratorIds: [ctx.other.id, ctx.helper.id],
+    });
+
+    expect(response.status).toBe(400);
+    expect(((await response.json()) as { message: string }).message).toContain(
+      "parent task",
+    );
+    // Nothing was created for the failed request.
+    const titles = (await db.select().from(schema.taskTable)).map(
+      (task) => task.title,
+    );
+    expect(titles).not.toContain("Outsider helper");
+  });
+
+  it("only lets the parent's collaborators be added to a subtask", async () => {
+    const ctx = await setup();
+
+    const rejected = await ctx.addCollaborators(ctx.childId, [ctx.other.id]);
+    expect(rejected.status).toBe(400);
+    expect(await ctx.collaboratorsOf(ctx.childId)).toEqual([]);
+
+    await ctx.addCollaborators(ctx.parentId, [ctx.other.id]);
+    const accepted = await ctx.addCollaborators(ctx.childId, [ctx.other.id]);
+    expect(accepted.status).toBe(200);
+    expect(await ctx.collaboratorsOf(ctx.childId)).toEqual([ctx.other.id]);
+  });
+
+  it("removes someone from a parent's subtasks when they stop collaborating on it", async () => {
+    const ctx = await setup();
+    await ctx.addCollaborators(ctx.parentId, [ctx.other.id, ctx.helper.id]);
+    await ctx.addCollaborators(ctx.childId, [ctx.other.id, ctx.helper.id]);
+
+    const response = await ctx.removeCollaborator(ctx.parentId, ctx.other.id);
+
+    expect(response.status).toBe(200);
+    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([ctx.helper.id]);
+    expect(await ctx.collaboratorsOf(ctx.childId)).toEqual([ctx.helper.id]);
+    const activities = await db
+      .select()
+      .from(schema.activityTable)
+      .where(eq(schema.activityTable.taskId, ctx.childId));
+    expect(activities.map((row) => row.type)).toContain("collaborator_removed");
+  });
+
+  it("can still remove a subtask collaborator on its own", async () => {
+    const ctx = await setup();
+    await ctx.addCollaborators(ctx.parentId, [ctx.other.id]);
+    await ctx.addCollaborators(ctx.childId, [ctx.other.id]);
+
+    await ctx.removeCollaborator(ctx.childId, ctx.other.id);
+
+    expect(await ctx.collaboratorsOf(ctx.childId)).toEqual([]);
+    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([ctx.other.id]);
   });
 
   it("does not let the parent's assignee be a collaborator of a subtask", async () => {
@@ -145,21 +222,23 @@ describe("API integration: subtask assignees", () => {
     expect(response.status).toBe(200);
     expect(await ctx.assigneeOf(ctx.parentId)).toBe(ctx.other.id);
     expect(await ctx.assigneeOf(ctx.childId)).toBe(ctx.other.id);
-    // Who held the subtask stays on it, as a collaborator.
+    // Who held the subtask stays on it, as a collaborator, and so is also a
+    // collaborator of the parent: the subtask rule keeps holding.
     expect(await ctx.collaboratorsOf(ctx.childId)).toEqual([ctx.admin.user.id]);
+    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([
+      ctx.admin.user.id,
+    ]);
   });
 
   it("does not keep the new assignee as a collaborator of a subtask", async () => {
     const ctx = await setup();
-    await ctx.app.request(`/api/task/${ctx.childId}/collaborators`, {
-      method: "POST",
-      headers: json,
-      body: JSON.stringify({ userIds: [ctx.other.id] }),
-    });
+    await ctx.addCollaborators(ctx.parentId, [ctx.other.id]);
+    await ctx.addCollaborators(ctx.childId, [ctx.other.id]);
 
     await ctx.setAssignee(ctx.parentId, ctx.other.id);
 
     expect(await ctx.collaboratorsOf(ctx.childId)).not.toContain(ctx.other.id);
+    expect(await ctx.collaboratorsOf(ctx.parentId)).not.toContain(ctx.other.id);
   });
 
   it("refuses to change a subtask's assignee on its own", async () => {
@@ -224,6 +303,8 @@ describe("API integration: subtask assignees", () => {
     expect(response.status).toBe(200);
     expect(await ctx.assigneeOf(loose)).toBe(ctx.admin.user.id);
     expect(await ctx.collaboratorsOf(loose)).toEqual([ctx.helper.id]);
+    // The previous holder now helps with a subtask, so also with its parent.
+    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([ctx.helper.id]);
   });
 
   it("realigns subtasks when the parent is given the same assignee again", async () => {
@@ -239,6 +320,37 @@ describe("API integration: subtask assignees", () => {
     expect(response.status).toBe(200);
     expect(await ctx.assigneeOf(ctx.childId)).toBe(ctx.admin.user.id);
     expect(await ctx.collaboratorsOf(ctx.childId)).toEqual([ctx.helper.id]);
+    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([ctx.helper.id]);
+  });
+
+  it("migration 0067 adds subtask collaborators to their parent", async () => {
+    const ctx = await setup();
+    // State that migration 0066 could leave behind: a subtask helper who does
+    // not collaborate on the parent.
+    await db
+      .insert(schema.taskCollaboratorTable)
+      .values({ taskId: ctx.childId, userId: ctx.helper.id });
+    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([]);
+
+    const sqlText = readFileSync(
+      fileURLToPath(
+        new URL(
+          "../../apps/api/drizzle/0067_subtask_collaborators_on_parent.sql",
+          import.meta.url,
+        ),
+      ),
+      "utf8",
+    );
+    for (const statement of sqlText.split("--> statement-breakpoint")) {
+      if (statement.trim()) await db.execute(sql.raw(statement));
+    }
+
+    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([ctx.helper.id]);
+    // Running it again changes nothing.
+    for (const statement of sqlText.split("--> statement-breakpoint")) {
+      if (statement.trim()) await db.execute(sql.raw(statement));
+    }
+    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([ctx.helper.id]);
   });
 
   it("records the reassignment in the subtask's history", async () => {

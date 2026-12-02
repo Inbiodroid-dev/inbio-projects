@@ -2658,7 +2658,8 @@
 			},
 			"collaborators": {
 				"updateError": "Error al actualizar los colaboradores de esta tarea",
-				"empty": "No hay más miembros disponibles"
+				"empty": "No hay más miembros disponibles",
+				"emptyForSubtask": "Solo los colaboradores de la tarea padre pueden ayudar en una subtarea. Añádelos primero a la tarea padre."
 			}
 		},
 		"backlog": {
