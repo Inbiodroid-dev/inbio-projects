@@ -1,10 +1,9 @@
-import { HTTPException } from "hono/http-exception";
 import { taskCollaboratorTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import {
-  assertAssignableUser,
-  getProjectWorkspaceId,
-} from "../../utils/assert-assignable-user";
+  assertValidCollaborators,
+  normalizeCollaboratorIds,
+} from "./collaborator-rules";
 import { listTaskCollaborators } from "./list-task-collaborators";
 import { withLockedTask } from "./with-locked-task";
 
@@ -17,23 +16,16 @@ async function addTaskCollaborators({
   userIds: string[];
   currentUserId: string;
 }) {
-  const requested = [...new Set(userIds.map((userId) => userId.trim()))].filter(
-    Boolean,
-  );
+  const requested = normalizeCollaboratorIds(userIds);
 
   const { before: task, after: addedIds } = await withLockedTask(
     id,
     async (tx, task) => {
-      if (task.userId && requested.includes(task.userId)) {
-        throw new HTTPException(400, {
-          message: "The task assignee cannot also be a collaborator",
-        });
-      }
-
-      const workspaceId = await getProjectWorkspaceId(task.projectId, tx);
-      for (const userId of requested) {
-        await assertAssignableUser(userId, workspaceId, task.projectId, tx);
-      }
+      await assertValidCollaborators(tx, {
+        userIds: requested,
+        assigneeId: task.userId,
+        projectId: task.projectId,
+      });
 
       const inserted = await tx
         .insert(taskCollaboratorTable)

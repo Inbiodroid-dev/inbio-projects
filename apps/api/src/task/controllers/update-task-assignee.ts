@@ -1,7 +1,8 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { withLockedTask } from "./with-locked-task";
-import { taskCollaboratorTable, taskTable } from "../../database/schema";
+import { taskTable } from "../../database/schema";
 import { publishTaskMutation } from "./task-mutation-effects";
 import {
   assertAssignableUser,
@@ -31,16 +32,8 @@ async function updateTaskAssignee({
         );
       }
 
-      // Someone cannot be both the assignee and a collaborator.
       if (nextAssigneeId) {
-        await tx
-          .delete(taskCollaboratorTable)
-          .where(
-            and(
-              eq(taskCollaboratorTable.taskId, id),
-              eq(taskCollaboratorTable.userId, nextAssigneeId),
-            ),
-          );
+        await removeAssigneeFromCollaborators(tx, [id], nextAssigneeId);
       }
 
       const [updatedTask] = await tx

@@ -266,6 +266,9 @@ export const taskExportSchema = z
           dueDate: z.string().nullable().openapi({ format: "date-time" }),
           startDate: z.string().nullable().openapi({ format: "date-time" }),
           userId: z.string().nullable(),
+          collaboratorIds: z.array(z.string()).openapi({
+            description: "User ids of the task's collaborators.",
+          }),
           labels: z
             .array(
               z

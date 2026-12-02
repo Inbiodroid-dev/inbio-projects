@@ -7,6 +7,7 @@ import {
   columnTable,
   customFieldDefinitionTable,
   customFieldValueTable,
+  taskCollaboratorTable,
   taskTable,
   projectTable,
   userTable,
@@ -22,6 +23,11 @@ import {
   isCustomFieldValueEmpty,
 } from "../validate-task-fields";
 import { claimTaskNumber } from "./claim-task-numbers";
+import {
+  assertValidCollaborators,
+  normalizeCollaboratorIds,
+} from "./collaborator-rules";
+import { inheritableAssigneeId } from "./inherit-parent-assignee";
 import { linkNewSubtask, resolveParentTask } from "./link-new-subtask";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -50,6 +56,7 @@ async function createTask({
   projectId,
   currentUserId,
   userId,
+  collaboratorIds,
   title,
   status,
   startDate,
@@ -64,6 +71,7 @@ async function createTask({
   projectId: string;
   currentUserId: string;
   userId?: string;
+  collaboratorIds?: string[];
   title: string;
   status: string;
   startDate?: Date;
@@ -115,21 +123,6 @@ async function createTask({
 
   await assertRequiredCustomFields(projectId, mergedCustomFields);
 
-  let assignee: { name: string } | undefined;
-
-  if (normalizedUserId) {
-    await assertAssignableUser(
-      normalizedUserId,
-      await getProjectWorkspaceId(projectId),
-      projectId,
-    );
-
-    [assignee] = await db
-      .select({ name: userTable.name })
-      .from(userTable)
-      .where(eq(userTable.id, normalizedUserId));
-  }
-
   if (parentTaskId && isParentTask) {
     throw new HTTPException(400, {
       message: "A subtask cannot also be created as a parent task",
@@ -142,6 +135,36 @@ async function createTask({
         currentUserId,
       )
     : undefined;
+
+  // Without an explicit assignee, a subtask takes its parent's.
+  let assigneeId = normalizedUserId ?? null;
+  if (normalizedUserId) {
+    await assertAssignableUser(
+      normalizedUserId,
+      await getProjectWorkspaceId(projectId),
+      projectId,
+    );
+  } else if (parent) {
+    assigneeId = await inheritableAssigneeId(
+      parent.userId,
+      await getProjectWorkspaceId(projectId),
+      projectId,
+    );
+  }
+
+  const collaboratorUserIds = normalizeCollaboratorIds(collaboratorIds);
+  await assertValidCollaborators(db, {
+    userIds: collaboratorUserIds,
+    assigneeId,
+    projectId,
+  });
+
+  const [assignee] = assigneeId
+    ? await db
+        .select({ name: userTable.name })
+        .from(userTable)
+        .where(eq(userTable.id, assigneeId))
+    : [];
 
   const column = await db.query.columnTable.findFirst({
     where: and(
@@ -164,7 +187,7 @@ async function createTask({
       .insert(taskTable)
       .values({
         projectId,
-        userId: normalizedUserId ?? null,
+        userId: assigneeId,
         title: title || "",
         status: resolvedStatus,
         columnId: column?.id ?? null,
@@ -220,6 +243,15 @@ async function createTask({
       subtaskRelation = await linkNewSubtask(tx, parent, task.id);
     }
 
+    if (task && collaboratorUserIds.length) {
+      await tx.insert(taskCollaboratorTable).values(
+        collaboratorUserIds.map((collaboratorId) => ({
+          taskId: task.id,
+          userId: collaboratorId,
+        })),
+      );
+    }
+
     if (task && mergedCustomFields.length) {
       await tx.insert(customFieldValueTable).values(
         mergedCustomFields.map(({ fieldId, value }) => ({
@@ -247,6 +279,17 @@ async function createTask({
     type: "created",
     content: null,
   });
+
+  for (const collaboratorId of collaboratorUserIds) {
+    await publishEvent("task.collaborator_added", {
+      taskId: createdTask.id,
+      projectId: createdTask.projectId,
+      userId: currentUserId,
+      title: createdTask.title,
+      collaboratorId,
+      type: "collaborator_added",
+    });
+  }
 
   if (subtaskRelation && parent) {
     await publishEvent("task-relation.created", {

@@ -1599,6 +1599,13 @@
               "null"
             ]
           },
+          "collaboratorIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "User ids of the task's collaborators."
+          },
           "labels": {
             "type": "array",
             "items": {
@@ -1615,6 +1622,7 @@
           "dueDate",
           "startDate",
           "userId",
+          "collaboratorIds",
           "labels"
         ]
       },
@@ -2124,7 +2132,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment."
+            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, task_collaborator_added, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment."
           },
           "eventData": {
             "description": "Type-specific payload, e.g. { taskTitle, oldStatus, newStatus, projectId, workspaceId }."
@@ -11053,7 +11061,16 @@
                   },
                   "userId": {
                     "type": "string",
-                    "description": "Assignee, if any."
+                    "description": "Assignee, if any. A subtask created without one takes its parent's assignee when that person can be assigned in the project."
+                  },
+                  "collaboratorIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 50,
+                    "description": "Workspace members to add as collaborators. The assignee cannot also be a collaborator."
                   },
                   "draftAssetIds": {
                     "type": "array",
@@ -11902,6 +11919,13 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "collaboratorIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Collaborator user ids. Ones that cannot be assigned in the project, or that match the assignee, are skipped with a warning."
                         }
                       },
                       "required": [

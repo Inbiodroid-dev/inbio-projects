@@ -1,7 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import { columnTable, projectTable, taskTable } from "../../database/schema";
+import {
+  columnTable,
+  projectTable,
+  taskCollaboratorTable,
+  taskTable,
+} from "../../database/schema";
 import { publishEvent } from "../../events";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import {
@@ -15,6 +20,7 @@ import {
   getValidTaskStatuses,
 } from "../validate-task-fields";
 import { claimTaskNumber } from "./claim-task-numbers";
+import { normalizeCollaboratorIds } from "./collaborator-rules";
 
 export type ImportTask = {
   title: string;
@@ -24,6 +30,7 @@ export type ImportTask = {
   startDate?: string | null;
   dueDate?: string | null;
   userId?: string | null;
+  collaboratorIds?: string[];
 };
 
 async function importTasks(
@@ -58,6 +65,22 @@ async function importTasks(
     projectId,
   );
 
+  const requestedCollaboratorIds = [
+    ...new Set(
+      tasksToImport.flatMap((task) =>
+        normalizeCollaboratorIds(task.collaboratorIds),
+      ),
+    ),
+  ];
+  const collaboratorMembers = await filterAssignableUsers(
+    requestedCollaboratorIds,
+    project.workspaceId,
+  );
+  const assignableCollaboratorIds = await filterUsersWithProjectAccess(
+    [...collaboratorMembers],
+    projectId,
+  );
+
   const validStatuses = await getValidTaskStatuses(projectId);
 
   const results = [];
@@ -83,6 +106,29 @@ async function importTasks(
         taskData.priority || "low",
       );
       const warnings = [statusWarning, priorityWarning].filter(Boolean);
+
+      // Unlike the assignee, an unusable collaborator does not fail the task:
+      // it is skipped and reported, so a file exported elsewhere still loads.
+      const collaboratorIds: string[] = [];
+      for (const collaboratorId of normalizeCollaboratorIds(
+        taskData.collaboratorIds,
+      )) {
+        if (collaboratorId === assigneeId) {
+          warnings.push(
+            `Collaborator ${collaboratorId} skipped: already the assignee`,
+          );
+        } else if (!assignableCollaboratorIds.has(collaboratorId)) {
+          warnings.push(
+            `Collaborator ${collaboratorId} skipped: ${
+              collaboratorMembers.has(collaboratorId)
+                ? NO_PROJECT_ACCESS
+                : NOT_ASSIGNABLE
+            }`,
+          );
+        } else {
+          collaboratorIds.push(collaboratorId);
+        }
+      }
 
       const column = await db.query.columnTable.findFirst({
         where: and(
@@ -110,6 +156,14 @@ async function importTasks(
           })
           .returning();
 
+        if (task && collaboratorIds.length > 0) {
+          await tx
+            .insert(taskCollaboratorTable)
+            .values(
+              collaboratorIds.map((userId) => ({ taskId: task.id, userId })),
+            );
+        }
+
         return task;
       });
 
@@ -122,6 +176,17 @@ async function importTasks(
           type: "create",
           content: "imported the task",
         });
+
+        for (const collaboratorId of collaboratorIds) {
+          await publishEvent("task.collaborator_added", {
+            taskId: createdTask.id,
+            projectId: createdTask.projectId,
+            userId: currentUserId ?? "",
+            title: createdTask.title,
+            collaboratorId,
+            type: "collaborator_added",
+          });
+        }
 
         results.push({
           success: true,

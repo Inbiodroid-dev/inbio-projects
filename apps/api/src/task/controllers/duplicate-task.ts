@@ -9,6 +9,7 @@ import {
   customFieldValueTable,
   labelTable,
   projectTable,
+  taskCollaboratorTable,
   taskRelationTable,
   taskTable,
   userTable,
@@ -170,6 +171,28 @@ async function duplicateTask({
     );
     if (!permitted.has(assigneeId)) assigneeId = null;
   }
+  // Collaborators are copied only while they are still workspace members with
+  // access to the project; the rest are dropped silently.
+  const sourceCollaboratorIds = (
+    await db
+      .select({ userId: taskCollaboratorTable.userId })
+      .from(taskCollaboratorTable)
+      .where(eq(taskCollaboratorTable.taskId, sourceTask.id))
+  )
+    .map((row) => row.userId)
+    .filter((userId) => userId !== assigneeId);
+  const collaboratorMembers = await filterAssignableUsers(
+    sourceCollaboratorIds,
+    project.workspaceId,
+  );
+  const collaboratorsWithAccess = await filterUsersWithProjectAccess(
+    [...collaboratorMembers],
+    sourceTask.projectId,
+  );
+  const collaboratorIds = sourceCollaboratorIds.filter((userId) =>
+    collaboratorsWithAccess.has(userId),
+  );
+
   const column = await db.query.columnTable.findFirst({
     where: and(
       eq(columnTable.projectId, sourceTask.projectId),
@@ -314,6 +337,14 @@ async function duplicateTask({
           .values(customFields.map((field) => ({ ...field, taskId: task.id })));
       }
 
+      if (collaboratorIds.length > 0) {
+        await tx
+          .insert(taskCollaboratorTable)
+          .values(
+            collaboratorIds.map((userId) => ({ taskId: task.id, userId })),
+          );
+      }
+
       if (sourceLabels.length > 0) {
         await tx.insert(labelTable).values(
           sourceLabels.map((label) => ({
@@ -367,6 +398,17 @@ async function duplicateTask({
     type: "created",
     content: null,
   });
+
+  for (const collaboratorId of collaboratorIds) {
+    await publishEvent("task.collaborator_added", {
+      taskId: duplicatedTask.id,
+      projectId: duplicatedTask.projectId,
+      userId: currentUserId,
+      title: duplicatedTask.title,
+      collaboratorId,
+      type: "collaborator_added",
+    });
+  }
 
   for (const relation of duplicated.relations) {
     const parentProjectId = parentRelations.find(

@@ -123,6 +123,15 @@ function buildDeliveryContent(notification: {
           : "A task was assigned to you in Inbioprojects.",
       };
     }
+    case "task_collaborator_added": {
+      const taskTitle = getStringValue(notification.eventData, "taskTitle");
+      return {
+        title: "Added as a collaborator",
+        body: taskTitle
+          ? `You were added as a collaborator on ${taskTitle}.`
+          : "You were added as a collaborator on a task in Inbioprojects.",
+      };
+    }
     case "time_entry_created": {
       const taskTitle = getStringValue(notification.eventData, "taskTitle");
       return {

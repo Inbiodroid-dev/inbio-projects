@@ -95,7 +95,14 @@ export const createTaskBody = z.object({
   dueDate: z.string().optional(),
   priority,
   status: z.string().openapi({ description: "The target column's slug." }),
-  userId: z.string().optional().openapi({ description: "Assignee, if any." }),
+  userId: z.string().optional().openapi({
+    description:
+      "Assignee, if any. A subtask created without one takes its parent's assignee when that person can be assigned in the project.",
+  }),
+  collaboratorIds: z.array(z.string().min(1)).max(50).optional().openapi({
+    description:
+      "Workspace members to add as collaborators. The assignee cannot also be a collaborator.",
+  }),
   draftAssetIds: z.array(z.string()).max(100).optional(),
   customFields: z
     .array(z.object({ fieldId: z.string(), value: z.string() }))
@@ -149,6 +156,10 @@ export const importTasksBody = z.object({
       startDate: z.string().nullable().optional(),
       dueDate: z.string().nullable().optional(),
       userId: z.string().nullable().optional(),
+      collaboratorIds: z.array(z.string()).optional().openapi({
+        description:
+          "Collaborator user ids. Ones that cannot be assigned in the project, or that match the assignee, are skipped with a warning.",
+      }),
     }),
   ),
 });
