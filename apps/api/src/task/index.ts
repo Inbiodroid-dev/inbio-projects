@@ -622,7 +622,7 @@ const updateTaskAssigneeRoute = createRoute({
   tags: ["Tasks"],
   summary: "Update task assignee",
   description:
-    "Assign a task to a workspace member, or send null to unassign it.",
+    "Assign a task to a workspace member. A task always has an assignee, so it cannot be cleared. Setting a parent task's assignee also gives it to all of its subtasks, and someone who held a subtask stays on it as a collaborator. A subtask cannot be assigned directly: it takes its parent's assignee.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["assign"] }),
@@ -643,6 +643,9 @@ const updateTaskAssigneeRoute = createRoute({
     ),
     404: errorResponse(
       "Task not found, or assignee is not a member of the workspace",
+    ),
+    409: errorResponse(
+      "The task is a subtask, or the new assignee cannot access the project of one of its subtasks",
     ),
   },
 });

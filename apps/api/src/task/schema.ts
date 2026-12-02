@@ -83,7 +83,7 @@ export const bulkUpdateBody = z.object({
   ]),
   value: z.string().nullable().optional().openapi({
     description:
-      "The new value for the chosen operation. Unused by `delete`; null clears an assignee or due date.",
+      "The new value for the chosen operation. Unused by `delete`; null clears a due date. `updateAssignee` needs a user id (a task cannot be left unassigned) and rejects subtasks, which take their parent's assignee.",
   }),
 });
 

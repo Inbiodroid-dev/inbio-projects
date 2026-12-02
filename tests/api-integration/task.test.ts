@@ -178,7 +178,7 @@ describe("API integration: task creation", () => {
     expect(persistedTask).toBeUndefined();
   });
 
-  it("creates an unassigned task with parsed dates when optional fields are provided", async () => {
+  it("creates a task with parsed dates when optional fields are provided", async () => {
     const member = await createWorkspaceMember();
     const { project, columns } = await createProjectFixture({
       workspaceId: member.workspace.id,
@@ -199,6 +199,7 @@ describe("API integration: task creation", () => {
         status: "in-progress",
         startDate: "2026-04-01T09:00:00.000Z",
         dueDate: "2026-04-05T17:00:00.000Z",
+        userId: member.user.id,
       }),
     });
 
@@ -213,12 +214,12 @@ describe("API integration: task creation", () => {
     };
 
     expect(payload).toMatchObject({
-      userId: null,
+      userId: member.user.id,
       columnId: columns.inProgress.id,
       startDate: "2026-04-01T09:00:00.000Z",
       dueDate: "2026-04-05T17:00:00.000Z",
     });
-    expect(payload.assigneeName).toBeUndefined();
+    expect(payload.assigneeName).toBe(member.user.name);
 
     const persistedTask = await db.query.taskTable.findFirst({
       where: eq(schema.taskTable.id, payload.id),
@@ -226,7 +227,7 @@ describe("API integration: task creation", () => {
 
     expect(persistedTask).toMatchObject({
       id: payload.id,
-      userId: null,
+      userId: member.user.id,
       columnId: columns.inProgress.id,
       status: "in-progress",
     });

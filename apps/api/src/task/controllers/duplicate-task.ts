@@ -154,8 +154,8 @@ async function duplicateTask({
   }
 
   await assertValidTaskStatus(sourceTask.status, sourceTask.projectId);
-  // The copy keeps the assignee while that person can still hold the task;
-  // otherwise it goes to the project lead, since a task needs an assignee.
+  // The copy keeps the assignee while that person can still hold the task,
+  // since a task always needs one.
   let assigneeId: string | null = null;
   if (sourceTask.userId) {
     const members = await filterAssignableUsers(
@@ -170,13 +170,12 @@ async function duplicateTask({
       : new Set<string>();
     if (permitted.has(sourceTask.userId)) assigneeId = sourceTask.userId;
   }
-  if (!assigneeId) assigneeId = await getProjectLeadId(sourceTask.projectId);
+  // Then the project's lead, and failing that whoever is duplicating the task.
   if (!assigneeId) {
-    throw new HTTPException(409, {
-      message:
-        "This task's assignee is no longer available and the project has no lead to take over; assign the original task first",
-    });
+    assigneeId =
+      (await getProjectLeadId(sourceTask.projectId)) ?? currentUserId;
   }
+
   // Collaborators are copied only while they are still workspace members with
   // access to the project; the rest are dropped silently.
   const sourceCollaboratorIds = (

@@ -282,7 +282,7 @@ export default function TaskCardContextMenuContent({
         </ContextMenuSub>
       )}
 
-      {canAssign && usersOptions && (
+      {canAssign && usersOptions && !task.parentTask && (
         <ContextMenuSub>
           <ContextMenuSubTrigger>
             <span>{t("tasks:assignee.label")}</span>

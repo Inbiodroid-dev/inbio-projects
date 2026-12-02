@@ -10738,7 +10738,7 @@
                       "string",
                       "null"
                     ],
-                    "description": "The new value for the chosen operation. Unused by `delete`; null clears an assignee or due date."
+                    "description": "The new value for the chosen operation. Unused by `delete`; null clears a due date. `updateAssignee` needs a user id (a task cannot be left unassigned) and rejects subtasks, which take their parent's assignee."
                   }
                 },
                 "required": [
@@ -12516,7 +12516,7 @@
           "Tasks"
         ],
         "summary": "Update task assignee",
-        "description": "Assign a task to a workspace member, or send null to unassign it.",
+        "description": "Assign a task to a workspace member. A task always has an assignee, so it cannot be cleared. Setting a parent task's assignee also gives it to all of its subtasks, and someone who held a subtask stays on it as a collaborator. A subtask cannot be assigned directly: it takes its parent's assignee.",
         "parameters": [
           {
             "schema": {
@@ -12590,6 +12590,16 @@
           },
           "404": {
             "description": "Task not found, or assignee is not a member of the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The task is a subtask, or the new assignee cannot access the project of one of its subtasks",
             "content": {
               "application/json": {
                 "schema": {

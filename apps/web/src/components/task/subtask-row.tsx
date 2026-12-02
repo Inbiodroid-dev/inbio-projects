@@ -7,7 +7,6 @@ import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { getColumnIcon } from "@/lib/column";
 import { getInitials } from "@/lib/get-initials";
 import type Task from "@/types/task";
-import SubtaskAssigneePopover from "./subtask-assignee-popover";
 import SubtaskStatusPopover from "./subtask-status-popover";
 
 type SubtaskRowProps = {
@@ -76,7 +75,6 @@ export default function SubtaskRow({
                 defaultValue: "Mark subtask complete",
               })}
             />
-
             <SubtaskStatusPopover tasks={tasks} projectId={projectId}>
               <button
                 type="button"
@@ -85,7 +83,6 @@ export default function SubtaskRow({
                 {getColumnIcon(task.status, false)}
               </button>
             </SubtaskStatusPopover>
-
             <button
               type="button"
               className="flex-1 min-w-0 text-left outline-none"
@@ -97,34 +94,32 @@ export default function SubtaskRow({
                 {task.title}
               </span>
             </button>
-
-            <SubtaskAssigneePopover tasks={tasks} workspaceId={workspaceId}>
-              <button
-                type="button"
-                className="shrink-0 flex items-center justify-center rounded p-0.5 transition-colors outline-none"
-              >
-                {task.userId && assignee ? (
-                  <Avatar className="h-5 w-5">
-                    <AvatarImage
-                      src={assignee?.user?.image ?? ""}
-                      alt={assignee?.user?.name || ""}
-                    />
-                    <AvatarFallback className="text-[9px] font-medium border border-border/30">
-                      {getInitials(assignee?.user?.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                ) : (
-                  <div
-                    className="flex h-5 w-5 items-center justify-center rounded-full border border-dashed border-border/70"
-                    title={t("tasks:popover.assignee.unassigned")}
-                  >
-                    <span className="text-[9px] font-medium text-muted-foreground">
-                      ?
-                    </span>
-                  </div>
-                )}
-              </button>
-            </SubtaskAssigneePopover>
+            // A subtask's assignee is its parent's, so this only shows it.
+            <div
+              className="shrink-0 flex items-center justify-center rounded p-0.5"
+              title={t("tasks:popover.assignee.inheritedFromParent")}
+            >
+              {task.userId && assignee ? (
+                <Avatar className="h-5 w-5">
+                  <AvatarImage
+                    src={assignee?.user?.image ?? ""}
+                    alt={assignee?.user?.name || ""}
+                  />
+                  <AvatarFallback className="text-[9px] font-medium border border-border/30">
+                    {getInitials(assignee?.user?.name)}
+                  </AvatarFallback>
+                </Avatar>
+              ) : (
+                <div
+                  className="flex h-5 w-5 items-center justify-center rounded-full border border-dashed border-border/70"
+                  title={t("tasks:popover.assignee.unassigned")}
+                >
+                  <span className="text-[9px] font-medium text-muted-foreground">
+                    ?
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </ContextMenuTrigger>
 

@@ -13,6 +13,12 @@ import {
 } from "../../utils/assert-assignable-user";
 import { boardDescription, descriptionDeferred } from "../description-pages";
 import { assertValidTaskStatus } from "../validate-task-fields";
+import {
+  assertNoSubtasks,
+  cascadeAssigneeToSubtasks,
+  publishSubtaskReassignment,
+  type ReassignedSubtask,
+} from "../subtask-assignment";
 import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { assertTaskPosition } from "./next-task-position";
 
@@ -64,6 +70,12 @@ async function updateTask(
 
   const normalizedUserId = userId?.trim() || undefined;
 
+  const assigneeChanges = Boolean(
+    normalizedUserId && normalizedUserId !== existingTask.userId,
+  );
+  // A subtask's assignee is its parent's, so it cannot be set on its own.
+  if (assigneeChanges) await assertNoSubtasks(db, [id]);
+
   if (normalizedUserId && normalizedUserId !== existingTask.userId) {
     await assertAssignableUser(
       normalizedUserId,
@@ -79,6 +91,7 @@ async function updateTask(
     ),
   });
 
+  let reassignedSubtasks: ReassignedSubtask[] = [];
   const initialPosition = existingTask.position;
   const initialStatus = existingTask.status;
   const updatedTask = await db.transaction(async (tx) => {
@@ -139,6 +152,13 @@ async function updateTask(
       });
     if (task && normalizedUserId)
       await removeAssigneeFromCollaborators(tx, [id], normalizedUserId);
+    // A new assignee reaches the task's subtasks in the same transaction.
+    if (task && assigneeChanges && normalizedUserId)
+      reassignedSubtasks = await cascadeAssigneeToSubtasks(tx, {
+        parentIds: [id],
+        assigneeId: normalizedUserId,
+        actorId: currentUserId ?? normalizedUserId,
+      });
     if (task)
       await recordTaskMutation(
         tx,
@@ -163,6 +183,11 @@ async function updateTask(
     },
     { ...updatedTask, description: description ?? updatedTask.description },
     currentUserId,
+  );
+
+  await publishSubtaskReassignment(
+    reassignedSubtasks,
+    currentUserId ?? normalizedUserId ?? "",
   );
 
   await publishEvent("task.updated", {

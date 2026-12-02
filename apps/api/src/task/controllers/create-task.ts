@@ -136,6 +136,14 @@ async function createTask({
       )
     : undefined;
 
+  // A subtask always has its parent's assignee; naming someone else is an error.
+  if (parent && normalizedUserId && normalizedUserId !== parent.userId) {
+    throw new HTTPException(400, {
+      message:
+        "A subtask takes its parent's assignee; do not pass another userId",
+    });
+  }
+
   // A task always has an assignee: explicit, or for a subtask the parent's.
   if (!normalizedUserId && !parent) {
     throw new HTTPException(400, {

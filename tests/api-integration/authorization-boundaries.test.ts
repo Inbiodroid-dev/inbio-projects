@@ -247,7 +247,7 @@ describe("every assignee write path is workspace scoped", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         tasks: [
-          { title: "Good", status: "to-do", priority: "low" },
+          { title: "Good", status: "to-do", priority: "low", userId: user.id },
           {
             title: "Bad",
             status: "to-do",

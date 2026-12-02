@@ -15,6 +15,12 @@ import { assertProjectAccess } from "../../project-access/assert-project-access"
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import { getProjectLeadId } from "../../project/get-project-lead-id";
 import { reassignmentActivities } from "../reassignment-activities";
+import {
+  cascadeAssigneeToSubtasks,
+  getParentOfSubtask,
+  publishSubtaskReassignment,
+  type ReassignedSubtask,
+} from "../subtask-assignment";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { nextTaskPosition } from "./next-task-position";
@@ -122,6 +128,7 @@ async function moveTask({
     destinationStatus,
   );
 
+  let reassignedSubtasks: ReassignedSubtask[] = [];
   const movedTask = await db.transaction(async (tx) => {
     for (const projectId of [sourceProject.id, destinationProjectId].sort()) {
       const [project] = await tx
@@ -182,6 +189,14 @@ async function moveTask({
         )
       ).has(assigneeId)
     ) {
+      // A subtask keeps its parent's assignee, so it cannot be handed to
+      // someone else just because it is moving.
+      if (await getParentOfSubtask(tx, taskId)) {
+        throw new HTTPException(409, {
+          message:
+            "This subtask's assignee cannot access the destination project; move its parent or change the parent's assignee first",
+        });
+      }
       // The assignee cannot reach the destination project, so the task goes to
       // that project's lead; only a project without one leaves it unassigned.
       const leadId = await getProjectLeadId(destinationProjectId, tx);
@@ -192,6 +207,13 @@ async function moveTask({
         .returning();
       movedTask = reassignedTask ?? { ...updatedTask, userId: leadId };
       if (leadId) await removeAssigneeFromCollaborators(tx, [taskId], leadId);
+      // Its subtasks follow the new assignee.
+      if (leadId)
+        reassignedSubtasks = await cascadeAssigneeToSubtasks(tx, {
+          parentIds: [taskId],
+          assigneeId: leadId,
+          actorId: currentUserId,
+        });
       await createActivities(
         await reassignmentActivities(
           tx,
@@ -225,6 +247,8 @@ async function moveTask({
 
     return movedTask;
   });
+
+  await publishSubtaskReassignment(reassignedSubtasks, currentUserId);
 
   await publishEvent("task.moved", {
     taskId,

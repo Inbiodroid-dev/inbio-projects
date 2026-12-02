@@ -2615,7 +2615,8 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "No asignada",
-				"updateError": "Error al actualizar el asignado a esta tarea"
+				"updateError": "Error al actualizar el asignado a esta tarea",
+				"inheritedFromParent": "El responsable es el de la tarea padre"
 			},
 			"status": {
 				"updateError": "Error al actualizar el estado de esta tarea"

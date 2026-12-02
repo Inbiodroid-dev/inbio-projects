@@ -2613,7 +2613,8 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "Unassigned",
-				"updateError": "Failed to update task assignee"
+				"updateError": "Failed to update task assignee",
+				"inheritedFromParent": "Assigned to the parent task's assignee"
 			},
 			"status": {
 				"updateError": "Failed to update task status"

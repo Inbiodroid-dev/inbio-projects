@@ -370,7 +370,7 @@ export function registerTools(
     "create_subtask",
     {
       description:
-        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns).",
+        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns). A subtask always has its parent's assignee, so there is no userId: whoever helps with it goes in as a collaborator. The call fails if the parent's assignee cannot be assigned in the subtask's project.",
       inputSchema: z.object({
         parentTaskId: nonEmptyString,
         title: nonEmptyString,
@@ -382,9 +382,6 @@ export function registerTools(
         ),
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
-        userId: optionalNonEmptyString.describe(
-          "Defaults to the parent task's assignee; the request fails if that person cannot be assigned in the subtask's project.",
-        ),
         customFields: customFieldValuesSchema,
       }),
     },
@@ -410,7 +407,6 @@ export function registerTools(
         };
         if (args.startDate !== undefined) body.startDate = args.startDate;
         if (args.dueDate !== undefined) body.dueDate = args.dueDate;
-        if (args.userId !== undefined) body.userId = args.userId;
         if (args.customFields !== undefined)
           body.customFields = args.customFields;
         return client.json(`/api/task/${encodeURIComponent(projectId)}`, {
@@ -467,7 +463,7 @@ export function registerTools(
     "update_task",
     {
       description:
-        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (the assignee: it can be changed but never cleared), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
+        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (the assignee: it can be changed but never cleared, and a subtask's cannot be changed because it is its parent's; changing a parent's assignee changes its subtasks too), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
       inputSchema: updateTaskSchema,
     },
     async (args) => {

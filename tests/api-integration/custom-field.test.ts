@@ -644,7 +644,7 @@ describe("custom fields API", () => {
   });
 
   it("creates a task with an explicit multiselect value", async () => {
-    const { app, project } = await createFixture();
+    const { member, app, project } = await createFixture();
 
     const fieldResponse = await app.request("/api/custom-field", {
       method: "POST",
@@ -680,6 +680,7 @@ describe("custom fields API", () => {
         description: "",
         status,
         priority: "no-priority",
+        userId: member.user.id,
         customFields: [
           {
             fieldId: field.id,

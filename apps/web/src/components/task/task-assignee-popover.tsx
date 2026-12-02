@@ -110,6 +110,18 @@ export default function TaskAssigneePopover({
 
   if (!canAssign) return <>{children}</>;
 
+  // A subtask's assignee is its parent's, so there is nothing to choose here.
+  if (task.parentTask) {
+    return (
+      <span
+        className="inline-flex"
+        title={t("tasks:popover.assignee.inheritedFromParent")}
+      >
+        {children}
+      </span>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>

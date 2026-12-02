@@ -17,6 +17,12 @@ import { removeLabelFromGitea } from "../../plugins/gitea/utils/sync-label-to-gi
 import { removeLabelFromGitHub } from "../../plugins/github/utils/sync-label-to-github";
 import { removeLabelFromGitlab } from "../../plugins/gitlab/utils/sync-label-to-gitlab";
 import { assertAssignableUser } from "../../utils/assert-assignable-user";
+import {
+  assertNoSubtasks,
+  cascadeAssigneeToSubtasks,
+  publishSubtaskReassignment,
+  type ReassignedSubtask,
+} from "../subtask-assignment";
 import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { publishTaskMutation } from "./task-mutation-effects";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
@@ -256,7 +262,10 @@ async function bulkUpdateTasks({
         workspaceId,
         tasks.map((task) => task.projectId),
       );
+      // Subtasks take their parent's assignee, so they cannot be picked here.
+      await assertNoSubtasks(db, foundIds);
 
+      let reassignedSubtasks: ReassignedSubtask[] = [];
       const assignee = await db.query.userTable.findFirst({
         columns: { name: true },
         where: eq(userTable.id, assigneeId),
@@ -290,6 +299,11 @@ async function bulkUpdateTasks({
           .update(taskTable)
           .set({ userId: assigneeId })
           .where(inArray(taskTable.id, foundIds));
+        reassignedSubtasks = await cascadeAssigneeToSubtasks(tx, {
+          parentIds: foundIds,
+          assigneeId,
+          actorId: userId,
+        });
         return locked;
       });
       updatedCount = before.length;
@@ -303,6 +317,7 @@ async function bulkUpdateTasks({
           userId,
           { fields: ["userId"], assigneeName: assignee?.name ?? null },
         );
+      await publishSubtaskReassignment(reassignedSubtasks, userId);
       break;
     }
 
