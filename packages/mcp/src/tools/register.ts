@@ -336,6 +336,13 @@ export function registerTools(
           .describe(
             "Defaults to true. Set false only for a standalone task that is not marked as a parent.",
           ),
+        collaboratorIds: z
+          .array(nonEmptyString)
+          .max(50)
+          .optional()
+          .describe(
+            "User ids of the people helping with it, added as collaborators. The assignee cannot also be a collaborator.",
+          ),
         customFields: customFieldValuesSchema,
       }),
     },
@@ -354,6 +361,9 @@ export function registerTools(
         body.dueDate = args.dueDate;
       }
       body.userId = args.userId;
+      if (args.collaboratorIds?.length) {
+        body.collaboratorIds = args.collaboratorIds;
+      }
       if (args.customFields !== undefined) {
         body.customFields = args.customFields;
       }
@@ -370,7 +380,7 @@ export function registerTools(
     "create_subtask",
     {
       description:
-        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns). A subtask always has its parent's assignee, so there is no userId: whoever helps with it goes in as a collaborator. The call fails if the parent's assignee cannot be assigned in the subtask's project.",
+        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns). A subtask always has its parent's assignee, so there is no userId: pass collaboratorIds for the people helping with it. The call fails if the parent's assignee cannot be assigned in the subtask's project.",
       inputSchema: z.object({
         parentTaskId: nonEmptyString,
         title: nonEmptyString,
@@ -382,6 +392,13 @@ export function registerTools(
         ),
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
+        collaboratorIds: z
+          .array(nonEmptyString)
+          .max(50)
+          .optional()
+          .describe(
+            "User ids of the people helping with it, added as collaborators. The assignee cannot also be a collaborator.",
+          ),
         customFields: customFieldValuesSchema,
       }),
     },
@@ -407,6 +424,8 @@ export function registerTools(
         };
         if (args.startDate !== undefined) body.startDate = args.startDate;
         if (args.dueDate !== undefined) body.dueDate = args.dueDate;
+        if (args.collaboratorIds?.length)
+          body.collaboratorIds = args.collaboratorIds;
         if (args.customFields !== undefined)
           body.customFields = args.customFields;
         return client.json(`/api/task/${encodeURIComponent(projectId)}`, {

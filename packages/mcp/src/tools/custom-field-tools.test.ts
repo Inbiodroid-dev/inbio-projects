@@ -179,4 +179,40 @@ describe("custom field tools", () => {
       customFields,
     });
   });
+
+  it("sends collaborators when creating a subtask", async () => {
+    const { tools, client } = setup();
+
+    await tools.get("create_subtask")?.({
+      parentTaskId: "t1",
+      projectId: "p1",
+      title: "S",
+      description: "",
+      priority: "low",
+      status: "to-do",
+      collaboratorIds: ["u2", "u3"],
+    });
+
+    const [, init] = client.json.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      parentTaskId: "t1",
+      collaboratorIds: ["u2", "u3"],
+    });
+  });
+
+  it("omits collaborators from create_subtask when none are given", async () => {
+    const { tools, client } = setup();
+
+    await tools.get("create_subtask")?.({
+      parentTaskId: "t1",
+      projectId: "p1",
+      title: "S",
+      description: "",
+      priority: "low",
+      status: "to-do",
+    });
+
+    const [, init] = client.json.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).not.toHaveProperty("collaboratorIds");
+  });
 });

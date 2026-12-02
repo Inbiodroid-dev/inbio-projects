@@ -94,7 +94,7 @@ export default function SubtaskRow({
                 {task.title}
               </span>
             </button>
-            // A subtask's assignee is its parent's, so this only shows it.
+            {/* A subtask's assignee is its parent's, so this only shows it. */}
             <div
               className="shrink-0 flex items-center justify-center rounded p-0.5"
               title={t("tasks:popover.assignee.inheritedFromParent")}

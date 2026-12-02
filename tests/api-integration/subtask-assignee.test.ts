@@ -108,6 +108,35 @@ describe("API integration: subtask assignees", () => {
     expect(response.status).toBe(400);
   });
 
+  it("creates a subtask with its collaborators", async () => {
+    const ctx = await setup();
+
+    const response = await ctx.createTask({
+      title: "With helpers",
+      parentTaskId: ctx.parentId,
+      collaboratorIds: [ctx.other.id, ctx.helper.id],
+    });
+
+    expect(response.status).toBe(200);
+    const id = await ctx.idOf(response);
+    expect(await ctx.assigneeOf(id)).toBe(ctx.admin.user.id);
+    expect((await ctx.collaboratorsOf(id)).sort()).toEqual(
+      [ctx.other.id, ctx.helper.id].sort(),
+    );
+  });
+
+  it("does not let the parent's assignee be a collaborator of a subtask", async () => {
+    const ctx = await setup();
+
+    const response = await ctx.createTask({
+      title: "Self helper",
+      parentTaskId: ctx.parentId,
+      collaboratorIds: [ctx.admin.user.id],
+    });
+
+    expect(response.status).toBe(400);
+  });
+
   it("cascades a new parent assignee to its subtasks", async () => {
     const ctx = await setup();
 
