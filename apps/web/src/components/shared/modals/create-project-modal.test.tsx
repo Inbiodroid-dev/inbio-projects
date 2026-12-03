@@ -57,7 +57,10 @@ vi.mock(
 );
 vi.mock("@/hooks/queries/label/use-get-labels-by-project", () => ({
   useGetLabelGroupsByProject: () => ({
-    data: { project: mocks.projectLabels(), workspace: [{ id: "w1" }] },
+    data: {
+      project: mocks.projectLabels(),
+      workspace: [{ id: "w1", name: "Design", color: "blue" }],
+    },
   }),
 }));
 vi.mock("@/hooks/mutations/label/use-create-project-label", () => ({
@@ -187,6 +190,28 @@ describe("CreateProjectModal", () => {
     expect(
       await screen.findByText("common:modals.createProject.labelsStepTitle"),
     ).toBeTruthy();
+  });
+
+  it("shows workspace labels and blocks a name that already exists", async () => {
+    await createProject();
+    await skipFieldsStep();
+
+    expect(await screen.findByText("Design")).toBeTruthy();
+    fireEvent.change(
+      screen.getByPlaceholderText("common:modals.createProject.labelsStepName"),
+      { target: { value: " design " } },
+    );
+
+    expect(
+      screen.getByText("common:modals.createProject.labelsStepClash"),
+    ).toBeTruthy();
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "common:modals.createProject.labelsStepAdd",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
   });
 
   it("adds a label to the new project and turns the button into Done", async () => {

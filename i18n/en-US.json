@@ -115,11 +115,12 @@
 				"labelsStepName": "Label name",
 				"labelsStepAdd": "Add",
 				"labelsStepEmpty": "No project labels yet.",
-				"labelsStepWorkspaceHint_one": "{{count}} workspace label is already available in every project.",
-				"labelsStepWorkspaceHint_other": "{{count}} workspace labels are already available in every project.",
 				"labelsStepAddError": "Failed to add label",
 				"labelsStepSkip": "Skip for now",
-				"labelsStepDone": "Done"
+				"labelsStepDone": "Done",
+				"labelsStepExisting_one": "{{count}} workspace label already exists",
+				"labelsStepExisting_other": "{{count}} workspace labels already exist",
+				"labelsStepClash": "A workspace label already uses this name, so every project can use it."
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",

@@ -109,11 +109,12 @@
 				"labelsStepName": "Nombre de la etiqueta",
 				"labelsStepAdd": "Agregar",
 				"labelsStepEmpty": "Aún no hay etiquetas del proyecto.",
-				"labelsStepWorkspaceHint_one": "{{count}} etiqueta del workspace ya está disponible en todos los proyectos.",
-				"labelsStepWorkspaceHint_other": "{{count}} etiquetas del workspace ya están disponibles en todos los proyectos.",
 				"labelsStepAddError": "No se pudo agregar la etiqueta",
 				"labelsStepSkip": "Omitir por ahora",
-				"labelsStepDone": "Listo"
+				"labelsStepDone": "Listo",
+				"labelsStepExisting_one": "Ya existe {{count}} etiqueta del workspace",
+				"labelsStepExisting_other": "Ya existen {{count}} etiquetas del workspace",
+				"labelsStepClash": "Una etiqueta del workspace ya usa este nombre, así que todos los proyectos pueden usarla."
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "KANEO",

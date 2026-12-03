@@ -32,12 +32,19 @@ function CreateProjectLabelsStep({
   const [color, setColor] = useState("gray");
 
   const projectLabels = groups?.project ?? [];
-  const workspaceCount = groups?.workspace.length ?? 0;
+  const workspaceLabels = groups?.workspace ?? [];
+  // A project label cannot reuse a workspace label's name (ignoring case).
+  const typed = name.trim().toLowerCase();
+  const clashId =
+    typed === ""
+      ? null
+      : (workspaceLabels.find((label) => label.name.toLowerCase() === typed)
+          ?.id ?? null);
   const hasLabels = projectLabels.length > 0;
 
   const add = async () => {
     const trimmed = name.trim();
-    if (!trimmed || isPending) return;
+    if (!trimmed || isPending || clashId !== null) return;
     try {
       await createLabel({ projectId, name: trimmed, color });
       setName("");
@@ -83,7 +90,7 @@ function CreateProjectLabelsStep({
               type="button"
               size="sm"
               onClick={() => void add()}
-              disabled={!name.trim() || isPending}
+              disabled={!name.trim() || isPending || clashId !== null}
             >
               {t("common:modals.createProject.labelsStepAdd")}
             </Button>
@@ -130,13 +137,39 @@ function CreateProjectLabelsStep({
           </p>
         )}
 
-        {workspaceCount > 0 && (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Globe aria-hidden="true" className="size-3 shrink-0" />
-            {t("common:modals.createProject.labelsStepWorkspaceHint", {
-              count: workspaceCount,
-            })}
-          </p>
+        {workspaceLabels.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <Globe aria-hidden="true" className="size-3 shrink-0" />
+              {t("common:modals.createProject.labelsStepExisting", {
+                count: workspaceLabels.length,
+              })}
+            </p>
+            <ul className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
+              {workspaceLabels.map((label) => (
+                <li
+                  key={label.id}
+                  className={cn(
+                    "inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs",
+                    clashId === label.id
+                      ? "border-destructive bg-destructive/10 text-destructive"
+                      : "border-border bg-muted/50 text-muted-foreground",
+                  )}
+                >
+                  <span
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: resolveLabelColor(label.color) }}
+                  />
+                  <span className="truncate">{label.name}</span>
+                </li>
+              ))}
+            </ul>
+            {clashId && (
+              <p role="alert" className="text-xs text-destructive">
+                {t("common:modals.createProject.labelsStepClash")}
+              </p>
+            )}
+          </div>
         )}
       </div>
 
