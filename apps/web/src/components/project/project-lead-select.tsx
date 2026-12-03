@@ -25,7 +25,7 @@ type ProjectLeadSelectProps = {
 
 function LeadAvatar({ option }: { option: ProjectLeadOption }) {
   return (
-    <Avatar className="size-4">
+    <Avatar className="size-5">
       <AvatarImage src={option.image ?? ""} alt={option.name} />
       <AvatarFallback className="border border-border/30 font-medium text-[9px]">
         {getInitials(option.name)}
@@ -63,10 +63,11 @@ export function ProjectLeadSelect({
           )}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      {/* Open below the trigger at its own width, not over the selected row. */}
+      <SelectContent alignItemWithTrigger={false} className="max-h-60">
         {options.map((option) => (
-          <SelectItem key={option.id} value={option.id}>
-            <span className="flex items-center gap-2">
+          <SelectItem key={option.id} value={option.id} className="min-h-9">
+            <span className="flex min-w-0 items-center gap-2">
               <LeadAvatar option={option} />
               <span className="truncate">{option.name}</span>
             </span>

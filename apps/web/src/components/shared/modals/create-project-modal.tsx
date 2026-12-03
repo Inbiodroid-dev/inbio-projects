@@ -273,7 +273,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
                     })}
                   </div>
                 </div>
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 border border-border">
+                <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/50 border border-border">
                   <span className="text-sm font-medium text-muted-foreground">
                     {t("common:modals.createProject.leadLabel")}
                   </span>
@@ -284,7 +284,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
                     placeholder={t(
                       "common:modals.createProject.leadPlaceholder",
                     )}
-                    className="h-8 w-48 text-sm"
+                    className="h-8 w-56 text-sm"
                   />
                 </div>
               </div>
