@@ -66,6 +66,32 @@ describe("reserveBulkTaskPositions", () => {
     ).toEqual([3, 4]);
     expect(fake.execute).toHaveBeenCalledTimes(1);
   });
+  it("checks a repairable dry run without issuing repair writes", async () => {
+    const fake = transaction([{ maximum: MAX_TASK_POSITION, total: 2 }]);
+    expect(
+      await reserveBulkTaskPositions(
+        fake.tx,
+        "p",
+        [{ status: "todo", columnId: "c" }],
+        { dryRun: true },
+      ),
+    ).toEqual([3]);
+    expect(fake.execute).not.toHaveBeenCalled();
+  });
+  it("rejects insufficient capacity in a dry run without writing", async () => {
+    const fake = transaction([
+      { maximum: MAX_TASK_POSITION, total: MAX_TASK_POSITION },
+    ]);
+    await expect(
+      reserveBulkTaskPositions(
+        fake.tx,
+        "p",
+        [{ status: "todo", columnId: "c" }],
+        { dryRun: true },
+      ),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(fake.execute).not.toHaveBeenCalled();
+  });
   it("rejects insufficient capacity without repairing", async () => {
     const fake = transaction([
       { maximum: MAX_TASK_POSITION, total: MAX_TASK_POSITION - 1 },

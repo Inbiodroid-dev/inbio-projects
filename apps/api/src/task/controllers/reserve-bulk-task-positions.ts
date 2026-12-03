@@ -32,12 +32,14 @@ export function groupBulkPositionTasks(
 /**
  * Plans positions in input order. The caller must already hold the project row
  * lock and insert the tasks before releasing it; positions are not persisted here.
- * Repair writes participate in the caller's transaction and must not run in dry runs.
+ * Dry runs check capacity without repairing positions. Execution repairs within
+ * the caller’s transaction when necessary.
  */
 export async function reserveBulkTaskPositions(
   tx: Transaction,
   projectId: string,
   tasks: readonly BulkPositionTask[],
+  options: { dryRun: boolean } = { dryRun: false },
 ): Promise<number[]> {
   const positions = new Array<number>(tasks.length);
   for (const group of groupBulkPositionTasks(tasks)) {
@@ -60,7 +62,8 @@ export async function reserveBulkTaskPositions(
         });
       }
       // Match the single-task repair ordering, including legacy null positions.
-      await tx.execute(sql`
+      if (!options.dryRun)
+        await tx.execute(sql`
         WITH ranked AS (
           SELECT ${taskTable.id} AS id,
             row_number() OVER (ORDER BY ${taskTable.position}, ${taskTable.createdAt}, ${taskTable.id}) AS position

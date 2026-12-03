@@ -19,6 +19,7 @@ import {
 import claimTaskNumbers from "./claim-task-numbers";
 import { planBulkTaskIds, resolveBulkParentId } from "./plan-bulk-task-ids";
 import { reserveBulkTaskPositions } from "./reserve-bulk-task-positions";
+import { validateBulkTaskNumbers } from "./validate-bulk-task-numbers";
 
 type BulkCreateInput = z.output<typeof bulkCreateTasksBody>;
 
@@ -35,6 +36,7 @@ async function lockProject(tx: Transaction, projectId: string) {
     .select({
       id: projectTable.id,
       workspaceId: projectTable.workspaceId,
+      lastTaskNumber: projectTable.lastTaskNumber,
     })
     .from(projectTable)
     .where(eq(projectTable.id, projectId))
@@ -129,6 +131,19 @@ export async function prepareBulkCreateTransaction({
       currentUserId,
     );
 
+    await validateBulkTaskNumbers(
+      tx,
+      projectId,
+      project.lastTaskNumber,
+      preparedResources.length,
+    );
+    const positions = await reserveBulkTaskPositions(
+      tx,
+      projectId,
+      preparedResources,
+      { dryRun: body.dryRun },
+    );
+
     if (body.dryRun) {
       return {
         success: true as const,
@@ -147,12 +162,6 @@ export async function prepareBulkCreateTransaction({
       projectId,
       preparedResources.length,
       tx,
-    );
-
-    const positions = await reserveBulkTaskPositions(
-      tx,
-      projectId,
-      preparedResources,
     );
 
     const taskRows = preparedResources.map((task, index) => {

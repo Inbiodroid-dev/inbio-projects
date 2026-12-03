@@ -1,10 +1,12 @@
 import { performance } from "node:perf_hooks";
 import { eq, sql } from "drizzle-orm";
-import { beforeEach, expect, it } from "vite-plus/test";
+import { beforeEach, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import bulkCreateTasks, {
   prepareBulkCreateTransaction,
 } from "../../apps/api/src/task/controllers/bulk-create-tasks";
+import * as taskIdPlanner from "../../apps/api/src/task/controllers/plan-bulk-task-ids";
+import { bulkCreateDryRunSchema } from "../../apps/api/src/task/response";
 import { MAX_TASK_POSITION } from "../../apps/api/src/task/controllers/next-task-position";
 import { bulkCreateResultSchema } from "../../apps/api/src/task/response";
 import { bulkCreateTasksBody } from "../../apps/api/src/task/schema";
@@ -184,6 +186,10 @@ it("dry run leaves tasks, numbers, assets and poisoned positions untouched", asy
     columnId: f.columns.todo.id,
     position: MAX_TASK_POSITION,
   });
+  await db
+    .update(schema.projectTable)
+    .set({ lastTaskNumber: 1 })
+    .where(eq(schema.projectTable.id, f.project.id));
   const before = await state(f);
   const result = await run(
     f,
@@ -418,4 +424,177 @@ it.each([100, 250, 500])("measures creation of %i tasks", async (count) => {
   console.log(`IK4_BENCHMARK ${count} ${elapsed.toFixed(1)} ms`);
   expect(result.dryRun).toBe(false);
   expect(await db.query.taskTable.findMany()).toHaveLength(count);
+});
+
+it("checks a repairable dry run without issuing writes or planning IDs", async () => {
+  const f = await fixture();
+  const { label, field, asset } = await resources(f);
+  await db.insert(schema.taskTable).values({
+    projectId: f.project.id,
+    title: "existing",
+    status: "to-do",
+    columnId: f.columns.todo.id,
+    position: MAX_TASK_POSITION,
+  });
+  await db
+    .update(schema.projectTable)
+    .set({ lastTaskNumber: 1 })
+    .where(eq(schema.projectTable.id, f.project.id));
+  const before = await state(f);
+  const planner = vi.spyOn(taskIdPlanner, "planBulkTaskIds");
+  const tables = [
+    "project",
+    "task",
+    "task_relation",
+    "label",
+    "custom_field_value",
+    "asset",
+  ];
+  await db.execute(
+    sql.raw(
+      "CREATE FUNCTION ik4_forbid_writes() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'dry run attempted a write'; END $$",
+    ),
+  );
+  for (const table of tables)
+    await db.execute(
+      sql.raw(
+        `CREATE TRIGGER ik4_forbid_writes BEFORE INSERT OR UPDATE OR DELETE ON ${table} FOR EACH STATEMENT EXECUTE FUNCTION ik4_forbid_writes()`,
+      ),
+    );
+  try {
+    const result = await run(
+      f,
+      [
+        {
+          ...items(1)[0],
+          labelIds: [label.id],
+          customFields: [{ fieldId: field.id, value: "x" }],
+          description: `/api/asset/${asset.id}`,
+          draftAssetIds: [asset.id],
+        },
+      ],
+      true,
+    );
+    expect(bulkCreateDryRunSchema.parse(result)).toMatchObject({
+      dryRun: true,
+      validatedCount: 1,
+    });
+    expect(planner).not.toHaveBeenCalled();
+    expect(await state(f)).toEqual(before);
+  } finally {
+    for (const table of tables)
+      await db.execute(sql.raw(`DROP TRIGGER ik4_forbid_writes ON ${table}`));
+    await db.execute(sql.raw("DROP FUNCTION ik4_forbid_writes()"));
+  }
+});
+
+it.each(["overflow", "collision"] as const)(
+  "rejects task number %s in both modes without writes",
+  async (kind) => {
+    const f = await fixture();
+    if (kind === "overflow") {
+      await db
+        .update(schema.projectTable)
+        .set({ lastTaskNumber: 2_147_483_647 })
+        .where(eq(schema.projectTable.id, f.project.id));
+    } else {
+      await db.insert(schema.taskTable).values({
+        projectId: f.project.id,
+        title: "occupied",
+        status: "to-do",
+        number: 1,
+      });
+    }
+    const before = await state(f);
+    for (const dryRun of [true, false])
+      await expect(run(f, items(1), dryRun)).rejects.toMatchObject({
+        status: 409,
+      });
+    expect(await state(f)).toEqual(before);
+  },
+);
+
+it("accepts the last available task number in both modes", async () => {
+  const f = await fixture();
+  await db
+    .update(schema.projectTable)
+    .set({ lastTaskNumber: 2_147_483_646 })
+    .where(eq(schema.projectTable.id, f.project.id));
+  expect(await run(f, items(1), true)).toMatchObject({ dryRun: true });
+  expect(await run(f, items(1))).toMatchObject({
+    dryRun: false,
+    tasks: [{ number: 2_147_483_647 }],
+  });
+});
+
+it.each([
+  "label",
+  "deleting label",
+  "field",
+  "parent",
+  "subtask parent",
+  "asset",
+] as const)("rejects invalid %s in both modes without writes", async (kind) => {
+  const f = await fixture();
+  const { label, field, asset } = await resources(f);
+  let task: Record<string, unknown> = items(1)[0];
+  if (kind === "label") task = { ...task, labelIds: ["missing"] };
+  if (kind === "deleting label") {
+    await db
+      .update(schema.labelTable)
+      .set({ deletionStartedAt: new Date() })
+      .where(eq(schema.labelTable.id, label.id));
+    task = { ...task, labelIds: [label.id] };
+  }
+  if (kind === "subtask parent") {
+    const parents = await db
+      .insert(schema.taskTable)
+      .values([
+        {
+          projectId: f.project.id,
+          title: "parent",
+          status: "to-do",
+          number: 1,
+        },
+        { projectId: f.project.id, title: "child", status: "to-do", number: 2 },
+      ])
+      .returning();
+    await db.insert(schema.taskRelationTable).values({
+      sourceTaskId: parents[0].id,
+      targetTaskId: parents[1].id,
+      relationType: "subtask",
+    });
+    await db
+      .update(schema.projectTable)
+      .set({ lastTaskNumber: 2 })
+      .where(eq(schema.projectTable.id, f.project.id));
+    task = { ...task, parent: { taskId: parents[1].id } };
+  }
+  if (kind === "field")
+    task = {
+      ...task,
+      customFields: [
+        { fieldId: field.id, value: "x" },
+        { fieldId: "missing", value: "x" },
+      ],
+    };
+  if (kind === "parent") task = { ...task, parent: { taskId: "missing" } };
+  if (kind === "asset") {
+    const other = await createWorkspaceMember();
+    await db
+      .update(schema.assetTable)
+      .set({ createdBy: other.user.id })
+      .where(eq(schema.assetTable.id, asset.id));
+    task = {
+      ...task,
+      description: `/api/asset/${asset.id}`,
+      draftAssetIds: [asset.id],
+    };
+  }
+  const before = await state(f);
+  for (const dryRun of [true, false])
+    await expect(run(f, [task], dryRun)).rejects.toMatchObject({
+      status: kind === "parent" ? 404 : kind === "deleting label" ? 409 : 400,
+    });
+  expect(await state(f)).toEqual(before);
 });
