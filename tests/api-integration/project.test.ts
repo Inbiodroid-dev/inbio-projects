@@ -40,8 +40,28 @@ describe("API integration: project creation", () => {
     });
   });
 
-  it("creates a project for a workspace member and seeds default columns", async () => {
-    const member = await createWorkspaceMember();
+  it("rejects project creation by a plain member", async () => {
+    const member = await createWorkspaceMember({ role: "member" });
+    mockAuthenticatedSession(member.user);
+    const { app } = createApp();
+
+    const response = await app.request("/api/project", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        workspaceId: member.workspace.id,
+        name: "Roadmap",
+        icon: "FolderKanban",
+        slug: "roadmap",
+        leadId: member.user.id,
+      }),
+    });
+
+    expect(response.status).toBe(403);
+  });
+
+  it("creates a project for a workspace admin and seeds default columns", async () => {
+    const member = await createWorkspaceMember({ role: "admin" });
     mockAuthenticatedSession(member.user);
     const { app } = createApp();
 
