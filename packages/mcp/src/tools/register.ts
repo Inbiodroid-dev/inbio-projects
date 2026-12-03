@@ -122,7 +122,7 @@ export function registerTools(
     "create_project",
     {
       description:
-        "Create a project in a workspace. leadId (a workspace member's user id) is required.",
+        "Create a project in a workspace. Only workspace owners and admins can; members get a permission error. leadId (a workspace member's user id) is required.",
       inputSchema: z.object({
         name: nonEmptyString,
         workspaceId: nonEmptyString,
@@ -898,6 +898,45 @@ export function registerTools(
   );
 
   registerTool(
+    "update_label",
+    {
+      description:
+        "Rename or recolor a label by ID. Pass name, color or both; whatever you leave out keeps its current value. Works for workspace and project labels (project labels need permission to update the project, which owners and admins have). Renaming to a name that already exists in the same scope fails with LABEL_NAME_CONFLICT.",
+      inputSchema: z
+        .object({
+          labelId: nonEmptyString,
+          name: optionalNonEmptyString,
+          color: hexColorSchema.optional(),
+        })
+        .refine(
+          (value) => value.name !== undefined || value.color !== undefined,
+          {
+            message: "Pass name, color or both",
+          },
+        ),
+    },
+    async (args) =>
+      run(async () => {
+        const path = `/api/label/${encodeURIComponent(args.labelId)}`;
+        // The API replaces both fields, so fill in the one that was not given.
+        const current =
+          args.name === undefined || args.color === undefined
+            ? ((await client.json(path, { method: "GET" })) as {
+                name: string;
+                color: string;
+              })
+            : undefined;
+        return client.json(path, {
+          method: "PUT",
+          body: JSON.stringify({
+            name: args.name ?? current?.name,
+            color: args.color ?? current?.color,
+          }),
+        });
+      }),
+  );
+
+  registerTool(
     "attach_label_to_task",
     {
       description:
@@ -987,7 +1026,7 @@ export function registerTools(
     "delete_label",
     {
       description:
-        "Delete a task or workspace label by ID. Workspace-label cascades resume automatically; repeat the tool if pendingDeletion remains true.",
+        "Delete a task, workspace or project label by ID. Deleting a project label needs permission to update the project. Workspace and project label cascades resume automatically; repeat the tool if pendingDeletion remains true.",
       inputSchema: z.object({ id: nonEmptyString }),
     },
     async (args) =>

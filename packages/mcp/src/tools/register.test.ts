@@ -485,6 +485,29 @@ describe("registerTools", () => {
     });
   });
 
+  it("updates a label, keeping the field that was not given", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi
+        .fn()
+        .mockResolvedValueOnce({ id: "l1", name: "Old", color: "#111111" })
+        .mockResolvedValueOnce({ id: "l1" }),
+    };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("update_label")?.handler({ labelId: "l1", name: "New" });
+
+    expect(client.json).toHaveBeenNthCalledWith(1, "/api/label/l1", {
+      method: "GET",
+    });
+    expect(client.json).toHaveBeenNthCalledWith(2, "/api/label/l1", {
+      method: "PUT",
+      body: JSON.stringify({ name: "New", color: "#111111" }),
+    });
+    const schema = tools.get("update_label")?.config.inputSchema;
+    expect(() => schema?.parse({ labelId: "l1" })).toThrow(/name, color/i);
+  });
+
   it("deletes a task-associated label without an obsolete preflight", async () => {
     const { server, tools } = createServerMock();
     const client = { json: vi.fn().mockResolvedValue({ id: "label-1" }) };
