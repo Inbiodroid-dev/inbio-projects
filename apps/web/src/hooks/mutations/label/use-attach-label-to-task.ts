@@ -10,19 +10,6 @@ export default function useAttachLabelToTask() {
     onSuccess: (attachedLabel) => {
       if (!attachedLabel.taskId) return;
 
-      if (attachedLabel.workspaceId) {
-        queryClient.setQueryData(
-          ["labels", attachedLabel.workspaceId],
-          (existingLabels: Array<typeof attachedLabel> | undefined) => {
-            if (!existingLabels) return [attachedLabel];
-            if (existingLabels.some((label) => label.id === attachedLabel.id)) {
-              return existingLabels;
-            }
-            return [...existingLabels, attachedLabel];
-          },
-        );
-      }
-
       queryClient.setQueryData(
         ["labels", attachedLabel.taskId],
         (existingLabels: Array<typeof attachedLabel> | undefined) => {
@@ -44,11 +31,8 @@ export default function useAttachLabelToTask() {
         queryKey: ["labels", attachedLabel.taskId],
       });
 
-      if (attachedLabel.workspaceId) {
-        void queryClient.invalidateQueries({
-          queryKey: ["labels", attachedLabel.workspaceId],
-        });
-      }
+      void queryClient.invalidateQueries({ queryKey: ["labels", "workspace"] });
+      void queryClient.invalidateQueries({ queryKey: ["labels", "project"] });
     },
   });
 }

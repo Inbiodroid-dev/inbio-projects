@@ -19,7 +19,7 @@ describe("API integration: labels", () => {
     mockAnonymousSession();
     const { app } = createApp();
 
-    const response = await app.request("/api/label", {
+    const response = await app.request("/api/label/workspace", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -43,7 +43,7 @@ describe("API integration: labels", () => {
     mockAuthenticatedSession(member.user);
     const { app } = createApp();
 
-    const response = await app.request("/api/label", {
+    const response = await app.request("/api/label/workspace", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -94,7 +94,7 @@ describe("API integration: labels", () => {
     mockAuthenticatedSession(outsider);
     const { app } = createApp();
 
-    const response = await app.request("/api/label", {
+    const response = await app.request("/api/label/workspace", {
       method: "POST",
       headers: {
         "content-type": "application/json",

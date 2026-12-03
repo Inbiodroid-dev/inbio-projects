@@ -107,6 +107,28 @@
             "example": [
               "task:update"
             ]
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "labelId": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "labelId",
+                "projectId"
+              ]
+            },
+            "description": "Existing labels that share the requested name, for LABEL_NAME_CONFLICT."
           }
         },
         "required": [
@@ -2087,6 +2109,29 @@
           "updatedAt"
         ]
       },
+      "ScopedLabels": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "description": "Labels that belong to the project."
+          },
+          "workspace": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "description": "Labels shared by the workspace."
+          }
+        },
+        "required": [
+          "project",
+          "workspace"
+        ]
+      },
       "Label": {
         "type": "object",
         "properties": {
@@ -2122,6 +2167,13 @@
               "string",
               "null"
             ]
+          },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The project that owns the label; null for a workspace label."
           }
         },
         "required": [
@@ -2131,7 +2183,34 @@
           "createdAt",
           "updatedAt",
           "taskId",
-          "workspaceId"
+          "workspaceId",
+          "projectId"
+        ]
+      },
+      "WorkspaceLabels": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "description": "Labels shared by the workspace."
+          },
+          "projects": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Label"
+              }
+            },
+            "description": "Project labels keyed by project ID, for accessible projects."
+          }
+        },
+        "required": [
+          "workspace",
+          "projects"
         ]
       },
       "PendingLabelDeletion": {
@@ -14992,7 +15071,7 @@
           "Labels"
         ],
         "summary": "Get task labels",
-        "description": "Get all labels assigned to a specific task",
+        "description": "Get the labels assigned to a task, split into the labels owned by its project and the labels shared by the workspace.",
         "parameters": [
           {
             "schema": {
@@ -15005,14 +15084,11 @@
         ],
         "responses": {
           "200": {
-            "description": "List of labels for the task",
+            "description": "Labels of the task by scope",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Label"
-                  }
+                  "$ref": "#/components/schemas/ScopedLabels"
                 }
               }
             }
@@ -15060,7 +15136,7 @@
           "Labels"
         ],
         "summary": "Get workspace labels",
-        "description": "Get all labels for a specific workspace",
+        "description": "Get the label catalog of a workspace: the workspace's own labels and the labels of every project the caller can open. Use scope to return only one of them.",
         "parameters": [
           {
             "schema": {
@@ -15069,18 +15145,29 @@
             "required": true,
             "name": "workspaceId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "workspace",
+                "project"
+              ],
+              "description": "Return only workspace labels or only project labels. Omit it to get both."
+            },
+            "required": false,
+            "description": "Return only workspace labels or only project labels. Omit it to get both.",
+            "name": "scope",
+            "in": "query"
           }
         ],
         "responses": {
           "200": {
-            "description": "List of labels in the workspace",
+            "description": "Workspace labels and project labels keyed by project",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Label"
-                  }
+                  "$ref": "#/components/schemas/WorkspaceLabels"
                 }
               }
             }
@@ -15111,14 +15198,87 @@
         }
       }
     },
-    "/label": {
-      "post": {
-        "operationId": "createLabel",
+    "/label/project/{projectId}": {
+      "get": {
+        "operationId": "getProjectLabels",
         "tags": [
           "Labels"
         ],
-        "summary": "Create label",
-        "description": "Create a new label in a workspace",
+        "summary": "Get project labels",
+        "description": "Get the labels a project can use: its own labels and the labels shared by its workspace.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Labels of the project by scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopedLabels"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProjectLabel",
+        "tags": [
+          "Labels"
+        ],
+        "summary": "Create project label",
+        "description": "Create a label that belongs to one project. Requires permission to update the project. Creating a name the project already has returns the existing label. A workspace label with the same name wins: the request fails with LABEL_NAME_CONFLICT.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -15127,16 +15287,126 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "taskId": {
+                    "type": "string",
+                    "description": "Create the label directly on this task of the project."
+                  }
+                },
+                "required": [
+                  "name",
+                  "color"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Label created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Label"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or the task is not in the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project or task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The label is being deleted, or a workspace label uses this name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/label/workspace": {
+      "post": {
+        "operationId": "createWorkspaceLabel",
+        "tags": [
+          "Labels"
+        ],
+        "summary": "Create workspace label",
+        "description": "Create a label shared by every project of a workspace. Creating a name that already exists returns the existing label. If projects already have a label with that name the request fails with LABEL_NAME_CONFLICT and lists them, so one can be moved to the workspace instead.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
                   },
                   "workspaceId": {
                     "type": "string"
                   },
                   "taskId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Create the label directly on this task."
                   }
                 },
                 "required": [
@@ -15200,7 +15470,7 @@
             }
           },
           "409": {
-            "description": "The workspace label is being deleted",
+            "description": "The label is being deleted, or projects already use this name",
             "content": {
               "application/json": {
                 "schema": {
@@ -15285,7 +15555,7 @@
           "Labels"
         ],
         "summary": "Update label",
-        "description": "Update an existing label",
+        "description": "Rename or recolor a label. Workspace labels need label:update; project labels need permission to update the project. A name already used in the same scope, or across scopes, fails with LABEL_NAME_CONFLICT.",
         "parameters": [
           {
             "schema": {
@@ -15304,10 +15574,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
                   }
                 },
                 "required": [
@@ -15370,7 +15644,7 @@
             }
           },
           "409": {
-            "description": "The workspace label is being deleted",
+            "description": "The label is being deleted, or its new name is taken",
             "content": {
               "application/json": {
                 "schema": {
@@ -15472,7 +15746,7 @@
           "Labels"
         ],
         "summary": "Attach label to task",
-        "description": "Attach an existing label to a task",
+        "description": "Attach an existing label to a task. A project label can only be attached to tasks of its project.",
         "parameters": [
           {
             "schema": {
@@ -15513,7 +15787,7 @@
             }
           },
           "400": {
-            "description": "Label and task belong to different workspaces",
+            "description": "Label and task belong to different workspaces, or a project label and a task of another project",
             "content": {
               "application/json": {
                 "schema": {
@@ -15627,6 +15901,91 @@
           },
           "404": {
             "description": "Label or task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/label/{id}/move-to-workspace": {
+      "post": {
+        "operationId": "moveProjectLabelToWorkspace",
+        "tags": [
+          "Labels"
+        ],
+        "summary": "Move project label to workspace",
+        "description": "Turn a project label into a workspace label. Labels with the same name in other projects are merged into it and their tasks keep the label. If the workspace already has a label with that name, it wins and the project labels are merged into it. Requires permission to update projects and to create labels.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The workspace label",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Label"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Only project labels can be moved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Label not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A label with this name is being deleted",
             "content": {
               "application/json": {
                 "schema": {

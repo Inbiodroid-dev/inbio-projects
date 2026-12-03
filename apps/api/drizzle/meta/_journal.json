@@ -477,6 +477,13 @@
       "when": 1796240643742,
       "tag": "0067_subtask_collaborators_on_parent",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796311955362,
+      "tag": "0068_project_labels",
+      "breakpoints": true
     }
   ]
 }

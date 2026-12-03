@@ -24,7 +24,8 @@ const baseRoutes: Routes = {
   "/api/task/by-ticket-id/KAN-12": () => json(resolvedTask.task),
   "/api/project/p1": () => json(resolvedTask.project),
   "/api/column/p1": () => json(resolvedTask.columns),
-  "/api/label/task/t12": () => json(sectionValue(sectionsFixture.labels)),
+  "/api/label/task/t12": () =>
+    json({ project: [], workspace: sectionValue(sectionsFixture.labels) }),
   "/api/task-relation/t12": () => json(relationsFixture.slice(0, 8)),
   "/api/external-link/task/t12": () =>
     json(sectionValue(sectionsFixture.links)),

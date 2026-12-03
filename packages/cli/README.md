@@ -81,7 +81,7 @@ Credentials are resolved in this order: `--token`, then `KANEO_API_KEY`, then th
 | `kaneo task relation`, `link`, `activity` | Subtasks and blockers, links, and the task's history |
 | `kaneo task export`, `import` | Export a project's tasks as JSON and create tasks from such a file |
 | `kaneo comment list`, `add`, `edit`, `delete` | Read and manage task comments |
-| `kaneo label list`, `create`, `edit`, `delete` | Manage workspace labels |
+| `kaneo label list`, `create`, `edit`, `delete` | Manage labels (workspace and project labels are listed together) |
 | `kaneo time start`, `stop`, `status`, `log`, `list`, `edit` | Track time with a timer or log it afterwards |
 | `kaneo project list`, `view`, `create`, `edit`, `archive`, `unarchive`, `move`, `delete` | Manage projects |
 | `kaneo column list`, `create`, `edit`, `move`, `delete` | Manage a project's columns |

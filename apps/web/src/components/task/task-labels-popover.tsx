@@ -9,13 +9,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import useAttachLabelToTask from "@/hooks/mutations/label/use-attach-label-to-task";
-import useCreateLabel from "@/hooks/mutations/label/use-create-label";
+import useCreateProjectLabel from "@/hooks/mutations/label/use-create-project-label";
+import useCreateWorkspaceLabel from "@/hooks/mutations/label/use-create-workspace-label";
 import useDetachLabelFromTask from "@/hooks/mutations/label/use-detach-label-from-task";
 import useGetLabelsByTask from "@/hooks/queries/label/use-get-labels-by-task";
-import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
+import { useGetLabelGroupsByProject } from "@/hooks/queries/label/use-get-labels-by-project";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { getTaskLabelOptions } from "@/lib/get-task-label-options";
+import { LabelScopeSection } from "@/components/labels/label-scope-section";
 import { resolveLabelColor } from "@/lib/label-color";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
@@ -69,14 +71,23 @@ export default function TaskLabelsPopover({
   const queryClient = useQueryClient();
 
   const { mutateAsync: attachLabel } = useAttachLabelToTask();
-  const { mutateAsync: createLabel } = useCreateLabel();
+  const { mutateAsync: createWorkspaceLabel } = useCreateWorkspaceLabel();
+  const { mutateAsync: createProjectLabel } = useCreateProjectLabel();
   const { mutateAsync: detachLabel } = useDetachLabelFromTask();
-  const { canCreateLabels, canUpdateLabels } = useWorkspacePermission();
-  const canCreate = canCreateLabels();
+  const { canCreateLabels, canUpdateLabels, canManageProjectLabels } =
+    useWorkspacePermission();
+  // Owners and admins create the project's own labels; other members keep
+  // creating workspace labels when their role allows it.
+  const createsProjectLabels = canManageProjectLabels();
+  const canCreate = createsProjectLabels || canCreateLabels();
   const canEdit = canUpdateLabels();
 
   const { data: taskLabels = [] } = useGetLabelsByTask(task.id);
-  const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(workspaceId);
+  const { data: labelGroups } = useGetLabelGroupsByProject(task.projectId);
+  const workspaceLabels = useMemo(
+    () => [...(labelGroups?.project ?? []), ...(labelGroups?.workspace ?? [])],
+    [labelGroups],
+  );
 
   const taskLabelNames = useMemo(
     () => taskLabels.map((label) => label.name),
@@ -171,12 +182,18 @@ export default function TaskLabelsPopover({
     if (!newLabelName.trim()) return;
 
     try {
-      // First create the label in the workspace
-      const createdLabel = await createLabel({
-        name: newLabelName.trim(),
-        color: color,
-        workspaceId,
-      });
+      // First create the label where this person is allowed to
+      const createdLabel = createsProjectLabels
+        ? await createProjectLabel({
+            projectId: task.projectId,
+            name: newLabelName.trim(),
+            color,
+          })
+        : await createWorkspaceLabel({
+            name: newLabelName.trim(),
+            color,
+            workspaceId,
+          });
 
       await attachLabel({
         labelId: createdLabel.id,
@@ -198,6 +215,26 @@ export default function TaskLabelsPopover({
     }
   };
 
+  const renderLabelOption = (label: (typeof filteredLabels)[number]) => (
+    <button
+      key={label.id}
+      type="button"
+      className="w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left"
+      onClick={() => handleToggleLabel(label.id)}
+    >
+      <div className="flex-shrink-0 w-3 flex justify-center">
+        {taskLabelNames.includes(label.name) && <Check className="w-3 h-3" />}
+      </div>
+      <span
+        className="w-2 h-2 rounded-full flex-shrink-0"
+        style={{
+          backgroundColor: resolveLabelColor(label.color),
+        }}
+      />
+      <span className="max-w-20 truncate">{label.name}</span>
+    </button>
+  );
+
   const renderSelectStep = () => (
     <div className="w-auto">
       <div className="flex items-center gap-2 p-2 border-b border-border">
@@ -217,27 +254,16 @@ export default function TaskLabelsPopover({
             {t("tasks:popover.labels.empty")}
           </span>
         )}
-        {filteredLabels.map((label) => (
-          <button
-            key={label.id}
-            type="button"
-            className="w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left"
-            onClick={() => handleToggleLabel(label.id)}
-          >
-            <div className="flex-shrink-0 w-3 flex justify-center">
-              {taskLabelNames.includes(label.name) && (
-                <Check className="w-3 h-3" />
-              )}
-            </div>
-            <span
-              className="w-2 h-2 rounded-full flex-shrink-0"
-              style={{
-                backgroundColor: resolveLabelColor(label.color),
-              }}
-            />
-            <span className="max-w-20 truncate">{label.name}</span>
-          </button>
-        ))}
+        <LabelScopeSection
+          heading={t("tasks:popover.labels.projectLabels")}
+          labels={filteredLabels.filter((label) => label.projectId !== null)}
+          renderLabel={renderLabelOption}
+        />
+        <LabelScopeSection
+          heading={t("tasks:popover.labels.workspaceLabels")}
+          labels={filteredLabels.filter((label) => label.projectId === null)}
+          renderLabel={renderLabelOption}
+        />
 
         {canCreate && isCreatingNewLabel && filteredLabels.length > 0 && (
           <div className="border-t border-border my-1" />

@@ -1381,7 +1381,16 @@
 			"deleteError": "Error al eliminar etiqueta",
 			"nameRequired": "El nombre de la etiqueta es obligatorio",
 			"deletionPending": "Deletion pending",
-			"resumeDeletion": "Resume deletion"
+			"resumeDeletion": "Resume deletion",
+			"workspaceSection": "Etiquetas del workspace",
+			"workspaceSectionDescription": "Compartidas por todos los proyectos del workspace. Si una etiqueta de proyecto tiene el mismo nombre, gana la del workspace.",
+			"projectSection": "Etiquetas de {{name}}",
+			"projectSectionDescription": "Solo disponibles en este proyecto. Las gestionan los owners y admins.",
+			"moveToWorkspace": "Mover al workspace",
+			"moveConfirmTitle": "¿Mover \"{{name}}\" al workspace?",
+			"moveConfirmDescription": "Todos los proyectos podrán usarla. Las etiquetas con el mismo nombre en otros proyectos se fusionan con ella y sus tareas conservan la etiqueta.",
+			"moveSuccess": "Etiqueta movida al workspace",
+			"moveError": "No se pudo mover la etiqueta"
 		},
 		"giteaIntegration": {
 			"validation": {
@@ -2654,7 +2663,9 @@
 					"terracotta": "Terracota",
 					"rose": "Rosa",
 					"crimson": "Carmesí"
-				}
+				},
+				"projectLabels": "Etiquetas del proyecto",
+				"workspaceLabels": "Etiquetas del workspace"
 			},
 			"collaborators": {
 				"updateError": "Error al actualizar los colaboradores de esta tarea",
@@ -3079,6 +3090,17 @@
 			"assigneeBody": "Al cambiar el responsable de una tarea padre, cambia en todas sus subtareas. El responsable de una subtarea no se puede cambiar por separado.",
 			"helpersTitle": "Los ayudantes son colaboradores",
 			"helpersBody": "Quien trabaje en una subtarea entra como colaborador. Quienes tenían una subtarea antes ahora son sus colaboradores.",
+			"dismiss": "Entendido"
+		},
+		"labelScopeNotice": {
+			"title": "Las etiquetas ahora son de un proyecto o del workspace",
+			"description": "Cada proyecto puede tener sus propias etiquetas. Verás ambos tipos al etiquetar una tarea.",
+			"projectTitle": "Etiquetas del proyecto",
+			"projectBody": "Solo ese proyecto puede usarlas. Los owners y admins las crean, editan y eliminan.",
+			"workspaceTitle": "Etiquetas del workspace",
+			"workspaceBody": "Compartidas por todos los proyectos. Un nombre que ya existe en el workspace no puede usarse como etiqueta de proyecto: gana la del workspace.",
+			"namesTitle": "Los nombres no se corrigen solos",
+			"namesBody": "\"Backend\" y \"bckend\" son etiquetas distintas. Elige una existente cuando puedas y pide a un admin que fusione duplicados moviendo una etiqueta de proyecto al workspace.",
 			"dismiss": "Entendido"
 		}
 	},

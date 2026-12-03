@@ -17,26 +17,35 @@ import {
   subtaskAssigneeNoticeSeenKey,
 } from "@/lib/ownership-gaps-seen";
 import { OwnershipGapRule } from "./ownership-gap-rule";
+import type { OwnershipGapsState } from "./ownership-gaps-dialog";
 
 type SubtaskAssigneeNoticeDialogProps = {
   /** Another notice is on screen or still being decided; wait for it. */
   suspended: boolean;
+  /** Lets the next notice wait until this one is settled and closed. */
+  onStateChange?: (state: OwnershipGapsState) => void;
 };
 
 // Explains once, to everyone, that a subtask's assignee is its parent's and
 // that whoever helps goes in as a collaborator.
 export function SubtaskAssigneeNoticeDialog({
   suspended,
+  onStateChange,
 }: SubtaskAssigneeNoticeDialogProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const key = subtaskAssigneeNoticeSeenKey(user?.id);
   const [seen, setSeen] = useState(true);
+  const [checked, setChecked] = useState(false);
   useEffect(() => {
     setSeen(key ? hasSeenOwnershipGaps(key) : true);
+    setChecked(true);
   }, [key]);
 
   const open = Boolean(key) && !seen && !suspended;
+  useEffect(() => {
+    onStateChange?.({ open, settled: checked && !suspended });
+  }, [open, checked, suspended, onStateChange]);
   const dismiss = () => {
     if (key) markOwnershipGapsSeen(key);
     setSeen(true);

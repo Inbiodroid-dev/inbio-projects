@@ -1,3 +1,4 @@
+import { scopeLabelCopies } from "../../label/scope-label-copies";
 import { getProjectLeadId } from "../../project/get-project-lead-id";
 import { acceptsIssue } from "../../plugins/sync/rules";
 import { canSyncTask } from "../../plugins/sync/eligibility";
@@ -440,12 +441,11 @@ async function importLabelsForTask(
 
     await database
       .insert(labelTable)
-      .values({
-        name: labelData.name,
-        color: colorToUse,
-        taskId,
-        workspaceId,
-      })
+      .values(
+        await scopeLabelCopies(database, [
+          { name: labelData.name, color: colorToUse, taskId, workspaceId },
+        ]),
+      )
       .onConflictDoNothing({
         target: [labelTable.taskId, labelTable.name],
       });

@@ -16,6 +16,7 @@ import {
   workspaceUserTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { reconcileMovedProjectLabels } from "../../label/reconcile-moved-project-labels";
 import { grantProjectToRestrictedMember } from "../../project-access/grant-project-to-restricted-member";
 import { reassignmentActivities } from "../../task/reassignment-activities";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
@@ -370,6 +371,8 @@ async function moveProject(
             .where(eq(taskTable.projectId, id)),
         ),
       );
+
+    await reconcileMovedProjectLabels(tx, id, targetWorkspaceId);
 
     // Keep history atomic with the move while bounding each insert's size.
     await createActivities(

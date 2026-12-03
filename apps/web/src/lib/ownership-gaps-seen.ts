@@ -16,6 +16,11 @@ export function subtaskAssigneeNoticeSeenKey(userId: string | undefined) {
   return userId ? `subtask-assignee-notice-seen:${userId}` : null;
 }
 
+// How project and workspace labels work, once per person.
+export function labelScopeNoticeSeenKey(userId: string | undefined) {
+  return userId ? `label-scope-notice-seen:${userId}` : null;
+}
+
 export function hasSeenOwnershipGaps(key: string) {
   try {
     return window.localStorage.getItem(key) === "1";

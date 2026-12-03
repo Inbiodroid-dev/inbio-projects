@@ -1196,7 +1196,16 @@
 			"deleteError": "Failed to delete label",
 			"nameRequired": "Label name is required",
 			"deletionPending": "Deletion pending",
-			"resumeDeletion": "Resume deletion"
+			"resumeDeletion": "Resume deletion",
+			"workspaceSection": "Workspace labels",
+			"workspaceSectionDescription": "Shared by every project in the workspace. If a project label has the same name, the workspace label wins.",
+			"projectSection": "{{name}} labels",
+			"projectSectionDescription": "Only available in this project. Owners and admins manage them.",
+			"moveToWorkspace": "Move to workspace",
+			"moveConfirmTitle": "Move \"{{name}}\" to the workspace?",
+			"moveConfirmDescription": "Every project will be able to use it. Labels with the same name in other projects are merged into it, and their tasks keep the label.",
+			"moveSuccess": "Label moved to the workspace",
+			"moveError": "Failed to move label"
 		},
 		"projectGeneral": {
 			"pageTitle": "Project Settings",
@@ -2652,7 +2661,9 @@
 					"terracotta": "Terracotta",
 					"rose": "Rose",
 					"crimson": "Crimson"
-				}
+				},
+				"projectLabels": "Project labels",
+				"workspaceLabels": "Workspace labels"
 			},
 			"collaborators": {
 				"updateError": "Failed to update the collaborators of this task",
@@ -3074,6 +3085,17 @@
 			"assigneeBody": "Changing the assignee of a parent task changes it on all of its subtasks. A subtask's assignee cannot be changed on its own.",
 			"helpersTitle": "Helpers are collaborators",
 			"helpersBody": "Whoever works on a subtask goes in as a collaborator. People who held a subtask before are now its collaborators.",
+			"dismiss": "Got it"
+		},
+		"labelScopeNotice": {
+			"title": "Labels now belong to a project or the workspace",
+			"description": "Each project can have its own labels. You will see both kinds when you label a task.",
+			"projectTitle": "Project labels",
+			"projectBody": "Only that project can use them. Owners and admins create, edit and delete them.",
+			"workspaceTitle": "Workspace labels",
+			"workspaceBody": "Shared by every project. A name that exists in the workspace cannot be reused as a project label, so the workspace label wins.",
+			"namesTitle": "Names are not corrected for you",
+			"namesBody": "\"Backend\" and \"bckend\" are different labels. Pick an existing one when you can, and ask an admin to merge duplicates by moving a project label to the workspace.",
 			"dismiss": "Got it"
 		}
 	},

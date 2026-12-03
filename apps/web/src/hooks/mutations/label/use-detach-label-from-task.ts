@@ -10,15 +10,6 @@ export default function useDetachLabelFromTask() {
     onSuccess: (detachedLabel) => {
       if (!detachedLabel.taskId) return;
 
-      if (detachedLabel.workspaceId) {
-        queryClient.setQueryData(
-          ["labels", detachedLabel.workspaceId],
-          (existingLabels: Array<typeof detachedLabel> | undefined) =>
-            existingLabels?.filter((label) => label.id !== detachedLabel.id) ??
-            [],
-        );
-      }
-
       queryClient.setQueryData(
         ["labels", detachedLabel.taskId],
         (existingLabels: Array<typeof detachedLabel> | undefined) =>
@@ -36,11 +27,8 @@ export default function useDetachLabelFromTask() {
         queryKey: ["labels", detachedLabel.taskId],
       });
 
-      if (detachedLabel.workspaceId) {
-        void queryClient.invalidateQueries({
-          queryKey: ["labels", detachedLabel.workspaceId],
-        });
-      }
+      void queryClient.invalidateQueries({ queryKey: ["labels", "workspace"] });
+      void queryClient.invalidateQueries({ queryKey: ["labels", "project"] });
     },
   });
 }

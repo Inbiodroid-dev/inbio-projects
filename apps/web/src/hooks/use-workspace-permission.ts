@@ -62,6 +62,8 @@ export function useWorkspacePermission() {
       canManageProjects: () => can.manageProjects,
       canCreateProjects: () => can.createProjects,
       canUpdateProjects: () => can.updateProjects,
+      // A project's labels belong to the project, so editing them is a project edit.
+      canManageProjectLabels: () => can.updateProjects,
       canShareProjects: () => can.shareProjects,
       canDeleteProjects: () => can.deleteProjects,
       canUpdateTasks: () => can.updateTasks,

@@ -34,5 +34,17 @@ export const apiErrorSchema = z
           "Permissions the caller lacks for this route, as resource:action, for MISSING_PERMISSION and API_KEY_SCOPE.",
         example: ["task:update"],
       }),
+    conflicts: z
+      .array(
+        z.object({
+          labelId: z.string(),
+          projectId: z.string().nullable(),
+        }),
+      )
+      .optional()
+      .openapi({
+        description:
+          "Existing labels that share the requested name, for LABEL_NAME_CONFLICT.",
+      }),
   })
   .openapi("ApiError");

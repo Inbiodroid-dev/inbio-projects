@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, lte, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { labelTable, projectTable, taskTable } from "../../database/schema";
@@ -102,6 +102,9 @@ async function deleteLabel(
       const predicate = and(
         eq(labelTable.workspaceId, root.workspaceId),
         eq(labelTable.name, root.name),
+        root.projectId
+          ? eq(labelTable.projectId, root.projectId)
+          : isNull(labelTable.projectId),
         isNotNull(labelTable.taskId),
         lte(
           labelTable.createdAt,

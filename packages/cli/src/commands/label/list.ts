@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { Command } from "effect/cli";
 import { listWorkspaceLabels } from "../../api/labels.js";
 import { toLabelJson } from "../../labels/label-json.js";
-import { labelUsage, workspaceLabels } from "../../labels/match-label.js";
+import { workspaceLabels } from "../../labels/match-label.js";
 import {
   type LabelListRow,
   renderLabelList,
@@ -17,7 +17,6 @@ export const runLabelList = Effect.fn("command.label.list")(function* () {
   const labels = yield* withSpinner("Loading labels")(
     listWorkspaceLabels(workspaceId),
   );
-  const usage = labelUsage(labels);
   const ordered = [...workspaceLabels(labels)].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
@@ -25,7 +24,6 @@ export const runLabelList = Effect.fn("command.label.list")(function* () {
     id: label.id,
     name: label.name,
     color: label.color,
-    tasks: usage.get(label.name) ?? 0,
     deleting: Boolean(label.deletionStartedAt),
   }));
   yield* emit(ordered.map(toLabelJson), (ui) => renderLabelList(ui, rows));

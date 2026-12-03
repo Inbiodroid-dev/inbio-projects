@@ -389,6 +389,15 @@ async function bulkUpdateTasks({
         });
       }
 
+      if (
+        label.projectId &&
+        tasks.some((task) => task.projectId !== label.projectId)
+      ) {
+        throw new HTTPException(400, {
+          message: "A project label can only be added to tasks of its project",
+        });
+      }
+
       for (const task of tasks) {
         const existingAssignment = await db.query.labelTable.findFirst({
           where: and(
@@ -404,6 +413,7 @@ async function bulkUpdateTasks({
               name: label.name,
               color: label.color,
               workspaceId: workspaceId,
+              projectId: label.projectId,
               taskId: task.id,
             })
             .onConflictDoNothing({

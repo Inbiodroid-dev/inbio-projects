@@ -207,7 +207,7 @@ describe("bounded, resumable label deletion", () => {
       [`/api/label/${root.id}`, "PUT", { name: "renamed", color: "blue" }],
       [`/api/label/${root.id}/task`, "PUT", { taskId: tasks[0].id }],
       [
-        "/api/label",
+        "/api/label/workspace",
         "POST",
         {
           workspaceId: member.workspace.id,

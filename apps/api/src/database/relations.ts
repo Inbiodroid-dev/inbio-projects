@@ -230,6 +230,10 @@ export const labelTableRelations = relations(labelTable, ({ one }) => ({
     fields: [labelTable.taskId],
     references: [taskTable.id],
   }),
+  project: one(projectTable, {
+    fields: [labelTable.projectId],
+    references: [projectTable.id],
+  }),
 }));
 
 export const notificationTableRelations = relations(

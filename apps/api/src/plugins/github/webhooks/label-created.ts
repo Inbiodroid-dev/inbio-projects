@@ -1,3 +1,4 @@
+import { findCatalogLabelsByName } from "../../../label/name-conflicts";
 import { eq, sql } from "drizzle-orm";
 import db from "../../../database";
 import { labelTable, projectTable } from "../../../database/schema";
@@ -48,6 +49,16 @@ export async function handleLabelCreated(payload: LabelCreatedPayload) {
       continue;
     }
 
+    // A workspace label never shares a name with a project label.
+    const sameName = await findCatalogLabelsByName(
+      db,
+      project.workspaceId,
+      label.name,
+    );
+    if (sameName.length > 0) {
+      continue;
+    }
+
     const color = label.color ? `#${label.color}` : "#6B7280";
 
     await db
@@ -59,7 +70,7 @@ export async function handleLabelCreated(payload: LabelCreatedPayload) {
       })
       .onConflictDoNothing({
         target: [labelTable.workspaceId, labelTable.name],
-        where: sql`${labelTable.taskId} is null`,
+        where: sql`${labelTable.taskId} is null and ${labelTable.projectId} is null`,
       });
   }
 }

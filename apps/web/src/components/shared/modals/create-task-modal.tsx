@@ -78,10 +78,11 @@ import { Switch } from "@/components/ui/switch";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { getColumnIcon } from "@/lib/column";
 import { getStatusDisplayLabel } from "@/lib/i18n/domain";
-import useCreateLabel from "@/hooks/mutations/label/use-create-label";
+import useCreateProjectLabel from "@/hooks/mutations/label/use-create-project-label";
+import useCreateWorkspaceLabel from "@/hooks/mutations/label/use-create-workspace-label";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
-import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
+import useGetLabelsByProject from "@/hooks/queries/label/use-get-labels-by-project";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { CreateTaskCollaboratorsPicker } from "./create-task-collaborators-picker";
@@ -92,6 +93,7 @@ import { cn } from "@/lib/cn";
 import { uploadDraftAsset } from "@/lib/upload-draft-asset";
 import { formatDateMedium } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
+import { LabelScopeSection } from "@/components/labels/label-scope-section";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
@@ -127,6 +129,7 @@ type Label = {
   color: string;
   taskId: string | null;
   workspaceId: string;
+  projectId: string | null;
   createdAt: string;
 };
 
@@ -243,13 +246,11 @@ function CreateTaskModalContent({
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
     workspace?.id || "",
   );
-  const { mutateAsync: createLabel } = useCreateLabel();
-  const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(
-    workspace?.id || "",
-  );
-  const { canCreateTasks, canCreateLabels } = useWorkspacePermission();
+  const { mutateAsync: createWorkspaceLabel } = useCreateWorkspaceLabel();
+  const { mutateAsync: createProjectLabel } = useCreateProjectLabel();
+  const { canCreateTasks, canCreateLabels, canManageProjectLabels } =
+    useWorkspacePermission();
   const canCreateTaskCapability = canCreateTasks();
-  const canCreateLabelCapability = canCreateLabels();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -281,6 +282,14 @@ function CreateTaskModalContent({
     (candidate) => candidate.id === (explicitProjectId || selectedProjectId),
   );
   const resolvedProjectId = resolvedProject?.id ?? "";
+  const { data: workspaceLabels = [] } =
+    useGetLabelsByProject(resolvedProjectId);
+  // Owners and admins create the project's own labels; other members keep
+  // creating workspace labels when their role allows it.
+  const createsProjectLabels = Boolean(
+    resolvedProjectId && canManageProjectLabels(),
+  );
+  const canCreateLabelCapability = createsProjectLabels || canCreateLabels();
   const { data: projectMembers } = useGetProjectMembers({
     workspaceId: workspace?.id || "",
     projectId: resolvedProjectId,
@@ -586,12 +595,21 @@ function CreateTaskModalContent({
 
       for (const label of labels) {
         try {
-          await createLabel({
-            name: label.name,
-            color: label.color,
-            taskId: savedTask.id,
-            workspaceId: workspace.id,
-          });
+          // A copy keeps the scope of the label it came from.
+          if (label.projectId)
+            await createProjectLabel({
+              projectId: label.projectId,
+              name: label.name,
+              color: label.color,
+              taskId: savedTask.id,
+            });
+          else
+            await createWorkspaceLabel({
+              name: label.name,
+              color: label.color,
+              taskId: savedTask.id,
+              workspaceId: workspace.id,
+            });
         } catch (error) {
           console.error("Failed to create label:", error);
         }
@@ -709,6 +727,7 @@ function CreateTaskModalContent({
             color: workspaceLabel.color,
             taskId: null,
             workspaceId: workspaceLabel.workspaceId || "",
+            projectId: workspaceLabel.projectId,
             createdAt: workspaceLabel.createdAt,
           },
         ]);
@@ -727,11 +746,17 @@ function CreateTaskModalContent({
     if (!newLabelName.trim() || !workspace?.id) return;
 
     try {
-      const createdLabel = await createLabel({
-        name: newLabelName.trim(),
-        color: color,
-        workspaceId: workspace.id,
-      });
+      const createdLabel = createsProjectLabels
+        ? await createProjectLabel({
+            projectId: resolvedProjectId,
+            name: newLabelName.trim(),
+            color,
+          })
+        : await createWorkspaceLabel({
+            name: newLabelName.trim(),
+            color,
+            workspaceId: workspace.id,
+          });
 
       const newLabel: Label = {
         id: createdLabel.id,
@@ -739,6 +764,7 @@ function CreateTaskModalContent({
         color: createdLabel.color,
         taskId: createdLabel.taskId ?? null,
         workspaceId: createdLabel.workspaceId ?? workspace.id,
+        projectId: createdLabel.projectId,
         createdAt: createdLabel.createdAt,
       };
 
@@ -753,6 +779,28 @@ function CreateTaskModalContent({
       );
     }
   };
+
+  const renderLabelOption = (label: (typeof filteredLabels)[number]) => (
+    <button
+      key={label.id}
+      type="button"
+      className="w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left"
+      onClick={() => toggleLabel(label.name)}
+    >
+      <div className="flex-shrink-0 w-3 flex justify-center">
+        {labels.some((l) => l.name === label.name) && (
+          <Check className="w-3 h-3" />
+        )}
+      </div>
+      <span
+        className="w-2 h-2 rounded-full flex-shrink-0"
+        style={{
+          backgroundColor: resolveLabelColor(label.color),
+        }}
+      />
+      <span className="max-w-20 truncate">{label.name}</span>
+    </button>
+  );
 
   const removeLabel = (labelName: string) => {
     setLabels(labels.filter((l) => l.name !== labelName));
@@ -1436,29 +1484,20 @@ function CreateTaskModalContent({
                               {t("common:modals.createTask.noLabelsFound")}
                             </span>
                           )}
-                        {filteredLabels.map((label) => (
-                          <button
-                            key={label.id}
-                            type="button"
-                            className="w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left"
-                            onClick={() => toggleLabel(label.name)}
-                          >
-                            <div className="flex-shrink-0 w-3 flex justify-center">
-                              {labels.some((l) => l.name === label.name) && (
-                                <Check className="w-3 h-3" />
-                              )}
-                            </div>
-                            <span
-                              className="w-2 h-2 rounded-full flex-shrink-0"
-                              style={{
-                                backgroundColor: resolveLabelColor(label.color),
-                              }}
-                            />
-                            <span className="max-w-20 truncate">
-                              {label.name}
-                            </span>
-                          </button>
-                        ))}
+                        <LabelScopeSection
+                          heading={t("tasks:popover.labels.projectLabels")}
+                          labels={filteredLabels.filter(
+                            (label) => label.projectId !== null,
+                          )}
+                          renderLabel={renderLabelOption}
+                        />
+                        <LabelScopeSection
+                          heading={t("tasks:popover.labels.workspaceLabels")}
+                          labels={filteredLabels.filter(
+                            (label) => label.projectId === null,
+                          )}
+                          renderLabel={renderLabelOption}
+                        />
 
                         {canCreateLabelCapability &&
                           isCreatingNewLabel &&

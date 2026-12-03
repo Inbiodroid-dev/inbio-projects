@@ -793,13 +793,35 @@ export function registerTools(
   registerTool(
     "list_workspace_labels",
     {
-      description: "List labels defined in a workspace.",
-      inputSchema: z.object({ workspaceId: nonEmptyString }),
+      description:
+        "List the label catalog of a workspace: { workspace: [...], projects: { [projectId]: [...] } }. Workspace labels are shared by every project; project labels belong to one project. Pass scope to return only 'workspace' labels or only 'project' labels.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        scope: z.enum(["workspace", "project"]).optional(),
+      }),
     },
     async (args) =>
       run(() =>
         client.json(
-          `/api/label/workspace/${encodeURIComponent(args.workspaceId)}`,
+          `/api/label/workspace/${encodeURIComponent(args.workspaceId)}${
+            args.scope ? `?scope=${args.scope}` : ""
+          }`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "list_project_labels",
+    {
+      description:
+        "List the labels a project can use: { project: [...], workspace: [...] }, its own labels and the workspace's shared ones.",
+      inputSchema: z.object({ projectId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/label/project/${encodeURIComponent(args.projectId)}`,
           { method: "GET" },
         ),
       ),
@@ -809,7 +831,7 @@ export function registerTools(
     "create_label",
     {
       description:
-        "Create a label in a workspace (optionally attach to a task).",
+        "Create a workspace label, shared by every project (optionally attach to a task). Names are unique ignoring case: an existing workspace label is returned as is, and a name already used by a project label fails with LABEL_NAME_CONFLICT (use move_project_label_to_workspace instead). For a label that belongs to one project use create_project_label.",
       inputSchema: z.object({
         name: nonEmptyString,
         color: hexColorSchema,
@@ -819,7 +841,7 @@ export function registerTools(
     },
     async (args) =>
       run(() =>
-        client.json("/api/label", {
+        client.json("/api/label/workspace", {
           method: "POST",
           body: JSON.stringify({
             name: args.name,
@@ -832,9 +854,54 @@ export function registerTools(
   );
 
   registerTool(
+    "create_project_label",
+    {
+      description:
+        "Create a label that belongs to one project (optionally attach to one of its tasks). Requires permission to update the project, which owners and admins have. A name already used by a workspace label fails with LABEL_NAME_CONFLICT: the workspace label wins.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        name: nonEmptyString,
+        color: hexColorSchema,
+        taskId: optionalNonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/label/project/${encodeURIComponent(args.projectId)}`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              name: args.name,
+              color: args.color,
+              ...(args.taskId !== undefined ? { taskId: args.taskId } : {}),
+            }),
+          },
+        ),
+      ),
+  );
+
+  registerTool(
+    "move_project_label_to_workspace",
+    {
+      description:
+        "Turn a project label into a workspace label. Labels with the same name in other projects are merged into it and their tasks keep the label; an existing workspace label with that name wins and absorbs them.",
+      inputSchema: z.object({ labelId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/label/${encodeURIComponent(args.labelId)}/move-to-workspace`,
+          { method: "POST" },
+        ),
+      ),
+  );
+
+  registerTool(
     "attach_label_to_task",
     {
-      description: "Attach an existing label to a task.",
+      description:
+        "Attach an existing label to a task. A project label can only be attached to tasks of its project.",
       inputSchema: z.object({
         labelId: nonEmptyString,
         taskId: nonEmptyString,

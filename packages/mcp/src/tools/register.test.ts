@@ -446,6 +446,45 @@ describe("registerTools", () => {
     });
   });
 
+  it("scopes label tools to the workspace, a project, or a move", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ id: "label-1" }) };
+    registerTools(server as never, { client: client as never });
+
+    await tools
+      .get("list_workspace_labels")
+      ?.handler({ workspaceId: "ws", scope: "project" });
+    await tools.get("list_project_labels")?.handler({ projectId: "p 1" });
+    await tools.get("create_label")?.handler({
+      name: "Bug",
+      color: "#ff0000",
+      workspaceId: "ws",
+    });
+    await tools.get("create_project_label")?.handler({
+      projectId: "p1",
+      name: "Backend",
+      color: "#00ff00",
+    });
+    await tools
+      .get("move_project_label_to_workspace")
+      ?.handler({ labelId: "label-1" });
+
+    const calls = client.json.mock.calls.map(
+      ([path, init]) => `${init.method} ${path}`,
+    );
+    expect(calls).toEqual([
+      "GET /api/label/workspace/ws?scope=project",
+      "GET /api/label/project/p%201",
+      "POST /api/label/workspace",
+      "POST /api/label/project/p1",
+      "POST /api/label/label-1/move-to-workspace",
+    ]);
+    expect(JSON.parse(client.json.mock.calls[3][1].body)).toEqual({
+      name: "Backend",
+      color: "#00ff00",
+    });
+  });
+
   it("deletes a task-associated label without an obsolete preflight", async () => {
     const { server, tools } = createServerMock();
     const client = { json: vi.fn().mockResolvedValue({ id: "label-1" }) };

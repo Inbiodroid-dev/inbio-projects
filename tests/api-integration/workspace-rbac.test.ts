@@ -1013,7 +1013,7 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await app.request("/api/label", {
+      const response = await app.request("/api/label/workspace", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -1030,7 +1030,7 @@ describe("API integration: workspace RBAC enforcement", () => {
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
 
-      const response = await app.request("/api/label", {
+      const response = await app.request("/api/label/workspace", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({

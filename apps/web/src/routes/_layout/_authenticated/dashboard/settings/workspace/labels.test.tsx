@@ -24,6 +24,8 @@ const m = vi.hoisted(() => ({
   success: vi.fn(),
   error: vi.fn(),
   pending: false,
+  manageProjectLabels: false,
+  move: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
@@ -41,23 +43,46 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canCreateLabels: () => true,
     canUpdateLabels: () => true,
     canDeleteLabels: () => true,
+    canManageProjectLabels: () => m.manageProjectLabels,
   }),
+}));
+vi.mock("@/hooks/queries/project/use-get-projects", () => ({
+  default: () => ({ data: [{ id: "project", name: "Platform" }] }),
 }));
 vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
   default: () => ({
-    data: [
-      {
-        id: "root",
-        name: "bug",
-        color: "red",
-        taskId: null,
-        deletionStartedAt: "2026-09-19T12:00:00Z",
+    data: {
+      workspace: [
+        {
+          id: "root",
+          name: "bug",
+          color: "red",
+          taskId: null,
+          projectId: null,
+          deletionStartedAt: "2026-09-19T12:00:00Z",
+        },
+      ],
+      projects: {
+        project: [
+          {
+            id: "backend",
+            name: "Backend",
+            color: "blue",
+            projectId: "project",
+          },
+        ],
       },
-    ],
+    },
   }),
 }));
-vi.mock("@/hooks/mutations/label/use-create-label", () => ({
+vi.mock("@/hooks/mutations/label/use-create-workspace-label", () => ({
   default: () => ({}),
+}));
+vi.mock("@/hooks/mutations/label/use-create-project-label", () => ({
+  default: () => ({}),
+}));
+vi.mock("@/hooks/mutations/label/use-move-project-label-to-workspace", () => ({
+  default: () => ({ mutateAsync: m.move, isPending: false }),
 }));
 vi.mock("@/hooks/mutations/label/use-update-label", () => ({
   default: () => ({}),
@@ -73,6 +98,7 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   m.pending = false;
+  m.manageProjectLabels = false;
 });
 describe("resuming workspace label deletion", () => {
   it("shows persisted deletion state, prevents editing and resumes after confirmation", async () => {
@@ -116,5 +142,55 @@ describe("resuming workspace label deletion", () => {
     );
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     expect(m.success).not.toHaveBeenCalled();
+  });
+});
+
+describe("project labels", () => {
+  it("lists each project's labels in its own section", () => {
+    render(<Component />);
+    expect(
+      screen.getByText("settings:workspaceLabels.projectSection"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Backend")).toBeInTheDocument();
+  });
+
+  it("offers editing and moving only to people who manage project labels", () => {
+    const { unmount } = render(<Component />);
+    expect(
+      screen.queryByRole("button", {
+        name: "settings:workspaceLabels.moveToWorkspace",
+      }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    m.manageProjectLabels = true;
+    render(<Component />);
+    expect(
+      screen.getByRole("button", {
+        name: "settings:workspaceLabels.moveToWorkspace",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("moves a project label after confirmation", async () => {
+    m.manageProjectLabels = true;
+    m.move.mockResolvedValue({ id: "backend" });
+    render(<Component />);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "settings:workspaceLabels.moveToWorkspace",
+      }),
+    );
+    fireEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", {
+        name: "settings:workspaceLabels.moveToWorkspace",
+      }),
+    );
+    await waitFor(() => expect(m.move).toHaveBeenCalledWith({ id: "backend" }));
+    await waitFor(() =>
+      expect(m.success).toHaveBeenCalledWith(
+        "settings:workspaceLabels.moveSuccess",
+      ),
+    );
   });
 });

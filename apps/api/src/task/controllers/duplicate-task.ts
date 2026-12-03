@@ -251,6 +251,7 @@ async function duplicateTask({
       name: labelTable.name,
       color: labelTable.color,
       workspaceId: labelTable.workspaceId,
+      projectId: labelTable.projectId,
     })
     .from(labelTable)
     .where(
@@ -357,6 +358,7 @@ async function duplicateTask({
             color: label.color,
             taskId: task.id,
             workspaceId: label.workspaceId,
+            projectId: label.projectId,
           })),
         );
       }

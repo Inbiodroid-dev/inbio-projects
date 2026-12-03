@@ -118,7 +118,11 @@ vi.mock("@/components/task/task-description-editor", () => ({
   },
 }));
 
-vi.mock("@/hooks/mutations/label/use-create-label", () => ({
+vi.mock("@/hooks/mutations/label/use-create-workspace-label", () => ({
+  default: () => ({ mutateAsync: vi.fn() }),
+}));
+
+vi.mock("@/hooks/mutations/label/use-create-project-label", () => ({
   default: () => ({ mutateAsync: vi.fn() }),
 }));
 
@@ -134,7 +138,7 @@ vi.mock("@/hooks/mutations/task/use-update-task", () => ({
   useUpdateTask: () => ({ mutateAsync: updateTask }),
 }));
 
-vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
+vi.mock("@/hooks/queries/label/use-get-labels-by-project", () => ({
   default: () => ({ data: [] }),
 }));
 
@@ -161,6 +165,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateTasks: () => true,
     canCreateLabels: () => true,
+    canManageProjectLabels: () => false,
   }),
 }));
 

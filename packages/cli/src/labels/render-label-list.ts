@@ -7,14 +7,8 @@ export type LabelListRow = {
   readonly id: string;
   readonly name: string;
   readonly color: string;
-  readonly tasks: number;
   readonly deleting: boolean;
 };
-
-function taskCount(count: number): string {
-  if (count === 0) return "no tasks";
-  return count === 1 ? "1 task" : `${count} tasks`;
-}
 
 export function renderLabelList(
   ui: Ui,
@@ -47,17 +41,6 @@ export function renderLabelList(
             ...(row.deleting
               ? [text(` ${glyphs.separator} deleting`, theme.warning)]
               : []),
-          ],
-        },
-        {
-          header: "Tasks",
-          align: "right",
-          optional: true,
-          cell: (row): Cell => [
-            text(
-              taskCount(row.tasks),
-              row.tasks === 0 ? theme.muted : undefined,
-            ),
           ],
         },
       ],

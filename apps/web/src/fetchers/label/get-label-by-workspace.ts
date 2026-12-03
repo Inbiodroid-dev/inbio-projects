@@ -1,24 +1,23 @@
 import { client } from "@kaneo/libs";
-import type { InferRequestType } from "hono/client";
 import { HttpError } from "@/lib/http-error";
 
-export type GetLabelsByTaskRequest = InferRequestType<
-  (typeof client)["label"]["workspace"][":workspaceId"]["$get"]
->["param"];
-
-async function getLabelsByTask({ workspaceId }: GetLabelsByTaskRequest) {
+async function getLabelsByWorkspace({
+  workspaceId,
+  scope,
+}: {
+  workspaceId: string;
+  scope?: "workspace" | "project";
+}) {
   const response = await client.label.workspace[":workspaceId"].$get({
-    param: {
-      workspaceId,
-    },
+    param: { workspaceId },
+    query: scope ? { scope } : {},
   });
 
   if (!response.ok) {
     throw await HttpError.fromResponse(response);
   }
 
-  const data = await response.json();
-  return data;
+  return response.json();
 }
 
-export default getLabelsByTask;
+export default getLabelsByWorkspace;

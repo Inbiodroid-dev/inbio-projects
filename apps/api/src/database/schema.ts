@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   customType,
   foreignKey,
   index,
@@ -786,17 +787,32 @@ export const labelTable = pgTable(
       onDelete: "cascade",
       onUpdate: "cascade",
     }),
+    // null means the label belongs to the whole workspace.
+    projectId: text("project_id").references(() => projectTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
   },
   (table) => [
     index("label_task_id_idx").on(table.taskId),
+    index("label_project_id_idx").on(table.projectId),
+    check(
+      "label_project_requires_workspace",
+      sql`${table.projectId} is null or ${table.workspaceId} is not null`,
+    ),
     index("label_workspace_id_idx").on(table.workspaceId),
     index("label_workspace_cascade_idx")
       .on(table.workspaceId, table.name, table.createdAt, table.id)
       .where(sql`${table.taskId} is not null`),
     unique("label_task_name_unique").on(table.taskId, table.name),
+    // Case-sensitive on purpose: existing workspaces may already hold names that
+    // differ only by case. Case-insensitive uniqueness is enforced by the service.
     uniqueIndex("label_workspace_name_unique")
       .on(table.workspaceId, table.name)
-      .where(sql`${table.taskId} is null`),
+      .where(sql`${table.taskId} is null and ${table.projectId} is null`),
+    uniqueIndex("label_project_name_unique")
+      .on(table.projectId, sql`lower(${table.name})`)
+      .where(sql`${table.taskId} is null and ${table.projectId} is not null`),
   ],
 );
 
