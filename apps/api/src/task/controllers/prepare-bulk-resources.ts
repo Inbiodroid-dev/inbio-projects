@@ -1,3 +1,4 @@
+import { chunks } from "./bulk-chunks";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import type db from "../../database";
@@ -104,9 +105,11 @@ export function validateBulkParents(
 }
 
 /** Locks existing resources in a stable order; callers must revalidate on execution after a dry run. */
-export async function prepareBulkResources(
+export async function prepareBulkResources<
+  T extends ReturnType<typeof prepareBulkTasks>[number],
+>(
   tx: Transaction,
-  tasks: Tasks,
+  tasks: T[],
   projectId: string,
   workspaceId: string,
   userId: string,
@@ -135,54 +138,60 @@ export async function prepareBulkResources(
       prepareBulkCustomFields(definitions, task.customFields),
     ]),
   );
-  const labels = labelIds.length
-    ? await tx
+  const labels: Label[] = [];
+  for (const chunk of chunks(labelIds))
+    labels.push(
+      ...(await tx
         .select()
         .from(labelTable)
-        .where(inArray(labelTable.id, labelIds))
+        .where(inArray(labelTable.id, chunk))
         .orderBy(asc(labelTable.id))
-        .for("share")
-    : [];
+        .for("share")),
+    );
   const labelsById = validateBulkLabels(labelIds, labels, workspaceId);
-  const assets = assetIds.length
-    ? await tx
+  const assets: Asset[] = [];
+  for (const chunk of chunks(assetIds))
+    assets.push(
+      ...(await tx
         .select()
         .from(assetTable)
-        .where(inArray(assetTable.id, assetIds))
+        .where(inArray(assetTable.id, chunk))
         .orderBy(asc(assetTable.id))
-        .for("update")
-    : [];
+        .for("update")),
+    );
   validateBulkAssets(assetIds, assets, projectId, userId);
-  const parents = parentIds.length
-    ? await tx
+  const parents: Parent[] = [];
+  for (const chunk of chunks(parentIds))
+    parents.push(
+      ...(await tx
         .select({ id: taskTable.id, projectId: taskTable.projectId })
         .from(taskTable)
         .where(
-          and(
-            inArray(taskTable.id, parentIds),
-            eq(taskTable.projectId, projectId),
-          ),
+          and(inArray(taskTable.id, chunk), eq(taskTable.projectId, projectId)),
         )
         .orderBy(asc(taskTable.id))
-        .for("update")
-    : [];
-  const relations = parentIds.length
-    ? await tx
+        .for("update")),
+    );
+  const relations: { id: string }[] = [];
+  for (const chunk of chunks(parentIds))
+    relations.push(
+      ...(await tx
         .select({ id: taskRelationTable.targetTaskId })
         .from(taskRelationTable)
         .where(
           and(
             eq(taskRelationTable.relationType, "subtask"),
-            inArray(taskRelationTable.targetTaskId, parentIds),
+            inArray(taskRelationTable.targetTaskId, chunk),
           ),
-        )
-    : [];
+        )),
+    );
   const parentsById = validateBulkParents(
     parentIds,
     parents,
     new Set(relations.map((relation) => relation.id)),
     projectId,
   );
+  validateBulkLabelNames(tasks, labelsById);
   return tasks.map((task) => ({
     ...task,
     customFields: fields.get(task.clientId)!,
@@ -193,4 +202,21 @@ export async function prepareBulkResources(
         ? parentsById.get(task.parent.taskId)!
         : undefined,
   }));
+}
+
+export function validateBulkLabelNames(
+  tasks: { labelIds?: string[] }[],
+  labelsById: Map<string, Label>,
+) {
+  for (const task of tasks) {
+    const names = new Set<string>();
+    for (const id of task.labelIds ?? []) {
+      const name = labelsById.get(id)!.name;
+      if (names.has(name))
+        throw new HTTPException(409, {
+          message: `Duplicate label name: ${name}`,
+        });
+      names.add(name);
+    }
+  }
 }

@@ -1,0 +1,9 @@
+# Bulk task creation persistence
+
+The bulk controller validates references and locks the project before preparing resources. A dry run stops before allocating IDs, numbers or positions and before any writes, including position repair. It is only a snapshot: callers must revalidate when executing.
+
+Execution reserves numbers and positions in input order while holding the project lock. It inserts all tasks before inserting subtask relations, so forward references work and the hierarchy trigger can lock both endpoints. Existing parents are locked in ID order and checked for an incoming subtask relation. The trigger remains the final hierarchy guard. Labels and custom field values are copied in batches; asset claims retain the owner, project, draft and unclaimed predicates and verify every affected row. Statements are chunked within the same transaction. A failure rolls back all chunks, reservations and repairs.
+
+The transaction returns database-generated task and relation records separately from the public result for a future post-commit event publisher. No events are published here. Callers must enforce project and workspace permissions before invoking this controller; this controller does not provide an HTTP endpoint or idempotency. Concurrent hierarchy operations that acquire task locks in another order can deadlock; PostgreSQL aborts one transaction and a caller may need to retry. A dry run does not guarantee later execution succeeds.
+
+Unlike individual creation, bulk creation restricts persisted parents to the same project, validates selected root labels and custom field ownership, and rejects duplicate field IDs. Individual creation resolves parents across accessible projects in the workspace and deduplicates custom fields. Event publication and assignee names are intentionally deferred.

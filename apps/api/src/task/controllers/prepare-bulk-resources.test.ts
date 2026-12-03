@@ -7,6 +7,7 @@ import {
   selectBulkDraftAssets,
   validateBulkAssets,
   validateBulkLabels,
+  validateBulkLabelNames,
   validateBulkParents,
 } from "./prepare-bulk-resources";
 
@@ -182,5 +183,47 @@ describe("bulk resources", () => {
     expect(() =>
       validateBulkParents(["t"], [parent], new Set(["t"]), "p"),
     ).toThrow("cannot be a parent");
+  });
+});
+
+describe("bulk label name conflicts", () => {
+  it("rejects duplicate names on one task but permits them on different tasks", () => {
+    const labels = new Map([
+      [
+        "a",
+        {
+          id: "a",
+          name: "same",
+          color: "red",
+          workspaceId: "w",
+          taskId: null,
+          deletionStartedAt: null,
+        },
+      ],
+      [
+        "b",
+        {
+          id: "b",
+          name: "same",
+          color: "blue",
+          workspaceId: "w",
+          taskId: null,
+          deletionStartedAt: null,
+        },
+      ],
+    ]);
+    const first = { ...task("first"), labelIds: ["a", "b"] };
+    expect(() => validateBulkLabelNames([first], labels)).toThrow(
+      "Duplicate label name",
+    );
+    expect(() =>
+      validateBulkLabelNames(
+        [
+          { ...first, labelIds: ["a"] },
+          { ...task("second"), labelIds: ["b"] },
+        ],
+        labels,
+      ),
+    ).not.toThrow();
   });
 });
