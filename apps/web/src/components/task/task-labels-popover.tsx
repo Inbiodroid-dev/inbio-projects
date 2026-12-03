@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Plus, Search, X } from "lucide-react";
+import { Check, FolderKanban, Globe, Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import useCreateProjectLabel from "@/hooks/mutations/label/use-create-project-la
 import useCreateWorkspaceLabel from "@/hooks/mutations/label/use-create-workspace-label";
 import useDetachLabelFromTask from "@/hooks/mutations/label/use-detach-label-from-task";
 import useGetLabelsByTask from "@/hooks/queries/label/use-get-labels-by-task";
+import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useGetLabelGroupsByProject } from "@/hooks/queries/label/use-get-labels-by-project";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
@@ -84,6 +85,13 @@ export default function TaskLabelsPopover({
 
   const { data: taskLabels = [] } = useGetLabelsByTask(task.id);
   const { data: labelGroups } = useGetLabelGroupsByProject(task.projectId);
+  const { data: projects } = useGetProjects({ workspaceId });
+  const projectName = projects?.find(
+    (project) => project.id === task.projectId,
+  )?.name;
+  const projectHeading = projectName
+    ? t("tasks:popover.labels.projectLabelsNamed", { name: projectName })
+    : t("tasks:popover.labels.projectLabels");
   const workspaceLabels = useMemo(
     () => [...(labelGroups?.project ?? []), ...(labelGroups?.workspace ?? [])],
     [labelGroups],
@@ -255,12 +263,14 @@ export default function TaskLabelsPopover({
           </span>
         )}
         <LabelScopeSection
-          heading={t("tasks:popover.labels.projectLabels")}
+          heading={projectHeading}
+          icon={FolderKanban}
           labels={filteredLabels.filter((label) => label.projectId !== null)}
           renderLabel={renderLabelOption}
         />
         <LabelScopeSection
           heading={t("tasks:popover.labels.workspaceLabels")}
+          icon={Globe}
           labels={filteredLabels.filter((label) => label.projectId === null)}
           renderLabel={renderLabelOption}
         />

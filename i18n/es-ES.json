@@ -103,7 +103,17 @@
 				"fieldsStepSkip": "Omitir por ahora",
 				"fieldsStepDone": "Listo",
 				"leadLabel": "Responsable del proyecto",
-				"leadPlaceholder": "Selecciona al responsable"
+				"leadPlaceholder": "Selecciona al responsable",
+				"labelsStepTitle": "Agrega etiquetas al proyecto",
+				"labelsStepDescription": "Crea etiquetas que solo usará este proyecto, como Backend o Diseño. Puedes agregarlas, renombrarlas o quitarlas después en los ajustes de etiquetas.",
+				"labelsStepName": "Nombre de la etiqueta",
+				"labelsStepAdd": "Agregar",
+				"labelsStepEmpty": "Aún no hay etiquetas del proyecto.",
+				"labelsStepWorkspaceHint_one": "{{count}} etiqueta del workspace ya está disponible en todos los proyectos.",
+				"labelsStepWorkspaceHint_other": "{{count}} etiquetas del workspace ya están disponibles en todos los proyectos.",
+				"labelsStepAddError": "No se pudo agregar la etiqueta",
+				"labelsStepSkip": "Omitir por ahora",
+				"labelsStepDone": "Listo"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "KANEO",
@@ -2665,7 +2675,8 @@
 					"crimson": "Carmesí"
 				},
 				"projectLabels": "Etiquetas del proyecto",
-				"workspaceLabels": "Etiquetas del workspace"
+				"workspaceLabels": "Etiquetas del workspace",
+				"projectLabelsNamed": "Etiquetas de {{name}}"
 			},
 			"collaborators": {
 				"updateError": "Error al actualizar los colaboradores de esta tarea",

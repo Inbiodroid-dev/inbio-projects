@@ -4,6 +4,7 @@ import {
   CalendarIcon,
   Check,
   FolderKanban,
+  Globe,
   Plus,
   Search,
   Tag,
@@ -1485,7 +1486,14 @@ function CreateTaskModalContent({
                             </span>
                           )}
                         <LabelScopeSection
-                          heading={t("tasks:popover.labels.projectLabels")}
+                          heading={
+                            resolvedProject?.name
+                              ? t("tasks:popover.labels.projectLabelsNamed", {
+                                  name: resolvedProject.name,
+                                })
+                              : t("tasks:popover.labels.projectLabels")
+                          }
+                          icon={FolderKanban}
                           labels={filteredLabels.filter(
                             (label) => label.projectId !== null,
                           )}
@@ -1493,6 +1501,7 @@ function CreateTaskModalContent({
                         />
                         <LabelScopeSection
                           heading={t("tasks:popover.labels.workspaceLabels")}
+                          icon={Globe}
                           labels={filteredLabels.filter(
                             (label) => label.projectId === null,
                           )}

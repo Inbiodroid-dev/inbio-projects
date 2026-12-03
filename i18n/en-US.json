@@ -109,7 +109,17 @@
 				"fieldsStepSkip": "Skip for now",
 				"fieldsStepDone": "Done",
 				"leadLabel": "Project lead",
-				"leadPlaceholder": "Select the lead"
+				"leadPlaceholder": "Select the lead",
+				"labelsStepTitle": "Add project labels",
+				"labelsStepDescription": "Create labels only this project will use, like Backend or Design. You can add, rename or remove them later in the label settings.",
+				"labelsStepName": "Label name",
+				"labelsStepAdd": "Add",
+				"labelsStepEmpty": "No project labels yet.",
+				"labelsStepWorkspaceHint_one": "{{count}} workspace label is already available in every project.",
+				"labelsStepWorkspaceHint_other": "{{count}} workspace labels are already available in every project.",
+				"labelsStepAddError": "Failed to add label",
+				"labelsStepSkip": "Skip for now",
+				"labelsStepDone": "Done"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",
@@ -2663,7 +2673,8 @@
 					"crimson": "Crimson"
 				},
 				"projectLabels": "Project labels",
-				"workspaceLabels": "Workspace labels"
+				"workspaceLabels": "Workspace labels",
+				"projectLabelsNamed": "{{name}} labels"
 			},
 			"collaborators": {
 				"updateError": "Failed to update the collaborators of this task",

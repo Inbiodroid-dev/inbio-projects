@@ -33,6 +33,7 @@ import { cn } from "@/lib/cn";
 import generateProjectSlug from "@/lib/generate-project-id";
 import { toast } from "@/lib/toast";
 import CreateProjectFieldsStep from "./create-project-fields-step";
+import CreateProjectLabelsStep from "./create-project-labels-step";
 
 type CreateProjectModalProps = {
   open: boolean;
@@ -46,8 +47,10 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   const [selectedIcon, setSelectedIcon] = useState("Layout");
   const [iconPopoverOpen, setIconPopoverOpen] = useState(false);
   const [iconSearch, setIconSearch] = useState("");
-  // Set once the project exists, which moves the dialog on to customizing it.
+  // Set once the project exists, which moves the dialog on to customizing it:
+  // first its custom fields, then its labels. Both can be skipped.
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
+  const [setupStep, setSetupStep] = useState<"fields" | "labels">("fields");
   const queryClient = useQueryClient();
   const { data: workspace } = useActiveWorkspace();
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
@@ -90,6 +93,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     // The project already exists, so leaving the setup step still opens it.
     if (createdProjectId) goToBoard(createdProjectId);
     setCreatedProjectId(null);
+    setSetupStep("fields");
     setName("");
     setSlug("");
     setSelectedIcon("Layout");
@@ -108,8 +112,9 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
       toast.success("Project created successfully");
       await queryClient.invalidateQueries({ queryKey: ["projects"] });
 
-      // Only someone who can edit the project is offered its custom fields.
+      // Only someone who can edit the project is offered its setup steps.
       if (canUpdateProjects()) {
+        setSetupStep("fields");
         setCreatedProjectId(id);
         return;
       }
@@ -138,10 +143,17 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
         showCloseButton={false}
       >
         {createdProjectId ? (
-          <CreateProjectFieldsStep
-            projectId={createdProjectId}
-            onDone={handleClose}
-          />
+          setupStep === "fields" ? (
+            <CreateProjectFieldsStep
+              projectId={createdProjectId}
+              onDone={() => setSetupStep("labels")}
+            />
+          ) : (
+            <CreateProjectLabelsStep
+              projectId={createdProjectId}
+              onDone={handleClose}
+            />
+          )
         ) : (
           <>
             <DialogHeader className="px-3 pt-4 pb-1 gap-1.5">

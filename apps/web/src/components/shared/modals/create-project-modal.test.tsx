@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
   createProject: vi.fn(),
   canUpdateProjects: vi.fn(),
   fields: vi.fn(),
+  projectLabels: vi.fn(),
+  createLabel: vi.fn(),
   onClose: vi.fn(),
 }));
 
@@ -53,6 +55,14 @@ vi.mock(
     default: () => ({ data: mocks.fields() }),
   }),
 );
+vi.mock("@/hooks/queries/label/use-get-labels-by-project", () => ({
+  useGetLabelGroupsByProject: () => ({
+    data: { project: mocks.projectLabels(), workspace: [{ id: "w1" }] },
+  }),
+}));
+vi.mock("@/hooks/mutations/label/use-create-project-label", () => ({
+  default: () => ({ mutateAsync: mocks.createLabel, isPending: false }),
+}));
 vi.mock("@/components/project/custom-field-editor", () => ({
   default: ({ projectId }: { projectId: string }) => (
     <div data-testid="field-editor">{projectId}</div>
@@ -100,6 +110,14 @@ async function createProject() {
   );
 }
 
+async function skipFieldsStep() {
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "common:modals.createProject.fieldsStepSkip",
+    }),
+  );
+}
+
 describe("CreateProjectModal", () => {
   afterEach(cleanup);
 
@@ -108,6 +126,8 @@ describe("CreateProjectModal", () => {
     mocks.createProject.mockResolvedValue({ id: "new-project" });
     mocks.canUpdateProjects.mockReturnValue(true);
     mocks.fields.mockReturnValue([]);
+    mocks.projectLabels.mockReturnValue([]);
+    mocks.createLabel.mockResolvedValue({ id: "label-1" });
   });
 
   it("keeps the create button disabled until a lead is chosen", () => {
@@ -136,12 +156,17 @@ describe("CreateProjectModal", () => {
     expect(mocks.onClose).not.toHaveBeenCalled();
   });
 
-  it("opens the board when the step is skipped", async () => {
+  it("opens the board when both steps are skipped", async () => {
     await createProject();
+    await skipFieldsStep();
 
+    expect(
+      await screen.findByText("common:modals.createProject.labelsStepTitle"),
+    ).toBeTruthy();
+    expect(mocks.navigate).not.toHaveBeenCalled();
     fireEvent.click(
-      await screen.findByRole("button", {
-        name: "common:modals.createProject.fieldsStepSkip",
+      screen.getByRole("button", {
+        name: "common:modals.createProject.labelsStepSkip",
       }),
     );
 
@@ -159,6 +184,40 @@ describe("CreateProjectModal", () => {
       }),
     );
 
+    expect(
+      await screen.findByText("common:modals.createProject.labelsStepTitle"),
+    ).toBeTruthy();
+  });
+
+  it("adds a label to the new project and turns the button into Done", async () => {
+    mocks.projectLabels.mockReturnValue([
+      { id: "l1", name: "Backend", color: "blue" },
+    ]);
+    await createProject();
+    await skipFieldsStep();
+
+    const name = await screen.findByPlaceholderText(
+      "common:modals.createProject.labelsStepName",
+    );
+    fireEvent.change(name, { target: { value: "  Backend " } });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:modals.createProject.labelsStepAdd",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.createLabel).toHaveBeenCalledWith({
+        projectId: "new-project",
+        name: "Backend",
+        color: "gray",
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:modals.createProject.labelsStepDone",
+      }),
+    );
     expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
   });
 
