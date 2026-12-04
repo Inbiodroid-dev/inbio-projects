@@ -38,6 +38,7 @@ import {
 import { resolveDatabaseConnectionString } from "./resolve-database-url";
 import {
   dataMigrationTable,
+  bulkIdempotencyTable,
   storageCleanupTable,
   accountTable,
   activityTable,
@@ -89,6 +90,7 @@ config();
 
 export const schema = {
   dataMigrationTable,
+  bulkIdempotencyTable,
   storageCleanupTable,
   accountTable,
   assetTable,

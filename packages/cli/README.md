@@ -170,3 +170,5 @@ The CLI is written with [Effect](https://effect.website) 4 (`effect/cli`, `effec
 Bump `version` in `package.json` and merge to `main`. The `Release CLI` workflow (`.github/workflows/publish-cli.yml`) tests and bundles the CLI, compiles standalone binaries with Bun for macOS, Linux (glibc and musl) and Windows, and creates the `cli-v<version>` GitHub release with the binaries and a `SHA256SUMS` file. It skips versions that already have a release, and you can also run it by hand from the Actions tab.
 
 Publishing to npm stays off until the `CLI_NPM_PUBLISH` repository variable is set to `true`. With it on, the same workflow publishes `@kaneo/cli` to npm with provenance, skipping versions that are already published.
+
+Atomic bulk operations are available as `kaneo task bulk-create FILE --project PROJECT_ID` and `kaneo task bulk-update FILE --project PROJECT_ID`. Supply `--dry-run` to validate or `--idempotency-key KEY` to execute and retry safely. See the [bulk task guide](https://kaneo.app/docs/api-reference/bulk-tasks) for JSON examples and limits.

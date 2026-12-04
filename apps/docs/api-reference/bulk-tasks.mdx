@@ -1,0 +1,126 @@
+---
+title: "Atomic bulk task operations"
+description: "Create or update up to 500 tasks in one project with dry runs and idempotent retries."
+---
+
+Bulk requests operate on **one project and at most 500 tasks**. All mutations in a request succeed or roll back together. The existing `PATCH /api/task/bulk` operation remains available for applying one common change; these endpoints accept independent tasks and changes.
+
+## Create a parent and children
+
+Save the following as `create.json`. The child's `parent.clientId` refers to another task in this batch, even if the parent appears later. To reference an existing parent in the same project, use `"parent": {"taskId": "EXISTING_TASK_ID"}` instead. Subtasks may have only one level; a subtask cannot itself be a parent. IDs for labels, fields and assignees must belong to the permitted workspace and project.
+
+```json
+{
+  "tasks": [
+    {
+      "clientId": "parent",
+      "title": "Monthly close",
+      "description": "Coordinate the close",
+      "status": "to-do",
+      "priority": "high",
+      "isParentTask": true,
+      "labelIds": ["LABEL_ID"],
+      "customFields": [{ "fieldId": "FIELD_ID", "value": "2027-01-01" }]
+    },
+    {
+      "clientId": "child",
+      "title": "Reconcile accounts",
+      "description": "",
+      "status": "to-do",
+      "priority": "medium",
+      "parent": { "clientId": "parent" }
+    }
+  ]
+}
+```
+
+```bash
+curl --fail-with-body -X POST "$KANEO_API_URL/api/task/bulk/$PROJECT_ID" \
+  -H "Authorization: Bearer $KANEO_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: close-2027-01-create' --data-binary @create.json
+```
+
+Each result maps the supplied `clientId` to the created task ID and number. Creation also accepts dates, `userId`, staged `draftAssetIds` and custom fields. The uploader must own staged assets and they must belong to the project.
+
+## Heterogeneous update and monthly rescheduling
+
+Save a separate request as `update.json`; each item targets a task ID. For a monthly schedule, construct a new payload with that month's dates and a **new** idempotency key. Retry the same month's request with the original key and unchanged payload.
+
+```json
+{
+  "tasks": [
+    {
+      "taskId": "TASK_A_ID",
+      "changes": {
+        "title": "January reconciliation",
+        "startDate": "2027-01-01",
+        "dueDate": "2027-01-31",
+        "status": "in-progress",
+        "priority": "high",
+        "userId": "ASSIGNEE_ID",
+        "labels": { "add": ["LABEL_ID"], "remove": ["OLD_LABEL_ID"] },
+        "customFields": [{ "fieldId": "FIELD_ID", "value": "2027-01-31" }]
+      }
+    },
+    { "taskId": "TASK_B_ID", "changes": { "dueDate": null, "userId": null, "description": "No longer scheduled" } }
+  ]
+}
+```
+
+```bash
+curl --fail-with-body -X PATCH "$KANEO_API_URL/api/task/bulk/$PROJECT_ID" \
+  -H "Authorization: Bearer $KANEO_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: close-2027-01-update' --data-binary @update.json
+```
+
+Omitted properties remain unchanged; `null` clears the assignee or a date. The final start and due dates are validated together. The response keeps input order and reports `changed` for each task and `updatedCount` for effective changes only.
+
+## Dry runs, retries and errors
+
+Add `"dryRun": true` to either JSON object to validate and predict the result without writes, events or consuming an idempotency key. A dry run is a snapshot and does **not** guarantee later execution succeeds. A real execution requires a non-empty `Idempotency-Key` of at most 128 characters. Reuse the same key and payload after a timeout; a replay returns the original result without repeating mutations or events. Reusing the key for a different payload returns HTTP 409. Keys are scoped by workspace, project, user and operation. Records are retained for at least 30 days; automatic cleanup is not implemented.
+
+HTTP 400 reports invalid requests or resources, 401 requires authentication, 403 indicates missing access or permission, 404 indicates a missing project or task, and 409 reports a conflict. A failed validation or transaction does not consume the key. Events are published after commit; delivery is **not durable** if the process fails between commit and publication, and a replay does not republish them.
+
+Callers need project and workspace access and `task:create` for creation or `task:update` for updates. Requested assignment requires `task:assign`; adding or removing labels requires `label:update`. Creation with a parent reference or custom fields additionally requires `task:update`. API key scopes must grant the same permissions. Cloud entitlement checks apply.
+
+## MCP and CLI
+
+Both the hosted MCP service and the stdio server provide `bulk_create_tasks` and `bulk_update_tasks`. Pass `projectId`, `tasks`, optional `dryRun`, and `idempotencyKey` for execution. Their `tasks` arrays use the same shapes shown above; for example, pass `{ "projectId": "PROJECT_ID", "idempotencyKey": "close-2027-01-create", "tasks": [...] }`. The tools do not generate keys. Save and reuse your key and exact payload for retries. Each operation sends one HTTP request, apart from a possible authentication refresh retry.
+
+For example, invoke `bulk_create_tasks` with:
+
+```json
+{
+  "projectId": "PROJECT_ID",
+  "idempotencyKey": "close-2027-01-create",
+  "tasks": [
+    { "clientId": "parent", "title": "Monthly close", "description": "", "status": "to-do", "priority": "high" },
+    { "clientId": "child", "title": "Reconcile accounts", "description": "", "status": "to-do", "priority": "medium", "parent": { "clientId": "parent" } }
+  ]
+}
+```
+
+For a dry-run update, invoke `bulk_update_tasks` with:
+
+```json
+{
+  "projectId": "PROJECT_ID",
+  "dryRun": true,
+  "tasks": [{ "taskId": "TASK_A_ID", "changes": { "startDate": "2027-01-01", "dueDate": "2027-01-31" } }]
+}
+```
+
+The CLI takes a project **ID** and either a JSON object with `tasks` or an array of task items:
+
+```bash
+kaneo task bulk-create create.json --project "$PROJECT_ID" --dry-run
+kaneo task bulk-create create.json --project "$PROJECT_ID" --idempotency-key close-2027-01-create
+kaneo task bulk-update update.json --project "$PROJECT_ID" --dry-run
+kaneo task bulk-update update.json --project "$PROJECT_ID" --idempotency-key close-2027-01-update
+```
+
+Use `-` in place of a filename to read stdin. JSON output follows the CLI's usual output settings. The existing `kaneo task bulk` command is unchanged. MCP requests use a 10-second client timeout and the CLI uses 15 seconds; these are client limits, not transaction deadlines. On timeout, retry the same operation with the same key and payload.
+
+Self-hosted deployments must apply database migration `0064_amusing_human_fly` before using idempotent bulk operations. Deploy the updated API and, as appropriate, the updated MCP package or CLI; no additional service is required.

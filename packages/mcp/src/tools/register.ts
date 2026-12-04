@@ -1,3 +1,4 @@
+import { registerBulkTaskTools } from "./bulk-task-tools.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { buildFullTaskUpdateBody } from "../kaneo/task-helpers.js";
@@ -46,6 +47,7 @@ export function registerTools(
   ctx: { client: ToolClient },
 ): void {
   const { client } = ctx;
+  registerBulkTaskTools(server, client);
   const registerTool = <S extends z.ZodObject>(
     name: string,
     config: { description: string; inputSchema: S },
