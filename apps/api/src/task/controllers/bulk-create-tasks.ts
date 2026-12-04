@@ -1,3 +1,5 @@
+import { executeIdempotentBulk } from "../../bulk-idempotency/execute-idempotent-bulk";
+import { bulkCreateResultSchema } from "../response";
 import { chunks } from "./bulk-chunks";
 import db from "../../database";
 import type { z } from "../../openapi";
@@ -27,6 +29,7 @@ type BulkCreateParams = {
   projectId: string;
   currentUserId: string;
   body: BulkCreateInput;
+  idempotencyKey?: string;
 };
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -102,193 +105,228 @@ function resolveTaskStatuses(
   });
 }
 
-export async function prepareBulkCreateTransaction({
-  projectId,
-  currentUserId,
-  body,
-}: BulkCreateParams) {
-  const preparedTasks = prepareBulkTasks(body.tasks);
+async function createBulkTasksInTransaction(
+  tx: Transaction,
+  { projectId, currentUserId, body }: BulkCreateParams,
+  project: Awaited<ReturnType<typeof lockProject>>,
+  preparedTasks: ReturnType<typeof prepareBulkTasks>,
+) {
+  const columnIdByStatus = await loadProjectStatuses(tx, projectId);
 
-  return db.transaction(async (tx) => {
-    const project = await lockProject(tx, projectId);
+  const resolvedTasks = resolveTaskStatuses(preparedTasks, columnIdByStatus);
 
-    const columnIdByStatus = await loadProjectStatuses(tx, projectId);
+  await validateBulkAssignees(
+    tx,
+    resolvedTasks,
+    project.workspaceId,
+    projectId,
+  );
 
-    const resolvedTasks = resolveTaskStatuses(preparedTasks, columnIdByStatus);
+  const preparedResources = await prepareBulkResources(
+    tx,
+    resolvedTasks,
+    projectId,
+    project.workspaceId,
+    currentUserId,
+  );
 
-    await validateBulkAssignees(
-      tx,
-      resolvedTasks,
-      project.workspaceId,
-      projectId,
-    );
+  await validateBulkTaskNumbers(
+    tx,
+    projectId,
+    project.lastTaskNumber,
+    preparedResources.length,
+  );
+  const positions = await reserveBulkTaskPositions(
+    tx,
+    projectId,
+    preparedResources,
+    { dryRun: body.dryRun },
+  );
 
-    const preparedResources = await prepareBulkResources(
-      tx,
-      resolvedTasks,
-      projectId,
-      project.workspaceId,
-      currentUserId,
-    );
-
-    await validateBulkTaskNumbers(
-      tx,
-      projectId,
-      project.lastTaskNumber,
-      preparedResources.length,
-    );
-    const positions = await reserveBulkTaskPositions(
-      tx,
-      projectId,
-      preparedResources,
-      { dryRun: body.dryRun },
-    );
-
-    if (body.dryRun) {
-      return {
-        success: true as const,
-        dryRun: true as const,
-        validatedCount: preparedResources.length,
-        tasks: preparedResources.map((task) => ({
-          clientId: task.clientId,
-          valid: true as const,
-        })),
-      };
-    }
-
-    const taskIdByClientId = planBulkTaskIds(preparedResources);
-
-    const firstTaskNumber = await claimTaskNumbers(
-      projectId,
-      preparedResources.length,
-      tx,
-    );
-
-    const taskRows = preparedResources.map((task, index) => {
-      const taskId = taskIdByClientId.get(task.clientId);
-
-      if (!taskId) {
-        throw new Error(`Missing planned task ID: ${task.clientId}`);
-      }
-
-      return {
-        id: taskId,
-        projectId,
-        title: task.title,
-        description: task.description,
-        number: firstTaskNumber + index,
-        position: positions[index],
-        status: task.status,
-        columnId: task.columnId,
-        priority: task.priority,
-        userId: task.userId ?? null,
-        startDate: task.startDate ?? null,
-        dueDate: task.dueDate ?? null,
-        isParentTask: task.isParentTask ?? false,
-      };
-    });
-
-    // Keep each statement comfortably below PostgreSQL's parameter limit.
-    const createdTasks: (typeof taskTable.$inferSelect)[] = [];
-    for (const chunk of chunks(taskRows)) {
-      createdTasks.push(
-        ...(await tx.insert(taskTable).values(chunk).returning()),
-      );
-    }
-    const relationRows = preparedResources.flatMap((task) => {
-      const parentId = resolveBulkParentId(task, taskIdByClientId);
-      return parentId
-        ? [
-            {
-              sourceTaskId: parentId,
-              targetTaskId: taskIdByClientId.get(task.clientId)!,
-              relationType: "subtask",
-            },
-          ]
-        : [];
-    });
-    const relations: (typeof taskRelationTable.$inferSelect)[] = [];
-    for (const chunk of chunks(relationRows)) {
-      relations.push(
-        ...(await tx.insert(taskRelationTable).values(chunk).returning()),
-      );
-    }
-    const labelRows = preparedResources.flatMap((task) =>
-      task.labels.map((label) => ({
-        taskId: taskIdByClientId.get(task.clientId)!,
-        workspaceId: project.workspaceId,
-        name: label.name,
-        color: label.color,
-      })),
-    );
-    for (const chunk of chunks(labelRows))
-      await tx.insert(labelTable).values(chunk);
-    const fieldRows = preparedResources.flatMap((task) =>
-      task.customFields.map((field) => ({
-        taskId: taskIdByClientId.get(task.clientId)!,
-        ...field,
-      })),
-    );
-    for (const chunk of chunks(fieldRows))
-      await tx.insert(customFieldValueTable).values(chunk);
-    const assets = preparedResources.flatMap((task) =>
-      task.draftAssetIds.map((id) => ({
-        id,
-        taskId: taskIdByClientId.get(task.clientId)!,
-      })),
-    );
-    for (const chunk of chunks(assets)) {
-      const cases = sql.join(
-        chunk.map((asset) => sql`when ${asset.id} then ${asset.taskId}`),
-        sql` `,
-      );
-      const claimed = await tx
-        .update(assetTable)
-        .set({
-          taskId: sql`case ${assetTable.id} ${cases} end`,
-          surface: "description",
-          workspaceId: project.workspaceId,
-        })
-        .where(
-          and(
-            inArray(
-              assetTable.id,
-              chunk.map((asset) => asset.id),
-            ),
-            eq(assetTable.projectId, projectId),
-            eq(assetTable.createdBy, currentUserId),
-            eq(assetTable.surface, "draft"),
-            isNull(assetTable.taskId),
-          ),
-        )
-        .returning({ id: assetTable.id });
-      if (claimed.length !== chunk.length)
-        throw new HTTPException(400, {
-          message:
-            "Some staged uploads are unavailable or belong to another owner/project",
-        });
-    }
-    const result = {
+  if (body.dryRun) {
+    return {
       success: true as const,
-      dryRun: false as const,
-      createdCount: taskRows.length,
-      tasks: preparedResources.map((task, index) => ({
+      dryRun: true as const,
+      validatedCount: preparedResources.length,
+      tasks: preparedResources.map((task) => ({
         clientId: task.clientId,
-        taskId: taskRows[index]!.id,
-        number: taskRows[index]!.number,
+        valid: true as const,
       })),
     };
-    // Retain database-generated fields for the later post-commit event publisher.
+  }
+
+  const taskIdByClientId = planBulkTaskIds(preparedResources);
+
+  const firstTaskNumber = await claimTaskNumbers(
+    projectId,
+    preparedResources.length,
+    tx,
+  );
+
+  const taskRows = preparedResources.map((task, index) => {
+    const taskId = taskIdByClientId.get(task.clientId);
+
+    if (!taskId) {
+      throw new Error(`Missing planned task ID: ${task.clientId}`);
+    }
+
     return {
-      result,
-      events: { tasks: createdTasks, relations, currentUserId, projectId },
+      id: taskId,
+      projectId,
+      title: task.title,
+      description: task.description,
+      number: firstTaskNumber + index,
+      position: positions[index],
+      status: task.status,
+      columnId: task.columnId,
+      priority: task.priority,
+      userId: task.userId ?? null,
+      startDate: task.startDate ?? null,
+      dueDate: task.dueDate ?? null,
+      isParentTask: task.isParentTask ?? false,
     };
   });
+
+  // Keep each statement comfortably below PostgreSQL's parameter limit.
+  const createdTasks: (typeof taskTable.$inferSelect)[] = [];
+  for (const chunk of chunks(taskRows)) {
+    createdTasks.push(
+      ...(await tx.insert(taskTable).values(chunk).returning()),
+    );
+  }
+  const relationRows = preparedResources.flatMap((task) => {
+    const parentId = resolveBulkParentId(task, taskIdByClientId);
+    return parentId
+      ? [
+          {
+            sourceTaskId: parentId,
+            targetTaskId: taskIdByClientId.get(task.clientId)!,
+            relationType: "subtask",
+          },
+        ]
+      : [];
+  });
+  const relations: (typeof taskRelationTable.$inferSelect)[] = [];
+  for (const chunk of chunks(relationRows)) {
+    relations.push(
+      ...(await tx.insert(taskRelationTable).values(chunk).returning()),
+    );
+  }
+  const labelRows = preparedResources.flatMap((task) =>
+    task.labels.map((label) => ({
+      taskId: taskIdByClientId.get(task.clientId)!,
+      workspaceId: project.workspaceId,
+      name: label.name,
+      color: label.color,
+    })),
+  );
+  for (const chunk of chunks(labelRows))
+    await tx.insert(labelTable).values(chunk);
+  const fieldRows = preparedResources.flatMap((task) =>
+    task.customFields.map((field) => ({
+      taskId: taskIdByClientId.get(task.clientId)!,
+      ...field,
+    })),
+  );
+  for (const chunk of chunks(fieldRows))
+    await tx.insert(customFieldValueTable).values(chunk);
+  const assets = preparedResources.flatMap((task) =>
+    task.draftAssetIds.map((id) => ({
+      id,
+      taskId: taskIdByClientId.get(task.clientId)!,
+    })),
+  );
+  for (const chunk of chunks(assets)) {
+    const cases = sql.join(
+      chunk.map((asset) => sql`when ${asset.id} then ${asset.taskId}`),
+      sql` `,
+    );
+    const claimed = await tx
+      .update(assetTable)
+      .set({
+        taskId: sql`case ${assetTable.id} ${cases} end`,
+        surface: "description",
+        workspaceId: project.workspaceId,
+      })
+      .where(
+        and(
+          inArray(
+            assetTable.id,
+            chunk.map((asset) => asset.id),
+          ),
+          eq(assetTable.projectId, projectId),
+          eq(assetTable.createdBy, currentUserId),
+          eq(assetTable.surface, "draft"),
+          isNull(assetTable.taskId),
+        ),
+      )
+      .returning({ id: assetTable.id });
+    if (claimed.length !== chunk.length)
+      throw new HTTPException(400, {
+        message:
+          "Some staged uploads are unavailable or belong to another owner/project",
+      });
+  }
+  const result = {
+    success: true as const,
+    dryRun: false as const,
+    createdCount: taskRows.length,
+    tasks: preparedResources.map((task, index) => ({
+      clientId: task.clientId,
+      taskId: taskRows[index]!.id,
+      number: taskRows[index]!.number,
+    })),
+  };
+  // Retain database-generated fields for the later post-commit event publisher.
+  return {
+    result,
+    events: { tasks: createdTasks, relations, currentUserId, projectId },
+  };
+}
+
+export async function executeBulkCreateInTransaction(
+  tx: Transaction,
+  params: BulkCreateParams,
+) {
+  const preparedTasks = prepareBulkTasks(params.body.tasks);
+  const project = await lockProject(tx, params.projectId);
+  if (params.body.dryRun)
+    return createBulkTasksInTransaction(tx, params, project, preparedTasks);
+  return executeIdempotentBulk(
+    tx,
+    {
+      workspaceId: project.workspaceId,
+      projectId: params.projectId,
+      userId: params.currentUserId,
+      operation: "bulk-create",
+      key: params.idempotencyKey,
+    },
+    preparedTasks.map((task) => ({
+      ...task,
+      status: task.status || "to-do",
+    })),
+    (value) => bulkCreateResultSchema.parse(value),
+    async () => {
+      const outcome = await createBulkTasksInTransaction(
+        tx,
+        params,
+        project,
+        preparedTasks,
+      );
+      if (!outcome.result || !outcome.events)
+        throw new Error("Expected bulk create result");
+      return { result: outcome.result, events: outcome.events };
+    },
+  );
+}
+
+export async function prepareBulkCreateTransaction(params: BulkCreateParams) {
+  return db.transaction((tx) => executeBulkCreateInTransaction(tx, params));
 }
 
 export default async function bulkCreateTasks(params: BulkCreateParams) {
   const outcome = await prepareBulkCreateTransaction(params);
-  return "result" in outcome ? outcome.result : outcome;
+  return outcome.result ?? outcome;
 }
 
 async function validateBulkAssignees(

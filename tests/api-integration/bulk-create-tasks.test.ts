@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
@@ -43,6 +44,7 @@ function run(
     projectId: f.project.id,
     currentUserId: f.user.id,
     body: bulkCreateTasksBody.parse({ tasks, dryRun }),
+    idempotencyKey: randomUUID(),
   });
 }
 async function resources(f: Awaited<ReturnType<typeof fixture>>) {
@@ -75,6 +77,7 @@ async function state(f: Awaited<ReturnType<typeof fixture>>) {
   });
   return {
     number: project!.lastTaskNumber,
+    idempotency: await db.select().from(schema.bulkIdempotencyTable),
     tasks: await db.query.taskTable.findMany(),
     relations: await db.query.taskRelationTable.findMany(),
     labels: await db.query.labelTable.findMany(),
@@ -118,6 +121,7 @@ it("persists 150 ordered tasks, forward and existing parents, labels, fields and
     projectId: f.project.id,
     currentUserId: f.user.id,
     body: bulkCreateTasksBody.parse({ tasks }),
+    idempotencyKey: randomUUID(),
   });
   expect("result" in outcome).toBe(true);
   if (!("result" in outcome)) throw new Error("Unexpected dry run");
@@ -449,6 +453,7 @@ it("checks a repairable dry run without issuing writes or planning IDs", async (
     "label",
     "custom_field_value",
     "asset",
+    "bulk_idempotency",
   ];
   await db.execute(
     sql.raw(
