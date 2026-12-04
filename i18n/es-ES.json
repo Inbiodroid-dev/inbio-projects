@@ -197,6 +197,8 @@
 			"lastUsed": "Usado por última vez",
 			"registrationDisabled": "El registro está deshabilitado. Usa una invitación para crearte una cuenta.",
 			"passwordRegistrationDisabled": "El registro con contraseña está deshabilitado. Usa algún proveedor social o OIDC para crear una cuenta.",
+			"usePassword": "Iniciar sesión con contraseña",
+			"useEmailCode": "Enviarme un código por correo",
 			"toggleMessage": "¿No tienes cuenta?",
 			"toggleLink": "Crear cuenta",
 			"guestSuccess": "Sesión iniciada como invitado",
