@@ -17,7 +17,7 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { AuthLayout } from "../../components/auth/layout";
-import { EmailSignInMethods } from "../../components/auth/email-sign-in-methods";
+import { SignInForm } from "../../components/auth/sign-in-form";
 import { SignInFormSkeleton } from "../../components/auth/sign-in-form-skeleton";
 import { AuthToggle } from "../../components/auth/toggle";
 import { Turnstile } from "../../components/auth/turnstile";
@@ -513,23 +513,10 @@ function SignIn() {
             </>
           )}
           {!config?.disableLoginForm && (
-            <EmailSignInMethods
-              verificationAvailable={Boolean(
-                config?.hasSmtp && !config?.disableEmailOtpSignIn,
-              )}
-              verifyFormProps={{
-                turnstileToken: captchaConfigured ? turnstileToken : undefined,
-                onAttemptComplete: resetCaptcha,
-                invitationId,
-                defaultEmail,
-                redirect: getSafeRedirectPath(),
-                onSuccess: handleSignInSuccess,
-              }}
-              passwordFormProps={{
-                canResetPassword: config?.hasSmtp,
-                defaultEmail,
-                onSuccess: handleSignInSuccess,
-              }}
+            <SignInForm
+              canResetPassword={config?.hasSmtp}
+              defaultEmail={defaultEmail}
+              onSuccess={handleSignInSuccess}
             />
           )}
           {config?.disableRegistration ||

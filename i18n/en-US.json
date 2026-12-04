@@ -198,10 +198,6 @@
 			"lastUsed": "Last used",
 			"registrationDisabled": "Public registration is disabled. Use an invitation to create an account.",
 			"passwordRegistrationDisabled": "Password registration is disabled. Use a configured social or OIDC sign-in method to create an account.",
-			"verifyAccountAction": "Verify your account to use GitHub sign-in",
-			"verifyAccountTitle": "Verify your account",
-			"verifyAccountDescription": "Your email must be verified before you can sign in with GitHub. We will send a code to your inbox. Entering it verifies your account; you can keep signing in with your password.",
-			"backToPassword": "Back to password sign-in",
 			"toggleMessage": "Don't have an account?",
 			"toggleLink": "Create account",
 			"guestSuccess": "Signed in as guest",
@@ -1950,6 +1946,26 @@
 			"noPassword": {
 				"title": "Password change isn't available",
 				"description": "Your account signs in with a different method, so there is no password to change."
+			},
+			"emailVerification": {
+				"title": "Email verification",
+				"subtitle": "Verify your email to be able to sign in with GitHub.",
+				"verifiedTitle": "Your email is verified",
+				"verifiedDescription": "{{email}} is verified. You can sign in with GitHub using this account.",
+				"unverifiedTitle": "Your email isn't verified yet",
+				"unverifiedDescription": "Verify {{email}} to sign in with GitHub. You can keep signing in with your password either way.",
+				"noEmailDelivery": "Email delivery isn't configured on this instance, so a verification code can't be sent. Ask your administrator.",
+				"sendCode": "Send verification code",
+				"sending": "Sending...",
+				"codeSent": "Verification code sent. Check your email.",
+				"sendError": "Failed to send the verification code.",
+				"codeLabel": "Verification code",
+				"codePlaceholder": "6-digit code",
+				"verify": "Verify email",
+				"verifying": "Verifying...",
+				"resend": "Send a new code",
+				"verified": "Email verified. You can now sign in with GitHub.",
+				"verifyError": "That code is invalid or has expired."
 			},
 			"validation": {
 				"currentRequired": "Enter your current password.",
