@@ -514,10 +514,10 @@ function SignIn() {
           )}
           {!config?.disableLoginForm && (
             <EmailSignInMethods
-              otpAvailable={Boolean(
+              verificationAvailable={Boolean(
                 config?.hasSmtp && !config?.disableEmailOtpSignIn,
               )}
-              otpFormProps={{
+              verifyFormProps={{
                 turnstileToken: captchaConfigured ? turnstileToken : undefined,
                 onAttemptComplete: resetCaptcha,
                 invitationId,

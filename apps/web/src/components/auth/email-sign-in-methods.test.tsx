@@ -6,37 +6,39 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("./otp-sign-in-form", () => ({
-  OtpSignInForm: () => <div>otp-form</div>,
+  OtpSignInForm: () => <div>verify-form</div>,
 }));
 vi.mock("./sign-in-form", () => ({
   SignInForm: () => <div>password-form</div>,
 }));
 
-const props = { otpFormProps: {}, passwordFormProps: {} };
+const props = { verifyFormProps: {}, passwordFormProps: {} };
 
 afterEach(cleanup);
 
 describe("EmailSignInMethods", () => {
-  it("shows only the password form when email codes are unavailable", () => {
-    render(<EmailSignInMethods otpAvailable={false} {...props} />);
+  it("shows only the password form when email verification is unavailable", () => {
+    render(<EmailSignInMethods verificationAvailable={false} {...props} />);
 
     expect(screen.getByText("password-form")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("starts with email codes and lets people switch to a password and back", () => {
-    render(<EmailSignInMethods otpAvailable {...props} />);
-    expect(screen.getByText("otp-form")).toBeTruthy();
+  it("starts with the password form and opens account verification on demand", () => {
+    render(<EmailSignInMethods verificationAvailable {...props} />);
+    expect(screen.getByText("password-form")).toBeTruthy();
+    expect(screen.queryByText("verify-form")).toBeNull();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "auth:signIn.usePassword" }),
+      screen.getByRole("button", { name: "auth:signIn.verifyAccountAction" }),
+    );
+    expect(screen.getByText("verify-form")).toBeTruthy();
+    expect(screen.getByText("auth:signIn.verifyAccountTitle")).toBeTruthy();
+    expect(screen.queryByText("password-form")).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:signIn.backToPassword" }),
     );
     expect(screen.getByText("password-form")).toBeTruthy();
-    expect(screen.queryByText("otp-form")).toBeNull();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "auth:signIn.useEmailCode" }),
-    );
-    expect(screen.getByText("otp-form")).toBeTruthy();
   });
 });
