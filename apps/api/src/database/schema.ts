@@ -1381,3 +1381,38 @@ export const dataMigrationTable = pgTable("data_migration", {
     .defaultNow()
     .notNull(),
 });
+
+export const bulkIdempotencyTable = pgTable(
+  "bulk_idempotency",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    operation: text("operation").notNull(),
+    key: text("key").notNull(),
+    payloadHash: text("payload_hash").notNull(),
+    response: jsonb("response"),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    unique("bulk_idempotency_scope_key_unique").on(
+      table.workspaceId,
+      table.projectId,
+      table.userId,
+      table.operation,
+      table.key,
+    ),
+    index("bulk_idempotency_created_at_idx").on(table.createdAt),
+  ],
+);

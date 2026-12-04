@@ -855,3 +855,7 @@ Sends an authenticated request to the Kaneo API and prints the response. The met
 | `--query` | Add a `key=value` query parameter. Repeatable. |
 
 `GET` requests cannot have a body. See [Scripts and agents](/cli/scripting#call-the-api-directly) for examples.
+
+## Atomic bulk tasks
+
+Use `kaneo task bulk-create FILE --project PROJECT_ID` and `kaneo task bulk-update FILE --project PROJECT_ID` with `--dry-run` or a stable `--idempotency-key`. See [Atomic bulk task operations](/api-reference/bulk-tasks) for complete JSON examples and retry rules. `kaneo task bulk` remains available for applying one common operation.

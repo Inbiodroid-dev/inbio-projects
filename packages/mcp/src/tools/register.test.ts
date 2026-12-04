@@ -258,7 +258,7 @@ describe("registerTools", () => {
 
     const result = await tools.get("update_task")?.handler({
       taskId: "task-1",
-      status: "done",
+      title: "Updated spec",
     });
 
     expect(client.json).toHaveBeenNthCalledWith(1, "/api/task/task-1", {
@@ -271,9 +271,9 @@ describe("registerTools", () => {
     );
     expect(putBody).toEqual(
       expect.objectContaining({
-        title: "Draft spec",
+        title: "Updated spec",
         description: "Write docs",
-        status: "done",
+        status: "open",
         priority: "medium",
         projectId: "project-1",
         position: 4,
@@ -526,4 +526,117 @@ describe("registerTools", () => {
       }),
     ]);
   });
+});
+
+describe("bulk task tools", () => {
+  it.each([
+    [
+      "bulk_create_tasks",
+      "POST",
+      {
+        clientId: "one",
+        title: "Parent",
+        description: "",
+        status: "to-do",
+        priority: "low",
+      },
+    ],
+    [
+      "bulk_update_tasks",
+      "PATCH",
+      { taskId: "t", changes: { dueDate: null, labels: { add: ["l"] } } },
+    ],
+  ] as const)(
+    "sends %s in one request with the supplied key",
+    async (name, method, task) => {
+      const { server, tools } = createServerMock();
+      const client = {
+        json: vi.fn().mockResolvedValue({ success: true, tasks: [] }),
+      };
+      registerTools(server as never, { client: client as never });
+      const result = await tools.get(name)!.handler({
+        projectId: "project/id",
+        tasks: [task],
+        idempotencyKey: "stable-key",
+      });
+      expect(client.json).toHaveBeenCalledOnce();
+      expect(client.json).toHaveBeenCalledWith("/api/task/bulk/project%2Fid", {
+        method,
+        headers: { "Idempotency-Key": "stable-key" },
+        body: JSON.stringify({ tasks: [task] }),
+      });
+      expect(JSON.parse(result.content[0]!.text)).toEqual({
+        success: true,
+        tasks: [],
+      });
+    },
+  );
+  it("passes dry run without a key and preserves API errors", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi.fn().mockRejectedValue(
+        Object.assign(new Error("conflict"), {
+          apiStatus: 409,
+          apiResponse: { message: "conflict", code: "CONFLICT" },
+        }),
+      ),
+    };
+    registerTools(server as never, { client: client as never });
+    const result = await tools.get("bulk_update_tasks")!.handler({
+      projectId: "p",
+      dryRun: true,
+      tasks: [{ taskId: "t", changes: { userId: null } }],
+    });
+    expect(client.json).toHaveBeenCalledWith("/api/task/bulk/p", {
+      method: "PATCH",
+      body: JSON.stringify({
+        dryRun: true,
+        tasks: [{ taskId: "t", changes: { userId: null } }],
+      }),
+    });
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0]!.text)).toEqual({
+      status: 409,
+      error: { message: "conflict", code: "CONFLICT" },
+    });
+  });
+});
+
+it("bulk creation forwards both parent reference forms and rejects over 500 items", async () => {
+  const { server, tools } = createServerMock();
+  const client = { json: vi.fn().mockResolvedValue({ success: true }) };
+  registerTools(server as never, { client: client as never });
+  const base = {
+    title: "task",
+    description: "",
+    status: "to-do",
+    priority: "low",
+  };
+  const tasks = [
+    { ...base, clientId: "a" },
+    { ...base, clientId: "b", parent: { clientId: "a" } },
+    { ...base, clientId: "c", parent: { taskId: "existing" } },
+  ];
+  await tools
+    .get("bulk_create_tasks")!
+    .handler({ projectId: "p", dryRun: true, tasks });
+  expect(client.json).toHaveBeenCalledOnce();
+  const [path, init] = client.json.mock.calls[0] as unknown as [
+    string,
+    RequestInit,
+  ];
+  expect(path).toBe("/api/task/bulk/p");
+  expect(init.method).toBe("POST");
+  expect(JSON.parse(String(init.body))).toEqual({ dryRun: true, tasks });
+  client.json.mockClear();
+  const result = await tools.get("bulk_create_tasks")!.handler({
+    projectId: "p",
+    dryRun: true,
+    tasks: Array.from({ length: 501 }, (_, i) => ({
+      ...base,
+      clientId: String(i),
+    })),
+  });
+  expect(result.isError).toBe(true);
+  expect(client.json).not.toHaveBeenCalled();
 });

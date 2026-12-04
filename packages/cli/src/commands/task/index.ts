@@ -2,6 +2,7 @@ import { Command } from "effect/cli";
 import { taskActivity } from "./activity.js";
 import { taskAssign } from "./assign.js";
 import { taskAttach } from "./attach.js";
+import { taskBulkCreate, taskBulkUpdate } from "./bulk-project.js";
 import { taskBulk } from "./bulk.js";
 import { taskComment } from "./comment.js";
 import { taskCreate } from "./create.js";
@@ -34,6 +35,8 @@ export const task = Command.make("task").pipe(
     taskMove,
     taskDuplicate,
     taskBulk,
+    taskBulkCreate,
+    taskBulkUpdate,
     taskAssign,
     taskField,
     taskComment,

@@ -82,7 +82,10 @@ export class KaneoClient {
         typeof (body as { code: unknown }).code === "string"
           ? ` (${(body as { code: string }).code})`
           : "";
-      throw new Error(`${path}: ${detail}${code}`);
+      throw Object.assign(new Error(`${path}: ${detail}${code}`), {
+        apiStatus: res.status,
+        apiResponse: body,
+      });
     }
     return body as T;
   }

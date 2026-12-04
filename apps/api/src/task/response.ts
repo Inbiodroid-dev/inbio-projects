@@ -351,3 +351,67 @@ export const assignedTasksSchema = z
     }),
   })
   .openapi("AssignedTasks");
+
+export const bulkCreateResultSchema = z
+  .strictObject({
+    success: z.literal(true),
+    dryRun: z.literal(false),
+    createdCount: z.number().int().nonnegative(),
+    tasks: z.array(
+      z.strictObject({
+        clientId: z.string().trim().min(1),
+        taskId: z.string().trim().min(1),
+        number: z.number().int().positive(),
+      }),
+    ),
+  })
+  .refine((result) => result.createdCount === result.tasks.length, {
+    path: ["createdCount"],
+    message: "Created count must match the number of tasks",
+  });
+
+// A dry run validates the batch without assigning persistent IDs or numbers.
+export const bulkCreateDryRunSchema = z
+  .strictObject({
+    success: z.literal(true),
+    dryRun: z.literal(true),
+    validatedCount: z.number().int().nonnegative(),
+    tasks: z.array(
+      z.strictObject({
+        clientId: z.string().trim().min(1),
+        valid: z.literal(true),
+      }),
+    ),
+  })
+  .refine((result) => result.validatedCount === result.tasks.length, {
+    path: ["validatedCount"],
+    message: "Validated count must match the number of tasks",
+  });
+
+export const bulkCreateResponseSchema = z.discriminatedUnion("dryRun", [
+  bulkCreateResultSchema,
+  bulkCreateDryRunSchema,
+]);
+
+// Counts and changed flags describe predicted changes in dry runs and actual changes otherwise.
+export const bulkPatchResponseSchema = z
+  .strictObject({
+    success: z.literal(true),
+    dryRun: z.boolean(),
+    updatedCount: z.number().int().nonnegative(),
+    tasks: z.array(
+      z.strictObject({
+        taskId: z.string().trim().min(1),
+        changed: z.boolean(),
+      }),
+    ),
+  })
+  .refine(
+    (result) =>
+      result.updatedCount ===
+      result.tasks.filter((task) => task.changed).length,
+    {
+      path: ["updatedCount"],
+      message: "Updated count must match the number of changed tasks",
+    },
+  );

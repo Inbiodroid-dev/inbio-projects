@@ -21,7 +21,9 @@ export function errorResult(message: string): CallToolResult {
 export function run(fn: () => Promise<unknown>): Promise<CallToolResult> {
   return fn()
     .then((data) => textResult(data))
-    .catch((e: unknown) =>
-      errorResult(e instanceof Error ? e.message : String(e)),
-    );
+    .catch((e: unknown) => {
+      if (e instanceof Error && "apiStatus" in e && "apiResponse" in e)
+        return textResult({ status: e.apiStatus, error: e.apiResponse }, true);
+      return errorResult(e instanceof Error ? e.message : String(e));
+    });
 }

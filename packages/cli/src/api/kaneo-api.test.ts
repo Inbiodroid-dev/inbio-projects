@@ -10,6 +10,7 @@ import {
   type Responder,
   testSession,
 } from "../testing/test-layers.js";
+import { sendProjectBulk } from "./bulk-project.js";
 import { KaneoApi, KaneoApiLayer } from "./kaneo-api.js";
 
 const User = Schema.Struct({ id: Schema.String, name: Schema.String });
@@ -226,5 +227,45 @@ describe("KaneoApi", () => {
       _tag: "RateLimited",
       retryAfterSeconds: 120,
     });
+  });
+});
+
+describe("project bulk HTTP", () => {
+  it.each(["POST", "PATCH"] as const)(
+    "sends %s once with payload and idempotency header",
+    async (method) => {
+      const body = { tasks: [{ taskId: "t", changes: { dueDate: null } }] };
+      const { recorded, result } = run(
+        sendProjectBulk(method, "project/id", body, "stable"),
+        () => json({ success: true, updatedCount: 1 }),
+      );
+      expect(await result).toEqual(
+        Result.succeed({ success: true, updatedCount: 1 }),
+      );
+      expect(recorded).toHaveLength(1);
+      expect(recorded[0]).toMatchObject({
+        method,
+        url: "https://kaneo.test/api/task/bulk/project%2Fid",
+        idempotencyKey: "stable",
+        body,
+      });
+    },
+  );
+  it("sends dry run without a key and propagates API errors", async () => {
+    const body = {
+      dryRun: true,
+      tasks: [{ taskId: "t", changes: { title: "x" } }],
+    };
+    const { recorded, result } = run(sendProjectBulk("PATCH", "p", body), () =>
+      json({ message: "conflict" }, 409),
+    );
+    const outcome = await result;
+    expect(Result.isFailure(outcome) && outcome.failure).toMatchObject({
+      _tag: "Conflict",
+      message: "conflict",
+    });
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]).toMatchObject({ body });
+    expect(recorded[0]?.idempotencyKey).toBeUndefined();
   });
 });

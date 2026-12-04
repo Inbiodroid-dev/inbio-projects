@@ -36,6 +36,13 @@ import {
 } from "../utils/validate-dates";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import bulkUpdateTasks from "./controllers/bulk-update-tasks";
+import { prepareBulkCreateTransaction } from "./controllers/bulk-create-tasks";
+import { prepareBulkPatchTransaction } from "./controllers/bulk-patch-tasks";
+import {
+  publishBulkCreateEffects,
+  publishBulkPatchEffects,
+} from "./controllers/publish-bulk-task-effects";
+import { requireBulkRequestPermissions } from "./controllers/require-bulk-patch-permissions";
 import createTask from "./controllers/create-task";
 import deleteTask from "./controllers/delete-task";
 import duplicateTask from "./controllers/duplicate-task";
@@ -72,6 +79,8 @@ import {
   assignedTasksSchema,
   boardSchema,
   bulkResultSchema,
+  bulkCreateResponseSchema,
+  bulkPatchResponseSchema,
   descriptionMatchesSchema,
   descriptionPageSchema,
   finalizedAssetSchema,
@@ -86,6 +95,9 @@ import {
 import {
   assignedTasksQuery,
   bulkUpdateBody,
+  bulkCreateTasksBody,
+  bulkPatchTasksBody,
+  bulkIdempotencyHeaders,
   createTaskBody,
   descriptionMatchesQuery,
   descriptionPageQuery,
@@ -180,6 +192,69 @@ const bulkUpdateTasksRoute = createRoute({
     ),
     404: errorResponse("No tasks found"),
     409: errorResponse("Tasks changed projects; retry the operation"),
+  },
+});
+
+const bulkCreateProjectRoute = createRoute({
+  method: "post",
+  operationId: "createTasksBulk",
+  path: "/bulk/{projectId}",
+  tags: ["Tasks"],
+  summary: "Create tasks in bulk",
+  description:
+    "Create up to 500 tasks atomically. An Idempotency-Key is required except for dry runs.",
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ task: ["create"] }),
+    requireBulkRequestPermissions("create"),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: projectIdParam,
+    headers: bulkIdempotencyHeaders,
+    body: {
+      required: true,
+      content: { "application/json": { schema: bulkCreateTasksBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("Bulk creation result", bulkCreateResponseSchema),
+    400: errorResponse("Invalid request"),
+    401: errorResponse("Unauthorized"),
+    403: errorResponse("Insufficient permissions"),
+    404: errorResponse("Project or resource not found"),
+    409: errorResponse("Conflict"),
+  },
+});
+const bulkPatchProjectRoute = createRoute({
+  method: "patch",
+  operationId: "patchTasksBulk",
+  path: "/bulk/{projectId}",
+  tags: ["Tasks"],
+  summary: "Update tasks in bulk",
+  description:
+    "Update up to 500 tasks atomically. An Idempotency-Key is required except for dry runs.",
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireBulkRequestPermissions("patch"),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: projectIdParam,
+    headers: bulkIdempotencyHeaders,
+    body: {
+      required: true,
+      content: { "application/json": { schema: bulkPatchTasksBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("Bulk update result", bulkPatchResponseSchema),
+    400: errorResponse("Invalid request"),
+    401: errorResponse("Unauthorized"),
+    403: errorResponse("Insufficient permissions"),
+    404: errorResponse("Project or resource not found"),
+    409: errorResponse("Conflict"),
   },
 });
 
@@ -890,6 +965,27 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     });
 
     return c.json(result, 200);
+  })
+  .openapi(bulkCreateProjectRoute, async (c) => {
+    const outcome = await prepareBulkCreateTransaction({
+      projectId: c.req.valid("param").projectId,
+      currentUserId: c.get("userId"),
+      body: c.req.valid("json"),
+      idempotencyKey: c.req.valid("header")["idempotency-key"],
+    });
+    if ("events" in outcome && outcome.events)
+      await publishBulkCreateEffects(outcome.events);
+    return c.json("result" in outcome ? outcome.result : outcome, 200);
+  })
+  .openapi(bulkPatchProjectRoute, async (c) => {
+    const outcome = await prepareBulkPatchTransaction({
+      projectId: c.req.valid("param").projectId,
+      currentUserId: c.get("userId"),
+      body: c.req.valid("json"),
+      idempotencyKey: c.req.valid("header")["idempotency-key"],
+    });
+    if (outcome.events) await publishBulkPatchEffects(outcome.events);
+    return c.json(outcome.result, 200);
   })
   .openapi(stagedUploadRoute, async (c) =>
     c.json(
