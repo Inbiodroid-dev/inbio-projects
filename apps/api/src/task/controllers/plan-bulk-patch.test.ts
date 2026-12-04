@@ -82,7 +82,7 @@ function plan(
 describe("bulk patch planning", () => {
   it("merges nullable and omitted values and detects effective changes", () => {
     const result = plan({
-      userId: null,
+      userId: "other",
       dueDate: null,
       status: "done",
       labels: { add: ["l"] },
@@ -91,7 +91,7 @@ describe("bulk patch planning", () => {
     expect(result.after).toMatchObject({
       title: "old",
       description: "description",
-      userId: null,
+      userId: "other",
       dueDate: null,
       startDate: date,
       status: "done",

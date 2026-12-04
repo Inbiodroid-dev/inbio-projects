@@ -207,7 +207,8 @@ export const bulkTaskChanges = z
     description: z.string().optional(),
     status: z.string().min(1).optional(),
     priority: priority.optional(),
-    userId: z.string().trim().min(1).nullable().optional(),
+    // A task always has an assignee: it can be changed but never cleared.
+    userId: z.string().trim().min(1).optional(),
     startDate: z.string().trim().min(1).nullable().optional(),
     dueDate: z.string().trim().min(1).nullable().optional(),
     customFields: z

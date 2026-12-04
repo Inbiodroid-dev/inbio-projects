@@ -708,13 +708,13 @@ describe("bulk task tools", () => {
     const result = await tools.get("bulk_update_tasks")!.handler({
       projectId: "p",
       dryRun: true,
-      tasks: [{ taskId: "t", changes: { userId: null } }],
+      tasks: [{ taskId: "t", changes: { dueDate: null } }],
     });
     expect(client.json).toHaveBeenCalledWith("/api/task/bulk/p", {
       method: "PATCH",
       body: JSON.stringify({
         dryRun: true,
-        tasks: [{ taskId: "t", changes: { userId: null } }],
+        tasks: [{ taskId: "t", changes: { dueDate: null } }],
       }),
     });
     expect(result.isError).toBe(true);

@@ -9,6 +9,8 @@ Bulk requests operate on **one project and at most 500 tasks**. All mutations in
 
 Save the following as `create.json`. The child's `parent.clientId` refers to another task in this batch, even if the parent appears later. To reference an existing parent in the same project, use `"parent": {"taskId": "EXISTING_TASK_ID"}` instead. Subtasks may have only one level; a subtask cannot itself be a parent. IDs for labels, fields and assignees must belong to the permitted workspace and project.
 
+Every task has an assignee. A task without a parent must set `userId`. A subtask takes its parent's assignee, so omit `userId` on it (naming the parent's assignee is accepted; naming anyone else returns HTTP 400). Project labels can only be attached to tasks of their own project.
+
 ```json
 {
   "tasks": [
@@ -19,6 +21,7 @@ Save the following as `create.json`. The child's `parent.clientId` refers to ano
       "status": "to-do",
       "priority": "high",
       "isParentTask": true,
+      "userId": "ASSIGNEE_ID",
       "labelIds": ["LABEL_ID"],
       "customFields": [{ "fieldId": "FIELD_ID", "value": "2027-01-01" }]
     },
@@ -63,7 +66,7 @@ Save a separate request as `update.json`; each item targets a task ID. For a mon
         "customFields": [{ "fieldId": "FIELD_ID", "value": "2027-01-31" }]
       }
     },
-    { "taskId": "TASK_B_ID", "changes": { "dueDate": null, "userId": null, "description": "No longer scheduled" } }
+    { "taskId": "TASK_B_ID", "changes": { "dueDate": null, "description": "No longer scheduled" } }
   ]
 }
 ```
@@ -75,7 +78,7 @@ curl --fail-with-body -X PATCH "$KANEO_API_URL/api/task/bulk/$PROJECT_ID" \
   -H 'Idempotency-Key: close-2027-01-update' --data-binary @update.json
 ```
 
-Omitted properties remain unchanged; `null` clears the assignee or a date. The final start and due dates are validated together. The response keeps input order and reports `changed` for each task and `updatedCount` for effective changes only.
+Omitted properties remain unchanged; `null` clears a date. The assignee can be changed but never cleared. A subtask's assignee cannot be changed because it is its parent's (HTTP 409); changing a parent's assignee changes its subtasks too, and the new assignee stops being a collaborator on the task. The final start and due dates are validated together. The response keeps input order and reports `changed` for each task and `updatedCount` for effective changes only.
 
 ## Dry runs, retries and errors
 
@@ -83,7 +86,7 @@ Add `"dryRun": true` to either JSON object to validate and predict the result wi
 
 HTTP 400 reports invalid requests or resources, 401 requires authentication, 403 indicates missing access or permission, 404 indicates a missing project or task, and 409 reports a conflict. A failed validation or transaction does not consume the key. Events are published after commit; delivery is **not durable** if the process fails between commit and publication, and a replay does not republish them.
 
-Callers need project and workspace access and `task:create` for creation or `task:update` for updates. Requested assignment requires `task:assign`; adding or removing labels requires `label:update`. Creation with a parent reference or custom fields additionally requires `task:update`. API key scopes must grant the same permissions. Cloud entitlement checks apply.
+Callers need project and workspace access and `task:create` for creation or `task:update` for updates. Changing an assignee in an update requires `task:assign`; creating tasks does not, because every task is created with an assignee. Adding or removing labels requires `label:update`. Creation with a parent reference or custom fields additionally requires `task:update`. API key scopes must grant the same permissions. Cloud entitlement checks apply.
 
 ## MCP and CLI
 
@@ -123,4 +126,4 @@ kaneo task bulk-update update.json --project "$PROJECT_ID" --idempotency-key clo
 
 Use `-` in place of a filename to read stdin. JSON output follows the CLI's usual output settings. The existing `kaneo task bulk` command is unchanged. MCP requests use a 10-second client timeout and the CLI uses 15 seconds; these are client limits, not transaction deadlines. On timeout, retry the same operation with the same key and payload.
 
-Self-hosted deployments must apply database migration `0064_amusing_human_fly` before using idempotent bulk operations. Deploy the updated API and, as appropriate, the updated MCP package or CLI; no additional service is required.
+Self-hosted deployments must apply database migration `0070_square_the_spike` before using idempotent bulk operations. Deploy the updated API and, as appropriate, the updated MCP package or CLI; no additional service is required.

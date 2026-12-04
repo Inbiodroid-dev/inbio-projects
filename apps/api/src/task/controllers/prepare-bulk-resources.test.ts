@@ -123,26 +123,47 @@ describe("bulk resources", () => {
       name: "Label",
       color: "red",
       workspaceId: "w",
+      projectId: null,
       taskId: null,
       deletionStartedAt: null,
     };
-    expect(validateBulkLabels(["l"], [label], "w").get("l")).toEqual(label);
-    expect(() => validateBulkLabels(["missing"], [label], "w")).toThrow(
+    expect(validateBulkLabels(["l"], [label], "w", "p").get("l")).toEqual(
+      label,
+    );
+    expect(() => validateBulkLabels(["missing"], [label], "w", "p")).toThrow(
       "unavailable",
     );
     expect(() =>
-      validateBulkLabels(["l"], [{ ...label, workspaceId: "other" }], "w"),
+      validateBulkLabels(["l"], [{ ...label, workspaceId: "other" }], "w", "p"),
     ).toThrow("unavailable");
     expect(() =>
-      validateBulkLabels(["l"], [{ ...label, taskId: "t" }], "w"),
+      validateBulkLabels(["l"], [{ ...label, taskId: "t" }], "w", "p"),
     ).toThrow("unavailable");
     expect(() =>
       validateBulkLabels(
         ["l"],
         [{ ...label, deletionStartedAt: new Date() }],
         "w",
+        "p",
       ),
     ).toThrow("being deleted");
+  });
+  it("only accepts project labels of the project being written", () => {
+    const label = {
+      id: "l",
+      name: "Label",
+      color: "red",
+      workspaceId: "w",
+      projectId: "p",
+      taskId: null,
+      deletionStartedAt: null,
+    };
+    expect(validateBulkLabels(["l"], [label], "w", "p").get("l")).toEqual(
+      label,
+    );
+    expect(() =>
+      validateBulkLabels(["l"], [{ ...label, projectId: "other" }], "w", "p"),
+    ).toThrow("belongs to another project");
   });
   it("checks draft existence, project, owner, surface and claim state", () => {
     const asset = {
@@ -165,7 +186,7 @@ describe("bulk resources", () => {
       );
   });
   it("rejects missing, foreign project and subtask parents", () => {
-    const parent = { id: "t", projectId: "p" };
+    const parent = { id: "t", projectId: "p", userId: "u" };
     expect(
       validateBulkParents(["t"], [parent], new Set(), "p").get("t"),
     ).toEqual(parent);
@@ -196,6 +217,7 @@ describe("bulk label name conflicts", () => {
           name: "same",
           color: "red",
           workspaceId: "w",
+          projectId: null,
           taskId: null,
           deletionStartedAt: null,
         },
@@ -207,6 +229,7 @@ describe("bulk label name conflicts", () => {
           name: "same",
           color: "blue",
           workspaceId: "w",
+          projectId: null,
           taskId: null,
           deletionStartedAt: null,
         },

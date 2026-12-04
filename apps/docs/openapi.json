@@ -11332,10 +11332,7 @@
                               ]
                             },
                             "userId": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": "string",
                               "minLength": 1
                             },
                             "startDate": {

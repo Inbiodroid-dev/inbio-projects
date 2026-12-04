@@ -14,7 +14,7 @@ export function requireBulkRequestPermissions(kind: "create" | "patch") {
       update = false;
     if (kind === "create") {
       const body = bulkCreateTasksBody.parse(parsed.data);
-      assign = body.tasks.some((task) => task.userId !== undefined);
+      // Every task is created with an assignee, so task:create is enough.
       labels = body.tasks.some((task) => (task.labelIds?.length ?? 0) > 0);
       update = body.tasks.some(
         (task) =>

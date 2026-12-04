@@ -11,6 +11,7 @@ import {
   syncLabelToGitea,
   removeLabelFromGitea,
 } from "../../plugins/gitea/utils/sync-label-to-gitea";
+import { publishSubtaskReassignment } from "../subtask-assignment";
 import { publishTaskMutation } from "./task-mutation-effects";
 import type { prepareBulkCreateTransaction } from "./bulk-create-tasks";
 import type { prepareBulkPatchTransaction } from "./bulk-patch-tasks";
@@ -127,4 +128,8 @@ export async function publishBulkPatchEffects(events: PatchEvents) {
         false,
       );
   }
+  await publishSubtaskReassignment(
+    events.reassignedSubtasks,
+    events.currentUserId,
+  );
 }

@@ -32,7 +32,7 @@ describe("bulk patch preparation", () => {
   it("derives permissions from requested assignment and label changes", () => {
     const { tasks } = bulkPatchTasksBody.parse({
       tasks: [
-        { taskId: "1", changes: { userId: null } },
+        { taskId: "1", changes: { userId: "u" } },
         { taskId: "2", changes: { labels: { remove: ["label"] } } },
       ],
     });

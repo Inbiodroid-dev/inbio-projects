@@ -19,7 +19,7 @@ async function fixture() {
   const { project } = await createProjectFixture({ workspaceId: workspace.id });
   return { user, workspace, project };
 }
-const body = (title = "task", dryRun = false) =>
+const body = (userId: string, title = "task", dryRun = false) =>
   bulkCreateTasksBody.parse({
     dryRun,
     tasks: [
@@ -29,6 +29,7 @@ const body = (title = "task", dryRun = false) =>
         status: "to-do",
         priority: "low",
         description: "",
+        userId,
       },
     ],
   });
@@ -41,7 +42,7 @@ function run(
   return prepareBulkCreateTransaction({
     projectId: f.project.id,
     currentUserId: f.user.id,
-    body: body(title, dryRun),
+    body: body(f.user.id, title, dryRun),
     idempotencyKey: key,
   });
 }
@@ -170,7 +171,7 @@ it("rolls back an externally managed transaction, including its idempotency reco
       await executeBulkCreateInTransaction(tx, {
         projectId: f.project.id,
         currentUserId: f.user.id,
-        body: body(),
+        body: body(f.user.id),
         idempotencyKey: "external",
       });
       throw new Error("abort outer transaction");

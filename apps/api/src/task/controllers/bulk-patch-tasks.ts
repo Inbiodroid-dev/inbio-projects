@@ -14,6 +14,12 @@ import {
 import { executeIdempotentBulk } from "../../bulk-idempotency/execute-idempotent-bulk";
 import { bulkPatchResponseSchema } from "../response";
 import { assertAssignableUser } from "../../utils/assert-assignable-user";
+import {
+  assertNoSubtasks,
+  cascadeAssigneeToSubtasks,
+  type ReassignedSubtask,
+} from "../subtask-assignment";
+import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { bulkPatchTasksBody } from "../schema";
 import type { z } from "../../openapi";
 import { chunks } from "./bulk-chunks";
@@ -162,6 +168,14 @@ async function patchInTransaction(
     statuses,
     workspaceId,
   );
+  // A subtask takes its parent's assignee, so only other tasks can be reassigned.
+  const reassigned = plan.filter(
+    ({ before, after }) => before.userId !== after.userId,
+  );
+  await assertNoSubtasks(
+    tx,
+    reassigned.map(({ before }) => before.id),
+  );
   const moved = plan.filter(
     ({ before, after }) =>
       before.status !== after.status || before.columnId !== after.columnId,
@@ -193,6 +207,26 @@ async function patchInTransaction(
     );
     await tx.execute(
       sql`UPDATE ${taskTable} AS target SET title = source.title, description = source.description, status = source.status, column_id = source.column_id, priority = source.priority, assignee_id = source.assignee_id, start_date = source.start_date, due_date = source.due_date, position = coalesce(source.position, target.position), updated_at = now() FROM (VALUES ${rows}) AS source(id, title, description, status, column_id, priority, assignee_id, start_date, due_date, position) WHERE target.id = source.id`,
+    );
+  }
+  // The new assignee stops being a collaborator, and the subtasks of a
+  // reassigned parent follow it, in the same transaction.
+  const taskIdsByAssignee = new Map<string, string[]>();
+  for (const { before, after } of reassigned) {
+    if (!after.userId) continue;
+    const ids = taskIdsByAssignee.get(after.userId) ?? [];
+    ids.push(before.id);
+    taskIdsByAssignee.set(after.userId, ids);
+  }
+  const reassignedSubtasks: ReassignedSubtask[] = [];
+  for (const [assigneeId, taskIds] of taskIdsByAssignee) {
+    await removeAssigneeFromCollaborators(tx, taskIds, assigneeId);
+    reassignedSubtasks.push(
+      ...(await cascadeAssigneeToSubtasks(tx, {
+        parentIds: taskIds,
+        assigneeId,
+        actorId: currentUserId,
+      })),
     );
   }
   const activities = plan
@@ -253,6 +287,7 @@ async function patchInTransaction(
       currentUserId,
       workspaceId,
       addedLabels,
+      reassignedSubtasks,
       tasks: plan.filter(({ changed }) => changed),
     },
   };

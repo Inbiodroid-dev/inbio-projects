@@ -20,6 +20,7 @@ import {
 } from "../../database/schema";
 import claimTaskNumbers from "./claim-task-numbers";
 import { planBulkTaskIds, resolveBulkParentId } from "./plan-bulk-task-ids";
+import { resolveBulkAssignees } from "./resolve-bulk-assignees";
 import { reserveBulkTaskPositions } from "./reserve-bulk-task-positions";
 import { validateBulkTaskNumbers } from "./validate-bulk-task-numbers";
 
@@ -115,19 +116,20 @@ async function createBulkTasksInTransaction(
 
   const resolvedTasks = resolveTaskStatuses(preparedTasks, columnIdByStatus);
 
-  await validateBulkAssignees(
-    tx,
-    resolvedTasks,
-    project.workspaceId,
-    projectId,
-  );
-
-  const preparedResources = await prepareBulkResources(
+  const withResources = await prepareBulkResources(
     tx,
     resolvedTasks,
     projectId,
     project.workspaceId,
     currentUserId,
+  );
+  // Every task has an assignee: named for a task, inherited for a subtask.
+  const preparedResources = resolveBulkAssignees(withResources);
+  await validateBulkAssignees(
+    tx,
+    preparedResources,
+    project.workspaceId,
+    projectId,
   );
 
   await validateBulkTaskNumbers(
@@ -180,7 +182,7 @@ async function createBulkTasksInTransaction(
       status: task.status,
       columnId: task.columnId,
       priority: task.priority,
-      userId: task.userId ?? null,
+      userId: task.userId,
       startDate: task.startDate ?? null,
       dueDate: task.dueDate ?? null,
       isParentTask: task.isParentTask ?? false,
@@ -218,6 +220,7 @@ async function createBulkTasksInTransaction(
       workspaceId: project.workspaceId,
       name: label.name,
       color: label.color,
+      projectId: label.projectId,
     })),
   );
   const labels: (typeof labelTable.$inferSelect)[] = [];
@@ -339,7 +342,7 @@ export default async function bulkCreateTasks(params: BulkCreateParams) {
 
 async function validateBulkAssignees(
   tx: Transaction,
-  tasks: ReturnType<typeof prepareBulkTasks>,
+  tasks: { userId: string }[],
   workspaceId: string,
   projectId: string,
 ) {

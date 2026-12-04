@@ -32,7 +32,7 @@ const changes = z.strictObject({
   description: z.string().optional(),
   status: z.string().min(1).optional(),
   priority: priority.optional(),
-  userId: id.nullable().optional(),
+  userId: id.optional(),
   startDate: id.nullable().optional(),
   dueDate: id.nullable().optional(),
   customFields: customFields.optional(),
