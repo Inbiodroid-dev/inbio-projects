@@ -86,6 +86,24 @@ describe("handleSubIssueChanged", () => {
     expect(mocks.attach).toHaveBeenCalledWith("task-parent", "task-child");
   });
 
+  it("imports the sub-issue first when its task does not exist yet", async () => {
+    let imported = false;
+    mocks.opened.mockImplementation(async () => {
+      imported = true;
+    });
+    mocks.findLink.mockImplementation(
+      async (_i: string, _t: string, number: string) =>
+        number === "1"
+          ? { taskId: "task-parent" }
+          : imported
+            ? { taskId: "task-child" }
+            : undefined,
+    );
+    await handleSubIssueChanged({ action: "parent_issue_added", ...base });
+    expect(mocks.opened).toHaveBeenCalledOnce();
+    expect(mocks.attach).toHaveBeenCalledWith("task-parent", "task-child");
+  });
+
   it("ignores hierarchies that cross repositories", async () => {
     linkByIssue({ "1": "task-parent", "2": "task-child" });
     await handleSubIssueChanged({
@@ -96,9 +114,10 @@ describe("handleSubIssueChanged", () => {
     expect(mocks.attach).not.toHaveBeenCalled();
   });
 
-  it("ignores sub-issues that have no task", async () => {
+  it("does nothing when the sub-issue still has no task after importing", async () => {
     linkByIssue({ "1": "task-parent" });
     await handleSubIssueChanged({ action: "parent_issue_added", ...base });
+    expect(mocks.opened).toHaveBeenCalledOnce();
     expect(mocks.attach).not.toHaveBeenCalled();
   });
 
