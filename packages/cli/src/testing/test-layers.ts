@@ -14,6 +14,7 @@ export type RecordedRequest = {
   readonly method: string;
   readonly url: string;
   readonly authorization: string | undefined;
+  readonly idempotencyKey?: string;
   readonly body: unknown;
 };
 
@@ -35,6 +36,9 @@ export function fakeHttpClient(
           method: request.method,
           url: url.toString(),
           authorization: request.headers.authorization,
+          ...(request.headers["idempotency-key"]
+            ? { idempotencyKey: request.headers["idempotency-key"] }
+            : {}),
           body,
         };
         recorded.push(entry);

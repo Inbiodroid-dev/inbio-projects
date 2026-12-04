@@ -179,6 +179,7 @@
 						"group": "Start building",
 						"pages": [
 							"api-reference/introduction",
+							"api-reference/bulk-tasks",
 							"api-reference/authentication",
 							"api-reference/errors",
 							"core/integrations/mcp-stateless"

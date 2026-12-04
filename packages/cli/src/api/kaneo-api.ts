@@ -33,6 +33,7 @@ export type Query = Readonly<
 export type RequestOptions = {
   readonly query?: Query;
   readonly body?: unknown;
+  readonly headers?: Readonly<Record<string, string>>;
   readonly credentials?: Credentials;
   readonly raw?: boolean;
 };
@@ -148,6 +149,12 @@ export const KaneoApiLayer = Layer.effect(
         HttpClientRequest.bearerToken(Redacted.value(token)),
         HttpClientRequest.acceptJson,
       );
+      if (options.headers) {
+        httpRequest = HttpClientRequest.setHeaders(
+          httpRequest,
+          options.headers,
+        ).pipe(HttpClientRequest.bearerToken(Redacted.value(token)));
+      }
       if (options.body !== undefined) {
         httpRequest = HttpClientRequest.bodyJsonUnsafe(
           httpRequest,

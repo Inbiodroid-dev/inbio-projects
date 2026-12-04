@@ -158,3 +158,5 @@ parent and no subtasks of its own.
 Bump `version` in `packages/mcp/package.json` and merge to `main`. The [publish workflow](../../.github/workflows/publish-mcp.yml) runs the package tests, publishes the new version to npm, and creates a `mcp-v<version>` GitHub release. Nothing is published while the version stays the same, so tool changes reach npm only once the version is bumped.
 
 Publishing a GitHub release manually also works: tag it `mcp-v<version>` with the tag version matching `packages/mcp/package.json` on the tagged commit.
+
+For atomic project batches, use `bulk_create_tasks` and `bulk_update_tasks` with up to 500 tasks, an optional `dryRun`, and a caller-supplied `idempotencyKey` for execution. Reuse the same key and payload on retry. See the [bulk task guide](https://kaneo.app/docs/api-reference/bulk-tasks) for parent references, permissions and examples.

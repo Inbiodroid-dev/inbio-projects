@@ -65,7 +65,10 @@ class ApiClient {
           : typeof body === "string" && body.length > 0
             ? body.slice(0, 500)
             : `HTTP ${res.status}`;
-      throw new Error(`${path}: ${detail}`);
+      throw Object.assign(new Error(`${path}: ${detail}`), {
+        apiStatus: res.status,
+        apiResponse: body,
+      });
     }
     return body as T;
   }

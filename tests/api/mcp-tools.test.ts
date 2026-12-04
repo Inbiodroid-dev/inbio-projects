@@ -102,7 +102,7 @@ describe("MCP tool catalog", () => {
     await call("delete_task", { taskId: "t1" });
 
     expect(lastRequest()).toMatchObject({
-      url: "http://api.test/api/task/t1",
+      url: "http://api.test/api/task/t1?deleteSubtasks=true",
       method: "DELETE",
     });
   });
@@ -121,19 +121,20 @@ describe("MCP tool catalog", () => {
   });
 
   it("assigns and unassigns a task", async () => {
-    await call("update_task_assignee", { taskId: "t1", userId: "u1" });
+    await call("update_task", { taskId: "t1", userId: "u1" });
     expect(lastRequest()).toMatchObject({
       url: "http://api.test/api/task/assignee/t1",
       method: "PUT",
       body: { userId: "u1" },
     });
 
-    await call("update_task_assignee", { taskId: "t1", userId: null });
+    apiFetch.mockResolvedValueOnce(Response.json({ userId: "u1" }));
+    await call("update_task", { taskId: "t1", userId: null });
     expect(lastRequest().body).toEqual({ userId: null });
   });
 
   it("rejects an empty assignee id rather than sending it", async () => {
-    const result = await call("update_task_assignee", {
+    const result = await call("update_task", {
       taskId: "t1",
       userId: "",
     });
@@ -143,7 +144,7 @@ describe("MCP tool catalog", () => {
   });
 
   it("sets and clears a due date", async () => {
-    await call("update_task_due_date", {
+    await call("update_task", {
       taskId: "t1",
       dueDate: "2026-09-01T10:00:00Z",
     });
@@ -153,12 +154,12 @@ describe("MCP tool catalog", () => {
       body: { dueDate: "2026-09-01T10:00:00Z" },
     });
 
-    await call("update_task_due_date", { taskId: "t1" });
+    await call("update_task", { taskId: "t1", dueDate: null });
     expect(lastRequest().body).toEqual({});
   });
 
   it("rejects a due date that is not an ISO date-time", async () => {
-    const result = await call("update_task_due_date", {
+    const result = await call("update_task", {
       taskId: "t1",
       dueDate: "next tuesday",
     });
@@ -225,5 +226,61 @@ describe("MCP tool catalog", () => {
 
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain("Task not found");
+  });
+});
+
+describe("HTTP MCP bulk tools", () => {
+  it.each([
+    [
+      "bulk_create_tasks",
+      "POST",
+      {
+        clientId: "p",
+        title: "Parent",
+        description: "",
+        status: "to-do",
+        priority: "low",
+      },
+    ],
+    ["bulk_update_tasks", "PATCH", { taskId: "t", changes: { dueDate: null } }],
+  ] as const)(
+    "registers %s and forwards one request with the key",
+    async (name, method, task) => {
+      const result = await call(name, {
+        projectId: "p",
+        tasks: [task],
+        idempotencyKey: "retry",
+      });
+      expect(result.isError).toBe(false);
+      expect(apiFetch).toHaveBeenCalledOnce();
+      expect(lastRequest()).toMatchObject({
+        url: "http://api.test/api/task/bulk/p",
+        method,
+        body: { tasks: [task] },
+        auth: "Bearer test-token",
+      });
+      const [, init] = apiFetch.mock.calls[0] as unknown as [
+        string,
+        RequestInit,
+      ];
+      expect(new Headers(init.headers).get("idempotency-key")).toBe("retry");
+    },
+  );
+  it("passes dry runs and preserves API error details", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({ message: "Conflict", code: "CONFLICT" }, { status: 409 }),
+    );
+    const result = await call("bulk_update_tasks", {
+      projectId: "p",
+      dryRun: true,
+      tasks: [{ taskId: "t", changes: { title: "x" } }],
+    });
+    expect(apiFetch).toHaveBeenCalledOnce();
+    expect(lastRequest().body).toMatchObject({ dryRun: true });
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0]!.text)).toEqual({
+      status: 409,
+      error: { message: "Conflict", code: "CONFLICT" },
+    });
   });
 });
