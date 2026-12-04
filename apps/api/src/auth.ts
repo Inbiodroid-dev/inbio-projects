@@ -794,24 +794,27 @@ export const auth = betterAuth({
         });
       }
 
-      if (isEmailOtpSignInDisabled && ctx.path === "/sign-in/email-otp") {
+      if (
+        isEmailOtpSignInDisabled &&
+        (ctx.path === "/sign-in/email-otp" ||
+          (ctx.path === "/email-otp/send-verification-otp" &&
+            ctx.body?.type === "sign-in"))
+      ) {
         throw new APIError("FORBIDDEN", {
           code: "EMAIL_OTP_SIGN_IN_DISABLED",
           message: "Signing in with an email code is disabled.",
         });
       }
 
-      if (
-        ctx.path === "/email-otp/verify-email" ||
-        ctx.path === "/email-otp/send-verification-otp"
-      ) {
+      if (ctx.path.startsWith("/email-otp/")) {
         const session = await getSessionFromCtx(ctx, {
           disableRefresh: true,
         }).catch(() => null);
         assertOwnEmailVerification({
           path: ctx.path,
           body: ctx.body,
-          sessionEmail: session?.user.email ?? null,
+          sessionUser: session?.user ?? null,
+          emailDeliveryConfigured: isSmtpConfigured(),
         });
       }
 
