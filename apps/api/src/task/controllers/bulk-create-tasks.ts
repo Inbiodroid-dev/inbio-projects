@@ -220,8 +220,9 @@ async function createBulkTasksInTransaction(
       color: label.color,
     })),
   );
+  const labels: (typeof labelTable.$inferSelect)[] = [];
   for (const chunk of chunks(labelRows))
-    await tx.insert(labelTable).values(chunk);
+    labels.push(...(await tx.insert(labelTable).values(chunk).returning()));
   const fieldRows = preparedResources.flatMap((task) =>
     task.customFields.map((field) => ({
       taskId: taskIdByClientId.get(task.clientId)!,
@@ -280,7 +281,14 @@ async function createBulkTasksInTransaction(
   // Retain database-generated fields for the later post-commit event publisher.
   return {
     result,
-    events: { tasks: createdTasks, relations, currentUserId, projectId },
+    events: {
+      tasks: createdTasks,
+      relations,
+      labels,
+      workspaceId: project.workspaceId,
+      currentUserId,
+      projectId,
+    },
   };
 }
 

@@ -1,0 +1,39 @@
+import type { Context, Next } from "hono";
+import { requireWorkspacePermission } from "../../utils/require-workspace-permission";
+import { bulkCreateTasksBody, bulkPatchTasksBody } from "../schema";
+
+export function requireBulkRequestPermissions(kind: "create" | "patch") {
+  return async (c: Context, next: Next) => {
+    const raw: unknown = await c.req.json().catch(() => null);
+    const parsed = (
+      kind === "create" ? bulkCreateTasksBody : bulkPatchTasksBody
+    ).safeParse(raw);
+    if (!parsed.success) return next();
+    let assign = false,
+      labels = false,
+      update = false;
+    if (kind === "create") {
+      const body = bulkCreateTasksBody.parse(parsed.data);
+      assign = body.tasks.some((task) => task.userId !== undefined);
+      labels = body.tasks.some((task) => (task.labelIds?.length ?? 0) > 0);
+      update = body.tasks.some(
+        (task) =>
+          task.parent !== undefined || (task.customFields?.length ?? 0) > 0,
+      );
+    } else {
+      const body = bulkPatchTasksBody.parse(parsed.data);
+      assign = body.tasks.some((task) => task.changes.userId !== undefined);
+      labels = body.tasks.some((task) => task.changes.labels !== undefined);
+    }
+    if (assign)
+      await requireWorkspacePermission({ task: ["assign"] })(c, async () => {});
+    if (labels)
+      await requireWorkspacePermission({ label: ["update"] })(
+        c,
+        async () => {},
+      );
+    if (update)
+      await requireWorkspacePermission({ task: ["update"] })(c, async () => {});
+    return next();
+  };
+}
