@@ -99,9 +99,10 @@ vi.mock(
 );
 
 // The task falls back to the project lead when nobody was chosen.
-vi.mock("../../../../../apps/api/src/project/get-project-lead-id", () => ({
-  getProjectLeadId: async () => "lead-1",
-}));
+vi.mock(
+  "../../../../../apps/api/src/project/resolve-issue-assignee-id",
+  () => ({ resolveIssueAssigneeId: async () => "lead-1" }),
+);
 
 vi.mock(
   "../../../../../apps/api/src/task/controllers/claim-task-numbers",

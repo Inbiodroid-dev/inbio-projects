@@ -15,6 +15,10 @@ export const createGitHubBody = z.object(repositoryRef);
 export const updateGitHubBody = z.object({
   isActive: z.boolean().optional(),
   commentTaskLinkOnGitHubIssue: z.boolean().optional(),
+  defaultAssigneeId: z.string().min(1).max(128).nullable().optional().openapi({
+    description:
+      "Workspace member who owns tasks created from GitHub issues. null clears it, falling back to the project lead.",
+  }),
 });
 
 export const repositoryPageQuery = z.object({

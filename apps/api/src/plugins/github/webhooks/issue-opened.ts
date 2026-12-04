@@ -1,4 +1,4 @@
-import { resolveGithubIssueAssigneeId } from "../../../project/resolve-github-issue-assignee-id";
+import { resolveIssueAssigneeId } from "../../../project/resolve-issue-assignee-id";
 import { acceptsIssue } from "../../sync/rules";
 import { importIssueLabels } from "../../sync/issue-labels";
 import { canSyncTask } from "../../sync/eligibility";
@@ -34,7 +34,7 @@ type IssueOpenedPayload = {
     body: string | null;
     html_url: string;
     labels?: Array<string | { name?: string; color?: string }>;
-    user: { id: number; login: string } | null;
+    user: { login: string } | null;
   };
   installation?: { id: number };
   repository: {
@@ -123,11 +123,7 @@ export async function handleIssueOpened(
         .insert(taskTable)
         .values({
           projectId,
-          userId: await resolveGithubIssueAssigneeId(
-            projectId,
-            issue.user?.id,
-            tx,
-          ),
+          userId: await resolveIssueAssigneeId(projectId, integration.id, tx),
           isParentTask: true,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),

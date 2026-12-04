@@ -3268,6 +3268,13 @@
             "type": "boolean",
             "description": "When on, Kaneo comments a link back to the task on the linked GitHub issue."
           },
+          "defaultAssigneeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Workspace member who owns tasks created from GitHub issues; null means the project lead."
+          },
           "isActive": {
             "type": [
               "boolean",
@@ -3358,6 +3365,13 @@
           "commentTaskLinkOnGitHubIssue": {
             "type": "boolean",
             "description": "When on, Kaneo comments a link back to the task on the linked GitHub issue."
+          },
+          "defaultAssigneeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Workspace member who owns tasks created from GitHub issues; null means the project lead."
           },
           "isActive": {
             "type": [
@@ -18013,6 +18027,15 @@
                   },
                   "commentTaskLinkOnGitHubIssue": {
                     "type": "boolean"
+                  },
+                  "defaultAssigneeId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Workspace member who owns tasks created from GitHub issues. null clears it, falling back to the project lead."
                   }
                 }
               }

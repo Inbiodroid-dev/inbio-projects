@@ -1,4 +1,4 @@
-import { getProjectLeadId } from "../../project/get-project-lead-id";
+import { resolveIssueAssigneeId } from "../../project/resolve-issue-assignee-id";
 import { acceptsIssue, readSyncRules } from "../../plugins/sync/rules";
 import { canSyncTask } from "../../plugins/sync/eligibility";
 import { scopeLabelCopies } from "../../label/scope-label-copies";
@@ -564,7 +564,7 @@ async function importIssue(
     .insert(taskTable)
     .values({
       projectId,
-      userId: await getProjectLeadId(projectId, tx),
+      userId: await resolveIssueAssigneeId(projectId, integrationId, tx),
       isParentTask: true,
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),

@@ -32,6 +32,10 @@ export const githubIntegrationSchema = z
       description:
         "When on, Kaneo comments a link back to the task on the linked GitHub issue.",
     }),
+    defaultAssigneeId: z.string().nullable().optional().openapi({
+      description:
+        "Workspace member who owns tasks created from GitHub issues; null means the project lead.",
+    }),
     isActive: z.boolean().nullable(),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
