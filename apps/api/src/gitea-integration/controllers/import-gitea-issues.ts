@@ -312,6 +312,7 @@ async function importSingleIssue(
       const taskValues: typeof taskTable.$inferInsert = {
         projectId,
         userId: await getProjectLeadId(projectId, tx),
+        isParentTask: true,
         title: issue.title,
         description: formatTaskDescriptionFromIssue(issue.body),
         status: status || "to-do",

@@ -565,6 +565,7 @@ async function importIssue(
     .values({
       projectId,
       userId: await getProjectLeadId(projectId, tx),
+      isParentTask: true,
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
       ...(await resolveImportedStatus(tx, projectId, status)),

@@ -145,6 +145,7 @@ export async function handleGitlabIssueOpened(
         .values({
           projectId,
           userId: await getProjectLeadId(projectId, tx),
+          isParentTask: true,
           title: issue.title,
           description: taskDescriptionFromIssue(issue.description),
           status: closed ? (targetColumn?.slug ?? "done") : resolvedStatus,

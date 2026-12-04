@@ -139,6 +139,7 @@ export async function handleGiteaIssueOpened(
         .values({
           projectId,
           userId: await getProjectLeadId(projectId, tx),
+          isParentTask: true,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
           status: closed ? (targetColumn?.slug ?? "done") : resolvedStatus,
