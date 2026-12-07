@@ -1663,6 +1663,25 @@
 						"success",
 						"backToSignIn"
 					]
+				},
+				"boardPreview": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"board": {
+							"type": "string"
+						},
+						"todo": {
+							"type": "string"
+						},
+						"inProgress": {
+							"type": "string"
+						},
+						"done": {
+							"type": "string"
+						}
+					},
+					"required": ["board", "todo", "inProgress", "done"]
 				}
 			},
 			"required": [
@@ -1679,7 +1698,8 @@
 				"invitation",
 				"onboarding",
 				"profileSetup",
-				"passwordReset"
+				"passwordReset",
+				"boardPreview"
 			]
 		},
 		"settings": {

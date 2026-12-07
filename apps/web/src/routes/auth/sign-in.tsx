@@ -16,6 +16,7 @@ import useInstanceStatus from "@/hooks/queries/instance/use-instance-status";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
+import { BoardPreview } from "../../components/auth/board-preview";
 import { AuthLayout } from "../../components/auth/layout";
 import { SignInForm } from "../../components/auth/sign-in-form";
 import { SignInFormSkeleton } from "../../components/auth/sign-in-form-skeleton";
@@ -307,6 +308,7 @@ function SignIn() {
       <>
         <PageTitle title={t("auth:signIn.pageTitle")} />
         <AuthLayout
+          aside={<BoardPreview />}
           title={t("auth:signIn.title")}
           subtitle={t("auth:signIn.subtitle")}
         >
@@ -320,6 +322,7 @@ function SignIn() {
     <>
       <PageTitle title={t("auth:signIn.pageTitle")} />
       <AuthLayout
+        aside={<BoardPreview />}
         title={t("auth:signIn.title")}
         subtitle={
           invitationId

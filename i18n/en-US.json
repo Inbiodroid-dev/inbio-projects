@@ -439,6 +439,12 @@
 			"resetError": "Could not reset your password. Please try again.",
 			"success": "Your password has been reset. Sign in with your new password.",
 			"backToSignIn": "Back to sign in"
+		},
+		"boardPreview": {
+			"board": "Project board",
+			"todo": "To do",
+			"inProgress": "In progress",
+			"done": "Done"
 		}
 	},
 	"settings": {
