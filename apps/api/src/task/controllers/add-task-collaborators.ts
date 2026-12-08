@@ -1,4 +1,7 @@
-import { taskCollaboratorTable } from "../../database/schema";
+import { eq } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
+import db from "../../database";
+import { taskCollaboratorTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import {
   assertValidCollaborators,
@@ -7,7 +10,6 @@ import {
 import { getParentOfSubtask } from "../subtask-assignment";
 import { assertCollaboratorsOfParent } from "../subtask-collaborators";
 import { listTaskCollaborators } from "./list-task-collaborators";
-import { withLockedTask } from "./with-locked-task";
 
 async function addTaskCollaborators({
   id,
@@ -20,27 +22,42 @@ async function addTaskCollaborators({
 }) {
   const requested = normalizeCollaboratorIds(userIds);
 
-  const { before: task, after: addedIds } = await withLockedTask(
-    id,
-    async (tx, task) => {
-      await assertValidCollaborators(tx, {
-        userIds: requested,
-        assigneeId: task.userId,
-        projectId: task.projectId,
+  const { task, addedIds } = await db.transaction(async (tx) => {
+    const initialParent = await getParentOfSubtask(tx, id);
+    if (initialParent) {
+      await tx
+        .select({ id: taskTable.id })
+        .from(taskTable)
+        .where(eq(taskTable.id, initialParent.id))
+        .for("update");
+    }
+    const [task] = await tx
+      .select()
+      .from(taskTable)
+      .where(eq(taskTable.id, id))
+      .for("update");
+    if (!task) throw new HTTPException(404, { message: "Task not found" });
+    const parent = await getParentOfSubtask(tx, id);
+    if (parent?.id !== initialParent?.id)
+      throw new HTTPException(409, {
+        message: "Task hierarchy changed; retry the request",
       });
-      // A subtask can only be helped by the parent's collaborators.
-      const parent = await getParentOfSubtask(tx, id);
-      if (parent) await assertCollaboratorsOfParent(tx, parent.id, requested);
+    await assertValidCollaborators(tx, {
+      userIds: requested,
+      assigneeId: task.userId,
+      projectId: task.projectId,
+    });
+    // A subtask can only be helped by the parent's collaborators.
+    if (parent) await assertCollaboratorsOfParent(tx, parent.id, requested);
 
-      const inserted = await tx
-        .insert(taskCollaboratorTable)
-        .values(requested.map((userId) => ({ taskId: id, userId })))
-        .onConflictDoNothing()
-        .returning({ userId: taskCollaboratorTable.userId });
+    const inserted = await tx
+      .insert(taskCollaboratorTable)
+      .values(requested.map((userId) => ({ taskId: id, userId })))
+      .onConflictDoNothing()
+      .returning({ userId: taskCollaboratorTable.userId });
 
-      return inserted.map((row) => row.userId);
-    },
-  );
+    return { task, addedIds: inserted.map((row) => row.userId) };
+  });
 
   // Only people who were actually added are announced, so repeating a request
   // does not produce duplicate events.

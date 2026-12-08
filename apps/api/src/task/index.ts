@@ -1,5 +1,5 @@
 import { withVerifiedStorageObject } from "../storage/cleanup-queue";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
 import db from "../database";
@@ -26,6 +26,7 @@ import {
   verifyTaskAssetUpload,
 } from "../storage/s3";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
+import { assertProjectAccess } from "../project-access/assert-project-access";
 import {
   hasWorkspacePermission,
   requireWorkspacePermission,
@@ -99,6 +100,7 @@ import {
   assignedTasksQuery,
   bulkUpdateBody,
   bulkCreateTasksBody,
+  bulkCreateSubtasksBody,
   bulkPatchTasksBody,
   bulkIdempotencyHeaders,
   createTaskBody,
@@ -228,6 +230,37 @@ const bulkCreateProjectRoute = createRoute({
     401: errorResponse("Unauthorized"),
     403: errorResponse("Insufficient permissions"),
     404: errorResponse("Project or resource not found"),
+    409: errorResponse("Conflict"),
+  },
+});
+const bulkCreateSubtasksRoute = createRoute({
+  method: "post",
+  operationId: "createSubtasksBulk",
+  path: "/{taskId}/subtasks/bulk",
+  tags: ["Tasks"],
+  summary: "Create subtasks in bulk",
+  description:
+    "Create up to 500 subtasks atomically. An Idempotency-Key is required except for dry runs.",
+  middleware: [
+    workspaceAccess.fromTaskId("taskId"),
+    requireWorkspacePermission({ task: ["create"] }),
+    requireBulkRequestPermissions("subtasks"),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: z.object({ taskId: z.string().min(1) }),
+    headers: bulkIdempotencyHeaders,
+    body: {
+      required: true,
+      content: { "application/json": { schema: bulkCreateSubtasksBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("Bulk creation result", bulkCreateResponseSchema),
+    400: errorResponse("Invalid request"),
+    401: errorResponse("Unauthorized"),
+    403: errorResponse("Insufficient permissions"),
+    404: errorResponse("Parent not found"),
     409: errorResponse("Conflict"),
   },
 });
@@ -752,6 +785,7 @@ const addTaskCollaboratorsRoute = createRoute({
       "No access to the project, missing task:assign permission, or a user cannot be assigned to this project",
     ),
     404: errorResponse("Task not found"),
+    409: errorResponse("Task hierarchy changed; retry the request"),
   },
 });
 
@@ -1033,6 +1067,38 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       projectId: c.req.valid("param").projectId,
       currentUserId: c.get("userId"),
       body: c.req.valid("json"),
+      idempotencyKey: c.req.valid("header")["idempotency-key"],
+    });
+    if ("events" in outcome && outcome.events)
+      await publishBulkCreateEffects(outcome.events);
+    return c.json("result" in outcome ? outcome.result : outcome, 200);
+  })
+  .openapi(bulkCreateSubtasksRoute, async (c) => {
+    const { taskId } = c.req.valid("param");
+    const [parent] = await db
+      .select({ projectId: taskTable.projectId })
+      .from(taskTable)
+      .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+      .where(
+        and(
+          eq(taskTable.id, taskId),
+          eq(projectTable.workspaceId, c.get("workspaceId")),
+        ),
+      )
+      .limit(1);
+    if (!parent)
+      throw new HTTPException(404, { message: "Parent task not found" });
+    await assertProjectAccess(c.get("userId"), parent.projectId);
+    const input = c.req.valid("json");
+    const outcome = await prepareBulkCreateTransaction({
+      projectId: parent.projectId,
+      currentUserId: c.get("userId"),
+      parentTaskId: taskId,
+      expectedWorkspaceId: c.get("workspaceId"),
+      body: {
+        ...input,
+        tasks: input.tasks.map((task) => ({ ...task, parent: { taskId } })),
+      },
       idempotencyKey: c.req.valid("header")["idempotency-key"],
     });
     if ("events" in outcome && outcome.events)

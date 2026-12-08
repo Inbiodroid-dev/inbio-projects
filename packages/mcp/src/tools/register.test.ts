@@ -739,6 +739,8 @@ it("bulk creation forwards both parent reference forms and rejects over 500 item
     { ...base, clientId: "a" },
     { ...base, clientId: "b", parent: { clientId: "a" } },
     { ...base, clientId: "c", parent: { taskId: "existing" } },
+    { ...base, clientId: "child-d", parent: { clientId: "d" } },
+    { ...base, clientId: "d" },
   ];
   await tools
     .get("bulk_create_tasks")!

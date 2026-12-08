@@ -127,3 +127,20 @@ kaneo task bulk-update update.json --project "$PROJECT_ID" --idempotency-key clo
 Use `-` in place of a filename to read stdin. JSON output follows the CLI's usual output settings. The existing `kaneo task bulk` command is unchanged. MCP requests use a 10-second client timeout and the CLI uses 15 seconds; these are client limits, not transaction deadlines. On timeout, retry the same operation with the same key and payload.
 
 Self-hosted deployments must apply database migration `0070_square_the_spike` before using idempotent bulk operations. Deploy the updated API and, as appropriate, the updated MCP package or CLI; no additional service is required.
+
+## Create subtasks under one existing task
+
+`POST /api/task/{taskId}/subtasks/bulk` creates 1–500 subtasks under the task in the URL. Each item uses the bulk-create fields except `parent`, `parentTaskId`, `userId` and `isParentTask`, which are rejected. Every subtask inherits its parent's assignee. Collaborators must already collaborate on the parent; labels, custom fields and staged assets follow the project bulk-create rules.
+
+```json
+{
+  "dryRun": true,
+  "tasks": [
+    { "clientId": "subtask-1", "title": "Prepare report", "description": "", "status": "to-do", "priority": "medium" }
+  ]
+}
+```
+
+Use the same `Idempotency-Key` and unchanged payload for retries of a real execution. Keys are scoped independently for each parent and independently from project bulk creation. If the parent moves to another project while the original idempotency record remains, reuse of that key returns HTTP 409. A deleted parent returns 404. The idempotency record is deleted when its original project is deleted: after a parent moves and its original project is deleted, a retry can create duplicates. Clients should reconcile the original result before retrying in that exceptional case. A durable parent-scoped record independent of project deletion would require a separate persistence change and migration.
+
+Bulk creation also accepts `collaboratorIds`: a task's assignee cannot be a collaborator, and a subtask's collaborators must be among its parent's collaborators. This applies to existing parents and parents created in the same batch.

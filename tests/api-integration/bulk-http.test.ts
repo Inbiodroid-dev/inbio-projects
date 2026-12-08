@@ -1,16 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeAll, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import { createApp } from "../../apps/api/src/index";
 import * as events from "../../apps/api/src/events";
 import { mockAnonymousSession, mockAuthenticatedSession } from "./helpers/auth";
+import { ensureTestDatabaseMigrated } from "./helpers/database";
 import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
 
 const cleanup: { workspaceId: string; userId: string }[] = [];
+beforeAll(ensureTestDatabaseMigrated);
 afterEach(async () => {
   vi.restoreAllMocks();
   for (const entry of cleanup.splice(0)) {
@@ -208,7 +210,7 @@ it("creates with an assignee without task:assign, requires it to patch and prese
       projectId: f.project.id,
       title: "existing",
       status: "to-do",
-      number: 1,
+      number: 2,
     })
     .returning();
   expect(
