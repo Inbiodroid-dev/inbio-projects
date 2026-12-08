@@ -13,10 +13,6 @@ export default async function bulkCreateTasks({
   body,
   idempotencyKey,
 }: BulkCreateTasksRequest) {
-  // The API currently accepts collaboratorIds but does not persist them.
-  if (body.tasks.some((task) => (task.collaboratorIds?.length ?? 0) > 0)) {
-    throw new Error("Bulk creation does not support collaborators");
-  }
   const response = await client.task.bulk[":projectId"].$post({
     param: { projectId },
     json: body,

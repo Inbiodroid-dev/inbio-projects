@@ -1,13 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { HttpError } from "@/lib/http-error";
+import bulkCreateSubtasks from "./bulk-create-subtasks";
 import bulkCreateTasks from "./bulk-create-tasks";
 import bulkPatchTasks from "./bulk-patch-tasks";
 
-const mocks = vi.hoisted(() => ({ post: vi.fn(), patch: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  post: vi.fn(),
+  patch: vi.fn(),
+  subtasks: vi.fn(),
+}));
 vi.mock("@kaneo/libs", () => ({
   client: {
     task: {
       bulk: { ":projectId": { $post: mocks.post, $patch: mocks.patch } },
+      ":taskId": { subtasks: { bulk: { $post: mocks.subtasks } } },
     },
   },
 }));
@@ -37,6 +43,10 @@ describe("bulk task fetchers", () => {
     mocks.post.mockResolvedValue({
       ok: true,
       json: async () => ({ success: true, dryRun: false }),
+    });
+    mocks.subtasks.mockResolvedValue({
+      ok: true,
+      json: async () => ({ dryRun: false }),
     });
     mocks.patch.mockResolvedValue({
       ok: true,
@@ -105,17 +115,66 @@ describe("bulk task fetchers", () => {
     ).rejects.toThrow("idempotency key");
     expect(mocks.patch).not.toHaveBeenCalled();
   });
-  it("does not silently discard collaborators accepted but ignored by the API", async () => {
+  it("sends collaborators in bulk creation", async () => {
+    const body = {
+      dryRun: true as const,
+      tasks: [{ ...parent, collaboratorIds: ["helper"] }],
+    };
+    await bulkCreateTasks({ projectId: "project", body });
+    expect(mocks.post).toHaveBeenCalledWith({
+      param: { projectId: "project" },
+      json: body,
+      header: {},
+    });
+  });
+  it("sends subtasks and preserves dry run and execution keys", async () => {
+    const tasks = [{ ...parent, collaboratorIds: ["helper"] }];
+    await bulkCreateSubtasks({
+      projectId: "project",
+      taskId: "parent",
+      body: { tasks, dryRun: true },
+    });
+    expect(mocks.subtasks).toHaveBeenLastCalledWith({
+      param: { taskId: "parent" },
+      json: { tasks, dryRun: true },
+      header: {},
+    });
+    await bulkCreateSubtasks({
+      projectId: "project",
+      taskId: "parent",
+      body: { tasks },
+      idempotencyKey: "key",
+    });
+    expect(mocks.subtasks).toHaveBeenLastCalledWith({
+      param: { taskId: "parent" },
+      json: { tasks },
+      header: { "idempotency-key": "key" },
+    });
     await expect(
-      bulkCreateTasks({
+      bulkCreateSubtasks({
         projectId: "project",
-        body: {
-          dryRun: true,
-          tasks: [{ ...parent, collaboratorIds: ["helper"] }],
-        },
+        taskId: "parent",
+        body: { tasks },
+        idempotencyKey: " ",
       }),
-    ).rejects.toThrow("does not support collaborators");
-    expect(mocks.post).not.toHaveBeenCalled();
+    ).rejects.toThrow("idempotency key");
+    expect(mocks.subtasks).toHaveBeenCalledTimes(2);
+  });
+  it("preserves subtask API errors", async () => {
+    mocks.subtasks.mockResolvedValue(
+      new Response(JSON.stringify({ message: "Conflict" }), { status: 409 }),
+    );
+    await expect(
+      bulkCreateSubtasks({
+        projectId: "project",
+        taskId: "parent",
+        body: { tasks: [parent], dryRun: true },
+      }),
+    ).rejects.toMatchObject({
+      name: "HttpError",
+      status: 409,
+      message: "Conflict",
+    });
   });
   it("sends the idempotency key for a real heterogeneous update", async () => {
     const body = { tasks: [{ taskId: "one", changes: { title: "Updated" } }] };

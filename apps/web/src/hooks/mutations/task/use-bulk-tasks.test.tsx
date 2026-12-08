@@ -9,10 +9,18 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import useBulkCreateSubtasks from "./use-bulk-create-subtasks";
 import useBulkCreateTasks from "./use-bulk-create-tasks";
 import useBulkPatchTasks from "./use-bulk-patch-tasks";
 
-const mocks = vi.hoisted(() => ({ create: vi.fn(), patch: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  create: vi.fn(),
+  patch: vi.fn(),
+  subtasks: vi.fn(),
+}));
+vi.mock("@/fetchers/task/bulk-create-subtasks", () => ({
+  default: mocks.subtasks,
+}));
 vi.mock("@/fetchers/task/bulk-create-tasks", () => ({ default: mocks.create }));
 vi.mock("@/fetchers/task/bulk-patch-tasks", () => ({ default: mocks.patch }));
 const createBody = {
@@ -104,6 +112,65 @@ describe("bulk task cache invalidation", () => {
       client.clear();
     },
   );
+  it("invalidates only after successful subtask execution", async () => {
+    const { client, wrapper } = setup();
+    mocks.subtasks
+      .mockResolvedValueOnce({ dryRun: true })
+      .mockRejectedValueOnce(new Error("failed"))
+      .mockResolvedValueOnce({ dryRun: false });
+    const { result } = renderHook(useBulkCreateSubtasks, { wrapper });
+    const tasks = [
+      {
+        clientId: "child",
+        title: "Child",
+        description: "",
+        status: "to-do",
+        priority: "medium" as const,
+        labelIds: ["label"],
+      },
+    ];
+    await act(async () => {
+      await result.current.mutateAsync({
+        projectId: "project",
+        taskId: "parent",
+        body: { tasks, dryRun: true },
+      });
+    });
+    await act(async () => {
+      await expect(
+        result.current.mutateAsync({
+          projectId: "project",
+          taskId: "parent",
+          body: { tasks },
+          idempotencyKey: "key",
+        }),
+      ).rejects.toThrow("failed");
+    });
+    for (const key of keys)
+      expect(client.getQueryState(key)?.isInvalidated).toBe(false);
+    await act(async () => {
+      await result.current.mutateAsync({
+        projectId: "project",
+        taskId: "parent",
+        body: { tasks },
+        idempotencyKey: "key",
+      });
+    });
+    for (const key of [
+      ["tasks", "project"],
+      ["task", "parent"],
+      ["task-relations", "parent"],
+      ["projects"],
+      ["assigned-tasks", "workspace"],
+      ["workspace-activity", "workspace"],
+      ["labels", "child"],
+      ["custom-field-values", "project"],
+      ["custom-field-filter-values", "project"],
+    ])
+      expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(["tasks", "other"])?.isInvalidated).toBe(false);
+    client.clear();
+  });
   it("invalidates the created project's board and existing parent relations", async () => {
     const { client, wrapper } = setup();
     mocks.create.mockResolvedValue({ dryRun: false });
