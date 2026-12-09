@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type Task from "@/types/task";
 import type { ParentTaskGroup } from "../task-groups";
@@ -10,6 +16,21 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
+}));
+
+// Exit animations keep removed cards in the DOM; the tests check the result.
+vi.mock("framer-motion", () => ({
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => children,
+  motion: {
+    div: ({
+      children,
+      className,
+    }: {
+      children: React.ReactNode;
+      className?: string;
+    }) => <div className={className}>{children}</div>,
+  },
+  useReducedMotion: () => false,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -210,5 +231,73 @@ describe("ParentTaskLane", () => {
 
     expect(screen.getByText("tasks:board.taskGroups.noSubtasks")).toBeDefined();
     expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  describe("search", () => {
+    const many = ["Alpha", "Bravo", "Charlie", "Delta"].map((title, index) => ({
+      ...group,
+      parent: { ...parent, id: `p${index}`, number: index + 1, title },
+    }));
+    const placeholder = "tasks:board.taskGroups.searchPlaceholder";
+
+    const renderMany = (groups = many) =>
+      render(
+        <ParentTaskLane
+          groups={groups}
+          workspaceId="workspace-1"
+          projectId="project-1"
+          statuses={statuses}
+          selectedParentId={null}
+          onSelect={vi.fn()}
+        />,
+      );
+
+    it("is hidden while there are few parents", () => {
+      renderMany(many.slice(0, 3));
+      expect(screen.queryByPlaceholderText(placeholder)).toBeNull();
+    });
+
+    it("filters after a short pause, not on every keystroke", () => {
+      vi.useFakeTimers();
+      try {
+        renderMany();
+        fireEvent.change(screen.getByPlaceholderText(placeholder), {
+          target: { value: "brav" },
+        });
+        expect(screen.getByText("Alpha")).toBeDefined();
+
+        act(() => {
+          vi.advanceTimersByTime(200);
+        });
+
+        expect(screen.queryByText("Alpha")).toBeNull();
+        expect(screen.getByText("Bravo")).toBeDefined();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("says so when nothing matches and clears with Escape", () => {
+      vi.useFakeTimers();
+      try {
+        renderMany();
+        const input = screen.getByPlaceholderText(placeholder);
+        fireEvent.change(input, { target: { value: "zzz" } });
+        act(() => {
+          vi.advanceTimersByTime(200);
+        });
+        expect(
+          screen.getByText("tasks:board.taskGroups.noResults"),
+        ).toBeDefined();
+
+        fireEvent.keyDown(input, { key: "Escape" });
+        act(() => {
+          vi.advanceTimersByTime(200);
+        });
+        expect(screen.getByText("Alpha")).toBeDefined();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });
