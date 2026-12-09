@@ -108,3 +108,37 @@ describe("getParentTaskGroups", () => {
     expect(getParentTaskGroups([leaf])).toEqual([]);
   });
 });
+
+describe("getParentTaskGroups sorting", () => {
+  const make = (id: string, number: number, priority: string) =>
+    ({
+      id,
+      number,
+      priority,
+      title: id,
+      isParentTask: true,
+      subtaskCounts: { total: 0, completed: 0 },
+    }) as unknown as Parameters<typeof getParentTaskGroups>[0][number];
+
+  it("orders parents globally by the given sort", () => {
+    const tasks = [
+      make("a", 3, "low"),
+      make("b", 1, "urgent"),
+      make("c", 2, "high"),
+    ];
+    const ids = (s: Parameters<typeof getParentTaskGroups>[1]) =>
+      getParentTaskGroups(tasks, s).map((g) => g.parent.id);
+
+    expect(ids({ field: "number", direction: "asc" })).toEqual(["b", "c", "a"]);
+    expect(ids({ field: "priority", direction: "desc" })).toEqual([
+      "b",
+      "c",
+      "a",
+    ]);
+    expect(ids({ field: "position", direction: "asc" })).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
+  });
+});

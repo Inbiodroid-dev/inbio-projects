@@ -39,6 +39,7 @@ import BulkToolbar from "../bulk-selection/bulk-toolbar";
 import Column from "./column";
 import { ParentTaskLane } from "./parent-task-lane";
 import TaskCard from "./task-card";
+import type { SortConfig } from "@/lib/sort-tasks";
 import { getParentTaskGroups, isParentTask } from "./task-groups";
 
 type KanbanBoardProps = {
@@ -47,6 +48,7 @@ type KanbanBoardProps = {
   disableCollectionActions?: boolean;
   sortedByNumber?: boolean;
   sortedByPriority?: boolean;
+  sort?: SortConfig;
 };
 
 function KanbanBoard({
@@ -55,6 +57,7 @@ function KanbanBoard({
   disableCollectionActions = false,
   sortedByNumber = false,
   sortedByPriority = false,
+  sort,
 }: KanbanBoardProps) {
   const isAutomaticallySorted = sortedByNumber || sortedByPriority;
   const queryClient = useQueryClient();
@@ -76,8 +79,8 @@ function KanbanBoard({
     [project?.columns],
   );
   const taskGroups = useMemo(
-    () => getParentTaskGroups(boardTasks),
-    [boardTasks],
+    () => getParentTaskGroups(boardTasks, sort),
+    [boardTasks, sort],
   );
 
   useEffect(() => {

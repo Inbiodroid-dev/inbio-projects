@@ -1,3 +1,4 @@
+import { type SortConfig, sortTasks } from "@/lib/sort-tasks";
 import type Task from "@/types/task";
 
 const groupColors = [
@@ -27,7 +28,10 @@ export function isParentTask(task: Task) {
   return task.isParentTask === true || (task.subtaskCounts?.total ?? 0) > 0;
 }
 
-export function getParentTaskGroups(tasks: Task[]): ParentTaskGroup[] {
+export function getParentTaskGroups(
+  tasks: Task[],
+  sort?: SortConfig,
+): ParentTaskGroup[] {
   const parents: Task[] = [];
   const seenParentIds = new Set<string>();
   const childrenByParent = new Map<string, Task[]>();
@@ -46,7 +50,9 @@ export function getParentTaskGroups(tasks: Task[]): ParentTaskGroup[] {
     childrenByParent.set(parentId, children);
   }
 
-  return parents.map((parent) => ({
+  const orderedParents = sort ? sortTasks(parents, sort) : parents;
+
+  return orderedParents.map((parent) => ({
     parent,
     children: childrenByParent.get(parent.id) ?? [],
     color: colorForTask(parent.id),

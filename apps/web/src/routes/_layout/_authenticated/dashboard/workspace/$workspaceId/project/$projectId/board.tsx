@@ -358,6 +358,7 @@ function RouteComponent() {
                 }
                 sortedByNumber={sort.field === "number"}
                 sortedByPriority={sort.field === "priority"}
+                sort={sort}
               />
             ) : (
               <ListView
