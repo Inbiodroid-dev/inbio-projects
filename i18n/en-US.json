@@ -214,6 +214,21 @@
 			"discard": "Discard the tasks you entered?",
 			"loadError": "Could not load project data. Close and try again.",
 			"loading": "Loading project data…"
+		},
+		"batchTask": {
+			"add": "Add task",
+			"untitled": "Untitled task",
+			"missingAssignee": "No assignee",
+			"missing": "Required fields missing",
+			"duplicate": "Duplicate",
+			"attachmentDuplicate": "Tasks with temporary attachments cannot be duplicated safely.",
+			"required": "Check the required fields in task {{number}}.",
+			"create": "Create {{count}} tasks",
+			"created": "Created {{count}} tasks",
+			"validated": "Tasks validated. Changes require another validation.",
+			"uncertainClose": "The outcome is uncertain. Closing loses the retry key and could lead to duplicate tasks.",
+			"row": "Task {{number}}",
+			"count": "{{count}} / 500 tasks"
 		}
 	},
 	"auth": {

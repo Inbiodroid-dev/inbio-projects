@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import {
@@ -17,6 +18,7 @@ import {
 } from "vite-plus/test";
 
 import CreateTaskModal from "./create-task-modal";
+import { ParentTaskLane } from "@/components/kanban-board/parent-task-lane";
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -75,6 +77,7 @@ beforeEach(() => {
   ];
   useLocation.mockReturnValue({ pathname: "/dashboard/workspace/workspace-1" });
 });
+const createBulkTasks = vi.fn();
 const createTask = vi.fn(async (input: Record<string, unknown>) => ({
   id: "task-1",
   title: input.title,
@@ -86,8 +89,13 @@ const createTask = vi.fn(async (input: Record<string, unknown>) => ({
 afterEach(() => {
   cleanup();
   document.body.innerHTML = "";
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
+
+vi.mock("@/components/kanban-board/parent-task-lane/parent-task-card", () => ({
+  ParentTaskCard: () => null,
+}));
 
 vi.mock("@tanstack/react-router", () => ({
   useLocation: () => useLocation(),
@@ -104,6 +112,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/components/task/task-description-editor", () => ({
   default: (props: {
     taskId?: string;
+    value: string;
     uploadAsset: (file: File) => Promise<unknown>;
     onChange: (value: string) => void;
   }) => {
@@ -112,6 +121,7 @@ vi.mock("@/components/task/task-description-editor", () => ({
       <textarea
         data-testid="description-editor"
         data-task-id={props.taskId}
+        value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
       />
     );
@@ -124,6 +134,11 @@ vi.mock("@/hooks/mutations/label/use-create-workspace-label", () => ({
 
 vi.mock("@/hooks/mutations/label/use-create-project-label", () => ({
   default: () => ({ mutateAsync: vi.fn() }),
+}));
+
+vi.mock("@/fetchers/task/bulk-create-tasks", () => ({
+  default: (...args: Parameters<typeof createBulkTasks>) =>
+    createBulkTasks(...args),
 }));
 
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
@@ -729,5 +744,242 @@ describe("CreateTaskModal context isolation", () => {
     expect(createTask).not.toHaveBeenCalled();
     expect(deleteTask).not.toHaveBeenCalled();
     expect(setProject).not.toHaveBeenCalled();
+  });
+});
+
+describe("unified bulk creation", () => {
+  it("keeps drafts while switching and sends a dry run before creation", async () => {
+    createBulkTasks
+      .mockReset()
+      .mockResolvedValueOnce({ dryRun: true })
+      .mockResolvedValueOnce({ dryRun: false, createdCount: 2 });
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    const onClose = vi.fn();
+    render(<CreateTaskModal open onClose={onClose} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle("First");
+    fireEvent.change(screen.getByTestId("description-editor"), {
+      target: { value: "First description" },
+    });
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("common:batchTask.add"));
+    enterTitle("Second");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText(/1\. First/));
+    expect(
+      screen.getByPlaceholderText(
+        "common:modals.createTask.taskTitlePlaceholder",
+      ),
+    ).toHaveValue("First");
+    expect(screen.getByTestId("description-editor")).toHaveValue(
+      "First description",
+    );
+    fireEvent.click(screen.getByText(/2\. Second/));
+    expect(
+      screen.getByPlaceholderText(
+        "common:modals.createTask.taskTitlePlaceholder",
+      ),
+    ).toHaveValue("Second");
+    submit();
+    await waitFor(() => expect(createBulkTasks).toHaveBeenCalledTimes(2));
+    const preview = createBulkTasks.mock.calls[0][0];
+    const execution = createBulkTasks.mock.calls[1][0];
+    expect(preview.body.dryRun).toBe(true);
+    expect(preview.idempotencyKey).toBeUndefined();
+    expect(execution.body.dryRun).toBe(false);
+    expect(execution.idempotencyKey).toBeTruthy();
+    expect(
+      execution.body.tasks.map((task: { title: string }) => task.title),
+    ).toEqual(["First", "Second"]);
+    expect(execution.body.tasks).toEqual(preview.body.tasks);
+    expect(createTask).not.toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+  it("duplicates and removes pending tasks without changing the original", async () => {
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle("Original");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("common:batchTask.add"));
+    enterTitle("Second");
+    const duplicateButtons = screen.getAllByRole("button", {
+      name: "common:batchTask.duplicate",
+    });
+    fireEvent.click(duplicateButtons[0]);
+    expect(
+      screen.getByPlaceholderText(
+        "common:modals.createTask.taskTitlePlaceholder",
+      ),
+    ).toHaveValue("Original");
+    expect(screen.getByText(/1\. Original/)).toBeTruthy();
+    const removeButtons = screen.getAllByRole("button", {
+      name: "common:actions.remove",
+    });
+    fireEvent.click(removeButtons[removeButtons.length - 1]);
+    expect(screen.getByText(/1\. Original/)).toBeTruthy();
+    expect(
+      screen.getByPlaceholderText(
+        "common:modals.createTask.taskTitlePlaceholder",
+      ),
+    ).toHaveValue("Second");
+  });
+  it("stops on dry run errors and preserves both tasks", async () => {
+    createBulkTasks.mockReset().mockRejectedValueOnce(new Error("Invalid row"));
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle("First");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("common:batchTask.add"));
+    enterTitle("Second");
+    await chooseAssignee();
+    submit();
+    await screen.findByText(/Invalid row/);
+    expect(createBulkTasks).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/1\. First/)).toBeTruthy();
+    expect(
+      screen.getByPlaceholderText(
+        "common:modals.createTask.taskTitlePlaceholder",
+      ),
+    ).toHaveValue("Second");
+  });
+  it("creates parent tasks in bulk from the actual board parent-lane button", async () => {
+    const actual = await vi.importActual<
+      typeof import("@/fetchers/task/bulk-create-tasks")
+    >("@/fetchers/task/bulk-create-tasks");
+    createBulkTasks.mockReset().mockImplementation(actual.default);
+    const requests: {
+      body: { dryRun: boolean; tasks: { isParentTask?: boolean }[] };
+      key: string | null;
+    }[] = [];
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body));
+        requests.push({
+          body,
+          key: new Headers(init?.headers).get("idempotency-key"),
+        });
+        return Response.json(
+          body.dryRun
+            ? {
+                success: true,
+                dryRun: true,
+                validatedCount: 2,
+                tasks: body.tasks.map((task: { clientId: string }) => ({
+                  clientId: task.clientId,
+                  valid: true,
+                })),
+              }
+            : {
+                success: true,
+                dryRun: false,
+                createdCount: 2,
+                tasks: body.tasks.map(
+                  (task: { clientId: string }, index: number) => ({
+                    clientId: task.clientId,
+                    taskId: `task-${index}`,
+                    number: index + 1,
+                  }),
+                ),
+              },
+        );
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(
+      <ParentTaskLane
+        groups={[]}
+        projectId="project-1"
+        workspaceId="workspace-1"
+        statuses={[]}
+        selectedParentId={null}
+        onSelect={vi.fn()}
+      />,
+      { wrapper: createWrapper() },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "tasks:board.taskGroups.addParentTask",
+      }),
+    );
+    expect(
+      screen.getByText("common:modals.createTask.titleParent"),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText("common:modals.createTask.createMore"),
+    ).toBeNull();
+    enterTitle("Parent one");
+    await chooseAssignee();
+    fireEvent.click(
+      screen.getByRole("button", { name: /common:batchTask.add/ }),
+    );
+    expect(createTask).not.toHaveBeenCalled();
+    expect(createBulkTasks).not.toHaveBeenCalled();
+    expect(requests).toHaveLength(0);
+    enterTitle("Parent two");
+    await chooseAssignee();
+    submit();
+    await waitFor(() => expect(createBulkTasks).toHaveBeenCalledTimes(2));
+    const preview = createBulkTasks.mock.calls[0][0];
+    const execution = createBulkTasks.mock.calls[1][0];
+    expect(preview.body.dryRun).toBe(true);
+    expect(execution.body.dryRun).toBe(false);
+    expect(preview.body.tasks).toEqual(execution.body.tasks);
+    expect(
+      execution.body.tasks.map(
+        (task: { isParentTask?: boolean }) => task.isParentTask,
+      ),
+    ).toEqual([true, true]);
+    expect(execution.idempotencyKey).toBeTruthy();
+    expect(requests).toHaveLength(2);
+    expect(requests[0].body.dryRun).toBe(true);
+    expect(requests[0].key).toBeNull();
+    expect(requests[1].body.dryRun).toBe(false);
+    expect(requests[1].key).toBe(execution.idempotencyKey);
+    expect(requests[1].body.tasks).toEqual(requests[0].body.tasks);
+    expect(createTask).not.toHaveBeenCalled();
+  });
+  it("preserves the execution on uncertain failure", async () => {
+    createBulkTasks
+      .mockReset()
+      .mockResolvedValueOnce({ dryRun: true })
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ dryRun: false, createdCount: 2 });
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle("First");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("common:batchTask.add"));
+    enterTitle("Second");
+    await chooseAssignee();
+    submit();
+    await screen.findByText(/offline/);
+    expect(
+      screen.getByPlaceholderText(
+        "common:modals.createTask.taskTitlePlaceholder",
+      ),
+    ).toHaveValue("Second");
+    submit();
+    await waitFor(() => expect(createBulkTasks).toHaveBeenCalledTimes(3));
+    expect(createBulkTasks.mock.calls[2][0]).toEqual(
+      createBulkTasks.mock.calls[1][0],
+    );
   });
 });

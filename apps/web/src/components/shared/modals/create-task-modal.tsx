@@ -1,8 +1,11 @@
 import { useLocation, useParams } from "@tanstack/react-router";
 import { produce } from "immer";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   CalendarIcon,
   Check,
+  Copy,
+  Trash2,
   FolderKanban,
   Globe,
   Plus,
@@ -101,7 +104,26 @@ import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
 import CustomFieldsSetupHint from "@/components/project/custom-fields-setup/custom-fields-setup-hint";
 import type Task from "@/types/task";
+import useBulkCreateTasks from "@/hooks/mutations/task/use-bulk-create-tasks";
+import { HttpError } from "@/lib/http-error";
+import {
+  batchTask,
+  canDuplicateDraft,
+  canAddDraft,
+  draftIsValid,
+  duplicateDraft,
+  makeDraft,
+  type BatchExecution,
+  type TaskDraft,
+} from "./create-task-batch";
 import { getInitialTaskColumn } from "./initial-task-column";
+import type {
+  CustomFieldDefinition,
+  Label,
+  LabelColor,
+  PopoverStep,
+  Priority,
+} from "./create-task-types";
 
 type CreateTaskModalProps = {
   open: boolean;
@@ -109,52 +131,6 @@ type CreateTaskModalProps = {
   status?: string;
   projectId?: string;
   isParentTask?: boolean;
-};
-
-type Priority = "no-priority" | "low" | "medium" | "high" | "urgent";
-
-type LabelColor =
-  | "gray"
-  | "dark-gray"
-  | "purple"
-  | "teal"
-  | "green"
-  | "yellow"
-  | "orange"
-  | "pink"
-  | "red";
-
-type Label = {
-  id: string;
-  name: string;
-  color: string;
-  taskId: string | null;
-  workspaceId: string;
-  projectId: string | null;
-  createdAt: string;
-};
-
-type PopoverStep = "select" | "color";
-
-type CustomFieldType =
-  | "text"
-  | "number"
-  | "date"
-  | "dropdown"
-  | "boolean"
-  | "multiselect";
-
-type CustomFieldDefinition = {
-  id: string;
-  projectId: string;
-  name: string;
-  type: CustomFieldType;
-  required: boolean;
-  defaultValue: string | null;
-  options: string[] | null;
-  position: number;
-  createdAt: string;
-  updatedAt: string;
 };
 
 function normalizeTask(
@@ -186,6 +162,7 @@ function CreateTaskModalContent({
   isParentTask,
 }: CreateTaskModalProps) {
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const { project, setProject } = useProjectStore();
 
   const labelColors = useMemo(
@@ -260,7 +237,6 @@ function CreateTaskModalContent({
   const [collaboratorIds, setCollaboratorIds] = useState<string[]>([]);
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
-  const [createMore, setCreateMore] = useState(false);
   const [labels, setLabels] = useState<Label[]>([]);
   const [discardConfirmationOpen, setDiscardConfirmationOpen] = useState(false);
 
@@ -356,6 +332,14 @@ function CreateTaskModalContent({
   const didSubmitRef = useRef(false);
 
   const { mutateAsync: createTask } = useCreateTask();
+  const { mutateAsync: createBulkTasks } = useBulkCreateTasks();
+  const [drafts, setDrafts] = useState<TaskDraft[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [batchError, setBatchError] = useState<string | null>(null);
+  const [batchIssueRows, setBatchIssueRows] = useState<number[]>([]);
+  const [batchValidated, setBatchValidated] = useState(false);
+  const [uncertain, setUncertain] = useState<BatchExecution | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
 
   const { data: rawCustomFields } = useGetCustomFieldsByProject(
     resolvedProjectId,
@@ -407,13 +391,70 @@ function CreateTaskModalContent({
       (label) => label.name.toLowerCase() === searchValue.toLowerCase(),
     );
 
-  const buildDefaultCustomFieldValues = useCallback(() => {
-    return customFields.reduce<Record<string, string>>((acc, field) => {
-      acc[field.id] = field.defaultValue ?? "";
-      return acc;
-    }, {});
-  }, [customFields]);
-
+  const currentDraft = (): TaskDraft => ({
+    clientId: drafts[activeIndex]?.clientId ?? firstDraftId.current,
+    title,
+    description,
+    priority,
+    userId: assigneeId,
+    collaboratorIds,
+    startDate,
+    dueDate,
+    labels,
+    customFields: customFieldValues,
+    draftAssetIds: stagedAssetsRef.current,
+  });
+  const allDrafts = () =>
+    drafts.length
+      ? drafts.map((draft, index) =>
+          index === activeIndex ? currentDraft() : draft,
+        )
+      : [currentDraft()];
+  const loadDraft = (draft: TaskDraft) => {
+    setTitle(draft.title);
+    setDescription(draft.description);
+    setPriority(draft.priority);
+    setAssigneeId(draft.userId);
+    setCollaboratorIds(draft.collaboratorIds);
+    setStartDate(draft.startDate);
+    setDueDate(draft.dueDate);
+    setLabels(draft.labels);
+    setCustomFieldValues(draft.customFields);
+    stagedAssetsRef.current = draft.draftAssetIds;
+    setEditorVersion((version) => version + 1);
+  };
+  const selectDraft = (items: TaskDraft[], index: number) => {
+    if (
+      isSubmitting ||
+      isPreparingDraft ||
+      pendingUploadsRef.current > 0 ||
+      uncertain
+    )
+      return;
+    setDrafts(items);
+    setActiveIndex(index);
+    loadDraft(items[index]);
+    setBatchValidated(false);
+    setBatchError(null);
+    setBatchIssueRows([]);
+    requestAnimationFrame(() => titleRef.current?.focus());
+  };
+  const firstDraftId = useRef(crypto.randomUUID());
+  useEffect(() => {
+    setBatchValidated(false);
+    setBatchError(null);
+    setBatchIssueRows([]);
+  }, [
+    title,
+    description,
+    priority,
+    assigneeId,
+    collaboratorIds,
+    startDate,
+    dueDate,
+    labels,
+    customFieldValues,
+  ]);
   const hasCustomFieldChanges = Object.entries(customFieldValues).some(
     ([fieldId, value]) => {
       const field = customFields.find((f) => f.id === fieldId);
@@ -433,7 +474,9 @@ function CreateTaskModalContent({
     selectedProjectId ||
     labels.length > 0 ||
     stagedAssetsRef.current.length > 0 ||
-    hasCustomFieldChanges,
+    hasCustomFieldChanges ||
+    drafts.length > 1 ||
+    uncertain,
   );
 
   useEffect(() => {
@@ -455,9 +498,9 @@ function CreateTaskModalContent({
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    if (nextOpen) return;
+    if (nextOpen || isSubmitting || isPreparingDraft) return;
 
-    if (hasUnsavedChanges && !didSubmitRef.current) {
+    if ((hasUnsavedChanges || uncertain) && !didSubmitRef.current) {
       setDiscardConfirmationOpen(true);
       return;
     }
@@ -542,8 +585,104 @@ function CreateTaskModalContent({
     [resolvedProjectId, t],
   );
 
+  const runBatch = async (validateOnly: boolean) => {
+    if (
+      submittingRef.current ||
+      !canCreateTaskCapability ||
+      !resolvedProjectId ||
+      !workspace?.id ||
+      awaitingColumns ||
+      isPreparingDraft
+    )
+      return;
+    const items = allDrafts();
+    const invalid = items.findIndex(
+      (draft) => !draftIsValid(draft, assigneeOptions, customFields),
+    );
+    if (invalid !== -1) {
+      setBatchIssueRows([invalid]);
+      setBatchError(t("common:batchTask.required", { number: invalid + 1 }));
+      return;
+    }
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    setBatchError(null);
+    setBatchIssueRows([]);
+    try {
+      let operation = uncertain;
+      if (!operation) {
+        const workflow = status ? null : await refetchColumns();
+        if (workflow && (workflow.isError || !workflow.data))
+          throw new Error(t("common:modals.createTask.statusLoadError"));
+        const submitStatus =
+          status ?? getInitialTaskColumn(workflow?.data)?.slug ?? "planned";
+        const tasks = items.map((draft) =>
+          batchTask(draft, submitStatus, isParentTask),
+        );
+        await createBulkTasks({
+          projectId: resolvedProjectId,
+          body: { tasks, dryRun: true },
+        });
+        setBatchValidated(true);
+        if (validateOnly) return;
+        operation = {
+          projectId: resolvedProjectId,
+          body: { tasks, dryRun: false },
+          idempotencyKey: crypto.randomUUID(),
+        };
+        setUncertain(operation);
+      }
+      const result = await createBulkTasks(operation);
+      if (!result.dryRun) {
+        setUncertain(null);
+        didSubmitRef.current = true;
+        toast.success(
+          t("common:batchTask.created", { count: result.createdCount }),
+        );
+        closeAndReset();
+      }
+    } catch (error) {
+      if (
+        error instanceof HttpError &&
+        error.status >= 400 &&
+        error.status < 500 &&
+        ![408, 409, 429].includes(error.status)
+      )
+        setUncertain(null);
+      const issues = error instanceof HttpError ? (error.issues ?? []) : [];
+      const affected = new Set<number>();
+      for (const issue of issues) {
+        const match = issue.path.match(/(?:^|\.)tasks(?:\.|\[)(\d+)/);
+        if (match) affected.add(Number(match[1]));
+      }
+      for (const [index, item] of items.entries()) {
+        if (error instanceof Error && error.message.includes(item.clientId))
+          affected.add(index);
+      }
+      setBatchIssueRows([...affected]);
+      const detail = issues
+        .map((issue) => `${issue.path}: ${issue.message}`)
+        .join("; ");
+      setBatchError(
+        [
+          error instanceof Error ? error.message : t("common:bulkCreate.error"),
+          detail,
+        ]
+          .filter(Boolean)
+          .join(" — "),
+      );
+    } finally {
+      submittingRef.current = false;
+      if (activeRef.current) setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (drafts.length > 1 || uncertain) {
+      await runBatch(false);
+      return;
+    }
     if (
       !activeRef.current ||
       submittingRef.current ||
@@ -621,26 +760,7 @@ function CreateTaskModalContent({
       syncTaskIntoProject(savedTask);
       toast.success(t("common:modals.createTask.successCreated"));
 
-      if (createMore) {
-        setTitle("");
-        setDescription("");
-        setPriority("no-priority");
-        setCollaboratorIds([]);
-        setStartDate(undefined);
-        setDueDate(undefined);
-        setLabels([]);
-        setLabelsStep("select");
-        setSearchValue("");
-        setSelectedColor("gray");
-        setNewLabelName("");
-        stagedAssetsRef.current = [];
-        setEditorVersion((version) => version + 1);
-        didSubmitRef.current = false;
-
-        setCustomFieldValues(buildDefaultCustomFieldValues());
-      } else {
-        closeAndReset();
-      }
+      closeAndReset();
     } catch (error) {
       didSubmitRef.current = false;
       if (!activeRef.current) {
@@ -1068,6 +1188,9 @@ function CreateTaskModalContent({
                     ? t("common:modals.createTask.titleParent")
                     : t("common:modals.createTask.title")}
                 </BreadcrumbItem>
+                <span className="text-xs font-normal text-muted-foreground">
+                  {t("common:batchTask.count", { count: drafts.length || 1 })}
+                </span>
               </BreadcrumbList>
             </Breadcrumb>
           </DialogTitle>
@@ -1078,513 +1201,721 @@ function CreateTaskModalContent({
 
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col flex-1 min-h-0 space-y-6"
+          className="flex flex-col flex-1 min-h-0"
+          noValidate={drafts.length > 1}
         >
-          <div className="flex-1 min-h-0 overflow-y-auto space-y-6 px-6">
-            <Input
-              unstyled
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              autoFocus
-              placeholder={t("common:modals.createTask.taskTitlePlaceholder")}
-              className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-3 [&_[data-slot=input]]:text-2xl [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground [&_[data-slot=input]]:outline-none"
-              required
-            />
-
-            <div className="min-h-[200px]">
-              <TaskDescriptionEditor
-                key={editorVersion}
-                value={description}
-                onChange={setDescription}
-                placeholder={t(
-                  "common:modals.createTask.descriptionPlaceholder",
-                )}
-                projectId={resolvedProjectId || undefined}
-                uploadAsset={stageAsset}
-              />
-            </div>
-
-            <CustomFieldsSetupHint projectId={resolvedProjectId} />
-
-            {customFields.length > 0 && (
-              <div className="mt-2">
-                <Accordion
-                  key={resolvedProjectId}
-                  className="w-full"
-                  defaultValue={
-                    customFields.some((field) => field.required)
-                      ? ["custom-fields"]
-                      : []
-                  }
-                >
-                  <AccordionItem
-                    value="custom-fields"
-                    className="rounded-lg border border-border bg-sidebar/30 px-4"
-                  >
-                    <AccordionTrigger className="py-4 hover:no-underline">
-                      <div className="flex items-center gap-2 text-left">
-                        <span className="text-sm font-semibold text-foreground">
-                          {t("tasks:common.customFields")}
-                        </span>
-                        <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                          {customFields.length}
-                        </span>
-                      </div>
-                    </AccordionTrigger>
-
-                    <AccordionContent className="pb-4">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-4 pt-4 border-t border-border sm:col-span-2">
-                          <div className="grid gap-4 sm:grid-cols-2">
-                            {customFields.map((field) => (
-                              <div
-                                key={`custom-field_${field.id}`}
-                                className="space-y-1.5"
-                              >
-                                <label
-                                  htmlFor={`custom-field_${field.id}`}
-                                  className="text-xs font-medium text-muted-foreground flex items-center gap-1"
-                                >
-                                  {field.name}
-                                  {field.required && (
-                                    <span className="text-destructive">*</span>
-                                  )}
-                                </label>
-                                <div className="w-full">
-                                  {renderCustomFieldInput(field)}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-              </div>
-            )}
-
-            {labels.length > 0 && (
-              <div className="flex flex-wrap mb-2">
-                {labels.map((label) => (
-                  <Badge
-                    key={label.name}
-                    color={label.color}
-                    variant="outline"
-                    className="flex items-center gap-1 pl-3 cursor-pointer hover:bg-accent/50 transition-colors"
-                    onClick={() => removeLabel(label.name)}
-                  >
-                    <span
-                      className="inline-block w-2 h-2 mr-1.5 rounded-full"
-                      style={{
-                        backgroundColor: resolveLabelColor(label.color),
-                      }}
-                    />
-                    <span className="max-w-20 truncate">{label.name}</span>
-                  </Badge>
-                ))}
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2 py-2">
-              {!explicitProjectId && (
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      className={cn(
-                        "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                        resolvedProjectId
-                          ? "bg-accent/30 text-foreground"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      <FolderKanban className="w-3.5 h-3.5" />
-                      <span>
-                        {resolvedProject?.name ||
-                          t("common:modals.createTask.selectProject")}
-                      </span>
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-48 p-1" align="start">
-                    <div className="space-y-1">
-                      {workspaceProjects?.map((workspaceProject) => (
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-4 px-6">
+            {drafts.length > 1 && (
+              <div>
+                {allDrafts().map(
+                  (draft, index) =>
+                    index !== activeIndex && (
+                      <motion.div
+                        key={draft.clientId}
+                        layout={!reduceMotion}
+                        initial={reduceMotion ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                        className="flex min-h-10 items-center gap-2 border-b border-border/70 text-sm"
+                      >
                         <button
-                          key={workspaceProject.id}
                           type="button"
-                          className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
+                          className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 text-left"
+                          onClick={() => selectDraft(allDrafts(), index)}
+                          disabled={isSubmitting || !!uncertain}
+                        >
+                          <span>
+                            {index + 1}.{" "}
+                            {draft.title || t("common:batchTask.untitled")}
+                          </span>
+                          <span className="truncate text-xs text-muted-foreground">
+                            {assigneeOptions.find(
+                              (member) => member.id === draft.userId,
+                            )?.name ??
+                              t("common:batchTask.missingAssignee")}{" "}
+                            · {t(`tasks:priority.${draft.priority}`)}
+                            {draft.dueDate
+                              ? ` · ${formatDateMedium(draft.dueDate)}`
+                              : ""}
+                            {!draftIsValid(
+                              draft,
+                              assigneeOptions,
+                              customFields,
+                            ) || batchIssueRows.includes(index)
+                              ? ` · ${t("common:batchTask.missing")}`
+                              : ""}
+                            {!canDuplicateDraft(draft)
+                              ? ` · ${t("common:batchTask.attachmentDuplicate")}`
+                              : ""}
+                          </span>
+                        </button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
                           disabled={
-                            isPreparingDraft ||
-                            stagedAssetsRef.current.length > 0 ||
-                            isSubmitting
+                            isSubmitting ||
+                            !!uncertain ||
+                            !canAddDraft(drafts.length) ||
+                            !canDuplicateDraft(draft)
+                          }
+                          aria-label={t("common:batchTask.duplicate")}
+                          title={
+                            !canDuplicateDraft(draft)
+                              ? t("common:batchTask.attachmentDuplicate")
+                              : undefined
                           }
                           onClick={() => {
-                            if (
-                              pendingUploadsRef.current === 0 &&
-                              stagedAssetsRef.current.length === 0 &&
-                              !submittingRef.current
-                            ) {
-                              setSelectedProjectId(workspaceProject.id);
+                            const copy = duplicateDraft(draft);
+                            if (copy) {
+                              const items = allDrafts();
+                              items.splice(index + 1, 0, copy);
+                              selectDraft(items, index + 1);
                             }
                           }}
                         >
-                          <span className="text-sm truncate">
-                            {workspaceProject.name}
-                          </span>
-                          {resolvedProjectId === workspaceProject.id && (
-                            <Check className="ml-auto h-4 w-4 shrink-0" />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              )}
-              <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-accent/50 text-foreground rounded-md text-xs font-medium border border-border">
-                {getColumnIcon(
-                  taskStatus,
-                  initialColumn?.isFinal,
-                  initialColumn?.icon,
+                          <Copy className="size-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={isSubmitting || !!uncertain}
+                          aria-label={t("common:actions.remove")}
+                          onClick={() => {
+                            const items = allDrafts();
+                            items.splice(index, 1);
+                            const next =
+                              index < activeIndex
+                                ? activeIndex - 1
+                                : activeIndex;
+                            selectDraft(items, next);
+                          }}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </motion.div>
+                    ),
                 )}
-                {statusLabel}
               </div>
-
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border hover:bg-accent/50",
-                      selectedUser
-                        ? "border-border bg-accent/30 text-foreground"
-                        : // The assignee is required, so while it is empty the
-                          // chip stands out; once it is the only thing keeping
-                          // the task from being created it asks for attention.
-                          "border-dashed border-foreground/40 text-foreground",
-                      assigneeBlocksCreate &&
-                        "border-solid border-primary ring-2 ring-primary/25",
-                    )}
-                  >
-                    {selectedUser ? (
-                      <>
-                        <Avatar className="h-4 w-4">
-                          <AvatarImage
-                            src={selectedUser.image ?? ""}
-                            alt={selectedUser.name}
-                          />
-                          <AvatarFallback className="text-[10px] font-medium border border-border/30">
-                            {getInitials(selectedUser.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span>{selectedUser.name}</span>
-                      </>
-                    ) : (
-                      <>
-                        <UserIcon className="w-3.5 h-3.5" />
-                        <span>{t("common:modals.createTask.assign")}</span>
-                        <span aria-hidden="true" className="text-primary">
-                          *
-                        </span>
-                      </>
-                    )}
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-1" align="start">
-                  <div className="space-y-1">
-                    {assigneeOptions.map((member) => (
-                      <button
-                        key={member.id}
-                        type="button"
-                        className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                        onClick={() => setAssigneeId(member.id)}
-                      >
-                        <Avatar className="h-6 w-6">
-                          <AvatarImage
-                            src={member.image ?? ""}
-                            alt={member.name}
-                          />
-                          <AvatarFallback className="text-xs font-medium border border-border/30">
-                            {getInitials(member.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm">{member.name}</span>
-                        {selectedUser?.id === member.id && (
-                          <Check className="ml-auto h-4 w-4" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
-
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      startDate
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    <CalendarIcon className="w-3.5 h-3.5" />
-                    <span>
-                      {startDate
-                        ? formatDateMedium(startDate)
-                        : t("common:modals.createTask.startDate")}
-                    </span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={startDate}
-                    onSelect={setStartDate}
-                    className="w-full bg-popover"
-                  />
-                  {startDate && (
-                    <div className="p-2 border-t border-border">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-full text-xs"
-                        onClick={() => setStartDate(undefined)}
-                      >
-                        {t("common:modals.createTask.clearStartDate")}
-                      </Button>
-                    </div>
+            )}
+            {drafts.length > 1 && !canDuplicateDraft(currentDraft()) && (
+              <p className="text-xs text-muted-foreground">
+                {t("common:batchTask.attachmentDuplicate")}
+              </p>
+            )}
+            {drafts.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="mr-auto font-medium">
+                  {t("common:batchTask.row", { number: activeIndex + 1 })}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={
+                    isSubmitting ||
+                    !!uncertain ||
+                    !canAddDraft(drafts.length) ||
+                    !canDuplicateDraft(currentDraft())
+                  }
+                  title={
+                    !canDuplicateDraft(currentDraft())
+                      ? t("common:batchTask.attachmentDuplicate")
+                      : undefined
+                  }
+                  onClick={() => {
+                    const copy = duplicateDraft(currentDraft());
+                    if (copy) {
+                      const items = allDrafts();
+                      items.splice(activeIndex + 1, 0, copy);
+                      selectDraft(items, activeIndex + 1);
+                    }
+                  }}
+                >
+                  {t("common:batchTask.duplicate")}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={isSubmitting || !!uncertain}
+                  onClick={() => {
+                    const items = allDrafts();
+                    items.splice(activeIndex, 1);
+                    selectDraft(items, Math.min(activeIndex, items.length - 1));
+                  }}
+                >
+                  {t("common:actions.remove")}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={isSubmitting || !!uncertain}
+                  onClick={() => {
+                    const current = currentDraft();
+                    const items = allDrafts().map((draft) =>
+                      draft.clientId === current.clientId
+                        ? draft
+                        : {
+                            ...draft,
+                            priority: current.priority,
+                            userId: current.userId,
+                            collaboratorIds: [...current.collaboratorIds],
+                            startDate: current.startDate,
+                            dueDate: current.dueDate,
+                            labels: [...current.labels],
+                            customFields: { ...current.customFields },
+                          },
+                    );
+                    setDrafts(items);
+                    setBatchValidated(false);
+                  }}
+                >
+                  {t("common:bulkCreate.applyAll")}
+                </Button>
+              </div>
+            )}
+            <motion.div
+              layout={!reduceMotion}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            >
+              <fieldset
+                disabled={isSubmitting || !!uncertain}
+                className="space-y-6 motion-safe:transition-opacity motion-safe:duration-200"
+              >
+                <Input
+                  ref={titleRef}
+                  unstyled
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  autoFocus
+                  placeholder={t(
+                    "common:modals.createTask.taskTitlePlaceholder",
                   )}
-                </PopoverContent>
-              </Popover>
+                  className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-3 [&_[data-slot=input]]:text-2xl [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground [&_[data-slot=input]]:outline-none"
+                  required
+                />
 
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      priority !== "no-priority"
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
+                <div className="min-h-[200px]">
+                  <TaskDescriptionEditor
+                    key={editorVersion}
+                    value={description}
+                    onChange={setDescription}
+                    placeholder={t(
+                      "common:modals.createTask.descriptionPlaceholder",
                     )}
-                  >
-                    {getPriorityIcon(priority)}
-                    <span>
-                      {selectedPriority
-                        ? selectedPriority.label
-                        : t("common:modals.createTask.priority")}
-                    </span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-1" align="start">
-                  <div className="space-y-1">
-                    {priorityOptions.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                        onClick={() => setPriority(option.value as Priority)}
-                      >
-                        {getPriorityIcon(option.value)}
-                        <span className="text-sm">{option.label}</span>
-                        {priority === option.value && (
-                          <Check className="ml-auto h-4 w-4" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
-
-              <CreateTaskCollaboratorsPicker
-                options={assigneeOptions}
-                assigneeId={selectedUser?.id ?? ""}
-                value={collaboratorIds}
-                onChange={setCollaboratorIds}
-              />
-
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      dueDate
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    <CalendarIcon className="w-3.5 h-3.5" />
-                    <span>
-                      {dueDate
-                        ? formatDateMedium(dueDate)
-                        : t("common:modals.createTask.dueDate")}
-                    </span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={dueDate}
-                    onSelect={setDueDate}
-                    className="w-full bg-popover"
+                    projectId={resolvedProjectId || undefined}
+                    uploadAsset={stageAsset}
                   />
-                  {dueDate && (
-                    <div className="p-2 border-t border-border">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-full text-xs"
-                        onClick={() => setDueDate(undefined)}
+                </div>
+
+                <CustomFieldsSetupHint projectId={resolvedProjectId} />
+
+                {customFields.length > 0 && (
+                  <div className="mt-2">
+                    <Accordion
+                      key={resolvedProjectId}
+                      className="w-full"
+                      defaultValue={
+                        customFields.some((field) => field.required)
+                          ? ["custom-fields"]
+                          : []
+                      }
+                    >
+                      <AccordionItem
+                        value="custom-fields"
+                        className="rounded-lg border border-border bg-sidebar/30 px-4"
                       >
-                        {t("common:modals.createTask.clearDueDate")}
-                      </Button>
-                    </div>
-                  )}
-                </PopoverContent>
-              </Popover>
-
-              <Popover open={labelsOpen} onOpenChange={setLabelsOpen}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      labels.length > 0
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    <Tag className="w-3.5 h-3.5" />
-                    <span>{t("common:modals.createTask.labels")}</span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0" align="start">
-                  {labelsStep === "select" && (
-                    <div className="w-auto">
-                      <div className="flex items-center gap-2 p-2 border-b border-border">
-                        <Search className="w-3 h-3 text-muted-foreground" />
-                        <input
-                          ref={searchInputRef}
-                          value={searchValue}
-                          onChange={(e) => setSearchValue(e.target.value)}
-                          placeholder={t(
-                            "common:modals.createTask.searchLabels",
-                          )}
-                          className="w-full bg-transparent border-none text-foreground text-xs focus:outline-none placeholder:text-muted-foreground"
-                        />
-                      </div>
-
-                      <div className="py-1">
-                        {filteredLabels.length === 0 &&
-                          searchValue.length === 0 && (
-                            <span className="text-xs text-muted-foreground px-2">
-                              {t("common:modals.createTask.noLabelsFound")}
+                        <AccordionTrigger className="py-4 hover:no-underline">
+                          <div className="flex items-center gap-2 text-left">
+                            <span className="text-sm font-semibold text-foreground">
+                              {t("tasks:common.customFields")}
                             </span>
-                          )}
-                        <LabelScopeSection
-                          heading={
-                            resolvedProject?.name
-                              ? t("tasks:popover.labels.projectLabelsNamed", {
-                                  name: resolvedProject.name,
-                                })
-                              : t("tasks:popover.labels.projectLabels")
-                          }
-                          icon={FolderKanban}
-                          labels={filteredLabels.filter(
-                            (label) => label.projectId !== null,
-                          )}
-                          renderLabel={renderLabelOption}
-                        />
-                        <LabelScopeSection
-                          heading={t("tasks:popover.labels.workspaceLabels")}
-                          icon={Globe}
-                          labels={filteredLabels.filter(
-                            (label) => label.projectId === null,
-                          )}
-                          renderLabel={renderLabelOption}
-                        />
+                            <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                              {customFields.length}
+                            </span>
+                          </div>
+                        </AccordionTrigger>
 
-                        {canCreateLabelCapability &&
-                          isCreatingNewLabel &&
-                          filteredLabels.length > 0 && (
-                            <div className="border-t border-border my-1" />
-                          )}
-                        {canCreateLabelCapability && isCreatingNewLabel && (
-                          <button
-                            type="button"
-                            className="w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left"
-                            onClick={handleCreateNewClick}
-                          >
-                            <div className="flex-shrink-0 w-3 flex justify-center">
-                              <Plus className="w-3 h-3" />
+                        <AccordionContent className="pb-4">
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-4 pt-4 border-t border-border sm:col-span-2">
+                              <div className="grid gap-4 sm:grid-cols-2">
+                                {customFields.map((field) => (
+                                  <div
+                                    key={`custom-field_${field.id}`}
+                                    className="space-y-1.5"
+                                  >
+                                    <label
+                                      htmlFor={`custom-field_${field.id}`}
+                                      className="text-xs font-medium text-muted-foreground flex items-center gap-1"
+                                    >
+                                      {field.name}
+                                      {field.required && (
+                                        <span className="text-destructive">
+                                          *
+                                        </span>
+                                      )}
+                                    </label>
+                                    <div className="w-full">
+                                      {renderCustomFieldInput(field)}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                            <span
-                              className="w-2 h-2 rounded-full flex-shrink-0"
-                              style={{
-                                backgroundColor:
-                                  labelColors.find(
-                                    (c) => c.value === selectedColor,
-                                  )?.color || "var(--color-neutral-400)",
-                              }}
-                            />
-                            <span className="truncate">
-                              {t("common:modals.createTask.createLabel", {
-                                name: searchValue,
-                              })}
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {labelsStep === "color" && (
-                    <div className="w-auto">
-                      <div className="flex items-center justify-between p-2 border-b border-border">
-                        <span className="text-xs font-medium">
-                          {t("common:modals.createTask.chooseColor")}
-                        </span>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  </div>
+                )}
+
+                {labels.length > 0 && (
+                  <div className="flex flex-wrap mb-2">
+                    {labels.map((label) => (
+                      <Badge
+                        key={label.name}
+                        color={label.color}
+                        variant="outline"
+                        className="flex items-center gap-1 pl-3 cursor-pointer hover:bg-accent/50 transition-colors"
+                        onClick={() => removeLabel(label.name)}
+                      >
+                        <span
+                          className="inline-block w-2 h-2 mr-1.5 rounded-full"
+                          style={{
+                            backgroundColor: resolveLabelColor(label.color),
+                          }}
+                        />
+                        <span className="max-w-20 truncate">{label.name}</span>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2 py-2">
+                  {!explicitProjectId && (
+                    <Popover>
+                      <PopoverTrigger asChild>
                         <button
                           type="button"
-                          onClick={() => setLabelsStep("select")}
-                          className="w-4 h-4 flex items-center justify-center hover:bg-accent/50 rounded"
+                          className={cn(
+                            "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
+                            resolvedProjectId
+                              ? "bg-accent/30 text-foreground"
+                              : "text-muted-foreground",
+                          )}
                         >
-                          <X className="h-3 w-3" />
+                          <FolderKanban className="w-3.5 h-3.5" />
+                          <span>
+                            {resolvedProject?.name ||
+                              t("common:modals.createTask.selectProject")}
+                          </span>
                         </button>
-                      </div>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-48 p-1" align="start">
+                        <div className="space-y-1">
+                          {workspaceProjects?.map((workspaceProject) => (
+                            <button
+                              key={workspaceProject.id}
+                              type="button"
+                              className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
+                              disabled={
+                                isPreparingDraft ||
+                                stagedAssetsRef.current.length > 0 ||
+                                isSubmitting
+                              }
+                              onClick={() => {
+                                if (
+                                  drafts.length < 2 &&
+                                  pendingUploadsRef.current === 0 &&
+                                  stagedAssetsRef.current.length === 0 &&
+                                  !submittingRef.current
+                                ) {
+                                  setSelectedProjectId(workspaceProject.id);
+                                }
+                              }}
+                            >
+                              <span className="text-sm truncate">
+                                {workspaceProject.name}
+                              </span>
+                              {resolvedProjectId === workspaceProject.id && (
+                                <Check className="ml-auto h-4 w-4 shrink-0" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  )}
+                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-accent/50 text-foreground rounded-md text-xs font-medium border border-border">
+                    {getColumnIcon(
+                      taskStatus,
+                      initialColumn?.isFinal,
+                      initialColumn?.icon,
+                    )}
+                    {statusLabel}
+                  </div>
 
-                      <div className="py-1">
-                        {labelColors.map((color) => (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border hover:bg-accent/50",
+                          selectedUser
+                            ? "border-border bg-accent/30 text-foreground"
+                            : // The assignee is required, so while it is empty the
+                              // chip stands out; once it is the only thing keeping
+                              // the task from being created it asks for attention.
+                              "border-dashed border-foreground/40 text-foreground",
+                          assigneeBlocksCreate &&
+                            "border-solid border-primary ring-2 ring-primary/25",
+                        )}
+                      >
+                        {selectedUser ? (
+                          <>
+                            <Avatar className="h-4 w-4">
+                              <AvatarImage
+                                src={selectedUser.image ?? ""}
+                                alt={selectedUser.name}
+                              />
+                              <AvatarFallback className="text-[10px] font-medium border border-border/30">
+                                {getInitials(selectedUser.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span>{selectedUser.name}</span>
+                          </>
+                        ) : (
+                          <>
+                            <UserIcon className="w-3.5 h-3.5" />
+                            <span>{t("common:modals.createTask.assign")}</span>
+                            <span aria-hidden="true" className="text-primary">
+                              *
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-48 p-1" align="start">
+                      <div className="space-y-1">
+                        {assigneeOptions.map((member) => (
                           <button
-                            key={color.value}
+                            key={member.id}
                             type="button"
-                            className={cn(
-                              "w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left",
-                              selectedColor === color.value && "bg-accent/30",
-                            )}
-                            onClick={() =>
-                              handleColorSelect(color.value as LabelColor)
-                            }
+                            className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
+                            onClick={() => setAssigneeId(member.id)}
                           >
-                            <span
-                              className="w-2 h-2 rounded-full flex-shrink-0"
-                              style={{ backgroundColor: color.color }}
-                            />
-                            <span className="truncate">{color.label}</span>
-                            {selectedColor === color.value && (
-                              <Check className="w-3 h-3 ml-auto" />
+                            <Avatar className="h-6 w-6">
+                              <AvatarImage
+                                src={member.image ?? ""}
+                                alt={member.name}
+                              />
+                              <AvatarFallback className="text-xs font-medium border border-border/30">
+                                {getInitials(member.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="text-sm">{member.name}</span>
+                            {selectedUser?.id === member.id && (
+                              <Check className="ml-auto h-4 w-4" />
                             )}
                           </button>
                         ))}
                       </div>
-                    </div>
-                  )}
-                </PopoverContent>
-              </Popover>
-            </div>
+                    </PopoverContent>
+                  </Popover>
+
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
+                          startDate
+                            ? "bg-accent/30 text-foreground"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        <CalendarIcon className="w-3.5 h-3.5" />
+                        <span>
+                          {startDate
+                            ? formatDateMedium(startDate)
+                            : t("common:modals.createTask.startDate")}
+                        </span>
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={startDate}
+                        onSelect={setStartDate}
+                        className="w-full bg-popover"
+                      />
+                      {startDate && (
+                        <div className="p-2 border-t border-border">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="w-full text-xs"
+                            onClick={() => setStartDate(undefined)}
+                          >
+                            {t("common:modals.createTask.clearStartDate")}
+                          </Button>
+                        </div>
+                      )}
+                    </PopoverContent>
+                  </Popover>
+
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
+                          priority !== "no-priority"
+                            ? "bg-accent/30 text-foreground"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {getPriorityIcon(priority)}
+                        <span>
+                          {selectedPriority
+                            ? selectedPriority.label
+                            : t("common:modals.createTask.priority")}
+                        </span>
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-48 p-1" align="start">
+                      <div className="space-y-1">
+                        {priorityOptions.map((option) => (
+                          <button
+                            key={option.value}
+                            type="button"
+                            className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
+                            onClick={() =>
+                              setPriority(option.value as Priority)
+                            }
+                          >
+                            {getPriorityIcon(option.value)}
+                            <span className="text-sm">{option.label}</span>
+                            {priority === option.value && (
+                              <Check className="ml-auto h-4 w-4" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+
+                  <CreateTaskCollaboratorsPicker
+                    options={assigneeOptions}
+                    assigneeId={selectedUser?.id ?? ""}
+                    value={collaboratorIds}
+                    onChange={setCollaboratorIds}
+                  />
+
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
+                          dueDate
+                            ? "bg-accent/30 text-foreground"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        <CalendarIcon className="w-3.5 h-3.5" />
+                        <span>
+                          {dueDate
+                            ? formatDateMedium(dueDate)
+                            : t("common:modals.createTask.dueDate")}
+                        </span>
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={dueDate}
+                        onSelect={setDueDate}
+                        className="w-full bg-popover"
+                      />
+                      {dueDate && (
+                        <div className="p-2 border-t border-border">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="w-full text-xs"
+                            onClick={() => setDueDate(undefined)}
+                          >
+                            {t("common:modals.createTask.clearDueDate")}
+                          </Button>
+                        </div>
+                      )}
+                    </PopoverContent>
+                  </Popover>
+
+                  <Popover open={labelsOpen} onOpenChange={setLabelsOpen}>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
+                          labels.length > 0
+                            ? "bg-accent/30 text-foreground"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        <Tag className="w-3.5 h-3.5" />
+                        <span>{t("common:modals.createTask.labels")}</span>
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="p-0" align="start">
+                      {labelsStep === "select" && (
+                        <div className="w-auto">
+                          <div className="flex items-center gap-2 p-2 border-b border-border">
+                            <Search className="w-3 h-3 text-muted-foreground" />
+                            <input
+                              ref={searchInputRef}
+                              value={searchValue}
+                              onChange={(e) => setSearchValue(e.target.value)}
+                              placeholder={t(
+                                "common:modals.createTask.searchLabels",
+                              )}
+                              className="w-full bg-transparent border-none text-foreground text-xs focus:outline-none placeholder:text-muted-foreground"
+                            />
+                          </div>
+
+                          <div className="py-1">
+                            {filteredLabels.length === 0 &&
+                              searchValue.length === 0 && (
+                                <span className="text-xs text-muted-foreground px-2">
+                                  {t("common:modals.createTask.noLabelsFound")}
+                                </span>
+                              )}
+                            <LabelScopeSection
+                              heading={
+                                resolvedProject?.name
+                                  ? t(
+                                      "tasks:popover.labels.projectLabelsNamed",
+                                      {
+                                        name: resolvedProject.name,
+                                      },
+                                    )
+                                  : t("tasks:popover.labels.projectLabels")
+                              }
+                              icon={FolderKanban}
+                              labels={filteredLabels.filter(
+                                (label) => label.projectId !== null,
+                              )}
+                              renderLabel={renderLabelOption}
+                            />
+                            <LabelScopeSection
+                              heading={t(
+                                "tasks:popover.labels.workspaceLabels",
+                              )}
+                              icon={Globe}
+                              labels={filteredLabels.filter(
+                                (label) => label.projectId === null,
+                              )}
+                              renderLabel={renderLabelOption}
+                            />
+
+                            {canCreateLabelCapability &&
+                              isCreatingNewLabel &&
+                              filteredLabels.length > 0 && (
+                                <div className="border-t border-border my-1" />
+                              )}
+                            {canCreateLabelCapability && isCreatingNewLabel && (
+                              <button
+                                type="button"
+                                className="w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left"
+                                onClick={handleCreateNewClick}
+                              >
+                                <div className="flex-shrink-0 w-3 flex justify-center">
+                                  <Plus className="w-3 h-3" />
+                                </div>
+                                <span
+                                  className="w-2 h-2 rounded-full flex-shrink-0"
+                                  style={{
+                                    backgroundColor:
+                                      labelColors.find(
+                                        (c) => c.value === selectedColor,
+                                      )?.color || "var(--color-neutral-400)",
+                                  }}
+                                />
+                                <span className="truncate">
+                                  {t("common:modals.createTask.createLabel", {
+                                    name: searchValue,
+                                  })}
+                                </span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      {labelsStep === "color" && (
+                        <div className="w-auto">
+                          <div className="flex items-center justify-between p-2 border-b border-border">
+                            <span className="text-xs font-medium">
+                              {t("common:modals.createTask.chooseColor")}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setLabelsStep("select")}
+                              className="w-4 h-4 flex items-center justify-center hover:bg-accent/50 rounded"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+
+                          <div className="py-1">
+                            {labelColors.map((color) => (
+                              <button
+                                key={color.value}
+                                type="button"
+                                className={cn(
+                                  "w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left",
+                                  selectedColor === color.value &&
+                                    "bg-accent/30",
+                                )}
+                                onClick={() =>
+                                  handleColorSelect(color.value as LabelColor)
+                                }
+                              >
+                                <span
+                                  className="w-2 h-2 rounded-full flex-shrink-0"
+                                  style={{ backgroundColor: color.color }}
+                                />
+                                <span className="truncate">{color.label}</span>
+                                {selectedColor === color.value && (
+                                  <Check className="w-3 h-3 ml-auto" />
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </fieldset>
+            </motion.div>
+            {batchError && (
+              <p role="alert" className="text-sm text-destructive">
+                {batchError}
+                {uncertain && ` ${t("common:bulkCreate.uncertain")}`}
+              </p>
+            )}
+            {batchValidated && !batchError && (
+              <p role="status" className="text-sm">
+                {t("common:batchTask.validated")}
+              </p>
+            )}
           </div>
 
           {awaitingColumns && columnsError && (
@@ -1605,15 +1936,37 @@ function CreateTaskModalContent({
           )}
           <DialogFooter className="flex-shrink-0 border-t border-border bg-background px-6 py-4">
             <div className="flex items-center gap-3 mr-auto">
-              <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
-                <input
-                  type="checkbox"
-                  checked={createMore}
-                  onChange={(e) => setCreateMore(e.target.checked)}
-                  className="rounded border-border bg-background text-primary focus:ring-ring focus:ring-offset-0 focus:ring-2 transition-[border-color,box-shadow]"
-                />
-                {t("common:modals.createTask.createMore")}
-              </label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={
+                  isSubmitting ||
+                  isPreparingDraft ||
+                  !!uncertain ||
+                  !canAddDraft(drafts.length) ||
+                  !resolvedProjectId
+                }
+                onClick={() => {
+                  const items = allDrafts();
+                  items.push(makeDraft(customFields));
+                  selectDraft(items, items.length - 1);
+                }}
+              >
+                <Plus className="size-3.5" />
+                {t("common:batchTask.add")}
+              </Button>
+              {drafts.length > 1 && !uncertain && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSubmitting || isPreparingDraft}
+                  onClick={() => void runBatch(true)}
+                >
+                  {t("common:bulkCreate.validate")}
+                </Button>
+              )}
             </div>
 
             <Button
@@ -1635,10 +1988,9 @@ function CreateTaskModalContent({
               <Button
                 type="submit"
                 disabled={
-                  !title.trim() ||
+                  (drafts.length < 2 &&
+                    (!title.trim() || assigneeUnconfirmed || !selectedUser)) ||
                   !resolvedProjectId ||
-                  assigneeUnconfirmed ||
-                  !selectedUser ||
                   isSubmitting ||
                   awaitingColumns ||
                   isPreparingDraft
@@ -1649,7 +2001,11 @@ function CreateTaskModalContent({
               >
                 {isPreparingDraft
                   ? t("activity:comment.editor.uploadingFile")
-                  : t("common:modals.createTask.createButton")}
+                  : uncertain
+                    ? t("common:bulkCreate.retry")
+                    : drafts.length > 1
+                      ? t("common:batchTask.create", { count: drafts.length })
+                      : t("common:modals.createTask.createButton")}
               </Button>
             </span>
           </DialogFooter>
@@ -1666,7 +2022,9 @@ function CreateTaskModalContent({
               {t("common:modals.createTask.discardTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t("common:modals.createTask.discardDescription")}
+              {uncertain
+                ? t("common:batchTask.uncertainClose")
+                : t("common:modals.createTask.discardDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

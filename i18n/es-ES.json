@@ -213,6 +213,21 @@
 			"discard": "¿Descartar las tareas capturadas?",
 			"loadError": "No se pudieron cargar los datos del proyecto. Cierra y vuelve a intentarlo.",
 			"loading": "Cargando datos del proyecto…"
+		},
+		"batchTask": {
+			"add": "Añadir tarea",
+			"untitled": "Tarea sin título",
+			"missingAssignee": "Sin responsable",
+			"missing": "Faltan campos obligatorios",
+			"duplicate": "Duplicar",
+			"attachmentDuplicate": "No se puede duplicar con seguridad una tarea con adjuntos temporales.",
+			"required": "Revisa los campos obligatorios de la tarea {{number}}.",
+			"create": "Crear {{count}} tareas",
+			"created": "Se crearon {{count}} tareas",
+			"validated": "Tareas validadas. Los cambios requieren otra validación.",
+			"uncertainClose": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podrían duplicarse las tareas.",
+			"row": "Tarea {{number}}",
+			"count": "{{count}} / 500 tareas"
 		}
 	},
 	"auth": {

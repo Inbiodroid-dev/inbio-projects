@@ -1,7 +1,6 @@
 import { Filter, PanelsTopLeft, Rows3, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import BulkCreateButton from "@/components/bulk-operations/bulk-create-button";
 import SortControl from "@/components/common/sort-control";
 import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -992,7 +991,6 @@ export default function BoardToolbar({
           </div>
 
           <div className="inline-flex items-center gap-1">
-            {project?.id && <BulkCreateButton projectId={project.id} />}
             <button
               type="button"
               className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors ${
