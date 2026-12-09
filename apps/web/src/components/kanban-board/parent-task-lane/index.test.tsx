@@ -175,8 +175,8 @@ describe("ParentTaskLane", () => {
     expect(screen.getByRole("img").getAttribute("aria-label")).toBe(
       "tasks:board.taskGroups.segment, tasks:board.taskGroups.segment",
     );
-    expect(screen.getByTitle("In progress: 2")).toBeDefined();
-    expect(screen.getByTitle("Done: 1")).toBeDefined();
+    expect(screen.getByText("In progress")).toBeDefined();
+    expect(screen.getByText("Done")).toBeDefined();
   });
 
   it("shows a single dot when every subtask is in the same status", () => {
@@ -203,8 +203,8 @@ describe("ParentTaskLane", () => {
       />,
     );
 
-    expect(screen.getByTitle("Done: 3")).toBeDefined();
-    expect(screen.queryByTitle("In progress: 2")).toBeNull();
+    expect(screen.getByText("Done")).toBeDefined();
+    expect(screen.queryByText("In progress")).toBeNull();
   });
 
   it("shows an empty state for a parent without subtasks", () => {

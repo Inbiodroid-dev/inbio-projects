@@ -31,7 +31,6 @@ export function SubtaskStatusBar({ segments }: { segments: SubtaskSegment[] }) {
     <span
       role="img"
       aria-label={label}
-      title={label}
       className="flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-muted"
     >
       {inProgressOrder(segments).map((segment) => (

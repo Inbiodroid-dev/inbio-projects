@@ -1,9 +1,15 @@
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/preview-card";
 import { cn } from "@/lib/cn";
 import type { SubtaskSegment } from "@/lib/parent-status";
 import type { ParentTaskGroup } from "../task-groups";
+import { ParentProgressPreview } from "./parent-progress-preview";
 import { SubtaskStatusBar } from "./subtask-status-bar";
 import { SubtaskStatusDots } from "./subtask-status-dots";
 
@@ -26,7 +32,7 @@ export function ParentTaskCard({
   const navigate = useNavigate();
   const { parent, completed, total } = group;
 
-  return (
+  const card = (
     <div
       className={cn(
         "group relative w-60 shrink-0 overflow-hidden rounded-xl border transition-[border-color,background-color,box-shadow] duration-150 ease-out",
@@ -84,5 +90,17 @@ export function ParentTaskCard({
         <ArrowUpRight className="size-3.5" aria-hidden="true" />
       </button>
     </div>
+  );
+
+  // Without subtasks there is no breakdown to show.
+  if (total === 0) return card;
+
+  return (
+    <HoverCard openDelay={250} closeDelay={80}>
+      <HoverCardTrigger asChild>{card}</HoverCardTrigger>
+      <HoverCardContent side="bottom" align="start" className="w-fit p-2.5">
+        <ParentProgressPreview group={group} segments={segments} />
+      </HoverCardContent>
+    </HoverCard>
   );
 }

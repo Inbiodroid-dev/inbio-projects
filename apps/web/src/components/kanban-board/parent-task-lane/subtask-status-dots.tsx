@@ -12,7 +12,6 @@ export function SubtaskStatusDots({
         <span
           key={segment.slug}
           className="flex items-center gap-1 tabular-nums"
-          title={`${segment.name}: ${segment.count}`}
         >
           <span
             aria-hidden="true"
