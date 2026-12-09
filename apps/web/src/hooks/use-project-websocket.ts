@@ -502,6 +502,7 @@ export function useProjectWebSocket(projectId: string) {
                                 subtaskCounts: {
                                   completed: progress.completed,
                                   total: progress.total,
+                                  byStatus: progress.byStatus,
                                 },
                               }) ?? board)
                             : board,

@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
+import columnColors from "@/constants/column-colors";
 import columnIcons, {
   DEFAULT_COLUMN_ICON_NAMES,
 } from "@/constants/column-icons";
@@ -19,6 +20,7 @@ import { useUpdateColumn } from "@/hooks/mutations/column/use-update-column";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
+import { getColumnColor } from "@/lib/column-color";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +40,9 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
   const [newColumnName, setNewColumnName] = useState("");
   const [newColumnIcon, setNewColumnIcon] = useState("Circle");
   const [iconPickerColumnId, setIconPickerColumnId] = useState<string | null>(
+    null,
+  );
+  const [colorPickerColumnId, setColorPickerColumnId] = useState<string | null>(
     null,
   );
   const [newIconPickerOpen, setNewIconPickerOpen] = useState(false);
@@ -106,6 +111,20 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
       setIconPickerColumnId(null);
       setIconSearch("");
       toast.success(t("settings:columnEditor.toastIconUpdated"));
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t("settings:columnEditor.toastUpdateError"),
+      );
+    }
+  };
+
+  const handleUpdateColor = async (id: string, color: string | null) => {
+    try {
+      await updateColumn({ id, projectId, data: { color } });
+      setColorPickerColumnId(null);
+      toast.success(t("settings:columnEditor.toastColorUpdated"));
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -277,6 +296,64 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
                       })}
                     </div>
                   </div>
+                </div>
+              </PopoverContent>
+            </Popover>
+            <Popover
+              open={colorPickerColumnId === col.id}
+              onOpenChange={(open) =>
+                setColorPickerColumnId(open ? col.id : null)
+              }
+              modal={true}
+            >
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 w-8 p-0 shrink-0"
+                  title={t("settings:columnEditor.pickColorTitle")}
+                  aria-label={t("settings:columnEditor.pickColorTitle")}
+                  disabled={!canEdit}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-4 rounded-full ring-1 ring-inset ring-black/10 dark:ring-white/20"
+                    style={{ backgroundColor: getColumnColor(col, columns) }}
+                  />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto" align="start">
+                <div className="space-y-2">
+                  <div className="grid grid-cols-5 gap-2">
+                    {columnColors.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        title={option.label}
+                        aria-label={option.label}
+                        aria-pressed={col.color === option.value}
+                        onClick={() => handleUpdateColor(col.id, option.value)}
+                        className={cn(
+                          "size-7 rounded-full border-2 transition-[scale,border-color] hover:scale-110",
+                          col.color === option.value
+                            ? "border-foreground"
+                            : "border-transparent",
+                        )}
+                        style={{ backgroundColor: option.color }}
+                      />
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 w-full text-xs"
+                    disabled={!col.color}
+                    onClick={() => handleUpdateColor(col.id, null)}
+                  >
+                    {t("settings:columnEditor.resetColor")}
+                  </Button>
                 </div>
               </PopoverContent>
             </Popover>

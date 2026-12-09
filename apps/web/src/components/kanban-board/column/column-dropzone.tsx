@@ -14,7 +14,7 @@ type ColumnDropzoneProps = {
   activeTaskId: string | null;
   disableDragDrop?: boolean;
   disableSorting?: boolean;
-  selectedParentId?: string | null;
+  hideParentContext?: boolean;
   onSelectParent?: (parentId: string | null) => void;
   tasks: ProjectWithTasks["columns"][number]["tasks"];
 };
@@ -24,28 +24,21 @@ export function ColumnDropzone({
   activeTaskId,
   disableDragDrop = false,
   disableSorting = false,
-  selectedParentId = null,
+  hideParentContext = false,
   onSelectParent,
   tasks,
 }: ColumnDropzoneProps) {
   const reduceMotion = useReducedMotion();
   const hidden = reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 };
 
-  const displayTasks = selectedParentId
-    ? [
-        ...tasks.filter((task) => task.parentTask?.id === selectedParentId),
-        ...tasks.filter((task) => task.parentTask?.id !== selectedParentId),
-      ]
-    : tasks;
-
   return (
     <SortableContext
-      items={displayTasks}
+      items={tasks}
       strategy={disableSorting ? keepOrder : verticalListSortingStrategy}
     >
       <div className="flex flex-col gap-2">
         <AnimatePresence initial={false} mode="popLayout">
-          {displayTasks.map((task) => (
+          {tasks.map((task) => (
             <motion.div
               key={task.id}
               layout={reduceMotion || activeTaskId ? false : "position"}
@@ -62,11 +55,7 @@ export function ColumnDropzone({
               <TaskCard
                 task={task}
                 onSelectParent={onSelectParent}
-                isGroupDimmed={
-                  selectedParentId !== null &&
-                  task.parentTask?.id !== selectedParentId &&
-                  task.id !== selectedParentId
-                }
+                hideParentContext={hideParentContext}
                 disableDragDrop={disableDragDrop}
                 isFinalColumn={column.isFinal}
               />

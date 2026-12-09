@@ -19,6 +19,7 @@ import {
   publishSubtaskReassignment,
   type ReassignedSubtask,
 } from "../subtask-assignment";
+import { assertNoSubtasksForStatus } from "../parent-status";
 import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { assertTaskPosition } from "./next-task-position";
 
@@ -67,6 +68,7 @@ async function updateTask(
   }
 
   await assertValidTaskStatus(status, projectId);
+  if (status !== existingTask.status) await assertNoSubtasksForStatus(db, [id]);
 
   const normalizedUserId = userId?.trim() || undefined;
 

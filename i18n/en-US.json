@@ -1361,10 +1361,13 @@
 			"toastFinalOff": "Column unmarked as final",
 			"toastUpdateError": "Failed to update column",
 			"toastIconUpdated": "Column icon updated",
+			"toastColorUpdated": "Column color updated",
+			"resetColor": "Use default color",
 			"toastDeleted": "Column deleted",
 			"toastDeleteError": "Failed to delete column",
 			"loading": "Loading columns...",
 			"pickIconTitle": "Pick column icon",
+			"pickColorTitle": "Pick column color",
 			"searchIconsPlaceholder": "Search icons...",
 			"doneColumnTooltip": "Treat this as a done column",
 			"doneColumn": "Done column",
@@ -2842,7 +2845,10 @@
 		},
 		"kanban": {
 			"addTask": "Add task",
-			"automaticallySortedHint": "Automatically sorted by {{sort}}"
+			"automaticallySortedHint": "Automatically sorted by {{sort}}",
+			"emptyColumn": "Drag tasks here",
+			"otherParents_one": "{{count}} from another parent",
+			"otherParents_other": "{{count}} from other parents"
 		},
 		"pr": {
 			"merged": "Merged",
@@ -2938,9 +2944,11 @@
 			"taskGroups": {
 				"title": "Parent tasks",
 				"clear": "Clear",
+				"noSubtasks": "No subtasks",
+				"filterSubject": "Parent",
 				"empty": "No parent tasks in this view",
 				"progressCompact": "{{completed}}/{{total}}",
-				"reviewPendingShort": "All subtasks complete · Review parent",
+				"segment": "{{status}}: {{count}} ({{percent}}%)",
 				"open": "Open parent task",
 				"addParentTask": "Add parent task"
 			},

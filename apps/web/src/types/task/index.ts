@@ -52,7 +52,11 @@ type Task = {
   assigneeImage?: string | null;
   projectId: string;
   columnId?: string | null;
-  subtaskCounts?: { completed: number; total: number };
+  subtaskCounts?: {
+    completed: number;
+    total: number;
+    byStatus: Record<string, number>;
+  };
   collaborators?: TaskCollaborator[];
   labels?: TaskLabel[];
   externalLinks?: TaskExternalLink[];

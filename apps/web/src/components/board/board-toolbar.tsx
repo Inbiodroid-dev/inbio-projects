@@ -2,6 +2,7 @@ import { Filter, PanelsTopLeft, Rows3, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import SortControl from "@/components/common/sort-control";
+import { ParentFilterChip } from "./parent-filter-chip";
 import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -66,6 +67,7 @@ type BoardToolbarProps = {
   onSortChange: (sort: SortConfig) => void;
   customFieldDefinitions?: CustomFieldDefinition[];
   usedCustomFieldValues?: Record<string, string[]>;
+  parentFilter?: { label: string; onClear: () => void } | null;
 };
 
 function CheckSlot({ checked }: { checked: boolean }) {
@@ -164,6 +166,7 @@ export default function BoardToolbar({
   onSortChange,
   customFieldDefinitions = [],
   usedCustomFieldValues = {},
+  parentFilter = null,
 }: BoardToolbarProps) {
   const { t } = useTranslation();
   const selectedStatusIds = filters.status ?? [];
@@ -828,6 +831,13 @@ export default function BoardToolbar({
             </DropdownMenu>
 
             <SortControl sort={sort} onSortChange={onSortChange} />
+
+            {parentFilter && (
+              <ParentFilterChip
+                label={parentFilter.label}
+                onClear={parentFilter.onClear}
+              />
+            )}
 
             {selectedStatusIds.length > 0 && (
               <ActiveFilterChip

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
+import { getColumnColor } from "@/lib/column-color";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
 import type Task from "@/types/task";
@@ -59,10 +60,15 @@ export function ColumnHeader({
   };
 
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex h-7 items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2">
         <span className="text-muted-foreground">
-          {getColumnIcon(column.id, column.isFinal, column.icon)}
+          {getColumnIcon(
+            column.id,
+            column.isFinal,
+            column.icon,
+            getColumnColor(column, project?.columns ?? []),
+          )}
         </span>
         <span className="truncate text-sm font-medium text-foreground/95">
           {column.name}
@@ -78,7 +84,7 @@ export function ColumnHeader({
             type="button"
             disabled={disableCollectionActions}
             onClick={() => setIsArchiveModalOpen(true)}
-            className="flex items-center rounded-md px-2 py-1 text-left text-muted-foreground transition-colors hover:bg-accent/50"
+            className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/50"
             title={t("tasks:listView.archiveAllTooltip")}
           >
             <Archive className="w-4 h-4 text-muted-foreground" />

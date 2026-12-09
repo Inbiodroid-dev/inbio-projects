@@ -7,7 +7,9 @@ export const getColumnIcon = (
   columnId: string,
   isFinal?: boolean,
   iconName?: string | null,
+  color?: string,
 ) => {
+  const style = color ? { color } : undefined;
   const resolvedIconName =
     iconName ||
     (Object.hasOwn(DEFAULT_COLUMN_ICON_NAMES, columnId)
@@ -21,12 +23,12 @@ export const getColumnIcon = (
     columnIcons[resolvedIconName as keyof typeof columnIcons];
 
   if (Icon) {
-    return <Icon className="w-4 h-4 text-muted-foreground" />;
+    return <Icon className="w-4 h-4 text-muted-foreground" style={style} />;
   }
 
   return isFinal ? (
-    <CheckCircle2 className="w-4 h-4 text-muted-foreground" />
+    <CheckCircle2 className="w-4 h-4 text-muted-foreground" style={style} />
   ) : (
-    <Circle className="w-4 h-4 text-muted-foreground" />
+    <Circle className="w-4 h-4 text-muted-foreground" style={style} />
   );
 };

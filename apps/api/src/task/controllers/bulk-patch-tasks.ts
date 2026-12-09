@@ -19,6 +19,7 @@ import {
   cascadeAssigneeToSubtasks,
   type ReassignedSubtask,
 } from "../subtask-assignment";
+import { assertNoSubtasksForStatus } from "../parent-status";
 import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { bulkPatchTasksBody } from "../schema";
 import type { z } from "../../openapi";
@@ -175,6 +176,12 @@ async function patchInTransaction(
   await assertNoSubtasks(
     tx,
     reassigned.map(({ before }) => before.id),
+  );
+  await assertNoSubtasksForStatus(
+    tx,
+    plan
+      .filter(({ before, after }) => before.status !== after.status)
+      .map(({ before }) => before.id),
   );
   const moved = plan.filter(
     ({ before, after }) =>

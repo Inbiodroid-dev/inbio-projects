@@ -1,7 +1,7 @@
 import { boundedTaskRead } from "../bounded-read";
 import { alias } from "drizzle-orm/pg-core";
 import { boardDescription, descriptionDeferred } from "../description-pages";
-import { getSubtaskCounts } from "../get-subtask-counts";
+import { emptySubtaskCounts, getSubtaskCounts } from "../get-subtask-counts";
 import { getTaskCollaborators } from "../get-task-collaborators";
 import { getTaskHierarchy } from "../get-task-hierarchy";
 import { and, eq, sql } from "drizzle-orm";
@@ -72,7 +72,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
     );
     return {
       ...result,
-      subtaskCounts: counts.get(taskId) ?? { completed: 0, total: 0 },
+      subtaskCounts: counts.get(taskId) ?? emptySubtaskCounts(),
     };
   }
 
@@ -99,10 +99,10 @@ async function getTask(taskId: string, board = false, userId?: string) {
   );
   return {
     ...result,
-    subtaskCounts: counts.get(taskId) ?? { completed: 0, total: 0 },
+    subtaskCounts: counts.get(taskId) ?? emptySubtaskCounts(),
     parentSubtaskCounts: parents.map(({ id }) => ({
       taskId: id,
-      ...(counts.get(id) ?? { completed: 0, total: 0 }),
+      ...(counts.get(id) ?? emptySubtaskCounts()),
     })),
   };
 }

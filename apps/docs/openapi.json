@@ -188,6 +188,13 @@
               "null"
             ]
           },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Status color: a palette key such as `green` or a CSS color. Null uses the default for the status."
+          },
           "isFinal": {
             "type": "boolean"
           },
@@ -206,6 +213,7 @@
           "slug",
           "name",
           "icon",
+          "color",
           "isFinal",
           "tasks"
         ]
@@ -310,11 +318,20 @@
               "total": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "byStatus": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Direct subtasks per status slug. A parent task's status is derived from this on read, never stored."
               }
             },
             "required": [
               "completed",
-              "total"
+              "total",
+              "byStatus"
             ],
             "description": "Direct subtasks in the workspace; completed means a final column in the child project. Public boards count only children in public projects."
           },
@@ -1471,11 +1488,18 @@
                   },
                   "total": {
                     "type": "number"
+                  },
+                  "byStatus": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number"
+                    }
                   }
                 },
                 "required": [
                   "completed",
-                  "total"
+                  "total",
+                  "byStatus"
                 ]
               },
               "parentSubtaskCounts": {
@@ -1491,12 +1515,19 @@
                     },
                     "total": {
                       "type": "number"
+                    },
+                    "byStatus": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
                     }
                   },
                   "required": [
                     "taskId",
                     "completed",
-                    "total"
+                    "total",
+                    "byStatus"
                   ]
                 }
               },
@@ -14149,7 +14180,9 @@
                     "type": "string"
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
                   },
                   "isFinal": {
                     "type": "boolean"
@@ -14379,7 +14412,9 @@
                     "type": [
                       "string",
                       "null"
-                    ]
+                    ],
+                    "minLength": 1,
+                    "maxLength": 50
                   },
                   "isFinal": {
                     "type": "boolean"

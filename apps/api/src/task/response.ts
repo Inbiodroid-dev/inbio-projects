@@ -64,7 +64,11 @@ export const taskWithAssigneeSchema = taskSchema
         "The referenced workflow column; null for virtual statuses and legacy tasks without a column reference.",
     }),
     subtaskCounts: z
-      .object({ completed: z.number(), total: z.number() })
+      .object({
+        completed: z.number(),
+        total: z.number(),
+        byStatus: z.record(z.string(), z.number()),
+      })
       .optional(),
     parentSubtaskCounts: z
       .array(
@@ -72,6 +76,7 @@ export const taskWithAssigneeSchema = taskSchema
           taskId: z.string(),
           completed: z.number(),
           total: z.number(),
+          byStatus: z.record(z.string(), z.number()),
         }),
       )
       .optional(),
@@ -160,6 +165,10 @@ export const boardTaskSchema = z
       .object({
         completed: z.number().int().nonnegative(),
         total: z.number().int().nonnegative(),
+        byStatus: z.record(z.string(), z.number().int().nonnegative()).openapi({
+          description:
+            "Direct subtasks per status slug. A parent task's status is derived from this on read, never stored.",
+        }),
       })
       .openapi({
         description:
@@ -181,6 +190,10 @@ export const boardColumnSchema = z
     slug: z.string(),
     name: z.string(),
     icon: z.string().nullable(),
+    color: z.string().nullable().openapi({
+      description:
+        "Status color: a palette key such as `green` or a CSS color. Null uses the default for the status.",
+    }),
     isFinal: z.boolean(),
     position: z.number().optional(),
     tasks: z.array(boardTaskSchema),

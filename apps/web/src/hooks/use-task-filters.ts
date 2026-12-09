@@ -1,6 +1,7 @@
 import { addWeeks, endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
 import { useEffect, useState } from "react";
 import { useUserPreferencesStore } from "@/store/user-preferences";
+import { getFilterStatus } from "@/lib/parent-status";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 
@@ -105,7 +106,7 @@ export function useTaskFilters(
       if (
         filters.status &&
         filters.status.length > 0 &&
-        !filters.status.includes(task.status)
+        !filters.status.includes(getFilterStatus(task, project?.columns ?? []))
       ) {
         return false;
       }

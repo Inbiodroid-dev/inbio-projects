@@ -2,6 +2,7 @@ import { addWeeks, endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isParentTask } from "@/components/kanban-board/task-groups";
 import { useUserPreferencesStore } from "@/store/user-preferences";
+import { getFilterStatus } from "@/lib/parent-status";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import useGetCachedCustomFieldValues from "./queries/custom-field/use-get-all-custom-field-values-by-project";
@@ -102,6 +103,7 @@ export function useTaskFiltersWithLabelsSupport(
     }
   }, [filters, storageKey]);
 
+  const statusColumns = project?.columns;
   const filterTasks = useCallback(
     (tasks: Task[]): Task[] => {
       const normalizedTextQuery = textQuery?.trim().toLowerCase();
@@ -132,7 +134,7 @@ export function useTaskFiltersWithLabelsSupport(
         if (
           filters.status &&
           filters.status.length > 0 &&
-          !filters.status.includes(task.status)
+          !filters.status.includes(getFilterStatus(task, statusColumns ?? []))
         ) {
           return false;
         }
@@ -263,6 +265,7 @@ export function useTaskFiltersWithLabelsSupport(
     [
       filters,
       project?.slug,
+      statusColumns,
       textQuery,
       weekStartsOn,
       getValuesForTask,

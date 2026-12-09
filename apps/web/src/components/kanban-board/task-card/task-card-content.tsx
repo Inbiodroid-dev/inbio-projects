@@ -48,7 +48,6 @@ import type Task from "@/types/task";
 import TaskCardContextMenuContent from "../task-card-context-menu/task-card-context-menu-content";
 import { TaskLabels } from "../task-labels";
 import { TaskParentContext } from "../task-parent-context";
-import { colorForTask } from "../task-groups";
 import type { DragListeners } from "./drag-listeners";
 import { useTaskCardClick } from "./use-task-card-click";
 
@@ -65,7 +64,7 @@ type TaskCardContentProps = {
   isFinalColumn?: boolean;
   isDragging: boolean;
   dragListeners: DragListeners;
-  isGroupDimmed: boolean;
+  hideParentContext: boolean;
   onSelectParent?: (parentId: string | null) => void;
 };
 
@@ -75,7 +74,7 @@ function TaskCardContent({
   isFinalColumn,
   isDragging,
   dragListeners,
-  isGroupDimmed,
+  hideParentContext,
   onSelectParent,
 }: TaskCardContentProps) {
   const { t } = useTranslation();
@@ -148,9 +147,6 @@ function TaskCardContent({
     dragListeners,
     onSelectParent,
   );
-  const groupColor = task.parentTask
-    ? colorForTask(task.parentTask.id)
-    : undefined;
 
   const handleDeleteTask = async () => {
     try {
@@ -191,9 +187,7 @@ function TaskCardContent({
                   ? "border-destructive/70 ring-[3px] ring-destructive/10"
                   : "border-border hover:border-border/90",
               isTaskFocused && "ring-2 ring-inset ring-ring/50",
-              isGroupDimmed && "opacity-35 grayscale-[0.35]",
             )}
-            style={groupColor ? { borderLeftColor: groupColor } : undefined}
           >
             {showTaskNumbers && (
               <div className="mb-2 font-medium text-[11px] text-muted-foreground/90">
@@ -219,13 +213,11 @@ function TaskCardContent({
                   </Avatar>
                 ) : (
                   <div
-                    className="flex h-5 w-5 items-center justify-center rounded-full border border-border bg-muted"
+                    role="img"
+                    aria-label={t("tasks:assignee.unassigned")}
+                    className="h-5 w-5 rounded-full border border-dashed border-muted-foreground/60"
                     title={t("tasks:assignee.unassigned")}
-                  >
-                    <span className="text-[10px] font-medium text-muted-foreground">
-                      ?
-                    </span>
-                  </div>
+                  />
                 )}
               </div>
             )}
@@ -236,7 +228,7 @@ function TaskCardContent({
                 !taskIsCompleted && "mb-2.5",
               )}
             >
-              {workspace && (
+              {workspace && !hideParentContext && (
                 <TaskParentContext task={task} workspaceId={workspace.id} />
               )}
 
@@ -270,7 +262,6 @@ function TaskCardContent({
                 "flex flex-wrap items-center gap-x-2.5 gap-y-1.5 empty:hidden",
                 taskIsCompleted && "hidden",
               )}
-              style={groupColor ? { borderLeftColor: groupColor } : undefined}
             >
               {showPriority && hasPriority && (
                 <span

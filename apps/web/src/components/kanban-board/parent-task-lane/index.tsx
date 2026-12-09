@@ -3,14 +3,16 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { getSubtaskSegments, type StatusColumn } from "@/lib/parent-status";
 import type { ParentTaskGroup } from "../task-groups";
+import { FadingScroller } from "./fading-scroller";
 import { ParentTaskCard } from "./parent-task-card";
 
 type ParentTaskLaneProps = {
   groups: ParentTaskGroup[];
   workspaceId: string;
   projectId: string;
-  statuses: Array<{ slug: string; name: string; isFinal: boolean }>;
+  statuses: StatusColumn[];
   selectedParentId: string | null;
   onSelect: (parentId: string | null) => void;
 };
@@ -50,15 +52,6 @@ export function ParentTaskLane({
             </button>
           )}
         </div>
-        {selectedParentId && (
-          <button
-            type="button"
-            className="shrink-0 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            onClick={() => onSelect(null)}
-          >
-            {t("tasks:board.taskGroups.clear")}
-          </button>
-        )}
       </div>
 
       <CreateTaskModal
@@ -72,28 +65,24 @@ export function ParentTaskLane({
           {t("tasks:board.taskGroups.empty")}
         </p>
       ) : (
-        <div className="mt-2 flex items-stretch gap-2 overflow-x-auto pb-1">
-          {groups.map((group) => {
-            const status = statuses.find(
-              (candidate) => candidate.slug === group.parent.status,
-            );
-            const isFinal = status?.isFinal ?? false;
-            const isReviewPending =
-              group.total > 0 && group.completed === group.total && !isFinal;
-
-            return (
-              <ParentTaskCard
-                key={group.parent.id}
-                group={group}
-                workspaceId={workspaceId}
-                statusName={status?.name ?? group.parent.status}
-                selected={selectedParentId === group.parent.id}
-                isReviewPending={isReviewPending}
-                onSelect={onSelect}
-              />
-            );
-          })}
-        </div>
+        <FadingScroller
+          watch={groups.length}
+          className="mt-2 flex items-stretch gap-2 overflow-x-auto pb-1"
+        >
+          {groups.map((group) => (
+            <ParentTaskCard
+              key={group.parent.id}
+              group={group}
+              workspaceId={workspaceId}
+              segments={getSubtaskSegments(
+                group.parent.subtaskCounts,
+                statuses,
+              )}
+              selected={selectedParentId === group.parent.id}
+              onSelect={onSelect}
+            />
+          ))}
+        </FadingScroller>
       )}
     </section>
   );

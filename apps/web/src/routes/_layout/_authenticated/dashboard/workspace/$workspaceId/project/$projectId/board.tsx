@@ -95,6 +95,7 @@ function RouteComponent() {
   const { project, setProject } = useProjectStore();
   const { viewMode, setViewMode } = useUserPreferencesStore();
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [selectedParentId, setSelectedParentId] = useState<string | null>(null);
   const [boardSearchQuery, setBoardSearchQuery] = useState("");
   const [isBoardSearchMounted, setIsBoardSearchMounted] = useState(false);
   const [isBoardSearchVisible, setIsBoardSearchVisible] = useState(false);
@@ -219,6 +220,16 @@ function RouteComponent() {
     user?.id,
   );
 
+  const selectedParent = useMemo(
+    () =>
+      selectedParentId
+        ? (project?.columns
+            .flatMap((column) => column.tasks)
+            .find((task) => task.id === selectedParentId) ?? null)
+        : null,
+    [project?.columns, selectedParentId],
+  );
+
   const sortedProject = useMemo(() => {
     if (!filteredProject || sort.field === "position") return filteredProject;
     return {
@@ -274,6 +285,14 @@ function RouteComponent() {
       <div className="relative flex flex-col h-full min-h-0 overflow-hidden">
         <BoardToolbar
           project={project}
+          parentFilter={
+            viewMode === "board" && selectedParent
+              ? {
+                  label: `${selectedParent.number !== null ? `#${selectedParent.number} ` : ""}${selectedParent.title}`,
+                  onClear: () => setSelectedParentId(null),
+                }
+              : null
+          }
           filters={filters}
           updateFilter={updateFilter}
           updateLabelFilter={updateLabelFilter}
@@ -359,6 +378,8 @@ function RouteComponent() {
                 sortedByNumber={sort.field === "number"}
                 sortedByPriority={sort.field === "priority"}
                 sort={sort}
+                selectedParentId={selectedParentId}
+                onSelectParent={setSelectedParentId}
               />
             ) : (
               <ListView

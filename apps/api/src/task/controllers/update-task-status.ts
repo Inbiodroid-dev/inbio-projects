@@ -5,6 +5,7 @@ import { columnTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { publishTaskMutation } from "./task-mutation-effects";
 import { assertValidTaskStatus } from "../validate-task-fields";
+import { assertNoSubtasksForStatus } from "../parent-status";
 
 async function updateTaskStatus({
   id,
@@ -19,6 +20,8 @@ async function updateTaskStatus({
     id,
     async (tx, existingTask) => {
       await assertValidTaskStatus(status, existingTask.projectId, tx);
+      if (status !== existingTask.status)
+        await assertNoSubtasksForStatus(tx, [id]);
 
       const column = await tx.query.columnTable.findFirst({
         where: and(

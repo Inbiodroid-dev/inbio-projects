@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type Task from "@/types/task";
-import { colorForTask, getParentTaskGroups, isParentTask } from "./task-groups";
+import { getParentTaskGroups, isParentTask } from "./task-groups";
 
 function makeTask(overrides: Partial<Task> & Pick<Task, "id">): Task {
   return {
@@ -66,7 +66,6 @@ describe("getParentTaskGroups", () => {
     expect(group.children).toEqual([]);
     expect(group.completed).toBe(1);
     expect(group.total).toBe(3);
-    expect(group.color).toBe(colorForTask(parent.id));
   });
 
   it("links loaded subtasks to their parent", () => {

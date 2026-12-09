@@ -9,7 +9,7 @@ type TaskCardProps = {
   task: Task;
   disableDragDrop?: boolean;
   isFinalColumn?: boolean;
-  isGroupDimmed?: boolean;
+  hideParentContext?: boolean;
   onSelectParent?: (parentId: string | null) => void;
 };
 
@@ -17,7 +17,7 @@ function TaskCard({
   task,
   disableDragDrop = false,
   isFinalColumn,
-  isGroupDimmed = false,
+  hideParentContext = false,
   onSelectParent,
 }: TaskCardProps) {
   const {
@@ -59,7 +59,7 @@ function TaskCard({
         isFinalColumn={isFinalColumn}
         isDragging={isDragging}
         dragListeners={listeners}
-        isGroupDimmed={isGroupDimmed}
+        hideParentContext={hideParentContext}
         onSelectParent={onSelectParent}
       />
     </div>

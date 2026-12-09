@@ -1,85 +1,69 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, CircleAlert } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
+import type { SubtaskSegment } from "@/lib/parent-status";
 import type { ParentTaskGroup } from "../task-groups";
+import { SubtaskStatusBar } from "./subtask-status-bar";
+import { SubtaskStatusDots } from "./subtask-status-dots";
 
 type ParentTaskCardProps = {
   group: ParentTaskGroup;
   workspaceId: string;
-  statusName: string;
+  segments: SubtaskSegment[];
   selected: boolean;
-  isReviewPending: boolean;
   onSelect: (parentId: string | null) => void;
 };
 
 export function ParentTaskCard({
   group,
   workspaceId,
-  statusName,
+  segments,
   selected,
-  isReviewPending,
   onSelect,
 }: ParentTaskCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { parent, color, completed, total } = group;
-  const percentage = total > 0 ? (completed / total) * 100 : 0;
+  const { parent, completed, total } = group;
 
   return (
     <div
       className={cn(
-        "group relative w-72 shrink-0 overflow-hidden rounded-xl border transition-[border-color,background-color,box-shadow] duration-150 ease-out",
+        "group relative w-60 shrink-0 overflow-hidden rounded-xl border transition-[border-color,background-color,box-shadow] duration-150 ease-out",
         selected
-          ? "bg-accent/40 shadow-sm"
+          ? "border-foreground/40 bg-accent/40 shadow-sm ring-1 ring-foreground/15"
           : "border-border/70 bg-card hover:border-border hover:bg-accent/25",
       )}
-      style={
-        selected
-          ? {
-              borderColor: color,
-              boxShadow: `inset 0 0 0 1px ${color}`,
-            }
-          : undefined
-      }
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-2 left-0 w-1 rounded-full"
-        style={{ backgroundColor: color }}
-      />
       <button
         type="button"
         aria-pressed={selected}
-        className="flex w-full flex-col gap-2 p-3 pl-4 text-left"
+        className="flex w-full flex-col gap-2 p-3 text-left"
         onClick={() => onSelect(selected ? null : parent.id)}
       >
         <span className="flex items-center gap-1.5 pr-7 text-[11px] text-muted-foreground">
           {parent.number !== null && <span>#{parent.number}</span>}
-          <span className="truncate">{statusName}</span>
         </span>
         <span className="line-clamp-2 text-sm font-medium text-foreground">
           {parent.title}
         </span>
-        <span className="flex items-center gap-2">
-          <span className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-            <span
-              className="block h-full rounded-full transition-[width]"
-              style={{ width: `${percentage}%`, backgroundColor: color }}
-            />
+        {total === 0 ? (
+          <span className="text-[11px] text-muted-foreground">
+            {t("tasks:board.taskGroups.noSubtasks")}
           </span>
-          <span className="shrink-0 text-[11px] text-muted-foreground">
-            {t("tasks:board.taskGroups.progressCompact", {
-              completed,
-              total,
-            })}
-          </span>
-        </span>
-        {isReviewPending && (
-          <span className="flex items-center gap-1 text-[10px] font-medium text-warning-foreground">
-            <CircleAlert className="size-3 shrink-0" aria-hidden="true" />
-            {t("tasks:board.taskGroups.reviewPendingShort")}
-          </span>
+        ) : (
+          <>
+            <SubtaskStatusBar segments={segments} />
+            <span className="flex items-center justify-between gap-2">
+              <SubtaskStatusDots segments={segments} />
+              <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                {t("tasks:board.taskGroups.progressCompact", {
+                  completed,
+                  total,
+                })}
+              </span>
+            </span>
+          </>
         )}
       </button>
       <button

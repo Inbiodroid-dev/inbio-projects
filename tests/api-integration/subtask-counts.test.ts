@@ -55,6 +55,13 @@ async function relate(
 }
 
 async function countsFor(projectId: string, taskId: string) {
+  const counts = await fullCountsFor(projectId, taskId);
+  if (!counts) return counts;
+  const { byStatus: _byStatus, ...progress } = counts;
+  return progress;
+}
+
+async function fullCountsFor(projectId: string, taskId: string) {
   const { data } = await getTasks(projectId);
   return [
     ...data.columns.flatMap((c) => c.tasks),
@@ -99,6 +106,38 @@ describe("API integration: subtask counters", () => {
       id: parent.id,
       subtaskCounts: { completed: 1, total: 1 },
     });
+  });
+
+  it("reports direct children per status", async () => {
+    const member = await createWorkspaceMember();
+    const { project } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+    const parent = await addTask(project.id);
+    for (const status of ["to-do", "to-do", "in-progress", "done"]) {
+      await relate(parent.id, (await addTask(project.id, status)).id);
+    }
+    expect(await fullCountsFor(project.id, parent.id)).toEqual({
+      completed: 1,
+      total: 4,
+      byStatus: { "to-do": 2, "in-progress": 1, done: 1 },
+    });
+  });
+
+  it("rejects a manual status change on a task with subtasks", async () => {
+    const member = await createWorkspaceMember();
+    const { project } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+    const parent = await addTask(project.id);
+    await relate(parent.id, (await addTask(project.id)).id);
+    await expect(
+      updateTaskStatus({
+        id: parent.id,
+        status: "done",
+        currentUserId: member.user.id,
+      }),
+    ).rejects.toMatchObject({ status: 409 });
   });
 
   it("uses the child's final columns across projects and includes planned and archived children", async () => {
@@ -237,7 +276,7 @@ describe("API integration: subtask counters", () => {
       publicBoard.columns
         .flatMap((c) => c.tasks)
         .find((t) => t.id === parent.id)?.subtaskCounts,
-    ).toEqual({ completed: 1, total: 1 });
+    ).toMatchObject({ completed: 1, total: 1 });
   });
   it("refreshes a parent board when a child in another project is completed or deleted", async () => {
     const member = await createWorkspaceMember();

@@ -49,6 +49,9 @@ type KanbanBoardProps = {
   sortedByNumber?: boolean;
   sortedByPriority?: boolean;
   sort?: SortConfig;
+  /** Lets the page show the parent filter; the board keeps its own otherwise. */
+  selectedParentId?: string | null;
+  onSelectParent?: (parentId: string | null) => void;
 };
 
 function KanbanBoard({
@@ -58,6 +61,8 @@ function KanbanBoard({
   sortedByNumber = false,
   sortedByPriority = false,
   sort,
+  selectedParentId: controlledParentId,
+  onSelectParent,
 }: KanbanBoardProps) {
   const isAutomaticallySorted = sortedByNumber || sortedByPriority;
   const queryClient = useQueryClient();
@@ -72,7 +77,11 @@ function KanbanBoard({
   const [activeIsFinal, setActiveIsFinal] = useState<boolean | undefined>();
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [sortHintColumnId, setSortHintColumnId] = useState<string | null>(null);
-  const [selectedParentId, setSelectedParentId] = useState<string | null>(null);
+  const [ownParentId, setOwnParentId] = useState<string | null>(null);
+  const selectedParentId = onSelectParent
+    ? (controlledParentId ?? null)
+    : ownParentId;
+  const setSelectedParentId = onSelectParent ?? setOwnParentId;
   const dragPreview = useDragPreview(project);
   const boardTasks = useMemo(
     () => project?.columns?.flatMap((column) => column.tasks) ?? [],
@@ -90,7 +99,7 @@ function KanbanBoard({
     ) {
       setSelectedParentId(null);
     }
-  }, [selectedParentId, taskGroups]);
+  }, [selectedParentId, setSelectedParentId, taskGroups]);
   const { t } = useTranslation();
   const { mutate: reorder, isPending: isReordering } = useMutation({
     mutationFn: ({
@@ -358,6 +367,7 @@ function KanbanBoard({
             slug: column.slug,
             name: column.name,
             isFinal: column.isFinal,
+            color: column.color,
           }))}
           selectedParentId={selectedParentId}
           onSelect={setSelectedParentId}

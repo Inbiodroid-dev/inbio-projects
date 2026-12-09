@@ -31,7 +31,7 @@ import {
   projectDescriptionDeferred,
 } from "../description-pages";
 import { taskIsCompleted } from "../task-is-completed";
-import { getSubtaskCounts } from "../get-subtask-counts";
+import { emptySubtaskCounts, getSubtaskCounts } from "../get-subtask-counts";
 import { getBoardParentTasks } from "../get-board-parent-tasks";
 import { getTaskCollaborators } from "../get-task-collaborators";
 
@@ -333,7 +333,7 @@ async function getTasksPage(
 
   const toBoardTask = (task: (typeof paginatedTasks)[number]) => ({
     ...task,
-    subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
+    subtaskCounts: subtaskCounts.get(task.id) ?? emptySubtaskCounts(),
     labels: taskLabelsMap.get(task.id) || [],
     ...(options.publicOnly
       ? {}
@@ -387,6 +387,7 @@ async function getTasksPage(
         columnTable.position,
         columnTable.name,
         columnTable.icon,
+        columnTable.color,
         columnTable.isFinal,
       ]),
     })
@@ -481,6 +482,7 @@ async function getTasksPage(
     name: column.name,
     position: column.position,
     icon: column.icon,
+    color: column.color,
     isFinal: column.isFinal,
     tasks: paginatedTasks
       .filter((task) => task.status === column.slug)

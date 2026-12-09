@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type Task from "@/types/task";
-import { colorForTask, type ParentTaskGroup } from "../task-groups";
+import type { ParentTaskGroup } from "../task-groups";
 import { ParentTaskLane } from ".";
 
 const m = vi.hoisted(() => ({
@@ -42,18 +42,24 @@ const parent = {
   assigneeId: null,
   assigneeName: null,
   projectId: "project-1",
-  subtaskCounts: { completed: 1, total: 3 },
+  subtaskCounts: {
+    completed: 1,
+    total: 3,
+    byStatus: { "in-progress": 2, done: 1 },
+  },
 } satisfies Task;
 
 const group: ParentTaskGroup = {
   parent,
   children: [],
-  color: colorForTask(parent.id),
   completed: 1,
   total: 3,
 };
 
-const statuses = [{ slug: "in-progress", name: "In progress", isFinal: false }];
+const statuses = [
+  { slug: "in-progress", name: "In progress", isFinal: false },
+  { slug: "done", name: "Done", isFinal: true },
+];
 
 afterEach(cleanup);
 
@@ -131,5 +137,78 @@ describe("ParentTaskLane", () => {
 
     expect(m.createTaskModal.open).toBe(true);
     expect(m.createTaskModal.isParentTask).toBe(true);
+  });
+
+  it("shows one dot and count per status, with the name in a tooltip", () => {
+    render(
+      <ParentTaskLane
+        groups={[group]}
+        workspaceId="workspace-1"
+        projectId="project-1"
+        statuses={statuses}
+        selectedParentId={null}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe(
+      "tasks:board.taskGroups.segment, tasks:board.taskGroups.segment",
+    );
+    expect(screen.getByTitle("In progress: 2")).toBeDefined();
+    expect(screen.getByTitle("Done: 1")).toBeDefined();
+  });
+
+  it("shows a single dot when every subtask is in the same status", () => {
+    render(
+      <ParentTaskLane
+        groups={[
+          {
+            ...group,
+            parent: {
+              ...parent,
+              subtaskCounts: {
+                completed: 3,
+                total: 3,
+                byStatus: { done: 3 },
+              },
+            },
+          },
+        ]}
+        workspaceId="workspace-1"
+        projectId="project-1"
+        statuses={statuses}
+        selectedParentId={null}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTitle("Done: 3")).toBeDefined();
+    expect(screen.queryByTitle("In progress: 2")).toBeNull();
+  });
+
+  it("shows an empty state for a parent without subtasks", () => {
+    render(
+      <ParentTaskLane
+        groups={[
+          {
+            ...group,
+            total: 0,
+            completed: 0,
+            parent: {
+              ...parent,
+              subtaskCounts: { completed: 0, total: 0, byStatus: {} },
+            },
+          },
+        ]}
+        workspaceId="workspace-1"
+        projectId="project-1"
+        statuses={statuses}
+        selectedParentId={null}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("tasks:board.taskGroups.noSubtasks")).toBeDefined();
+    expect(screen.queryByRole("img")).toBeNull();
   });
 });

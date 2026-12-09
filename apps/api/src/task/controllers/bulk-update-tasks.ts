@@ -23,6 +23,7 @@ import {
   publishSubtaskReassignment,
   type ReassignedSubtask,
 } from "../subtask-assignment";
+import { assertNoSubtasksForStatus } from "../parent-status";
 import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { publishTaskMutation } from "./task-mutation-effects";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
@@ -134,6 +135,10 @@ async function bulkUpdateTasks({
           .where(inArray(taskTable.id, foundIds))
           .orderBy(asc(taskTable.id))
           .for("update");
+        await assertNoSubtasksForStatus(
+          tx,
+          before.filter((task) => task.status !== value).map((task) => task.id),
+        );
         const beforeById = new Map(before.map((task) => [task.id, task]));
         const result: Array<{
           id: string;

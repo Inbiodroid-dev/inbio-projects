@@ -1,6 +1,7 @@
 import { useDroppable } from "@dnd-kit/core";
 import { cva } from "class-variance-authority";
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { useBackgroundStore } from "@/store/background";
 import type { ProjectWithTasks } from "@/types/project";
 import { isParentTask } from "../task-groups";
@@ -76,7 +77,14 @@ function Column({
     data: { type: "column", column },
   });
   const { background } = useBackgroundStore();
-  const tasks = column.tasks.filter((task) => !isParentTask(task));
+  const { t } = useTranslation();
+  const allTasks = column.tasks.filter((task) => !isParentTask(task));
+  // Choosing a parent shows only its subtasks; the rest are one line, so the
+  // counts always match what is on screen.
+  const tasks = selectedParentId
+    ? allTasks.filter((task) => task.parentTask?.id === selectedParentId)
+    : allTasks;
+  const otherParentsCount = allTasks.length - tasks.length;
 
   return (
     <div
@@ -98,11 +106,21 @@ function Column({
           column={column}
           tasks={tasks}
           activeTaskId={activeTaskId}
-          selectedParentId={selectedParentId}
+          hideParentContext={selectedParentId !== null}
           disableDragDrop={disableDragDrop}
           disableSorting={disableSorting}
           onSelectParent={onSelectParent}
         />
+        {tasks.length === 0 && otherParentsCount === 0 && (
+          <p className="select-none rounded-lg border border-dashed border-border/60 px-3 py-6 text-center text-xs text-muted-foreground/70">
+            {t("tasks:kanban.emptyColumn")}
+          </p>
+        )}
+        {otherParentsCount > 0 && (
+          <p className="px-1 pt-2 text-center text-xs text-muted-foreground/80">
+            {t("tasks:kanban.otherParents", { count: otherParentsCount })}
+          </p>
+        )}
       </div>
       {sortHint && <ColumnSortHint label={sortHint} />}
     </div>
