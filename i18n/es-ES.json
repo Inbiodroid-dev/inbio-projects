@@ -2809,7 +2809,7 @@
 		},
 		"delete": {
 			"title": "¿Eliminar tarea?",
-			"description": "Esto eliminará permanentemente la tarea y sus datos. Esta acción no puede deshacerse.",
+			"description": "Esto eliminará permanentemente la tarea y sus datos. Si es una tarea padre, también se eliminarán sus subtareas. Esta acción no puede deshacerse.",
 			"action": "Eliminar tarea",
 			"success": "Tarea eliminada correctamente",
 			"error": "Error al eliminar la tarea"

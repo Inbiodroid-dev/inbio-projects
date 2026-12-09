@@ -2825,7 +2825,7 @@
 		},
 		"delete": {
 			"title": "Delete Task?",
-			"description": "This will permanently remove the task and all its data. You can't undo this action.",
+			"description": "This will permanently remove the task and all its data. If it is a parent task, its subtasks are deleted too. You can't undo this action.",
 			"action": "Delete Task",
 			"success": "Task deleted successfully",
 			"error": "Failed to delete task"

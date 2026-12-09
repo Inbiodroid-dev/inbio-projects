@@ -576,25 +576,21 @@ const deleteTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Delete task",
   description:
-    "Permanently delete a task and its comments, labels, and time entries. Set `deleteSubtasks` to delete a parent task's subtasks with it; otherwise they stay and only lose their parent.",
+    "Permanently delete a task and its comments, labels, and time entries. Deleting a parent task also deletes its direct subtasks, which requires access to every subtask's project.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["delete"] }),
   ] as const,
   request: {
     params: taskParam,
-    query: z.object({
-      deleteSubtasks: z.enum(["true", "false"]).optional().openapi({
-        description:
-          "`true` also deletes the task's direct subtasks. Requires access to every subtask's project.",
-      }),
-    }),
   },
   responses: {
     200: jsonResponse("The deleted task", taskSchema),
-    409: errorResponse("Task changed projects; retry the operation"),
+    409: errorResponse(
+      "The task changed projects or its subtasks changed; retry the operation",
+    ),
     403: errorResponse(
-      "No access to the project, or missing task:delete permission",
+      "No access to the project or to a subtask's project, or missing task:delete permission",
     ),
     404: errorResponse("Task not found"),
   },
@@ -1232,10 +1228,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const { id } = c.req.valid("param");
 
     const currentUserId = c.get("userId");
-    const task = await deleteTask(id, currentUserId, {
-      deleteSubtasks: c.req.valid("query").deleteSubtasks === "true",
-      workspaceId: c.get("workspaceId"),
-    });
+    const task = await deleteTask(id, currentUserId);
 
     return c.json(task, 200);
   })

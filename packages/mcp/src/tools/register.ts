@@ -1135,6 +1135,8 @@ export function registerTools(
     },
     async (args) =>
       run(() =>
+        // The API now always deletes subtasks; the flag keeps older servers,
+        // where it was opt-in, from orphaning them.
         client.json(
           `/api/task/${encodeURIComponent(args.taskId)}?deleteSubtasks=true`,
           { method: "DELETE" },

@@ -12567,7 +12567,7 @@
           "Tasks"
         ],
         "summary": "Delete task",
-        "description": "Permanently delete a task and its comments, labels, and time entries. Set `deleteSubtasks` to delete a parent task's subtasks with it; otherwise they stay and only lose their parent.",
+        "description": "Permanently delete a task and its comments, labels, and time entries. Deleting a parent task also deletes its direct subtasks, which requires access to every subtask's project.",
         "parameters": [
           {
             "schema": {
@@ -12576,20 +12576,6 @@
             "required": true,
             "name": "id",
             "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ],
-              "description": "`true` also deletes the task's direct subtasks. Requires access to every subtask's project."
-            },
-            "required": false,
-            "description": "`true` also deletes the task's direct subtasks. Requires access to every subtask's project.",
-            "name": "deleteSubtasks",
-            "in": "query"
           }
         ],
         "responses": {
@@ -12614,7 +12600,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing task:delete permission",
+            "description": "No access to the project or to a subtask's project, or missing task:delete permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -12634,7 +12620,7 @@
             }
           },
           "409": {
-            "description": "Task changed projects; retry the operation",
+            "description": "The task changed projects or its subtasks changed; retry the operation",
             "content": {
               "application/json": {
                 "schema": {

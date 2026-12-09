@@ -12,19 +12,15 @@ import { assertProjectAccess } from "../../project-access/assert-project-access"
 import { queueStorageCleanup } from "../../storage/cleanup-queue";
 import getTask from "./get-task";
 
-type DeleteTaskOptions = {
-  /** Also delete the task's direct subtasks. */
-  deleteSubtasks?: boolean;
-  workspaceId?: string;
-};
+type Database = Pick<typeof db, "select">;
 
-async function findSubtasks(
+/** Direct subtasks of a task, limited to the task's own workspace. */
+function selectSubtasks(
+  database: Database,
   taskId: string,
-  workspaceId: string | undefined,
-  currentUserId: string,
+  workspaceId: string,
 ) {
-  if (!workspaceId) return [];
-  const subtasks = await db
+  return database
     .select({
       id: taskTable.id,
       title: taskTable.title,
@@ -40,22 +36,21 @@ async function findSubtasks(
         eq(projectTable.workspaceId, workspaceId),
       ),
     );
+}
+
+/** Deleting a parent task always deletes its direct subtasks with it. */
+async function deleteTask(taskId: string, currentUserId: string) {
+  const task = await getTask(taskId);
+  const [project] = await db
+    .select({ workspaceId: projectTable.workspaceId })
+    .from(projectTable)
+    .where(eq(projectTable.id, task.projectId));
+  if (!project) throw new HTTPException(404, { message: "Task not found" });
+  const subtasks = await selectSubtasks(db, taskId, project.workspaceId);
   await assertProjectAccess(
     currentUserId,
     subtasks.map((subtask) => subtask.projectId),
   );
-  return subtasks;
-}
-
-async function deleteTask(
-  taskId: string,
-  currentUserId: string,
-  { deleteSubtasks = false, workspaceId }: DeleteTaskOptions = {},
-) {
-  const task = await getTask(taskId);
-  const subtasks = deleteSubtasks
-    ? await findSubtasks(taskId, workspaceId, currentUserId)
-    : [];
   const ids = [taskId, ...subtasks.map((subtask) => subtask.id)];
 
   const relations = await db
@@ -97,22 +92,12 @@ async function deleteTask(
     );
     // The subtask set was read before locking; a subtask added or moved since
     // then must not be left behind or deleted by surprise.
-    if (deleteSubtasks) {
-      const current = await tx
-        .select({ id: taskRelationTable.targetTaskId })
-        .from(taskRelationTable)
-        .where(
-          and(
-            eq(taskRelationTable.relationType, "subtask"),
-            eq(taskRelationTable.sourceTaskId, taskId),
-          ),
-        );
-      const known = new Set(ids);
-      if (current.some((row) => !known.has(row.id)))
-        throw new HTTPException(409, {
-          message: "Subtasks changed; retry the operation",
-        });
-    }
+    const current = await selectSubtasks(tx, taskId, project.workspaceId);
+    const known = new Set(ids);
+    if (current.some((row) => !known.has(row.id)))
+      throw new HTTPException(409, {
+        message: "Subtasks changed; retry the operation",
+      });
     await tx.delete(taskTable).where(inArray(taskTable.id, ids));
     return true;
   });
