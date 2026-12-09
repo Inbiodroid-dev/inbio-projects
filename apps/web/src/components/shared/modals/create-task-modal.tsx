@@ -104,10 +104,12 @@ import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
 import CustomFieldsSetupHint from "@/components/project/custom-fields-setup/custom-fields-setup-hint";
 import type Task from "@/types/task";
+import useBulkCreateSubtasks from "@/hooks/mutations/task/use-bulk-create-subtasks";
 import useBulkCreateTasks from "@/hooks/mutations/task/use-bulk-create-tasks";
 import { HttpError } from "@/lib/http-error";
 import {
   batchTask,
+  batchSubtask,
   canDuplicateDraft,
   canAddDraft,
   draftIsValid,
@@ -125,12 +127,97 @@ import type {
   Priority,
 } from "./create-task-types";
 
+const creationCopy = {
+  task: {
+    duplicate: "common:batchTask.duplicate",
+    remove: "common:actions.remove",
+    add: "common:batchTask.add",
+    createMany: "common:batchTask.create",
+    create: "common:modals.createTask.createButton",
+    count: "common:batchTask.count",
+    untitled: "common:batchTask.untitled",
+    attachmentDuplicate: "common:batchTask.attachmentDuplicate",
+    required: "common:batchTask.required",
+    created: "common:batchTask.created",
+    validated: "common:batchTask.validated",
+    uncertainClose: "common:batchTask.uncertainClose",
+    row: "common:batchTask.row",
+    description: "common:modals.createTask.description",
+    titlePlaceholder: "common:modals.createTask.taskTitlePlaceholder",
+    descriptionPlaceholder: "common:modals.createTask.descriptionPlaceholder",
+    prepareError: "common:modals.createTask.prepareTaskError",
+    success: "common:modals.createTask.successCreated",
+    createError: "common:modals.createTask.createError",
+    assignHint: "common:modals.createTask.assignNeededHint",
+    discardTitle: "common:modals.createTask.discardTitle",
+    discardDescription: "common:modals.createTask.discardDescription",
+    discardButton: "common:modals.createTask.discardButton",
+  },
+  parent: {
+    duplicate: "common:parentTaskBatch.duplicate",
+    remove: "common:parentTaskBatch.remove",
+    add: "common:parentTaskBatch.add",
+    createMany: "common:parentTaskBatch.createMany",
+    create: "common:parentTaskBatch.create",
+    count: "common:parentTaskBatch.count",
+    untitled: "common:parentTaskBatch.untitled",
+    attachmentDuplicate: "common:parentTaskBatch.attachmentDuplicate",
+    required: "common:parentTaskBatch.required",
+    created: "common:parentTaskBatch.created",
+    validated: "common:parentTaskBatch.validated",
+    uncertainClose: "common:parentTaskBatch.uncertainClose",
+    row: "common:parentTaskBatch.row",
+    description: "common:parentTaskBatch.description",
+    titlePlaceholder: "common:parentTaskBatch.titlePlaceholder",
+    descriptionPlaceholder: "common:parentTaskBatch.descriptionPlaceholder",
+    prepareError: "common:parentTaskBatch.prepareError",
+    success: "common:parentTaskBatch.success",
+    createError: "common:parentTaskBatch.createError",
+    assignHint: "common:parentTaskBatch.assignHint",
+    discardTitle: "common:parentTaskBatch.discardTitle",
+    discardDescription: "common:parentTaskBatch.discardDescription",
+    discardButton: "common:parentTaskBatch.discardButton",
+  },
+  subtask: {
+    duplicate: "common:subtaskBatch.duplicate",
+    remove: "common:subtaskBatch.remove",
+    add: "common:subtaskBatch.add",
+    createMany: "common:subtaskBatch.createMany",
+    create: "common:subtaskBatch.create",
+    count: "common:subtaskBatch.count",
+    untitled: "common:subtaskBatch.untitled",
+    attachmentDuplicate: "common:subtaskBatch.attachmentDuplicate",
+    required: "common:subtaskBatch.required",
+    created: "common:subtaskBatch.created",
+    validated: "common:subtaskBatch.validated",
+    uncertainClose: "common:subtaskBatch.uncertainClose",
+    row: "common:subtaskBatch.row",
+    description: "common:subtaskBatch.description",
+    titlePlaceholder: "common:subtaskBatch.titlePlaceholder",
+    descriptionPlaceholder: "common:subtaskBatch.descriptionPlaceholder",
+    prepareError: "common:subtaskBatch.prepareError",
+    success: "common:subtaskBatch.success",
+    createError: "common:subtaskBatch.createError",
+    assignHint: "common:subtaskBatch.assignHint",
+    discardTitle: "common:subtaskBatch.discardTitle",
+    discardDescription: "common:subtaskBatch.discardDescription",
+    discardButton: "common:subtaskBatch.discardButton",
+  },
+} as const;
+
 type CreateTaskModalProps = {
   open: boolean;
   onClose: () => void;
   status?: string;
   projectId?: string;
   isParentTask?: boolean;
+  parent?: {
+    id: string;
+    title: string;
+    number: number | null;
+    assigneeId: string | null;
+    collaborators: { id: string; name: string; image: string | null }[];
+  };
 };
 
 function normalizeTask(
@@ -160,8 +247,11 @@ function CreateTaskModalContent({
   status,
   projectId,
   isParentTask,
+  parent,
 }: CreateTaskModalProps) {
   const { t } = useTranslation();
+  const copy =
+    creationCopy[parent ? "subtask" : isParentTask ? "parent" : "task"];
   const reduceMotion = useReducedMotion();
   const { project, setProject } = useProjectStore();
 
@@ -226,14 +316,19 @@ function CreateTaskModalContent({
   );
   const { mutateAsync: createWorkspaceLabel } = useCreateWorkspaceLabel();
   const { mutateAsync: createProjectLabel } = useCreateProjectLabel();
-  const { canCreateTasks, canCreateLabels, canManageProjectLabels } =
-    useWorkspacePermission();
-  const canCreateTaskCapability = canCreateTasks();
+  const {
+    canCreateTasks,
+    canUpdateTasks,
+    canCreateLabels,
+    canManageProjectLabels,
+  } = useWorkspacePermission();
+  const canCreateTaskCapability =
+    canCreateTasks() && (!parent || canUpdateTasks());
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("no-priority");
-  const [assigneeId, setAssigneeId] = useState("");
+  const [assigneeId, setAssigneeId] = useState(parent?.assigneeId ?? "");
   const [collaboratorIds, setCollaboratorIds] = useState<string[]>([]);
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
@@ -282,7 +377,9 @@ function CreateTaskModalContent({
   );
   const projectMembersPending =
     Boolean(resolvedProjectId) && projectMembers === undefined;
-  const assigneeUnconfirmed = Boolean(assigneeId) && projectMembersPending;
+  const effectiveAssigneeId = parent ? (parent.assigneeId ?? "") : assigneeId;
+  const assigneeUnconfirmed =
+    Boolean(effectiveAssigneeId) && projectMembersPending;
   const assigneeOptions = useMemo(
     () =>
       resolvedProjectId
@@ -295,15 +392,23 @@ function CreateTaskModalContent({
     [resolvedProjectId, projectMembers, workspaceAssigneeOptions],
   );
   const selectedUser =
-    assigneeOptions.find((option) => option.id === assigneeId) ??
+    assigneeOptions.find((option) => option.id === effectiveAssigneeId) ??
     (projectMembersPending
-      ? workspaceAssigneeOptions.find((option) => option.id === assigneeId)
+      ? workspaceAssigneeOptions.find(
+          (option) => option.id === effectiveAssigneeId,
+        )
       : undefined);
   // Only people who can still be collaborators on the chosen project and are
   // not the assignee are sent, even if the project or assignee changed after
   // they were picked.
+  const collaboratorOptions = parent
+    ? parent.collaborators.filter((person) =>
+        assigneeOptions.some((option) => option.id === person.id),
+      )
+    : assigneeOptions;
   const submittedCollaboratorIds = collaboratorIds.filter(
-    (id) => id !== selectedUser?.id && assigneeOptions.some((o) => o.id === id),
+    (id) =>
+      id !== selectedUser?.id && collaboratorOptions.some((o) => o.id === id),
   );
   // Everything else is ready and only the assignee is missing.
   const assigneeBlocksCreate =
@@ -333,6 +438,7 @@ function CreateTaskModalContent({
 
   const { mutateAsync: createTask } = useCreateTask();
   const { mutateAsync: createBulkTasks } = useBulkCreateTasks();
+  const { mutateAsync: createBulkSubtasks } = useBulkCreateSubtasks();
   const [drafts, setDrafts] = useState<TaskDraft[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [batchError, setBatchError] = useState<string | null>(null);
@@ -396,7 +502,7 @@ function CreateTaskModalContent({
     title,
     description,
     priority,
-    userId: assigneeId,
+    userId: effectiveAssigneeId,
     collaboratorIds,
     startDate,
     dueDate,
@@ -572,8 +678,7 @@ function CreateTaskModalContent({
       setIsPreparingDraft(true);
       try {
         const asset = await uploadDraftAsset(resolvedProjectId, file);
-        if (!activeRef.current)
-          throw new Error(t("common:modals.createTask.prepareTaskError"));
+        if (!activeRef.current) throw new Error(t(copy.prepareError));
         stagedAssetsRef.current.push(asset.id);
         return asset;
       } finally {
@@ -582,7 +687,7 @@ function CreateTaskModalContent({
           setIsPreparingDraft(pendingUploadsRef.current > 0);
       }
     },
-    [resolvedProjectId, t],
+    [resolvedProjectId, t, copy.prepareError],
   );
 
   const runBatch = async (validateOnly: boolean) => {
@@ -597,11 +702,16 @@ function CreateTaskModalContent({
       return;
     const items = allDrafts();
     const invalid = items.findIndex(
-      (draft) => !draftIsValid(draft, assigneeOptions, customFields),
+      (draft) =>
+        !draftIsValid(
+          parent ? { ...draft, userId: effectiveAssigneeId } : draft,
+          assigneeOptions,
+          customFields,
+        ),
     );
-    if (invalid !== -1) {
+    if (invalid !== -1 && !uncertain) {
       setBatchIssueRows([invalid]);
-      setBatchError(t("common:batchTask.required", { number: invalid + 1 }));
+      setBatchError(t(copy.required, { number: invalid + 1 }));
       return;
     }
     submittingRef.current = true;
@@ -616,29 +726,63 @@ function CreateTaskModalContent({
           throw new Error(t("common:modals.createTask.statusLoadError"));
         const submitStatus =
           status ?? getInitialTaskColumn(workflow?.data)?.slug ?? "planned";
-        const tasks = items.map((draft) =>
-          batchTask(draft, submitStatus, isParentTask),
-        );
-        await createBulkTasks({
-          projectId: resolvedProjectId,
-          body: { tasks, dryRun: true },
-        });
+        const safeItems = parent
+          ? items.map((draft) => ({
+              ...draft,
+              userId: effectiveAssigneeId,
+              collaboratorIds: draft.collaboratorIds.filter((id) =>
+                collaboratorOptions.some((option) => option.id === id),
+              ),
+            }))
+          : items;
+        if (parent) {
+          const tasks = safeItems.map((draft) =>
+            batchSubtask(draft, submitStatus),
+          );
+          await createBulkSubtasks({
+            projectId: resolvedProjectId,
+            taskId: parent.id,
+            body: { tasks, dryRun: true },
+          });
+          if (validateOnly) {
+            setBatchValidated(true);
+            return;
+          }
+          operation = {
+            projectId: resolvedProjectId,
+            taskId: parent.id,
+            body: { tasks, dryRun: false },
+            idempotencyKey: crypto.randomUUID(),
+          };
+        } else {
+          const tasks = safeItems.map((draft) =>
+            batchTask(draft, submitStatus, isParentTask),
+          );
+          await createBulkTasks({
+            projectId: resolvedProjectId,
+            body: { tasks, dryRun: true },
+          });
+          if (validateOnly) {
+            setBatchValidated(true);
+            return;
+          }
+          operation = {
+            projectId: resolvedProjectId,
+            body: { tasks, dryRun: false },
+            idempotencyKey: crypto.randomUUID(),
+          };
+        }
         setBatchValidated(true);
-        if (validateOnly) return;
-        operation = {
-          projectId: resolvedProjectId,
-          body: { tasks, dryRun: false },
-          idempotencyKey: crypto.randomUUID(),
-        };
         setUncertain(operation);
       }
-      const result = await createBulkTasks(operation);
+      const result =
+        "taskId" in operation
+          ? await createBulkSubtasks(operation)
+          : await createBulkTasks(operation);
       if (!result.dryRun) {
         setUncertain(null);
         didSubmitRef.current = true;
-        toast.success(
-          t("common:batchTask.created", { count: result.createdCount }),
-        );
+        toast.success(t(copy.created, { count: result.createdCount }));
         closeAndReset();
       }
     } catch (error) {
@@ -713,7 +857,8 @@ function CreateTaskModalContent({
         await createTask({
           title: title.trim(),
           description: description.trim() || "",
-          userId: selectedUser?.id ?? "",
+          userId: parent ? undefined : (selectedUser?.id ?? ""),
+          parentTaskId: parent?.id,
           collaboratorIds: submittedCollaboratorIds,
           priority,
           projectId: resolvedProjectId,
@@ -758,7 +903,7 @@ function CreateTaskModalContent({
       stagedAssetsRef.current = [];
       if (!activeRef.current) return;
       syncTaskIntoProject(savedTask);
-      toast.success(t("common:modals.createTask.successCreated"));
+      toast.success(t(copy.success));
 
       closeAndReset();
     } catch (error) {
@@ -766,11 +911,7 @@ function CreateTaskModalContent({
       if (!activeRef.current) {
         return;
       }
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t("common:modals.createTask.createError"),
-      );
+      toast.error(error instanceof Error ? error.message : t(copy.createError));
     } finally {
       submittingRef.current = false;
       if (activeRef.current) setIsSubmitting(false);
@@ -1184,18 +1325,26 @@ function CreateTaskModalContent({
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem className="text-foreground font-medium text-sm">
-                  {isParentTask
-                    ? t("common:modals.createTask.titleParent")
-                    : t("common:modals.createTask.title")}
+                  {parent
+                    ? t("common:subtaskBatch.title")
+                    : isParentTask
+                      ? t("common:modals.createTask.titleParent")
+                      : t("common:modals.createTask.title")}
                 </BreadcrumbItem>
                 <span className="text-xs font-normal text-muted-foreground">
-                  {t("common:batchTask.count", { count: drafts.length || 1 })}
+                  {t(copy.count, { count: drafts.length || 1 })}
                 </span>
               </BreadcrumbList>
             </Breadcrumb>
           </DialogTitle>
+          {parent && (
+            <p className="px-3 text-sm text-muted-foreground">
+              {parent.number != null ? `#${parent.number} · ` : ""}
+              {parent.title}
+            </p>
+          )}
           <DialogDescription className="sr-only">
-            {t("common:modals.createTask.description")}
+            {t(copy.description)}
           </DialogDescription>
         </DialogHeader>
 
@@ -1225,8 +1374,7 @@ function CreateTaskModalContent({
                           disabled={isSubmitting || !!uncertain}
                         >
                           <span>
-                            {index + 1}.{" "}
-                            {draft.title || t("common:batchTask.untitled")}
+                            {index + 1}. {draft.title || t(copy.untitled)}
                           </span>
                           <span className="truncate text-xs text-muted-foreground">
                             {assigneeOptions.find(
@@ -1245,7 +1393,7 @@ function CreateTaskModalContent({
                               ? ` · ${t("common:batchTask.missing")}`
                               : ""}
                             {!canDuplicateDraft(draft)
-                              ? ` · ${t("common:batchTask.attachmentDuplicate")}`
+                              ? ` · ${t(copy.attachmentDuplicate)}`
                               : ""}
                           </span>
                         </button>
@@ -1259,10 +1407,10 @@ function CreateTaskModalContent({
                             !canAddDraft(drafts.length) ||
                             !canDuplicateDraft(draft)
                           }
-                          aria-label={t("common:batchTask.duplicate")}
+                          aria-label={t(copy.duplicate)}
                           title={
                             !canDuplicateDraft(draft)
-                              ? t("common:batchTask.attachmentDuplicate")
+                              ? t(copy.attachmentDuplicate)
                               : undefined
                           }
                           onClick={() => {
@@ -1281,7 +1429,7 @@ function CreateTaskModalContent({
                           size="sm"
                           variant="ghost"
                           disabled={isSubmitting || !!uncertain}
-                          aria-label={t("common:actions.remove")}
+                          aria-label={t(copy.remove)}
                           onClick={() => {
                             const items = allDrafts();
                             items.splice(index, 1);
@@ -1301,13 +1449,13 @@ function CreateTaskModalContent({
             )}
             {drafts.length > 1 && !canDuplicateDraft(currentDraft()) && (
               <p className="text-xs text-muted-foreground">
-                {t("common:batchTask.attachmentDuplicate")}
+                {t(copy.attachmentDuplicate)}
               </p>
             )}
             {drafts.length > 1 && (
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="mr-auto font-medium">
-                  {t("common:batchTask.row", { number: activeIndex + 1 })}
+                  {t(copy.row, { number: activeIndex + 1 })}
                 </span>
                 <Button
                   type="button"
@@ -1321,7 +1469,7 @@ function CreateTaskModalContent({
                   }
                   title={
                     !canDuplicateDraft(currentDraft())
-                      ? t("common:batchTask.attachmentDuplicate")
+                      ? t(copy.attachmentDuplicate)
                       : undefined
                   }
                   onClick={() => {
@@ -1333,7 +1481,7 @@ function CreateTaskModalContent({
                     }
                   }}
                 >
-                  {t("common:batchTask.duplicate")}
+                  {t(copy.duplicate)}
                 </Button>
                 <Button
                   type="button"
@@ -1346,7 +1494,7 @@ function CreateTaskModalContent({
                     selectDraft(items, Math.min(activeIndex, items.length - 1));
                   }}
                 >
-                  {t("common:actions.remove")}
+                  {t(copy.remove)}
                 </Button>
                 <Button
                   type="button"
@@ -1391,9 +1539,7 @@ function CreateTaskModalContent({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   autoFocus
-                  placeholder={t(
-                    "common:modals.createTask.taskTitlePlaceholder",
-                  )}
+                  placeholder={t(copy.titlePlaceholder)}
                   className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-3 [&_[data-slot=input]]:text-2xl [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground [&_[data-slot=input]]:outline-none"
                   required
                 />
@@ -1403,9 +1549,7 @@ function CreateTaskModalContent({
                     key={editorVersion}
                     value={description}
                     onChange={setDescription}
-                    placeholder={t(
-                      "common:modals.createTask.descriptionPlaceholder",
-                    )}
+                    placeholder={t(copy.descriptionPlaceholder)}
                     projectId={resolvedProjectId || undefined}
                     uploadAsset={stageAsset}
                   />
@@ -1563,6 +1707,7 @@ function CreateTaskModalContent({
                     <PopoverTrigger asChild>
                       <button
                         type="button"
+                        disabled={!!parent}
                         className={cn(
                           "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border hover:bg-accent/50",
                           selectedUser
@@ -1711,10 +1856,15 @@ function CreateTaskModalContent({
                   </Popover>
 
                   <CreateTaskCollaboratorsPicker
-                    options={assigneeOptions}
+                    options={collaboratorOptions}
                     assigneeId={selectedUser?.id ?? ""}
                     value={collaboratorIds}
                     onChange={setCollaboratorIds}
+                    emptyLabel={
+                      parent
+                        ? t("tasks:popover.collaborators.emptyForSubtask")
+                        : undefined
+                    }
                   />
 
                   <Popover>
@@ -1913,7 +2063,7 @@ function CreateTaskModalContent({
             )}
             {batchValidated && !batchError && (
               <p role="status" className="text-sm">
-                {t("common:batchTask.validated")}
+                {t(copy.validated, { count: drafts.length })}
               </p>
             )}
           </div>
@@ -1949,12 +2099,15 @@ function CreateTaskModalContent({
                 }
                 onClick={() => {
                   const items = allDrafts();
-                  items.push(makeDraft(customFields));
+                  items.push({
+                    ...makeDraft(customFields),
+                    userId: parent?.assigneeId ?? "",
+                  });
                   selectDraft(items, items.length - 1);
                 }}
               >
                 <Plus className="size-3.5" />
-                {t("common:batchTask.add")}
+                {t(copy.add)}
               </Button>
               {drafts.length > 1 && !uncertain && (
                 <Button
@@ -1978,13 +2131,7 @@ function CreateTaskModalContent({
             >
               {t("common:actions.cancel")}
             </Button>
-            <span
-              title={
-                assigneeBlocksCreate
-                  ? t("common:modals.createTask.assignNeededHint")
-                  : undefined
-              }
-            >
+            <span title={assigneeBlocksCreate ? t(copy.assignHint) : undefined}>
               <Button
                 type="submit"
                 disabled={
@@ -2004,8 +2151,8 @@ function CreateTaskModalContent({
                   : uncertain
                     ? t("common:bulkCreate.retry")
                     : drafts.length > 1
-                      ? t("common:batchTask.create", { count: drafts.length })
-                      : t("common:modals.createTask.createButton")}
+                      ? t(copy.createMany, { count: drafts.length })
+                      : t(copy.create)}
               </Button>
             </span>
           </DialogFooter>
@@ -2019,12 +2166,12 @@ function CreateTaskModalContent({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t("common:modals.createTask.discardTitle")}
+              {t(copy.discardTitle, { count: drafts.length })}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {uncertain
-                ? t("common:batchTask.uncertainClose")
-                : t("common:modals.createTask.discardDescription")}
+                ? t(copy.uncertainClose, { count: drafts.length })
+                : t(copy.discardDescription, { count: drafts.length })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -2039,7 +2186,7 @@ function CreateTaskModalContent({
               size="sm"
               onClick={closeAndReset}
             >
-              {t("common:modals.createTask.discardButton")}
+              {t(copy.discardButton, { count: drafts.length })}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -2067,7 +2214,12 @@ function CreateTaskModal(props: CreateTaskModalProps) {
   // upload drafts, instead of carrying confidential fields into a new context.
   return (
     <CreateTaskModalContent
-      key={JSON.stringify([workspace?.id, location.pathname, props.projectId])}
+      key={JSON.stringify([
+        workspace?.id,
+        location.pathname,
+        props.projectId,
+        props.parent?.id,
+      ])}
       {...props}
     />
   );

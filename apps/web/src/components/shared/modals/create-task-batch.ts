@@ -1,3 +1,4 @@
+import type { BulkCreateSubtasksRequest } from "@/fetchers/task/bulk-create-subtasks";
 import type { BulkCreateTasksRequest } from "@/fetchers/task/bulk-create-tasks";
 import type {
   CustomFieldDefinition,
@@ -21,10 +22,9 @@ export type TaskDraft = {
   customFields: Record<string, string>;
   draftAssetIds: string[];
 };
-export type BatchExecution = Extract<
-  BulkCreateTasksRequest,
-  { idempotencyKey: string }
->;
+export type BatchExecution =
+  | Extract<BulkCreateTasksRequest, { idempotencyKey: string }>
+  | Extract<BulkCreateSubtasksRequest, { idempotencyKey: string }>;
 export function makeDraft(fields: CustomFieldDefinition[]): TaskDraft {
   return {
     clientId: crypto.randomUUID(),
@@ -77,6 +77,11 @@ export function batchTask(
       draft.description.includes(`/asset/${id}`),
     ),
   };
+}
+/** Subtask assignment and parent are resolved by the server from the route. */
+export function batchSubtask(draft: TaskDraft, status: string) {
+  const { userId: _userId, ...subtask } = batchTask(draft, status);
+  return subtask;
 }
 export function draftIsValid(
   draft: TaskDraft,

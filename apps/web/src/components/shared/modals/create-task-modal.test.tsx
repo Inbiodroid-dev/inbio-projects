@@ -18,6 +18,7 @@ import {
 } from "vite-plus/test";
 
 import CreateTaskModal from "./create-task-modal";
+import TaskSubtasks from "@/components/task/task-subtasks";
 import CreateProjectModal from "./create-project-modal";
 import { ParentTaskLane } from "@/components/kanban-board/parent-task-lane";
 
@@ -47,6 +48,14 @@ const updateTask = vi.fn(async (input: Record<string, unknown>) => input);
 const setProject = vi.fn();
 let workspaceId = "workspace-1";
 let projects: { id: string; name: string; slug: string }[] | undefined;
+let customFields: {
+  id: string;
+  name: string;
+  type: string;
+  required: boolean;
+  defaultValue: string | null;
+  options: string[] | null;
+}[] = [];
 let columnsError = false;
 let columnsFetching = false;
 const refetchColumns = vi.fn();
@@ -67,6 +76,7 @@ beforeEach(() => {
     { id: "project-2", name: "Beta", slug: "bet" },
   ];
   storedProject = null;
+  customFields = [];
   columnsError = false;
   columnsFetching = false;
   refetchColumns.mockImplementation(async () => ({
@@ -80,6 +90,7 @@ beforeEach(() => {
 });
 const createProjectForSetup = vi.fn();
 const createBulkTasks = vi.fn();
+const createBulkSubtasks = vi.fn();
 const createTask = vi.fn(async (input: Record<string, unknown>) => ({
   id: "task-1",
   title: input.title,
@@ -115,6 +126,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/components/task/task-description-editor", () => ({
   default: (props: {
     taskId?: string;
+    placeholder?: string;
     value: string;
     uploadAsset: (file: File) => Promise<unknown>;
     onChange: (value: string) => void;
@@ -124,6 +136,7 @@ vi.mock("@/components/task/task-description-editor", () => ({
       <textarea
         data-testid="description-editor"
         data-task-id={props.taskId}
+        placeholder={props.placeholder}
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
       />
@@ -139,6 +152,21 @@ vi.mock("@/hooks/mutations/label/use-create-project-label", () => ({
   default: () => ({ mutateAsync: vi.fn() }),
 }));
 
+vi.mock("@/fetchers/task/bulk-create-subtasks", () => ({
+  default: (...args: Parameters<typeof createBulkSubtasks>) =>
+    createBulkSubtasks(...args),
+}));
+vi.mock(
+  "@/hooks/queries/custom-field/use-get-custom-fields-by-project",
+  () => ({ default: () => ({ data: customFields }) }),
+);
+vi.mock("@/hooks/queries/task-relation/use-get-task-relations", () => ({
+  default: () => ({ data: [] }),
+}));
+vi.mock("@/hooks/mutations/task/use-update-task-status", () => ({
+  useUpdateTaskStatus: () => ({ mutateAsync: vi.fn() }),
+}));
+vi.mock("@/components/task/subtask-row", () => ({ default: () => null }));
 vi.mock("@/fetchers/task/bulk-create-tasks", () => ({
   default: (...args: Parameters<typeof createBulkTasks>) =>
     createBulkTasks(...args),
@@ -199,6 +227,13 @@ vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
   default: () => ({
     data: [
       { id: "user-1", name: "Sam", email: "sam@example.com", image: null },
+      {
+        id: "user-2",
+        name: "Helper",
+        email: "helper@example.com",
+        image: null,
+      },
+      { id: "user-3", name: "Other", email: "other@example.com", image: null },
     ],
   }),
 }));
@@ -206,6 +241,7 @@ vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateTasks: () => true,
+    canUpdateTasks: () => true,
     canUpdateProjects: () => true,
     canCreateLabels: () => true,
     canManageProjectLabels: () => false,
@@ -595,7 +631,7 @@ describe("CreateTaskModal", () => {
 function enterTitle(title = "Private task") {
   fireEvent.change(
     screen.getByPlaceholderText(
-      "common:modals.createTask.taskTitlePlaceholder",
+      /(?:modals.createTask.taskTitlePlaceholder|parentTaskBatch.titlePlaceholder|subtaskBatch.titlePlaceholder)/,
     ),
     {
       target: { value: title },
@@ -946,13 +982,22 @@ describe("unified bulk creation", () => {
     expect(
       screen.getByText("common:modals.createTask.titleParent"),
     ).toBeTruthy();
+    expect(screen.getByText("common:parentTaskBatch.count")).toBeTruthy();
+    expect(
+      screen.getByPlaceholderText("common:parentTaskBatch.titlePlaceholder"),
+    ).toBeTruthy();
+    expect(
+      screen.getByPlaceholderText(
+        "common:parentTaskBatch.descriptionPlaceholder",
+      ),
+    ).toBeTruthy();
     expect(
       screen.queryByText("common:modals.createTask.createMore"),
     ).toBeNull();
     enterTitle("Parent one");
     await chooseAssignee();
     fireEvent.click(
-      screen.getByRole("button", { name: /common:batchTask.add/ }),
+      screen.getByRole("button", { name: /common:parentTaskBatch.add/ }),
     );
     expect(createTask).not.toHaveBeenCalled();
     expect(createBulkTasks).not.toHaveBeenCalled();
@@ -1094,6 +1139,237 @@ describe("initial project tasks", () => {
       createBulkTasks.mock.calls[2][0],
     );
     expect(createProjectForSetup).toHaveBeenCalledTimes(1);
+    expect(createTask).not.toHaveBeenCalled();
+  });
+});
+
+describe("unified subtask creation", () => {
+  function openParent() {
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(
+      <TaskSubtasks
+        taskId="parent"
+        projectId="project-1"
+        workspaceId="workspace-1"
+        parentStatus="planned"
+        parentTitle="Parent task"
+        parentNumber={42}
+        assigneeId="user-1"
+        parentCollaborators={[{ id: "user-2", name: "Helper", image: null }]}
+      />,
+      { wrapper: createWrapper() },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "tasks:subtasks.addAction tasks:subtasks.title",
+      }),
+    );
+  }
+  it("uses subtask terminology for drafts, actions and discard confirmation", async () => {
+    openParent();
+    enterTitle("First child");
+    fireEvent.click(screen.getByText("common:subtaskBatch.add"));
+    expect(screen.getByText("common:subtaskBatch.row")).toBeTruthy();
+    expect(
+      screen.getAllByRole("button", { name: "common:subtaskBatch.duplicate" }),
+    ).toHaveLength(2);
+    expect(
+      screen.getAllByRole("button", { name: "common:subtaskBatch.remove" }),
+    ).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: "common:subtaskBatch.createMany" }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText("common:actions.cancel"));
+    expect(
+      await screen.findByText("common:subtaskBatch.discardTitle"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("common:subtaskBatch.discardDescription"),
+    ).toBeTruthy();
+    expect(screen.getByText("common:subtaskBatch.discardButton")).toBeTruthy();
+  });
+  it("creates one child under its parent with inherited assignee and allowed collaborators", async () => {
+    openParent();
+    expect(screen.getByText(/Parent task/)).toBeTruthy();
+    expect(screen.getByText("common:subtaskBatch.count")).toBeTruthy();
+    expect(
+      screen.getByPlaceholderText("common:subtaskBatch.titlePlaceholder"),
+    ).toBeTruthy();
+    expect(
+      screen.getByPlaceholderText("common:subtaskBatch.descriptionPlaceholder"),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Sam/ })).toBeDisabled();
+    fireEvent.click(screen.getByText("tasks:properties.collaborators"));
+    expect(await screen.findByText("Helper")).toBeTruthy();
+    expect(screen.queryByText("Other")).toBeNull();
+    fireEvent.click(screen.getByText("Helper"));
+    enterTitle("First child");
+    submit();
+    await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        parentTaskId: "parent",
+        userId: undefined,
+        collaboratorIds: ["user-2"],
+        status: "planned",
+      }),
+    );
+    expect(createBulkSubtasks).not.toHaveBeenCalled();
+  });
+  it("validates required fields and sends default fields with a single subtask", async () => {
+    customFields = [
+      {
+        id: "field",
+        name: "Required field",
+        type: "text",
+        required: true,
+        defaultValue: "default",
+        options: null,
+      },
+    ];
+    openParent();
+    enterTitle("Child with fields");
+    submit();
+    await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        parentTaskId: "parent",
+        customFields: [{ fieldId: "field", value: "default" }],
+      }),
+    );
+  });
+  it("stops when the bulk dry run fails and keeps drafts", async () => {
+    createBulkSubtasks.mockReset().mockRejectedValueOnce(new Error("invalid"));
+    openParent();
+    enterTitle("First");
+    fireEvent.click(screen.getByText("common:subtaskBatch.add"));
+    enterTitle("Second");
+    submit();
+    await screen.findByText(/invalid/);
+    expect(createBulkSubtasks).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByPlaceholderText("common:subtaskBatch.titlePlaceholder"),
+    ).toHaveValue("Second");
+  });
+  it("keeps temporary attachments independent and disables unsafe duplication", async () => {
+    stageUpload
+      .mockReset()
+      .mockResolvedValueOnce({ id: "asset-one" })
+      .mockResolvedValueOnce({ id: "asset-two" });
+    createBulkSubtasks
+      .mockReset()
+      .mockResolvedValueOnce({ dryRun: true })
+      .mockResolvedValueOnce({ dryRun: false, createdCount: 2 });
+    openParent();
+    enterTitle("First");
+    await act(async () => {
+      await uploadAsset?.(new File(["one"], "one.png"));
+    });
+    fireEvent.change(screen.getByTestId("description-editor"), {
+      target: { value: "![one](/asset/asset-one)" },
+    });
+    fireEvent.click(screen.getByText("common:subtaskBatch.add"));
+    enterTitle("Second");
+    await act(async () => {
+      await uploadAsset?.(new File(["two"], "two.png"));
+    });
+    fireEvent.change(screen.getByTestId("description-editor"), {
+      target: { value: "![two](/asset/asset-two)" },
+    });
+    expect(
+      screen.getAllByRole("button", {
+        name: "common:subtaskBatch.duplicate",
+      })[0],
+    ).toBeDisabled();
+    submit();
+    await waitFor(() => expect(createBulkSubtasks).toHaveBeenCalledTimes(2));
+    expect(
+      createBulkSubtasks.mock.calls[1][0].body.tasks.map(
+        (task: { draftAssetIds: string[] }) => task.draftAssetIds,
+      ),
+    ).toEqual([["asset-one"], ["asset-two"]]);
+  });
+  it("uses a keyless dry run and retries the identical bulk request", async () => {
+    const actual = await vi.importActual<
+      typeof import("@/fetchers/task/bulk-create-subtasks")
+    >("@/fetchers/task/bulk-create-subtasks");
+    createBulkSubtasks.mockReset().mockImplementation(actual.default);
+    const requests: { url: string; body: string; key: string | null }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+        const body = String(init?.body);
+        requests.push({
+          url: String(url),
+          body,
+          key: new Headers(init?.headers).get("idempotency-key"),
+        });
+        const payload = JSON.parse(body) as {
+          dryRun: boolean;
+          tasks: { clientId: string }[];
+        };
+        if (payload.dryRun)
+          return Response.json({
+            success: true,
+            dryRun: true,
+            validatedCount: 2,
+            tasks: payload.tasks.map(({ clientId }) => ({
+              clientId,
+              valid: true,
+            })),
+          });
+        if (requests.length === 2) throw new Error("offline");
+        return Response.json({
+          success: true,
+          dryRun: false,
+          createdCount: 2,
+          tasks: payload.tasks.map(({ clientId }, index) => ({
+            clientId,
+            taskId: `child-${index}`,
+            number: index + 1,
+          })),
+        });
+      }),
+    );
+    openParent();
+    enterTitle("First child");
+    fireEvent.change(screen.getByTestId("description-editor"), {
+      target: { value: "details" },
+    });
+    fireEvent.click(screen.getByText("common:subtaskBatch.add"));
+    expect(createTask).not.toHaveBeenCalled();
+    expect(createBulkSubtasks).not.toHaveBeenCalled();
+    enterTitle("Second child");
+    fireEvent.click(screen.getByText(/1\. First child/));
+    expect(screen.getByTestId("description-editor")).toHaveValue("details");
+    fireEvent.click(screen.getByText(/2\. Second child/));
+    submit();
+    await screen.findByText(/offline/);
+    submit();
+    await waitFor(() => expect(createBulkSubtasks).toHaveBeenCalledTimes(3));
+    const [preview, execution, retry] = createBulkSubtasks.mock.calls.map(
+      (args) => args[0],
+    );
+    expect(preview.body.dryRun).toBe(true);
+    expect(preview.idempotencyKey).toBeUndefined();
+    expect(execution.body.dryRun).toBe(false);
+    expect(execution.taskId).toBe("parent");
+    expect(execution.idempotencyKey).toBeTruthy();
+    expect(retry).toEqual(execution);
+    expect(requests).toHaveLength(3);
+    expect(requests[0].url).toContain("/api/task/parent/subtasks/bulk");
+    expect(requests[0].key).toBeNull();
+    expect(requests[1].key).toBe(execution.idempotencyKey);
+    expect(requests[2]).toEqual(requests[1]);
+    expect(execution.body.tasks).toEqual(preview.body.tasks);
+    for (const task of execution.body.tasks) {
+      expect(task).not.toHaveProperty("userId");
+      expect(task).not.toHaveProperty("parent");
+      expect(task).not.toHaveProperty("parentTaskId");
+      expect(task).not.toHaveProperty("isParentTask");
+    }
     expect(createTask).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   batchTask,
+  batchSubtask,
   canAddDraft,
   canDuplicateDraft,
   draftIsValid,
@@ -29,6 +30,20 @@ describe("task drafts", () => {
     expect(copy?.draftAssetIds).toEqual([]);
     expect(copy?.clientId).not.toBe(original.clientId);
     expect(original.draftAssetIds).toEqual(["draft-id"]);
+  });
+  it("omits assignment and hierarchy from the bulk subtask payload", () => {
+    const draft = {
+      ...makeDraft([]),
+      title: "Child",
+      userId: "parent-owner",
+      collaboratorIds: ["parent-owner", "helper"],
+    };
+    const payload = batchSubtask(draft, "to-do");
+    expect(payload).not.toHaveProperty("userId");
+    expect(payload).not.toHaveProperty("parent");
+    expect(payload).not.toHaveProperty("parentTaskId");
+    expect(payload).not.toHaveProperty("isParentTask");
+    expect(payload.collaboratorIds).toEqual(["helper"]);
   });
   it("requires a project assignee and preserves collaborators", () => {
     const draft = {
