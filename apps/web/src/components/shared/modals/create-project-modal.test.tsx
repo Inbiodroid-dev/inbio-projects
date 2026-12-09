@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   createProject: vi.fn(),
   canUpdateProjects: vi.fn(),
+  canCreateTasks: vi.fn(),
   fields: vi.fn(),
   projectLabels: vi.fn(),
   createLabel: vi.fn(),
@@ -38,6 +39,22 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mocks.navigate,
 }));
+vi.mock("./create-task-modal", () => ({
+  default: ({
+    projectId,
+    onClose,
+  }: {
+    projectId: string;
+    onClose: () => void;
+  }) => (
+    <div data-testid="initial-tasks">
+      {projectId}
+      <button type="button" onClick={onClose}>
+        finish-tasks
+      </button>
+    </div>
+  ),
+}));
 vi.mock("@/hooks/mutations/project/use-create-project", () => ({
   default: () => ({ mutateAsync: mocks.createProject }),
 }));
@@ -47,6 +64,7 @@ vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canUpdateProjects: mocks.canUpdateProjects,
+    canCreateTasks: mocks.canCreateTasks,
   }),
 }));
 vi.mock(
@@ -128,6 +146,7 @@ describe("CreateProjectModal", () => {
     vi.clearAllMocks();
     mocks.createProject.mockResolvedValue({ id: "new-project" });
     mocks.canUpdateProjects.mockReturnValue(true);
+    mocks.canCreateTasks.mockReturnValue(true);
     mocks.fields.mockReturnValue([]);
     mocks.projectLabels.mockReturnValue([]);
     mocks.createLabel.mockResolvedValue({ id: "label-1" });
@@ -173,6 +192,14 @@ describe("CreateProjectModal", () => {
       }),
     );
 
+    expect(
+      await screen.findByText("common:modals.createProject.tasksStepTitle"),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:modals.createProject.tasksStepSkip",
+      }),
+    );
     expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
     expect(mocks.onClose).toHaveBeenCalledTimes(1);
   });
@@ -243,11 +270,20 @@ describe("CreateProjectModal", () => {
         name: "common:modals.createProject.labelsStepDone",
       }),
     );
+    expect(
+      await screen.findByText("common:modals.createProject.tasksStepTitle"),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:modals.createProject.tasksStepSkip",
+      }),
+    );
     expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
   });
 
   it("skips the step for someone who cannot edit projects", async () => {
     mocks.canUpdateProjects.mockReturnValue(false);
+    mocks.canCreateTasks.mockReturnValue(false);
     await createProject();
 
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith(BOARD));
@@ -257,6 +293,51 @@ describe("CreateProjectModal", () => {
     ).toBeNull();
   });
 
+  it("opens the unified task modal only after project creation and offers skip", async () => {
+    await createProject();
+    await skipFieldsStep();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "common:modals.createProject.labelsStepSkip",
+      }),
+    );
+    expect(mocks.createProject).toHaveBeenCalledTimes(1);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "common:modals.createProject.tasksStepStart",
+      }),
+    );
+    expect(screen.getByTestId("initial-tasks")).toHaveTextContent(
+      "new-project",
+    );
+    expect(mocks.createProject).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText("finish-tasks"));
+    expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
+  });
+  it("offers initial tasks without project update permission when task creation is allowed", async () => {
+    mocks.canUpdateProjects.mockReturnValue(false);
+    await createProject();
+    expect(
+      await screen.findByText("common:modals.createProject.tasksStepTitle"),
+    ).toBeTruthy();
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+  it("does not submit project creation twice while it is pending", async () => {
+    let resolveProject: (value: { id: string }) => void = () => {};
+    mocks.createProject.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveProject = resolve;
+      }),
+    );
+    await createProject();
+    const form = document.querySelector("form");
+    if (!form) throw new Error("Missing form");
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(mocks.createProject).toHaveBeenCalledTimes(1);
+    resolveProject({ id: "new-project" });
+    await screen.findByText("common:modals.createProject.fieldsStepTitle");
+  });
   it("still opens the new project when the step is dismissed", async () => {
     await createProject();
     await screen.findByText("common:modals.createProject.fieldsStepTitle");
@@ -266,6 +347,22 @@ describe("CreateProjectModal", () => {
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith(BOARD));
   });
 
+  it("allows a project creation failure to be retried", async () => {
+    mocks.createProject
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ id: "new-project" });
+    await createProject();
+    await waitFor(() => expect(mocks.createProject).toHaveBeenCalledTimes(1));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:modals.createProject.createButton",
+      }),
+    );
+    expect(
+      await screen.findByText("common:modals.createProject.fieldsStepTitle"),
+    ).toBeTruthy();
+    expect(mocks.createProject).toHaveBeenCalledTimes(2);
+  });
   it("does not open the step when creating the project fails", async () => {
     mocks.createProject.mockRejectedValue(new Error("nope"));
     await createProject();

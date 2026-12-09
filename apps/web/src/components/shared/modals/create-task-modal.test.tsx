@@ -18,6 +18,7 @@ import {
 } from "vite-plus/test";
 
 import CreateTaskModal from "./create-task-modal";
+import CreateProjectModal from "./create-project-modal";
 import { ParentTaskLane } from "@/components/kanban-board/parent-task-lane";
 
 function createTestQueryClient() {
@@ -77,6 +78,7 @@ beforeEach(() => {
   ];
   useLocation.mockReturnValue({ pathname: "/dashboard/workspace/workspace-1" });
 });
+const createProjectForSetup = vi.fn();
 const createBulkTasks = vi.fn();
 const createTask = vi.fn(async (input: Record<string, unknown>) => ({
   id: "task-1",
@@ -99,6 +101,7 @@ vi.mock("@/components/kanban-board/parent-task-lane/parent-task-card", () => ({
 
 vi.mock("@tanstack/react-router", () => ({
   useLocation: () => useLocation(),
+  useNavigate: () => vi.fn(),
   useParams: ({
     select,
   }: {
@@ -141,6 +144,30 @@ vi.mock("@/fetchers/task/bulk-create-tasks", () => ({
     createBulkTasks(...args),
 }));
 
+vi.mock("@/hooks/mutations/project/use-create-project", () => ({
+  default: () => ({ mutateAsync: createProjectForSetup }),
+}));
+vi.mock("@/components/project/project-lead-select", () => ({
+  ProjectLeadSelect: ({ onChange }: { onChange: (id: string) => void }) => (
+    <button type="button" onClick={() => onChange("user-1")}>
+      pick-project-lead
+    </button>
+  ),
+}));
+vi.mock("./create-project-fields-step", () => ({
+  default: ({ onDone }: { onDone: () => void }) => (
+    <button type="button" onClick={onDone}>
+      next-project-fields
+    </button>
+  ),
+}));
+vi.mock("./create-project-labels-step", () => ({
+  default: ({ onDone }: { onDone: () => void }) => (
+    <button type="button" onClick={onDone}>
+      next-project-labels
+    </button>
+  ),
+}));
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
   default: () => ({ mutateAsync: createTask }),
 }));
@@ -179,6 +206,7 @@ vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateTasks: () => true,
+    canUpdateProjects: () => true,
     canCreateLabels: () => true,
     canManageProjectLabels: () => false,
   }),
@@ -981,5 +1009,91 @@ describe("unified bulk creation", () => {
     expect(createBulkTasks.mock.calls[2][0]).toEqual(
       createBulkTasks.mock.calls[1][0],
     );
+  });
+});
+
+describe("initial project tasks", () => {
+  async function startSetup() {
+    createProjectForSetup.mockReset().mockResolvedValue({ id: "project-1" });
+    render(<CreateProjectModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.change(
+      screen.getByPlaceholderText("common:modals.createProject.projectName"),
+      { target: { value: "Alpha" } },
+    );
+    fireEvent.click(screen.getByText("pick-project-lead"));
+    fireEvent.click(
+      screen.getByText("common:modals.createProject.createButton"),
+    );
+    fireEvent.click(await screen.findByText("next-project-fields"));
+    fireEvent.click(screen.getByText("next-project-labels"));
+    fireEvent.click(
+      screen.getByText("common:modals.createProject.tasksStepStart"),
+    );
+    await screen.findByPlaceholderText(
+      "common:modals.createTask.taskTitlePlaceholder",
+    );
+  }
+  it("creates one initial task using the individual endpoint after project creation", async () => {
+    await startSetup();
+    enterTitle("Initial");
+    await chooseAssignee();
+    expect(createProjectForSetup).toHaveBeenCalledTimes(1);
+    submit();
+    await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: "project-1", title: "Initial" }),
+    );
+    expect(createBulkTasks).not.toHaveBeenCalled();
+    expect(createProjectForSetup).toHaveBeenCalledTimes(1);
+  });
+  it("keeps an initial task draft after creation fails without recreating the project", async () => {
+    createTask.mockRejectedValueOnce(new Error("task failed"));
+    await startSetup();
+    enterTitle("Keep this");
+    await chooseAssignee();
+    submit();
+    await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
+    expect(
+      screen.getByPlaceholderText(
+        "common:modals.createTask.taskTitlePlaceholder",
+      ),
+    ).toHaveValue("Keep this");
+    expect(createProjectForSetup).toHaveBeenCalledTimes(1);
+    submit();
+    await waitFor(() => expect(createTask).toHaveBeenCalledTimes(2));
+    expect(createProjectForSetup).toHaveBeenCalledTimes(1);
+  });
+  it("retries an uncertain bulk task creation without recreating the project", async () => {
+    createBulkTasks
+      .mockReset()
+      .mockResolvedValueOnce({ dryRun: true })
+      .mockRejectedValueOnce(new Error("network"))
+      .mockResolvedValueOnce({ dryRun: false, createdCount: 2 });
+    await startSetup();
+    enterTitle("One");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("common:batchTask.add"));
+    expect(createTask).not.toHaveBeenCalled();
+    expect(createBulkTasks).not.toHaveBeenCalled();
+    enterTitle("Two");
+    await chooseAssignee();
+    submit();
+    await screen.findByText(/network/);
+    expect(
+      screen.getByPlaceholderText(
+        "common:modals.createTask.taskTitlePlaceholder",
+      ),
+    ).toHaveValue("Two");
+    submit();
+    await waitFor(() => expect(createBulkTasks).toHaveBeenCalledTimes(3));
+    expect(createBulkTasks.mock.calls[0][0].body.dryRun).toBe(true);
+    expect(createBulkTasks.mock.calls[1][0].body.dryRun).toBe(false);
+    expect(createBulkTasks.mock.calls[1][0]).toEqual(
+      createBulkTasks.mock.calls[2][0],
+    );
+    expect(createProjectForSetup).toHaveBeenCalledTimes(1);
+    expect(createTask).not.toHaveBeenCalled();
   });
 });
