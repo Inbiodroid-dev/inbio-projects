@@ -104,3 +104,44 @@ describe("task repository", () => {
     expect(sentBody(client)).toEqual({ dryRun: true, tasks });
   });
 });
+
+describe("list_project_repositories", () => {
+  it("lists a project's repositories with the ids tasks accept", async () => {
+    const { tools, client } = setup();
+    client.json.mockResolvedValue([
+      {
+        id: "repo-a",
+        projectId: "p/1",
+        repositoryOwner: "acme",
+        repositoryName: "firmware",
+        installationId: 7,
+        isActive: true,
+        requiresVerification: false,
+        issueDirection: "incoming",
+        branchPattern: "{slug}-{number}",
+        customBranchRegex: null,
+        defaultAssigneeId: "u1",
+      },
+    ]);
+    const result = (await tools
+      .get("list_project_repositories")!
+      .handler({ projectId: "p/1" })) as {
+      content: Array<{ text: string }>;
+    };
+    expect(client.json).toHaveBeenCalledWith(
+      "/api/github-integration/project/p%2F1/integrations",
+      { method: "GET" },
+    );
+    expect(JSON.parse(result.content[0].text)).toEqual([
+      {
+        id: "repo-a",
+        repository: "acme/firmware",
+        isActive: true,
+        requiresVerification: false,
+        issueDirection: "incoming",
+        branchPattern: "{slug}-{number}",
+        customBranchRegex: null,
+      },
+    ]);
+  });
+});

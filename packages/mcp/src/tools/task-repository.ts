@@ -9,5 +9,5 @@ export const taskRepositorySchema = z
   .nullable()
   .optional()
   .describe(
-    "The integration ID of the connected GitHub repository that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one; with several, no issue is created until a repository is chosen.",
+    "The integration ID (see list_project_repositories) of the connected GitHub repository that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one; with several, no issue is created until a repository is chosen.",
   );

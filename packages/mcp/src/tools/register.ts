@@ -7,6 +7,7 @@ import {
   customFieldValuesSchema,
   registerCustomFieldTools,
 } from "./custom-field-tools.js";
+import { registerProjectRepositoryTools } from "./project-repository-tools.js";
 import { taskRepositorySchema } from "./task-repository.js";
 
 export type ToolClient = {
@@ -458,7 +459,7 @@ export function registerTools(
           ),
         customFields: customFieldValuesSchema,
         integrationId: taskRepositorySchema.describe(
-          "The integration ID of the connected GitHub repository that receives this subtask's issue; null creates no issue. Defaults to the parent's repository.",
+          "The integration ID (see list_project_repositories) of the connected GitHub repository that receives this subtask's issue; null creates no issue. Defaults to the parent's repository.",
         ),
       }),
     },
@@ -1249,4 +1250,5 @@ export function registerTools(
   );
 
   registerCustomFieldTools(registerTool, client);
+  registerProjectRepositoryTools(registerTool, client);
 }
