@@ -1893,7 +1893,8 @@
 			"relativeJustNow": "just now",
 			"relativeMinutesAgo": "{{count}}m ago",
 			"relativeHoursAgo": "{{count}}h ago",
-			"relativeDaysAgo": "{{count}}d ago"
+			"relativeDaysAgo": "{{count}}d ago",
+			"allConnected": "Every repository on this page is already connected to the project."
 		},
 		"tasksImportExport": {
 			"exportTasks": "Export Tasks",

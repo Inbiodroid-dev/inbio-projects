@@ -44,12 +44,14 @@ type GithubIntegrationFormValues = {
 export function GithubConnectForm({
   projectId,
   accountConnected,
-  hasRepositories,
+  connectedRepositories,
 }: {
   projectId: string;
   accountConnected: boolean;
-  hasRepositories: boolean;
+  /** owner/name of the repositories already connected to the project. */
+  connectedRepositories: string[];
 }) {
+  const hasRepositories = connectedRepositories.length > 0;
   const { t } = useTranslation();
   const githubIntegrationSchema = React.useMemo(
     () =>
@@ -429,6 +431,7 @@ export function GithubConnectForm({
         open={showRepositoryBrowser}
         onOpenChange={setShowRepositoryBrowser}
         onSelectRepository={handleRepositorySelect}
+        connectedRepositories={connectedRepositories}
         selectedRepository={
           repositoryOwner && repositoryName
             ? `${repositoryOwner}/${repositoryName}`

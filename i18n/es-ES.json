@@ -1018,7 +1018,8 @@
 			"relativeJustNow": "ahora mismo",
 			"relativeMinutesAgo": "hace {{count}}m",
 			"relativeHoursAgo": "hace {{count}}h",
-			"relativeDaysAgo": "hace {{count}}d"
+			"relativeDaysAgo": "hace {{count}}d",
+			"allConnected": "Todos los repositorios de esta página ya están conectados al proyecto."
 		},
 		"tasksImportExport": {
 			"exportTasks": "Exportar tareas",

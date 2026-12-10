@@ -39,6 +39,8 @@ type RepositoryBrowserModalProps = {
   onOpenChange: (open: boolean) => void;
   onSelectRepository: (repository: { owner: string; name: string }) => void;
   selectedRepository?: string;
+  /** Full names (owner/name) already connected to the project; they are not offered again. */
+  connectedRepositories?: string[];
 };
 
 export function RepositoryBrowserModal({
@@ -47,6 +49,7 @@ export function RepositoryBrowserModal({
   onOpenChange,
   onSelectRepository,
   selectedRepository,
+  connectedRepositories = [],
 }: RepositoryBrowserModalProps) {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -71,18 +74,26 @@ export function RepositoryBrowserModal({
     enabled: open,
   });
 
-  const filteredRepositories = React.useMemo(() => {
-    if (!data?.repositories) return [];
+  const connectedKey = connectedRepositories
+    .map((name) => name.toLowerCase())
+    .join("\n");
+  const availableRepositories = React.useMemo(() => {
+    const connected = new Set(connectedKey.split("\n"));
+    return (data?.repositories ?? []).filter(
+      (repo) => !connected.has(repo.full_name.toLowerCase()),
+    );
+  }, [data?.repositories, connectedKey]);
 
-    if (!searchTerm) return data.repositories;
+  const filteredRepositories = React.useMemo(() => {
+    if (!searchTerm) return availableRepositories;
 
     const search = searchTerm.toLowerCase();
-    return data.repositories.filter(
+    return availableRepositories.filter(
       (repo) =>
         repo.full_name.toLowerCase().includes(search) ||
         repo.description?.toLowerCase().includes(search),
     );
-  }, [data?.repositories, searchTerm]);
+  }, [availableRepositories, searchTerm]);
 
   const handleSelectRepository = (
     repository: ListRepositoriesResponse["repositories"][number],
@@ -296,8 +307,15 @@ export function RepositoryBrowserModal({
                 </div>
               )}
 
-              {filteredRepositories.length === 0 &&
+              {availableRepositories.length === 0 &&
                 data.repositories.length > 0 && (
+                  <p className="text-center py-12 px-6 text-sm text-muted-foreground">
+                    {t("settings:repositoryBrowser.allConnected")}
+                  </p>
+                )}
+
+              {filteredRepositories.length === 0 &&
+                availableRepositories.length > 0 && (
                   <div className="text-center py-12 px-6">
                     <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                     <h3 className="text-lg font-medium mb-2">

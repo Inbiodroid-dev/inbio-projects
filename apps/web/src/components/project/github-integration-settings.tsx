@@ -137,7 +137,10 @@ export function GitHubIntegrationSettings({
       <GithubConnectForm
         projectId={projectId}
         accountConnected={Boolean(appInfo?.accountConnected)}
-        hasRepositories={repositories.length > 0}
+        connectedRepositories={repositories.map(
+          (repository) =>
+            `${repository.repositoryOwner}/${repository.repositoryName}`,
+        )}
       />
     </div>
   );

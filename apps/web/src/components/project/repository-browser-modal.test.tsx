@@ -64,7 +64,7 @@ function result(
     nextPage,
   };
 }
-function show() {
+function show(connectedRepositories?: string[]) {
   const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
@@ -79,6 +79,7 @@ function show() {
         projectId="project"
         onOpenChange={vi.fn()}
         onSelectRepository={selected}
+        connectedRepositories={connectedRepositories}
       />
     </QueryClientProvider>
   );
@@ -86,6 +87,27 @@ function show() {
   return { selected, refresh: () => view.rerender(node()) };
 }
 describe("bounded GitHub repository browser", () => {
+  it("does not offer repositories already connected to the project", async () => {
+    m.list.mockResolvedValue({
+      ...result("first", null),
+      repositories: [
+        ...result("first", null).repositories,
+        { ...result("second", null).repositories[0]!, id: 2 },
+      ],
+    });
+    show(["Owner/First"]);
+    await screen.findByText("owner/second");
+    expect(screen.queryByText("owner/first")).toBeNull();
+  });
+  it("says so when every repository on the page is connected", async () => {
+    m.list.mockResolvedValue(result("first", null));
+    show(["owner/first"]);
+    await screen.findByText("settings:repositoryBrowser.allConnected");
+    expect(screen.queryByText("owner/first")).toBeNull();
+    expect(
+      screen.queryByText("settings:repositoryBrowser.noSearchMatchTitle"),
+    ).toBeNull();
+  });
   it("requests later pages only on Next, including an empty installation page, and supports Previous", async () => {
     m.list
       .mockResolvedValueOnce(
