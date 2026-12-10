@@ -20,7 +20,9 @@ export async function reviewSyncResume(
   database: IntegrationDatabase = db,
   providerSnapshot?: ResumeProviderSnapshot,
 ) {
-  const integration = await getSyncIntegration(projectId, provider, database);
+  const integration = await getSyncIntegration(projectId, provider, database, {
+    linkId,
+  });
   if (integration.project.workspaceId !== authorizedWorkspaceId)
     throw new HTTPException(403, {
       message: "Project no longer belongs to the authorized workspace",

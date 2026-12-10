@@ -37,4 +37,8 @@ export const repositoryPageQuery = z.object({
 export const importGitHubBody = z.object({
   projectId: z.string().min(1).max(128),
   runId: z.string().min(1).max(128).optional(),
+  integrationId: z.string().min(1).max(128).optional().openapi({
+    description:
+      "The repository to import from. Required when the project has several GitHub repositories connected.",
+  }),
 });

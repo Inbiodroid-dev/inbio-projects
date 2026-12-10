@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { integrationTable } from "../database/schema";
@@ -213,6 +213,8 @@ const discordIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
       })
       .onConflictDoUpdate({
         target: [integrationTable.projectId, integrationTable.type],
+        // Matches the partial unique index that keeps non-GitHub types one per project.
+        targetWhere: sql`${integrationTable.type} <> 'github'`,
         set: {
           config: JSON.stringify(config),
           isActive: true,

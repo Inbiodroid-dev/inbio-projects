@@ -8,7 +8,7 @@ export default async function previewSyncRules(
 ) {
   const response = await client["integration-sync"].project[":projectId"][
     ":provider"
-  ].preview.$post({ param, json: { rules } });
+  ].preview.$post({ param, query: {}, json: { rules } });
   if (!response.ok) throw await HttpError.fromResponse(response);
   return response.json();
 }

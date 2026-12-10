@@ -24,9 +24,10 @@ vi.mock("../../../apps/api/src/database", () => ({
     insert: () => ({
       values: (data: unknown) => {
         m.insert(data);
-        return {
-          returning: async () => [{ id: "integration", projectId: "project" }],
-        };
+        const returning = async () => [
+          { id: "integration", projectId: "project" },
+        ];
+        return { returning, onConflictDoNothing: () => ({ returning }) };
       },
     }),
   },
@@ -50,6 +51,7 @@ vi.mock("../../../apps/api/src/plugins/github/utils/github-app", () => ({
     }),
   }),
 }));
+const { PgDialect } = await import("drizzle-orm/pg-core");
 const { verifyRepositoryOwner } =
   await import("../../../apps/api/src/github-integration/controllers/verify-repository-owner");
 const { default: createIntegration } =
@@ -124,13 +126,20 @@ describe("GitHub repository linking", () => {
     expect(m.insert).not.toHaveBeenCalled();
   });
   it("does not consult another tenant's integrations when linking", async () => {
+    m.integrations.mockResolvedValue([]);
     await createIntegration({
       userId: "user",
       projectId: "project",
       repositoryOwner: "victim",
       repositoryName: "private",
     });
-    expect(m.integrations).not.toHaveBeenCalled();
+    // The only lookup is this project's own GitHub integrations.
+    expect(m.integrations).toHaveBeenCalledTimes(1);
+    const [[{ where }]] = m.integrations.mock.calls;
+    expect(new PgDialect().sqlToQuery(where).params).toEqual([
+      "project",
+      "github",
+    ]);
     expect(JSON.parse(m.insert.mock.calls[0][0].config)).toMatchObject(binding);
   });
   it("rejects an unexpected identity response", async () => {

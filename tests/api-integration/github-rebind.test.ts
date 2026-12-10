@@ -85,14 +85,16 @@ async function setup() {
 }
 
 describe("GitHub repository changes preserve link ownership", () => {
-  it("rejects a different numeric repository even when its name is identical", async () => {
+  it("connects a different numeric repository alongside, even when its name is identical", async () => {
     const { integration, config, link, connect } = await setup();
     verify.mockResolvedValue({ ...config, repositoryId: 99 });
-    await expect(connect()).rejects.toMatchObject({ status: 409 });
-    expect(await db.query.integrationTable.findFirst()).toMatchObject({
-      id: integration.id,
-      config: integration.config,
-    });
+    const next = await connect();
+    expect(next.id).not.toBe(integration.id);
+    expect(
+      await db.query.integrationTable.findFirst({
+        where: eq(schema.integrationTable.id, integration.id),
+      }),
+    ).toMatchObject({ config: integration.config });
     expect(await db.query.externalLinkTable.findFirst()).toMatchObject(link);
     expect(await db.query.githubImportTable.findFirst()).toBeDefined();
   });
@@ -169,11 +171,11 @@ describe("GitHub repository changes preserve link ownership", () => {
         repositoryId: 99,
         repositoryName: "new",
       });
-      const find = db.query.integrationTable.findFirst.bind(
+      const find = db.query.integrationTable.findMany.bind(
         db.query.integrationTable,
       );
       const spy = vi
-        .spyOn(db.query.integrationTable, "findFirst")
+        .spyOn(db.query.integrationTable, "findMany")
         .mockImplementationOnce(async (...args) => {
           const row = await find(...args);
           await db

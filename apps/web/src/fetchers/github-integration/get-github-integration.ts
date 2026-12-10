@@ -7,6 +7,7 @@ async function getGithubIntegration(projectId: string) {
     ":projectId"
   ].$get({
     param: { projectId },
+    query: {},
   });
 
   if (!response.ok) {

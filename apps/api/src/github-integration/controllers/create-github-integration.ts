@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
 import db from "../../database";
@@ -35,40 +35,52 @@ async function createGithubIntegration({
   );
   const { installationId } = binding;
 
-  const existingIntegration = await db.query.integrationTable.findFirst({
+  // Each repository binds once per project; reconnecting it re-verifies the
+  // same integration so its issue and pull request links keep their meaning.
+  const integrations = await db.query.integrationTable.findMany({
     where: and(
       eq(integrationTable.projectId, projectId),
       eq(integrationTable.type, "github"),
     ),
   });
-
+  let existingIntegration: (typeof integrations)[number] | undefined;
   let previousConfig = {};
-  if (existingIntegration) {
+  let unidentified = false;
+  for (const integration of integrations) {
     let previous: unknown;
     try {
-      previous = JSON.parse(existingIntegration.config);
+      previous = JSON.parse(integration.config);
     } catch {
       previous = null;
     }
     const parsed = v.safeParse(githubConfigSchema, previous);
+    const repositoryId =
+      integration.repositoryId ??
+      (parsed.success ? parsed.output.repositoryId : undefined);
     const sameRepository =
-      parsed.success &&
-      (parsed.output.repositoryId !== undefined
-        ? parsed.output.repositoryId === binding.repositoryId
-        : parsed.output.repositoryOwner.toLowerCase() ===
+      repositoryId !== undefined && repositoryId !== null
+        ? repositoryId === binding.repositoryId
+        : parsed.success &&
+          parsed.output.repositoryOwner.toLowerCase() ===
             binding.repositoryOwner.toLowerCase() &&
           parsed.output.repositoryName.toLowerCase() ===
-            binding.repositoryName.toLowerCase());
+            binding.repositoryName.toLowerCase();
     if (!sameRepository) {
-      // External issue/PR numbers are scoped to a repository. Reusing this
-      // integration ID would reinterpret its existing links in another repo.
-      throw new HTTPException(409, {
-        message:
-          "Disconnect the current GitHub integration before connecting a different repository",
-      });
+      // Without a numeric ID a renamed copy of this repository looks different.
+      if (repositoryId === undefined || repositoryId === null)
+        unidentified = true;
+      continue;
     }
+    existingIntegration = integration;
     if (parsed.success) previousConfig = parsed.output;
+    break;
   }
+  if (!existingIntegration && unidentified)
+    // It may already be this repository; a second binding would split its links.
+    throw new HTTPException(409, {
+      message:
+        "Verify or disconnect the GitHub integration whose repository cannot be identified before connecting another repository",
+    });
   const config = { ...defaultGitHubConfig, ...previousConfig, ...binding };
 
   if (existingIntegration) {
@@ -76,6 +88,7 @@ async function createGithubIntegration({
       .update(integrationTable)
       .set({
         config: JSON.stringify(config),
+        repositoryId: binding.repositoryId,
         isActive: true,
         updatedAt: new Date(),
       })
@@ -111,9 +124,19 @@ async function createGithubIntegration({
       projectId,
       type: "github",
       config: JSON.stringify(config),
+      repositoryId: binding.repositoryId,
       isActive: true,
     })
+    .onConflictDoNothing({
+      target: [integrationTable.projectId, integrationTable.repositoryId],
+      where: sql`${integrationTable.type} = 'github'`,
+    })
     .returning();
+
+  if (!newIntegration)
+    throw new HTTPException(409, {
+      message: "This repository was just connected; refresh and try again",
+    });
 
   return {
     id: newIntegration?.id,

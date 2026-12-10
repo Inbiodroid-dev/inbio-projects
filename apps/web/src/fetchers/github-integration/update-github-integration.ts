@@ -14,6 +14,7 @@ async function updateGithubIntegration(
     ":projectId"
   ].$patch({
     param: { projectId },
+    query: {},
     json,
   });
 

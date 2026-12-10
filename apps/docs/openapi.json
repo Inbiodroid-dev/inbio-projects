@@ -17441,6 +17441,18 @@
           },
           {
             "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "The integration to act on. Required when the project has several repositories of this provider connected."
+            },
+            "required": false,
+            "description": "The integration to act on. Required when the project has several repositories of this provider connected.",
+            "name": "integrationId",
+            "in": "query"
+          },
+          {
+            "schema": {
               "type": "string"
             },
             "required": false,
@@ -17500,7 +17512,7 @@
             }
           },
           "409": {
-            "description": "Configuration, impact or comparison changed; review again",
+            "description": "Configuration, impact or comparison changed, or several repositories are connected and integrationId is missing",
             "content": {
               "application/json": {
                 "schema": {
@@ -17543,6 +17555,18 @@
             "required": true,
             "name": "provider",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "The integration to act on. Required when the project has several repositories of this provider connected."
+            },
+            "required": false,
+            "description": "The integration to act on. Required when the project has several repositories of this provider connected.",
+            "name": "integrationId",
+            "in": "query"
           }
         ],
         "requestBody": {
@@ -17731,7 +17755,7 @@
             }
           },
           "409": {
-            "description": "Configuration, impact or comparison changed; review again",
+            "description": "Configuration, impact or comparison changed, or several repositories are connected and integrationId is missing",
             "content": {
               "application/json": {
                 "schema": {
@@ -17776,6 +17800,18 @@
             "required": true,
             "name": "provider",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "The integration to act on. Required when the project has several repositories of this provider connected."
+            },
+            "required": false,
+            "description": "The integration to act on. Required when the project has several repositories of this provider connected.",
+            "name": "integrationId",
+            "in": "query"
           }
         ],
         "requestBody": {
@@ -17958,7 +17994,7 @@
             }
           },
           "409": {
-            "description": "Configuration, impact or comparison changed; review again",
+            "description": "Configuration, impact or comparison changed, or several repositories are connected and integrationId is missing",
             "content": {
               "application/json": {
                 "schema": {
@@ -18065,7 +18101,7 @@
             }
           },
           "409": {
-            "description": "Configuration, impact or comparison changed; review again",
+            "description": "Configuration, impact or comparison changed, or several repositories are connected and integrationId is missing",
             "content": {
               "application/json": {
                 "schema": {
@@ -18467,7 +18503,7 @@
           "GitHub"
         ],
         "summary": "Get GitHub integration",
-        "description": "Get the GitHub integration for a project, or null when none is configured.",
+        "description": "Get one GitHub integration of a project, or null when none is configured. Without integrationId this is the first repository connected; list every repository with listGitHubIntegrations.",
         "parameters": [
           {
             "schema": {
@@ -18476,6 +18512,18 @@
             "required": true,
             "name": "projectId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "The integration to act on. Required when the project has several repositories of this provider connected."
+            },
+            "required": false,
+            "description": "The integration to act on. Required when the project has several repositories of this provider connected.",
+            "name": "integrationId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -18530,7 +18578,7 @@
           "GitHub"
         ],
         "summary": "Create GitHub integration",
-        "description": "Link a project to a GitHub repository. Disconnect first to switch repositories; existing issue and pull request links cannot be reused for another repository.",
+        "description": "Connect a GitHub repository to a project. A project can connect several repositories, each once; connecting a repository that is already connected verifies it again and keeps its links.",
         "parameters": [
           {
             "schema": {
@@ -18619,7 +18667,7 @@
             }
           },
           "409": {
-            "description": "Integration changed or another repository is already linked",
+            "description": "The repository's integration changed or was connected concurrently",
             "content": {
               "application/json": {
                 "schema": {
@@ -18639,7 +18687,7 @@
           "GitHub"
         ],
         "summary": "Update GitHub integration",
-        "description": "Update the GitHub integration. Omitted fields keep their current value.",
+        "description": "Update one GitHub integration. Omitted fields keep their current value.",
         "parameters": [
           {
             "schema": {
@@ -18648,6 +18696,18 @@
             "required": true,
             "name": "projectId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "The integration to act on. Required when the project has several repositories of this provider connected."
+            },
+            "required": false,
+            "description": "The integration to act on. Required when the project has several repositories of this provider connected.",
+            "name": "integrationId",
+            "in": "query"
           }
         ],
         "requestBody": {
@@ -18729,7 +18789,7 @@
             }
           },
           "409": {
-            "description": "Integration changed or another repository is already linked",
+            "description": "Integration changed, or several repositories are connected and integrationId is missing",
             "content": {
               "application/json": {
                 "schema": {
@@ -18749,7 +18809,7 @@
           "GitHub"
         ],
         "summary": "Delete GitHub integration",
-        "description": "Unlink a project from its GitHub repository.",
+        "description": "Disconnect one GitHub repository from a project. Other connected repositories are not affected.",
         "parameters": [
           {
             "schema": {
@@ -18758,6 +18818,18 @@
             "required": true,
             "name": "projectId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "The integration to act on. Required when the project has several repositories of this provider connected."
+            },
+            "required": false,
+            "description": "The integration to act on. Required when the project has several repositories of this provider connected.",
+            "name": "integrationId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -18801,6 +18873,84 @@
               }
             }
           },
+          "409": {
+            "description": "Several repositories are connected and integrationId is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/github-integration/project/{projectId}/integrations": {
+      "get": {
+        "operationId": "listGitHubIntegrations",
+        "tags": [
+          "GitHub"
+        ],
+        "summary": "List GitHub integrations",
+        "description": "List every GitHub repository connected to a project, oldest first.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project's GitHub integrations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GitHubIntegration"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/ApiKeyRateLimited"
           }
@@ -18831,6 +18981,12 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128
+                  },
+                  "integrationId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "The repository to import from. Required when the project has several GitHub repositories connected."
                   }
                 },
                 "required": [
@@ -18902,7 +19058,7 @@
             }
           },
           "409": {
-            "description": "Integration or import changed; refresh before resuming",
+            "description": "Integration or import changed, or several repositories are connected and integrationId is missing",
             "content": {
               "application/json": {
                 "schema": {

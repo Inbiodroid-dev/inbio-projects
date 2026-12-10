@@ -6,13 +6,15 @@ import { canOwnProjectTasks } from "../project/resolve-issue-assignee-id";
 import { publishEvent } from "../events";
 import { accountTable, integrationTable } from "../database/schema";
 import { scopeToProjectFromBody } from "../integrations/middleware";
-import { projectIdParam } from "../integrations/schema";
+import { findProjectIntegration } from "../integrations/find-project-integration";
+import { integrationIdQuery, projectIdParam } from "../integrations/schema";
 import {
   apiRouter,
   type BaseVariables,
   createRoute,
   errorResponse,
   jsonResponse,
+  z,
 } from "../openapi";
 import {
   type GitHubConfig,
@@ -27,6 +29,7 @@ import createGithubIntegration from "./controllers/create-github-integration";
 import deleteGithubIntegration from "./controllers/delete-github-integration";
 import getGithubIntegration from "./controllers/get-github-integration";
 import { importIssues } from "./controllers/import-issues";
+import listGithubIntegrations from "./controllers/list-github-integrations";
 import listUserRepositories from "./controllers/list-user-repositories";
 import verifyGithubInstallation from "./controllers/verify-github-installation";
 import { verifyRepositoryOwner } from "./controllers/verify-repository-owner";
@@ -123,13 +126,33 @@ const getIntegrationRoute = createRoute({
   tags: ["GitHub"],
   summary: "Get GitHub integration",
   description:
-    "Get the GitHub integration for a project, or null when none is configured.",
+    "Get one GitHub integration of a project, or null when none is configured. Without integrationId this is the first repository connected; list every repository with listGitHubIntegrations.",
   middleware: [workspaceAccess.fromProject("projectId")] as const,
-  request: { params: projectIdParam },
+  request: { params: projectIdParam, query: integrationIdQuery },
   responses: {
     200: jsonResponse(
       "GitHub integration details, or null",
       githubIntegrationSchema.nullable(),
+    ),
+    403: errorResponse("No access to the project"),
+    404: errorResponse("Project not found"),
+  },
+});
+
+const listIntegrationsRoute = createRoute({
+  method: "get",
+  operationId: "listGitHubIntegrations",
+  path: "/project/{projectId}/integrations",
+  tags: ["GitHub"],
+  summary: "List GitHub integrations",
+  description:
+    "List every GitHub repository connected to a project, oldest first.",
+  middleware: [workspaceAccess.fromProject("projectId")] as const,
+  request: { params: projectIdParam },
+  responses: {
+    200: jsonResponse(
+      "The project's GitHub integrations",
+      z.array(githubIntegrationSchema),
     ),
     403: errorResponse("No access to the project"),
     404: errorResponse("Project not found"),
@@ -143,7 +166,7 @@ const createIntegrationRoute = createRoute({
   tags: ["GitHub"],
   summary: "Create GitHub integration",
   description:
-    "Link a project to a GitHub repository. Disconnect first to switch repositories; existing issue and pull request links cannot be reused for another repository.",
+    "Connect a GitHub repository to a project. A project can connect several repositories, each once; connecting a repository that is already connected verifies it again and keeps its links.",
   middleware: [requireUserSession, ...manageAccess],
   request: {
     params: projectIdParam,
@@ -155,7 +178,7 @@ const createIntegrationRoute = createRoute({
   responses: {
     200: jsonResponse("The stored integration", createdGithubIntegrationSchema),
     409: errorResponse(
-      "Integration changed or another repository is already linked",
+      "The repository's integration changed or was connected concurrently",
     ),
     400: errorResponse("Invalid body"),
     403: errorResponse(
@@ -172,10 +195,11 @@ const updateIntegrationRoute = createRoute({
   tags: ["GitHub"],
   summary: "Update GitHub integration",
   description:
-    "Update the GitHub integration. Omitted fields keep their current value.",
+    "Update one GitHub integration. Omitted fields keep their current value.",
   middleware: manageAccess,
   request: {
     params: projectIdParam,
+    query: integrationIdQuery,
     body: {
       required: true,
       content: { "application/json": { schema: updateGitHubBody } },
@@ -187,7 +211,7 @@ const updateIntegrationRoute = createRoute({
       githubIntegrationSchema.nullable(),
     ),
     409: errorResponse(
-      "Integration changed or another repository is already linked",
+      "Integration changed, or several repositories are connected and integrationId is missing",
     ),
     400: errorResponse("The resulting config failed validation"),
     403: errorResponse(
@@ -203,11 +227,15 @@ const deleteIntegrationRoute = createRoute({
   path: "/project/{projectId}",
   tags: ["GitHub"],
   summary: "Delete GitHub integration",
-  description: "Unlink a project from its GitHub repository.",
+  description:
+    "Disconnect one GitHub repository from a project. Other connected repositories are not affected.",
   middleware: manageAccess,
-  request: { params: projectIdParam },
+  request: { params: projectIdParam, query: integrationIdQuery },
   responses: {
     200: jsonResponse("The integration was removed", deleteResultSchema),
+    409: errorResponse(
+      "Several repositories are connected and integrationId is missing",
+    ),
     403: errorResponse(
       "No access to the project, or missing workspace:manage_settings",
     ),
@@ -240,7 +268,7 @@ const importIssuesRoute = createRoute({
       importResultSchema,
     ),
     409: errorResponse(
-      "Integration or import changed; refresh before resuming",
+      "Integration or import changed, or several repositories are connected and integrationId is missing",
     ),
     429: errorResponse("Import busy; retry after one second"),
     502: errorResponse(
@@ -296,8 +324,13 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(getIntegrationRoute, async (c) => {
     const { projectId } = c.req.valid("param");
-    const integration = await getGithubIntegration(projectId);
+    const { integrationId } = c.req.valid("query");
+    const integration = await getGithubIntegration(projectId, integrationId);
     return c.json(integration, 200);
+  })
+  .openapi(listIntegrationsRoute, async (c) => {
+    const { projectId } = c.req.valid("param");
+    return c.json(await listGithubIntegrations(projectId), 200);
   })
   .openapi(createIntegrationRoute, async (c) => {
     const { projectId } = c.req.valid("param");
@@ -321,12 +354,11 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
     const { projectId } = c.req.valid("param");
     const body = c.req.valid("json");
 
-    const row = await db.query.integrationTable.findFirst({
-      where: and(
-        eq(integrationTable.projectId, projectId),
-        eq(integrationTable.type, "github"),
-      ),
-    });
+    const row = await findProjectIntegration(
+      projectId,
+      "github",
+      c.req.valid("query").integrationId,
+    );
 
     if (!row) {
       throw new HTTPException(404, { message: "Integration not found" });
@@ -386,7 +418,7 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
         message: "GitHub integration changed; refresh before updating",
       });
 
-    const updated = await getGithubIntegration(projectId);
+    const updated = await getGithubIntegration(projectId, row.id);
     if (body.isActive === true && !row.isActive)
       await publishEvent("integration.sync_rules_changed", {
         projectId,
@@ -397,12 +429,15 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(deleteIntegrationRoute, async (c) => {
     const { projectId } = c.req.valid("param");
-    const result = await deleteGithubIntegration(projectId);
+    const result = await deleteGithubIntegration(
+      projectId,
+      c.req.valid("query").integrationId,
+    );
     return c.json(result, 200);
   })
   .openapi(importIssuesRoute, async (c) => {
-    const { projectId, runId } = c.req.valid("json");
-    const result = await importIssues(projectId, runId);
+    const { projectId, runId, integrationId } = c.req.valid("json");
+    const result = await importIssues(projectId, runId, integrationId);
     return result.pending ? c.json(result, 202) : c.json(result, 200);
   });
 

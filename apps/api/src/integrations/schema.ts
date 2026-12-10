@@ -23,3 +23,10 @@ export const genericWebhookEventToggles = integrationEventToggles.extend({
 export const deletedSchema = z.object({ success: z.boolean() });
 
 export const projectIdBody = z.object({ projectId: z.string() });
+
+export const integrationIdQuery = z.object({
+  integrationId: z.string().min(1).max(128).optional().openapi({
+    description:
+      "The integration to act on. Required when the project has several repositories of this provider connected.",
+  }),
+});

@@ -6,6 +6,7 @@ import {
   jsonResponse,
   z,
 } from "../openapi";
+import { integrationIdQuery } from "../integrations/schema";
 import { readSyncRules } from "../plugins/sync/rules";
 import db from "../database";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
@@ -41,7 +42,7 @@ const errors = {
   ),
   404: errorResponse("Project, integration, or linked task not found"),
   409: errorResponse(
-    "Configuration, impact or comparison changed; review again",
+    "Configuration, impact or comparison changed, or several repositories are connected and integrationId is missing",
   ),
 };
 const path = "/project/{projectId}/{provider}";
@@ -61,7 +62,7 @@ const getRoute = createRoute({
   middleware: access,
   request: {
     params: syncParams,
-    query: z.object({ after: z.string().optional() }),
+    query: integrationIdQuery.extend({ after: z.string().optional() }),
   },
   responses: {
     200: jsonResponse("Saved rules and scope", syncPreviewSchema),
@@ -77,7 +78,11 @@ const previewRoute = createRoute({
   description:
     "Returns matching tasks, new exports, paused links and a token bound to the current integration and impact. Outgoing labels are workspace label IDs; incoming labels are exact repository label names.",
   middleware: manage,
-  request: { params: syncParams, body: body(rulesBody) },
+  request: {
+    params: syncParams,
+    query: integrationIdQuery,
+    body: body(rulesBody),
+  },
   responses: {
     200: jsonResponse("Proposed rule impact", syncPreviewSchema),
     ...errors,
@@ -92,7 +97,11 @@ const saveRoute = createRoute({
   description:
     "Save shared integration rules only if the preview is still current. Excluded links are paused, never deleted. Newly matching unlinked tasks are exported through the integration event path. Paused links require explicit review to resume.",
   middleware: manage,
-  request: { params: syncParams, body: body(saveRulesBody) },
+  request: {
+    params: syncParams,
+    query: integrationIdQuery,
+    body: body(saveRulesBody),
+  },
   responses: {
     200: jsonResponse("Saved rules and current scope", syncPreviewSchema),
     ...errors,
@@ -146,12 +155,15 @@ export default apiRouter<BaseVariables & { workspaceId: string }>()
           tx,
           true,
         );
-        const integration = await getSyncIntegration(projectId, provider, tx);
+        const { after, integrationId } = c.req.valid("query");
+        const integration = await getSyncIntegration(projectId, provider, tx, {
+          integrationId,
+        });
         return previewSyncRules(
           integration,
           readSyncRules(integration.config)!,
           tx,
-          c.req.valid("query").after,
+          after,
         );
       }),
       200,
@@ -168,7 +180,9 @@ export default apiRouter<BaseVariables & { workspaceId: string }>()
           true,
         );
         return previewSyncRules(
-          await getSyncIntegration(projectId, provider, tx),
+          await getSyncIntegration(projectId, provider, tx, {
+            integrationId: c.req.valid("query").integrationId,
+          }),
           c.req.valid("json").rules,
           tx,
         );
@@ -186,6 +200,7 @@ export default apiRouter<BaseVariables & { workspaceId: string }>()
         rules,
         previewToken,
         c.get("workspaceId"),
+        c.req.valid("query").integrationId,
       ),
       200,
     );

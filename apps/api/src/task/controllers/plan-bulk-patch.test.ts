@@ -23,6 +23,7 @@ const task: typeof taskTable.$inferSelect = {
   startDate: date,
   dueDate: new Date("2026-01-10"),
   isParentTask: false,
+  integrationId: null,
   createdAt: date,
   updatedAt: date,
 };

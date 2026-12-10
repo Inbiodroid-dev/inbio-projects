@@ -7,6 +7,7 @@ async function deleteGithubIntegration(projectId: string) {
     ":projectId"
   ].$delete({
     param: { projectId },
+    query: {},
   });
 
   if (!response.ok) {

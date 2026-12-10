@@ -1,49 +1,23 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import db from "../../database";
-import { githubImportTable, integrationTable } from "../../database/schema";
-import {
-  defaultGitHubConfig,
-  type GitHubConfig,
-  hasVerifiedGitHubBinding,
-} from "../../plugins/github/config";
+import { integrationTable } from "../../database/schema";
+import { describeGithubIntegration } from "./describe-github-integration";
 
-import { importProgress } from "../import-state";
-
-async function getGithubIntegration(projectId: string) {
+/**
+ * One GitHub integration of the project. Without an ID this is the first
+ * repository connected, so clients built for a single repository keep working.
+ */
+async function getGithubIntegration(projectId: string, integrationId?: string) {
   const integration = await db.query.integrationTable.findFirst({
     where: and(
       eq(integrationTable.projectId, projectId),
       eq(integrationTable.type, "github"),
+      ...(integrationId ? [eq(integrationTable.id, integrationId)] : []),
     ),
+    orderBy: [asc(integrationTable.createdAt), asc(integrationTable.id)],
   });
 
-  if (!integration) {
-    return null;
-  }
-
-  const config = JSON.parse(integration.config) as GitHubConfig;
-
-  const run = await db.query.githubImportTable.findFirst({
-    where: eq(githubImportTable.integrationId, integration.id),
-  });
-
-  return {
-    ...(run && run.state.repositoryId === config.repositoryId
-      ? { importProgress: importProgress(run.runId, run.state) }
-      : {}),
-    id: integration.id,
-    projectId: integration.projectId,
-    repositoryOwner: config.repositoryOwner,
-    repositoryName: config.repositoryName,
-    installationId: config.installationId,
-    branchPattern: config.branchPattern || defaultGitHubConfig.branchPattern,
-    commentTaskLinkOnGitHubIssue: config.commentTaskLinkOnGitHubIssue !== false,
-    defaultAssigneeId: config.defaultAssigneeId ?? null,
-    isActive: integration.isActive && hasVerifiedGitHubBinding(config),
-    requiresVerification: !hasVerifiedGitHubBinding(config),
-    createdAt: integration.createdAt,
-    updatedAt: integration.updatedAt,
-  };
+  return integration ? describeGithubIntegration(integration) : null;
 }
 
 export default getGithubIntegration;

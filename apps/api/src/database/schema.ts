@@ -1,6 +1,7 @@
 import { createId } from "@paralleldrive/cuid2";
 import { relations, sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   customType,
@@ -524,6 +525,11 @@ export const taskTable = pgTable(
     startDate: timestamp("start_date", { mode: "date" }),
     dueDate: timestamp("due_date", { mode: "date" }),
     isParentTask: boolean("is_parent_task").default(false).notNull(),
+    /** The GitHub repository the task's issue belongs to; null keeps the task out of GitHub. */
+    integrationId: text("integration_id").references(
+      () => integrationTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" })
       .defaultNow()
@@ -532,6 +538,7 @@ export const taskTable = pgTable(
   },
   (table) => [
     index("task_projectId_idx").on(table.projectId),
+    index("task_integrationId_idx").on(table.integrationId),
     index("task_project_scheduled_id_idx")
       .on(table.projectId, table.id)
       .where(
@@ -1032,6 +1039,8 @@ export const integrationTable = pgTable(
       }),
     type: text("type").notNull(),
     config: text("config").notNull(),
+    /** GitHub repository ID, mirrored from config so one project can bind each repository once. */
+    repositoryId: bigint("repository_id", { mode: "number" }),
     isActive: boolean("is_active").default(true),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" })
@@ -1042,7 +1051,13 @@ export const integrationTable = pgTable(
   (table) => [
     index("integration_projectId_idx").on(table.projectId),
     index("integration_type_idx").on(table.type),
-    unique("integration_project_type_unique").on(table.projectId, table.type),
+    // GitHub allows one integration per repository; other types stay one per project.
+    uniqueIndex("integration_project_type_unique")
+      .on(table.projectId, table.type)
+      .where(sql`${table.type} <> 'github'`),
+    uniqueIndex("integration_project_repository_unique")
+      .on(table.projectId, table.repositoryId)
+      .where(sql`${table.type} = 'github'`),
   ],
 );
 

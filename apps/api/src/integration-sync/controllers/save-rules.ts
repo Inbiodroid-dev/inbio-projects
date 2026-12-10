@@ -16,8 +16,11 @@ export async function saveSyncRules(
   rules: SyncRules,
   previewToken: string,
   authorizedWorkspaceId: string,
+  integrationId?: string,
 ) {
-  const integration = await getSyncIntegration(projectId, provider);
+  const integration = await getSyncIntegration(projectId, provider, db, {
+    integrationId,
+  });
   const savedPreview = await db.transaction(async (tx) => {
     // Keep the workspace authorized by middleware stable through the save.
     const project = await getAuthorizedSyncProject(

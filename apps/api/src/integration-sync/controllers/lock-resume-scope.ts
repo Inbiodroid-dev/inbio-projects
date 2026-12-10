@@ -19,7 +19,9 @@ export async function lockResumeScope(
   tx: IntegrationDatabase,
 ) {
   await getAuthorizedSyncProject(projectId, authorizedWorkspaceId, tx, true);
-  const integration = await getSyncIntegration(projectId, provider, tx);
+  const integration = await getSyncIntegration(projectId, provider, tx, {
+    linkId,
+  });
   const [binding] = await tx
     .select()
     .from(integrationTable)

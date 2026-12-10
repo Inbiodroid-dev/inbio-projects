@@ -32,6 +32,7 @@ import { formatTaskDescriptionFromIssue } from "../../plugins/github/utils/forma
 import { getVerifiedInstallationOctokit } from "../../plugins/github/utils/github-app";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { VIRTUAL_STATUSES } from "../../task/validate-task-fields";
+import { findProjectIntegration } from "../../integrations/find-project-integration";
 import { withGithubImportLock } from "../import-lock";
 import {
   commentsPageSchema,
@@ -106,19 +107,24 @@ function conflict() {
   });
 }
 
-export async function importIssues(projectId: string, runId?: string) {
+export async function importIssues(
+  projectId: string,
+  runId?: string,
+  integrationId?: string,
+) {
+  // The lock stays per project: imports from several repositories write the
+  // same task numbers and columns, so they run one at a time.
   return withGithubImportLock(projectId, async () => {
     const project = await db.query.projectTable.findFirst({
       where: eq(projectTable.id, projectId),
     });
     if (!project)
       throw new HTTPException(404, { message: "Project not found" });
-    const integration = await db.query.integrationTable.findFirst({
-      where: and(
-        eq(integrationTable.projectId, projectId),
-        eq(integrationTable.type, "github"),
-      ),
-    });
+    const integration = await findProjectIntegration(
+      projectId,
+      "github",
+      integrationId,
+    );
     if (!integration)
       throw new HTTPException(404, { message: "GitHub integration not found" });
     const config = readConfig(integration);
