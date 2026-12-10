@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Configurez votre instance Inbioprojects",
 			"instanceAdminSubtitle": "Ce compte devient l'administrateur de l'instance avec un accès complet."
 		},
-		"verifyOtp": {
-			"pageTitle": "Vérifier le code",
-			"title": "Entrez le code de vérification",
-			"subtitle": "Utilisez le code à 6 chiffres envoyé à votre e-mail pour continuer",
-			"codeSentTo": "Code envoyé à {{email}}",
-			"verificationCodeLabel": "Code de vérification",
-			"verifying": "Vérification...",
-			"verifyAndSignIn": "Vérifier et se connecter",
-			"changeEmail": "Changer l'email",
-			"resend": "Renvoyer",
-			"validation": {
-				"codeLength": "Le code doit contenir 6 chiffres"
-			},
-			"toast": {
-				"invalidCode": "Code de vérification invalide",
-				"signedInSuccess": "Connecté avec succès!",
-				"verifyFailed": "Échec de la vérification du code",
-				"resendFailed": "Échec de l'envoi du code",
-				"resendSuccess": "Nouveau code de vérification envoyé!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Échec de l'envoi du code de vérification",
-			"codeSent": "Code de vérification envoyé! Vérifiez votre e-mail.",
-			"sending": "Envoi...",
-			"sendVerificationCode": "Envoyer le code de vérification"
-		},
 		"signInForm": {
 			"failedSignIn": "Échec de la connexion",
 			"signedInSuccess": "Connexion réussie",

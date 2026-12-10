@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Thiết lập phiên bản Inbioprojects của bạn",
 			"instanceAdminSubtitle": "Tài khoản này sẽ trở thành quản trị viên của phiên bản với toàn quyền truy cập."
 		},
-		"verifyOtp": {
-			"pageTitle": "Xác minh mã",
-			"title": "Nhập mã xác minh",
-			"subtitle": "Dùng mã 6 chữ số đã gửi đến email của bạn để tiếp tục",
-			"codeSentTo": "Đã gửi mã đến {{email}}",
-			"verificationCodeLabel": "Mã xác minh",
-			"verifying": "Đang xác minh...",
-			"verifyAndSignIn": "Xác minh & Đăng nhập",
-			"changeEmail": "Đổi email",
-			"resend": "Gửi lại",
-			"validation": {
-				"codeLength": "Mã phải có 6 chữ số"
-			},
-			"toast": {
-				"invalidCode": "Mã xác minh không hợp lệ",
-				"signedInSuccess": "Đăng nhập thành công!",
-				"verifyFailed": "Không thể xác minh mã",
-				"resendFailed": "Không thể gửi lại mã",
-				"resendSuccess": "Đã gửi mã xác minh mới!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Không thể gửi mã xác minh",
-			"codeSent": "Đã gửi mã xác minh! Hãy kiểm tra email của bạn.",
-			"sending": "Đang gửi...",
-			"sendVerificationCode": "Gửi mã xác minh"
-		},
 		"signInForm": {
 			"failedSignIn": "Đăng nhập thất bại",
 			"signedInSuccess": "Đăng nhập thành công",

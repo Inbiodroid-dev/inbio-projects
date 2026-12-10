@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Siapkan instans Inbioprojects Anda",
 			"instanceAdminSubtitle": "Akun ini menjadi administrator instans dengan akses penuh."
 		},
-		"verifyOtp": {
-			"pageTitle": "Verifikasi Kode",
-			"title": "Masukkan kode verifikasi",
-			"subtitle": "Gunakan kode 6 digit yang dikirim ke email Anda untuk melanjutkan",
-			"codeSentTo": "Kode dikirim ke {{email}}",
-			"verificationCodeLabel": "Kode Verifikasi",
-			"verifying": "Memverifikasi...",
-			"verifyAndSignIn": "Verifikasi & Masuk",
-			"changeEmail": "Ubah email",
-			"resend": "Kirim ulang",
-			"validation": {
-				"codeLength": "Kode harus 6 digit"
-			},
-			"toast": {
-				"invalidCode": "Kode verifikasi tidak valid",
-				"signedInSuccess": "Berhasil masuk!",
-				"verifyFailed": "Gagal memverifikasi kode",
-				"resendFailed": "Gagal mengirim ulang kode",
-				"resendSuccess": "Kode verifikasi baru dikirim!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Gagal mengirim kode verifikasi",
-			"codeSent": "Kode verifikasi dikirim! Periksa email Anda.",
-			"sending": "Mengirim...",
-			"sendVerificationCode": "Kirim Kode Verifikasi"
-		},
 		"signInForm": {
 			"failedSignIn": "Gagal masuk",
 			"signedInSuccess": "Berhasil masuk",

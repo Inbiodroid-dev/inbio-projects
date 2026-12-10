@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Inbioprojects 인스턴스 설정",
 			"instanceAdminSubtitle": "이 계정은 전체 권한을 가진 인스턴스 관리자가 됩니다."
 		},
-		"verifyOtp": {
-			"pageTitle": "인증 코드 확인",
-			"title": "인증 코드 입력",
-			"subtitle": "이메일로 전송된 6자리 코드를 사용하여 계속하세요",
-			"codeSentTo": "{{email}}(으)로 코드가 전송되었습니다",
-			"verificationCodeLabel": "인증 코드",
-			"verifying": "인증 중...",
-			"verifyAndSignIn": "인증 후 로그인",
-			"changeEmail": "이메일 변경",
-			"resend": "재전송",
-			"validation": {
-				"codeLength": "코드는 6자리여야 합니다"
-			},
-			"toast": {
-				"invalidCode": "잘못된 인증 코드입니다",
-				"signedInSuccess": "로그인되었습니다!",
-				"verifyFailed": "코드 인증에 실패했습니다",
-				"resendFailed": "코드 재전송에 실패했습니다",
-				"resendSuccess": "새 인증 코드가 전송되었습니다!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "인증 코드 전송에 실패했습니다",
-			"codeSent": "인증 코드가 전송되었습니다! 이메일을 확인하세요.",
-			"sending": "전송 중...",
-			"sendVerificationCode": "인증 코드 전송"
-		},
 		"signInForm": {
 			"failedSignIn": "로그인에 실패했습니다",
 			"signedInSuccess": "로그인되었습니다",

@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "अपना Inbioprojects इंस्टेंस सेट अप करें",
 			"instanceAdminSubtitle": "यह खाता पूर्ण पहुँच के साथ इंस्टेंस व्यवस्थापक बन जाता है।"
 		},
-		"verifyOtp": {
-			"pageTitle": "कोड सत्यापित करें",
-			"title": "सत्यापन कोड दर्ज करें",
-			"subtitle": "जारी रखने के लिए अपने ईमेल पर भेजे गए 6 अंकों के कोड का उपयोग करें",
-			"codeSentTo": "कोड {{email}} पर भेजा गया",
-			"verificationCodeLabel": "सत्यापन कोड",
-			"verifying": "सत्यापित हो रहा है...",
-			"verifyAndSignIn": "सत्यापित करें और साइन इन करें",
-			"changeEmail": "ईमेल बदलें",
-			"resend": "पुनः भेजें",
-			"validation": {
-				"codeLength": "कोड 6 अंकों का होना चाहिए"
-			},
-			"toast": {
-				"invalidCode": "अमान्य सत्यापन कोड",
-				"signedInSuccess": "सफलतापूर्वक साइन इन किया!",
-				"verifyFailed": "कोड सत्यापित करने में विफल",
-				"resendFailed": "कोड पुनः भेजने में विफल",
-				"resendSuccess": "नया सत्यापन कोड भेजा गया!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "सत्यापन कोड भेजने में विफल",
-			"codeSent": "सत्यापन कोड भेजा गया! अपना ईमेल जाँचें।",
-			"sending": "भेज रहे हैं...",
-			"sendVerificationCode": "सत्यापन कोड भेजें"
-		},
 		"signInForm": {
 			"failedSignIn": "साइन इन विफल",
 			"signedInSuccess": "सफलतापूर्वक साइन इन किया",

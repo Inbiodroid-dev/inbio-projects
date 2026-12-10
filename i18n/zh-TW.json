@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "設定你的 Inbioprojects 執行個體",
 			"instanceAdminSubtitle": "此帳號將成為擁有完整權限的執行個體管理員。"
 		},
-		"verifyOtp": {
-			"pageTitle": "確認驗證碼",
-			"title": "輸入驗證碼",
-			"subtitle": "請輸入寄到你電子郵件的 6 位數驗證碼以繼續",
-			"codeSentTo": "驗證碼已寄至 {{email}}",
-			"verificationCodeLabel": "驗證碼",
-			"verifying": "驗證中...",
-			"verifyAndSignIn": "驗證並登入",
-			"changeEmail": "變更電子郵件",
-			"resend": "重新寄送",
-			"validation": {
-				"codeLength": "驗證碼必須為 6 位數"
-			},
-			"toast": {
-				"invalidCode": "驗證碼無效",
-				"signedInSuccess": "登入成功！",
-				"verifyFailed": "無法驗證驗證碼",
-				"resendFailed": "無法重新寄送驗證碼",
-				"resendSuccess": "已寄出新的驗證碼！"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "無法寄送驗證碼",
-			"codeSent": "驗證碼已寄出！請查看你的電子郵件。",
-			"sending": "寄送中...",
-			"sendVerificationCode": "寄送驗證碼"
-		},
 		"signInForm": {
 			"failedSignIn": "登入失敗",
 			"signedInSuccess": "登入成功",

@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Configure sua instância do Inbioprojects",
 			"instanceAdminSubtitle": "Esta conta se torna o administrador da instância, com acesso total."
 		},
-		"verifyOtp": {
-			"pageTitle": "Verificar código",
-			"title": "Digite o código de verificação",
-			"subtitle": "Use o código de 6 dígitos enviado para seu e-mail para continuar",
-			"codeSentTo": "Código enviado para {{email}}",
-			"verificationCodeLabel": "Código de verificação",
-			"verifying": "Verificando...",
-			"verifyAndSignIn": "Verificar e entrar",
-			"changeEmail": "Alterar e-mail",
-			"resend": "Reenviar",
-			"validation": {
-				"codeLength": "O código deve ter 6 dígitos"
-			},
-			"toast": {
-				"invalidCode": "Código de verificação inválido",
-				"signedInSuccess": "Login realizado com sucesso!",
-				"verifyFailed": "Falha ao verificar código",
-				"resendFailed": "Falha ao reenviar código",
-				"resendSuccess": "Novo código de verificação enviado!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Falha ao enviar código de verificação",
-			"codeSent": "Código de verificação enviado! Verifique seu e-mail.",
-			"sending": "Enviando...",
-			"sendVerificationCode": "Enviar código de verificação"
-		},
 		"signInForm": {
 			"failedSignIn": "Falha ao entrar",
 			"signedInSuccess": "Login realizado com sucesso",

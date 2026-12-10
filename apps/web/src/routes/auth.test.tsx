@@ -26,7 +26,7 @@ it.each([
   ).resolves.toEqual({ session });
 });
 
-it.each(["/auth/sign-in", "/auth/sign-up", "/auth/verify-otp"])(
+it.each(["/auth/sign-in", "/auth/sign-up"])(
   "keeps the authenticated redirect on %s",
   async (pathname) => {
     mocks.getSession.mockResolvedValue({

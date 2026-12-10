@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Inbioprojects quraşdırmanızı hazırlayın",
 			"instanceAdminSubtitle": "Bu hesab tam giriş hüququ ilə quraşdırmanın inzibatçısı olur."
 		},
-		"verifyOtp": {
-			"pageTitle": "Kodu doğrula",
-			"title": "Doğrulama kodunu daxil edin",
-			"subtitle": "Davam etmək üçün e-poçtunuza göndərilmiş 6 rəqəmli koddan istifadə edin",
-			"codeSentTo": "Kod {{email}} ünvanına göndərildi",
-			"verificationCodeLabel": "Doğrulama kodu",
-			"verifying": "Doğrulanır...",
-			"verifyAndSignIn": "Doğrula və daxil ol",
-			"changeEmail": "E-poçtu dəyiş",
-			"resend": "Yenidən göndər",
-			"validation": {
-				"codeLength": "Kod 6 rəqəmdən ibarət olmalıdır"
-			},
-			"toast": {
-				"invalidCode": "Yanlış doğrulama kodu",
-				"signedInSuccess": "Uğurla daxil olundu!",
-				"verifyFailed": "Kodu doğrulamaq alınmadı",
-				"resendFailed": "Kodu yenidən göndərmək alınmadı",
-				"resendSuccess": "Yeni doğrulama kodu göndərildi!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Doğrulama kodunu göndərmək alınmadı",
-			"codeSent": "Doğrulama kodu göndərildi! E-poçtunuzu yoxlayın.",
-			"sending": "Göndərilir...",
-			"sendVerificationCode": "Doğrulama kodunu göndər"
-		},
 		"signInForm": {
 			"failedSignIn": "Daxil olmaq alınmadı",
 			"signedInSuccess": "Uğurla daxil olundu",

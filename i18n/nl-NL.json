@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Stel je Inbioprojects-instantie in",
 			"instanceAdminSubtitle": "Dit account wordt de instantiebeheerder met volledige toegang."
 		},
-		"verifyOtp": {
-			"pageTitle": "Code verifiëren",
-			"title": "Voer verificatiecode in",
-			"subtitle": "Gebruik de 6-cijferige code die naar je e-mail is gestuurd om door te gaan",
-			"codeSentTo": "Code gestuurd naar {{email}}",
-			"verificationCodeLabel": "Verificatiecode",
-			"verifying": "Verifiëren...",
-			"verifyAndSignIn": "Verifiëren & Inloggen",
-			"changeEmail": "E-mail wijzigen",
-			"resend": "Opnieuw versturen",
-			"validation": {
-				"codeLength": "Code moet uit 6 cijfers bestaan"
-			},
-			"toast": {
-				"invalidCode": "Ongeldige verificatiecode",
-				"signedInSuccess": "Succesvol ingelogd!",
-				"verifyFailed": "Verificatie mislukt",
-				"resendFailed": "Opnieuw versturen mislukt",
-				"resendSuccess": "Nieuwe verificatiecode verzonden!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Versturen verificatiecode mislukt",
-			"codeSent": "Verificatiecode verzonden! Check je e-mail.",
-			"sending": "Versturen...",
-			"sendVerificationCode": "Verstuur verificatiecode"
-		},
 		"signInForm": {
 			"failedSignIn": "Inloggen mislukt",
 			"signedInSuccess": "Succesvol ingelogd",

@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Постави ја твојата Inbioprojects инстанца",
 			"instanceAdminSubtitle": "Оваа сметка станува администратор на инстанцата со целосен пристап."
 		},
-		"verifyOtp": {
-			"pageTitle": "Потврди код",
-			"title": "Внеси го кодот за потврда",
-			"subtitle": "Користи го 6-цифрениот код испратен на твојата е-пошта за да продолжиш",
-			"codeSentTo": "Кодот е испратен на {{email}}",
-			"verificationCodeLabel": "Код за потврда",
-			"verifying": "Се потврдува...",
-			"verifyAndSignIn": "Потврди и најави се",
-			"changeEmail": "Промени е-пошта",
-			"resend": "Испрати повторно",
-			"validation": {
-				"codeLength": "Кодот мора да има 6 цифри"
-			},
-			"toast": {
-				"invalidCode": "Невалиден код за потврда",
-				"signedInSuccess": "Успешно најавен!",
-				"verifyFailed": "Неуспешна потврда на кодот",
-				"resendFailed": "Неуспешно повторно испраќање на кодот",
-				"resendSuccess": "Нов код за потврда е испратен!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Неуспешно испраќање на кодот за потврда",
-			"codeSent": "Кодот за потврда е испратен! Провери ја е-поштата.",
-			"sending": "Се испраќа...",
-			"sendVerificationCode": "Испрати код за потврда"
-		},
 		"signInForm": {
 			"failedSignIn": "Неуспешна најава",
 			"signedInSuccess": "Успешно најавен",

@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Налаштуйте ваш інстанс Inbioprojects",
 			"instanceAdminSubtitle": "Цей обліковий запис стане адміністратором інстансу з повним доступом."
 		},
-		"verifyOtp": {
-			"pageTitle": "Підтвердження коду",
-			"title": "Введіть код підтвердження",
-			"subtitle": "Використовуйте 6-значний код, надісланий на вашу пошту, щоб продовжити",
-			"codeSentTo": "Код надіслано на {{email}}",
-			"verificationCodeLabel": "Код підтвердження",
-			"verifying": "Перевірка...",
-			"verifyAndSignIn": "Підтвердити та увійти",
-			"changeEmail": "Змінити пошту",
-			"resend": "Надіслати повторно",
-			"validation": {
-				"codeLength": "Код має містити 6 цифр"
-			},
-			"toast": {
-				"invalidCode": "Невірний код підтвердження",
-				"signedInSuccess": "Вхід виконано успішно!",
-				"verifyFailed": "Не вдалося підтвердити код",
-				"resendFailed": "Не вдалося надіслати код повторно",
-				"resendSuccess": "Новий код підтвердження надіслано!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Не вдалося надіслати код підтвердження",
-			"codeSent": "Код підтвердження надіслано! Перевірте вашу пошту.",
-			"sending": "Надсилання...",
-			"sendVerificationCode": "Надіслати код підтвердження"
-		},
 		"signInForm": {
 			"failedSignIn": "Не вдалося увійти",
 			"signedInSuccess": "Вхід виконано успішно",

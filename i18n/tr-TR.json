@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Inbioprojects örneğinizi kurun",
 			"instanceAdminSubtitle": "Bu hesap, tam erişime sahip örnek yöneticisi olur."
 		},
-		"verifyOtp": {
-			"pageTitle": "Kodu Doğrula",
-			"title": "Doğrulama kodunu girin",
-			"subtitle": "Devam etmek için e-postanıza gönderilen 6 haneli kodu kullanın",
-			"codeSentTo": "Kod {{email}} adresine gönderildi",
-			"verificationCodeLabel": "Doğrulama Kodu",
-			"verifying": "Doğrulanıyor...",
-			"verifyAndSignIn": "Doğrula ve Giriş Yap",
-			"changeEmail": "E-postayı değiştir",
-			"resend": "Yeniden gönder",
-			"validation": {
-				"codeLength": "Kod 6 haneli olmalıdır"
-			},
-			"toast": {
-				"invalidCode": "Geçersiz doğrulama kodu",
-				"signedInSuccess": "Başarıyla giriş yapıldı!",
-				"verifyFailed": "Kod doğrulanamadı",
-				"resendFailed": "Kod yeniden gönderilemedi",
-				"resendSuccess": "Yeni doğrulama kodu gönderildi!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Doğrulama kodu gönderilemedi",
-			"codeSent": "Doğrulama kodu gönderildi! E-postanızı kontrol edin.",
-			"sending": "Gönderiliyor...",
-			"sendVerificationCode": "Doğrulama Kodu Gönder"
-		},
 		"signInForm": {
 			"failedSignIn": "Giriş başarısız",
 			"signedInSuccess": "Başarıyla giriş yapıldı",

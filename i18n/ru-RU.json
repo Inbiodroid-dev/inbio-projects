@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Настройте свой экземпляр Inbioprojects",
 			"instanceAdminSubtitle": "Этот аккаунт станет администратором экземпляра с полным доступом."
 		},
-		"verifyOtp": {
-			"pageTitle": "Проверка кода",
-			"title": "Введите код подтверждения",
-			"subtitle": "Используйте 6-значный код, отправленный на вашу почту",
-			"codeSentTo": "Код отправлен на {{email}}",
-			"verificationCodeLabel": "Код подтверждения",
-			"verifying": "Проверка...",
-			"verifyAndSignIn": "Подтвердить и войти",
-			"changeEmail": "Изменить адрес",
-			"resend": "Отправить повторно",
-			"validation": {
-				"codeLength": "Код должен содержать 6 цифр"
-			},
-			"toast": {
-				"invalidCode": "Неверный код подтверждения",
-				"signedInSuccess": "Вход выполнен успешно!",
-				"verifyFailed": "Не удалось проверить код",
-				"resendFailed": "Не удалось отправить код повторно",
-				"resendSuccess": "Новый код подтверждения отправлен!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Не удалось отправить код подтверждения",
-			"codeSent": "Код подтверждения отправлен! Проверьте почту.",
-			"sending": "Отправка...",
-			"sendVerificationCode": "Отправить код подтверждения"
-		},
 		"signInForm": {
 			"failedSignIn": "Не удалось войти",
 			"signedInSuccess": "Вход выполнен успешно",

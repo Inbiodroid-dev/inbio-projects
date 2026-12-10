@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Skonfiguruj swoją instancję Inbioprojects",
 			"instanceAdminSubtitle": "To konto stanie się administratorem instancji z pełnym dostępem."
 		},
-		"verifyOtp": {
-			"pageTitle": "Zweryfikuj kod",
-			"title": "Wpisz kod weryfikacyjny",
-			"subtitle": "Użyj 6-cyfrowego kodu wysłanego na e-mail, aby kontynuować",
-			"codeSentTo": "Kod wysłany do {{email}}",
-			"verificationCodeLabel": "Kod weryfikacyjny",
-			"verifying": "Weryfikowanie...",
-			"verifyAndSignIn": "Zweryfikuj i zaloguj się",
-			"changeEmail": "Zmień e-mail",
-			"resend": "Wyślij ponownie",
-			"validation": {
-				"codeLength": "Kod musi mieć 6 cyfr"
-			},
-			"toast": {
-				"invalidCode": "Nieprawidłowy kod weryfikacyjny",
-				"signedInSuccess": "Pomyślnie zalogowano!",
-				"verifyFailed": "Nie udało się zweryfikować kodu",
-				"resendFailed": "Nie udało się ponownie wysłać kodu",
-				"resendSuccess": "Nowy kod weryfikacyjny został wysłany!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Nie udało się wysłać kodu weryfikacyjnego",
-			"codeSent": "Kod weryfikacyjny został wysłany! Sprawdź e-mail.",
-			"sending": "Wysyłanie...",
-			"sendVerificationCode": "Wyślij kod weryfikacyjny"
-		},
 		"signInForm": {
 			"failedSignIn": "Nie udało się zalogować",
 			"signedInSuccess": "Pomyślnie zalogowano",

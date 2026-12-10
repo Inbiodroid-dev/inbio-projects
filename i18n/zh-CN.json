@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "设置你的 Inbioprojects 实例",
 			"instanceAdminSubtitle": "此账户将成为拥有完整权限的实例管理员。"
 		},
-		"verifyOtp": {
-			"pageTitle": "验证码",
-			"title": "输入验证码",
-			"subtitle": "请使用邮件中收到的 6 位数字验证码继续",
-			"codeSentTo": "验证码已发送至 {{email}}",
-			"verificationCodeLabel": "验证码",
-			"verifying": "验证中…",
-			"verifyAndSignIn": "验证并登录",
-			"changeEmail": "更换邮箱",
-			"resend": "重新发送",
-			"validation": {
-				"codeLength": "验证码必须为 6 位数字"
-			},
-			"toast": {
-				"invalidCode": "验证码无效",
-				"signedInSuccess": "登录成功！",
-				"verifyFailed": "验证码验证失败",
-				"resendFailed": "重新发送失败",
-				"resendSuccess": "新验证码已发送！"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "发送验证码失败",
-			"codeSent": "验证码已发送，请查收邮件。",
-			"sending": "发送中…",
-			"sendVerificationCode": "发送验证码"
-		},
 		"signInForm": {
 			"failedSignIn": "登录失败",
 			"signedInSuccess": "登录成功",

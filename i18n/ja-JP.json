@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Inbioprojects インスタンスのセットアップ",
 			"instanceAdminSubtitle": "このアカウントはフルアクセス権を持つインスタンス管理者になります。"
 		},
-		"verifyOtp": {
-			"pageTitle": "認証コードの確認",
-			"title": "認証コードを入力",
-			"subtitle": "続行するには、メールに送信された6桁のコードを入力してください",
-			"codeSentTo": "{{email}} にコードを送信しました",
-			"verificationCodeLabel": "認証コード",
-			"verifying": "確認中...",
-			"verifyAndSignIn": "認証してサインイン",
-			"changeEmail": "メールアドレスを変更",
-			"resend": "再送信",
-			"validation": {
-				"codeLength": "6桁のコードを入力してください"
-			},
-			"toast": {
-				"invalidCode": "無効な認証コードです",
-				"signedInSuccess": "サインインしました！",
-				"verifyFailed": "コードの確認に失敗しました",
-				"resendFailed": "コードの再送信に失敗しました",
-				"resendSuccess": "新しい認証コードを送信しました！"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "認証コードの送信に失敗しました",
-			"codeSent": "認証コードを送信しました！メールをご確認ください。",
-			"sending": "送信中...",
-			"sendVerificationCode": "認証コードを送信"
-		},
 		"signInForm": {
 			"failedSignIn": "サインインに失敗しました",
 			"signedInSuccess": "サインインしました",

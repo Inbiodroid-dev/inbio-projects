@@ -250,33 +250,6 @@
 			"instanceAdminTitle": "Configura la tua istanza Inbioprojects",
 			"instanceAdminSubtitle": "Questo account diventa l'amministratore dell'istanza con accesso completo."
 		},
-		"verifyOtp": {
-			"pageTitle": "Verifica Codice",
-			"title": "Inserisci codice di verifica",
-			"subtitle": "Usa il codice a 6 cifre inviato alla tua email per continuare",
-			"codeSentTo": "Codice inviato a {{email}}",
-			"verificationCodeLabel": "Codice di Verifica",
-			"verifying": "Verifica in corso...",
-			"verifyAndSignIn": "Verifica e Accedi",
-			"changeEmail": "Cambia email",
-			"resend": "Invia di nuovo",
-			"validation": {
-				"codeLength": "Il codice deve essere di 6 cifre"
-			},
-			"toast": {
-				"invalidCode": "Codice di verifica non valido",
-				"signedInSuccess": "Accesso effettuato con successo!",
-				"verifyFailed": "Verifica del codice fallita",
-				"resendFailed": "Invio del codice fallito",
-				"resendSuccess": "Nuovo codice di verifica inviato!"
-			}
-		},
-		"otpSignIn": {
-			"sendFailed": "Invio del codice di verifica fallito",
-			"codeSent": "Codice di verifica inviato! Controlla la tua email.",
-			"sending": "Invio in corso...",
-			"sendVerificationCode": "Invia Codice di Verifica"
-		},
 		"signInForm": {
 			"failedSignIn": "Accesso fallito",
 			"signedInSuccess": "Accesso effettuato con successo",
