@@ -383,3 +383,53 @@ describe("per-repository settings", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("settings layout", () => {
+  beforeEach(() => {
+    m.appInfo.mockResolvedValue({
+      accountConnected: true,
+      accountLinkingAvailable: true,
+    });
+  });
+
+  it("clears a half-filled repository with Cancel", async () => {
+    show();
+    const owner = await screen.findByPlaceholderText(
+      "settings:githubIntegration.ownerPlaceholder",
+    );
+    fireEvent.change(owner, { target: { value: "acme" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "common:actions.cancel" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "common:actions.cancel" }),
+      ).toBeNull(),
+    );
+  });
+
+  it("folds the form for another repository until it is opened", async () => {
+    m.integration.current = {
+      repositoryOwner: "owner",
+      repositoryName: "repo",
+      isActive: true,
+      requiresVerification: false,
+      issueDirection: "both",
+    };
+    show();
+    const toggle = await screen.findByRole("button", {
+      name: /settings:githubIntegration\.addRepositoryTitle/,
+    });
+    expect(
+      screen.queryByPlaceholderText(
+        "settings:githubIntegration.ownerPlaceholder",
+      ),
+    ).toBeNull();
+    fireEvent.click(toggle);
+    expect(
+      await screen.findByPlaceholderText(
+        "settings:githubIntegration.ownerPlaceholder",
+      ),
+    ).toBeInTheDocument();
+  });
+});

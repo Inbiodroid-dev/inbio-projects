@@ -45,13 +45,15 @@ export function GithubConnectForm({
   projectId,
   accountConnected,
   connectedRepositories,
+  onCancel,
 }: {
   projectId: string;
   accountConnected: boolean;
+  /** Called after the form is cleared with Cancel. */
+  onCancel?: () => void;
   /** owner/name of the repositories already connected to the project. */
   connectedRepositories: string[];
 }) {
-  const hasRepositories = connectedRepositories.length > 0;
   const { t } = useTranslation();
   const githubIntegrationSchema = React.useMemo(
     () =>
@@ -197,20 +199,7 @@ export function GithubConnectForm({
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-      <div className="space-y-0.5">
-        <p className="text-sm font-medium">
-          {hasRepositories
-            ? t("settings:githubIntegration.addRepositoryTitle")
-            : t("settings:githubIntegration.connectionStatus")}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {hasRepositories
-            ? t("settings:githubIntegration.addRepositoryHint")
-            : t("settings:githubIntegration.notConnectedHint")}
-        </p>
-      </div>
-      <Separator />
+    <div className="space-y-4 rounded-xl border border-dashed border-border p-4">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
@@ -315,6 +304,21 @@ export function GithubConnectForm({
                 {t("settings:githubIntegration.verify")}
               </Button>
 
+              {(repositoryOwner || repositoryName || verificationResult) && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={isCreating}
+                  onClick={() => {
+                    form.reset({ repositoryOwner: "", repositoryName: "" });
+                    setVerificationResult(null);
+                    onCancel?.();
+                  }}
+                >
+                  {t("common:actions.cancel")}
+                </Button>
+              )}
               <Button
                 type="submit"
                 size="sm"

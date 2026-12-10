@@ -1514,7 +1514,9 @@
 				"alreadyLinked": "This GitHub account is already linked to another user. Sign in as that user, or unlink it there first.",
 				"emailMismatch": "This GitHub account's email does not match yours.",
 				"generic": "GitHub could not be linked ({{code}}). Try again, or ask an administrator to check the GitHub sign-in settings."
-			}
+			},
+			"showRepositorySettings": "Show repository settings",
+			"hideRepositorySettings": "Hide repository settings"
 		},
 		"giteaIntegration": {
 			"validation": {

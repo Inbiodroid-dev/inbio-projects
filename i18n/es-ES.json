@@ -878,7 +878,9 @@
 				"alreadyLinked": "Esta cuenta de GitHub ya está vinculada a otro usuario. Entra como ese usuario o desvincúlala ahí primero.",
 				"emailMismatch": "El correo de esta cuenta de GitHub no coincide con el tuyo.",
 				"generic": "No se pudo vincular GitHub ({{code}}). Inténtalo de nuevo o pide a un administrador que revise la configuración del inicio de sesión con GitHub."
-			}
+			},
+			"showRepositorySettings": "Mostrar la configuración del repositorio",
+			"hideRepositorySettings": "Ocultar la configuración del repositorio"
 		},
 		"slackIntegration": {
 			"validation": {

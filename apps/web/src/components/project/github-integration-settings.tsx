@@ -3,6 +3,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { GithubIcon } from "@/components/icons/github-icon";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import getGitHubAppInfo from "@/fetchers/github-integration/get-app-info";
 import useListGithubIntegrations from "@/hooks/queries/github-integration/use-list-github-integrations";
 import useGetProject from "@/hooks/queries/project/use-get-project";
@@ -13,6 +14,7 @@ import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
 import { GithubConnectForm } from "./github-integration/github-connect-form";
 import { GithubRepositoryCard } from "./github-integration/github-repository-card";
+import { GithubSettingsSection } from "./github-integration/github-settings-section";
 import { useGithubLinkError } from "./github-integration/use-github-link-error";
 
 /** A project's GitHub repositories, each configured on its own, and a form to add one. */
@@ -32,6 +34,9 @@ export function GitHubIntegrationSettings({
   });
   useGithubLinkError();
   const [isLinkingAccount, setIsLinkingAccount] = React.useState(false);
+  const [repositoriesOpen, setRepositoriesOpen] = React.useState(true);
+  // Undefined until toggled: open while the project has no repository.
+  const [connectOpen, setConnectOpen] = React.useState<boolean>();
   const linkAccount = async () => {
     setIsLinkingAccount(true);
     try {
@@ -91,7 +96,7 @@ export function GitHubIntegrationSettings({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {appInfo && !appInfo.accountConnected && (
         <div className="space-y-3 rounded-xl border border-border bg-card p-4">
           <p className="text-sm">
@@ -115,33 +120,51 @@ export function GitHubIntegrationSettings({
         </div>
       )}
       {repositories.length > 0 && (
-        <div className="space-y-0.5">
-          <p className="text-sm font-medium">
-            {t("settings:githubIntegration.repositoriesTitle")}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t("settings:githubIntegration.repositoriesHint")}
-          </p>
-        </div>
+        <GithubSettingsSection
+          title={t("settings:githubIntegration.repositoriesTitle")}
+          hint={t("settings:githubIntegration.repositoriesHint")}
+          count={repositories.length}
+          open={repositoriesOpen}
+          onOpenChange={setRepositoriesOpen}
+        >
+          {repositories.map((integration) => (
+            <GithubRepositoryCard
+              key={integration.id}
+              projectId={projectId}
+              projectSlug={project?.slug ?? "slug"}
+              integration={integration}
+              assigneeOptions={assigneeOptions}
+              hasImportPermission={hasImportPermission}
+              defaultOpen={repositories.length === 1}
+            />
+          ))}
+        </GithubSettingsSection>
       )}
-      {repositories.map((integration) => (
-        <GithubRepositoryCard
-          key={integration.id}
+      {repositories.length > 0 && <Separator />}
+      <GithubSettingsSection
+        title={
+          repositories.length > 0
+            ? t("settings:githubIntegration.addRepositoryTitle")
+            : t("settings:githubIntegration.connectionStatus")
+        }
+        hint={
+          repositories.length > 0
+            ? t("settings:githubIntegration.addRepositoryHint")
+            : t("settings:githubIntegration.notConnectedHint")
+        }
+        open={connectOpen ?? repositories.length === 0}
+        onOpenChange={setConnectOpen}
+      >
+        <GithubConnectForm
           projectId={projectId}
-          projectSlug={project?.slug ?? "slug"}
-          integration={integration}
-          assigneeOptions={assigneeOptions}
-          hasImportPermission={hasImportPermission}
+          accountConnected={Boolean(appInfo?.accountConnected)}
+          connectedRepositories={repositories.map(
+            (repository) =>
+              `${repository.repositoryOwner}/${repository.repositoryName}`,
+          )}
+          onCancel={() => setConnectOpen(false)}
         />
-      ))}
-      <GithubConnectForm
-        projectId={projectId}
-        accountConnected={Boolean(appInfo?.accountConnected)}
-        connectedRepositories={repositories.map(
-          (repository) =>
-            `${repository.repositoryOwner}/${repository.repositoryName}`,
-        )}
-      />
+      </GithubSettingsSection>
     </div>
   );
 }
