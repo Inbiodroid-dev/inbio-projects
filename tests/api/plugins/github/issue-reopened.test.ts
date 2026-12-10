@@ -71,7 +71,7 @@ it.each(["null", "[]", "42", '"text"', "invalid JSON"])(
         metadata: '{"custom":"keep"}',
       });
     await handleIssueReopened(payload);
-    expect(m.find).toHaveBeenCalledWith(payload);
+    expect(m.find).toHaveBeenCalledWith(payload, { issues: true });
     expect(m.update).toHaveBeenCalledWith(
       "first",
       {

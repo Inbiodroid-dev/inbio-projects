@@ -7,6 +7,7 @@ import {
   customFieldValuesSchema,
   registerCustomFieldTools,
 } from "./custom-field-tools.js";
+import { taskRepositorySchema } from "./task-repository.js";
 
 export type ToolClient = {
   readonly usingApiKey?: boolean;
@@ -396,6 +397,7 @@ export function registerTools(
             "User ids of the people helping with it, added as collaborators. The assignee cannot also be a collaborator.",
           ),
         customFields: customFieldValuesSchema,
+        integrationId: taskRepositorySchema,
       }),
     },
     async (args) => {
@@ -418,6 +420,9 @@ export function registerTools(
       }
       if (args.customFields !== undefined) {
         body.customFields = args.customFields;
+      }
+      if (args.integrationId !== undefined) {
+        body.integrationId = args.integrationId;
       }
       return run(() =>
         client.json(`/api/task/${encodeURIComponent(args.projectId)}`, {
@@ -452,6 +457,9 @@ export function registerTools(
             "User ids of the people helping with it, added as collaborators. The assignee cannot also be a collaborator.",
           ),
         customFields: customFieldValuesSchema,
+        integrationId: taskRepositorySchema.describe(
+          "The integration ID of the connected GitHub repository that receives this subtask's issue; null creates no issue. Defaults to the parent's repository.",
+        ),
       }),
     },
     async (args) =>
@@ -480,6 +488,8 @@ export function registerTools(
           body.collaboratorIds = args.collaboratorIds;
         if (args.customFields !== undefined)
           body.customFields = args.customFields;
+        if (args.integrationId !== undefined)
+          body.integrationId = args.integrationId;
         return client.json(`/api/task/${encodeURIComponent(projectId)}`, {
           method: "POST",
           body: JSON.stringify(body),

@@ -10,7 +10,11 @@ import { ResumeSyncDialog } from "./resume-sync-dialog";
 import { RuleSummary } from "./rule-summary";
 import { SyncRulesEditor } from "./sync-rules-editor";
 
-export function SyncRulesSection({ projectId, provider }: SyncParams) {
+export function SyncRulesSection({
+  projectId,
+  provider,
+  integrationId,
+}: SyncParams) {
   const { t } = useTranslation();
   const advanced = useUserPreferencesStore((state) => state.advancedSettings);
   const { canManageSettings, canUpdateTasks } = useWorkspacePermission();
@@ -21,7 +25,7 @@ export function SyncRulesSection({ projectId, provider }: SyncParams) {
     taskId: string;
     linkId: string;
   } | null>(null);
-  const param = { projectId, provider };
+  const param = { projectId, provider, integrationId };
   const query = useSyncRules(param, pages.at(-1));
   const data = query.data;
   if (query.isPending)
@@ -104,7 +108,7 @@ export function SyncRulesSection({ projectId, provider }: SyncParams) {
       )}
       {advanced && canManage ? (
         <SyncRulesEditor
-          key={`${projectId}:${provider}`}
+          key={`${projectId}:${provider}:${integrationId ?? ""}`}
           param={param}
           saved={data}
         />

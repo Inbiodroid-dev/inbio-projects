@@ -31,7 +31,7 @@ type Asset = Pick<
 >;
 type Parent = Pick<
   typeof taskTable.$inferSelect,
-  "id" | "projectId" | "userId"
+  "id" | "projectId" | "userId" | "integrationId"
 >;
 
 export function selectBulkDraftAssets(tasks: Tasks): Map<string, string[]> {
@@ -187,6 +187,7 @@ export async function prepareBulkResources<
           id: taskTable.id,
           projectId: taskTable.projectId,
           userId: taskTable.userId,
+          integrationId: taskTable.integrationId,
         })
         .from(taskTable)
         .where(

@@ -7,7 +7,7 @@ import { withTaskSyncCreation } from "../../sync/create-task-issue";
 import { syncTaskFieldLabels } from "../../sync/sync-task-field-labels";
 import { eq } from "drizzle-orm";
 import db from "../../../database";
-import { projectTable } from "../../../database/schema";
+import { projectTable, taskTable } from "../../../database/schema";
 import type { PluginContext, TaskCreatedEvent } from "../../types";
 import { type GitHubConfig, hasVerifiedGitHubBinding } from "../config";
 import {
@@ -44,6 +44,14 @@ async function createTaskIssue(
   );
 
   if (existingLink && !isIssueInitializationPending(existingLink)) return;
+  // A new issue goes only to the repository chosen for the task.
+  if (!existingLink) {
+    const task = await db.query.taskTable.findFirst({
+      where: eq(taskTable.id, event.taskId),
+      columns: { integrationId: true },
+    });
+    if (task?.integrationId !== context.integrationId) return;
+  }
 
   try {
     const octokit = await getVerifiedInstallationOctokit(config, true);

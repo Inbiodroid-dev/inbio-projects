@@ -21,6 +21,7 @@ import {
 import claimTaskNumbers from "./claim-task-numbers";
 import { planBulkTaskIds, resolveBulkParentId } from "./plan-bulk-task-ids";
 import { resolveBulkAssignees } from "./resolve-bulk-assignees";
+import { resolveBulkRepositories } from "./resolve-bulk-repositories";
 import { reserveBulkTaskPositions } from "./reserve-bulk-task-positions";
 import { validateBulkTaskNumbers } from "./validate-bulk-task-numbers";
 
@@ -138,6 +139,11 @@ async function createBulkTasksInTransaction(
     project.lastTaskNumber,
     preparedResources.length,
   );
+  const repositories = await resolveBulkRepositories(
+    tx,
+    projectId,
+    preparedResources,
+  );
   const positions = await reserveBulkTaskPositions(
     tx,
     projectId,
@@ -186,6 +192,7 @@ async function createBulkTasksInTransaction(
       startDate: task.startDate ?? null,
       dueDate: task.dueDate ?? null,
       isParentTask: task.isParentTask ?? false,
+      integrationId: repositories.get(task.clientId) ?? null,
     };
   });
 

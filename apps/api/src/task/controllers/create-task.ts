@@ -30,6 +30,7 @@ import {
 } from "./collaborator-rules";
 import { inheritedAssigneeId } from "./inherit-parent-assignee";
 import { linkNewSubtask, resolveParentTask } from "./link-new-subtask";
+import { resolveTaskRepository } from "../resolve-task-repository";
 import { nextTaskPosition } from "./next-task-position";
 
 type CustomFieldInput = {
@@ -68,6 +69,7 @@ async function createTask({
   draftAssetIds,
   isParentTask,
   parentTaskId,
+  integrationId,
 }: {
   projectId: string;
   currentUserId: string;
@@ -83,6 +85,7 @@ async function createTask({
   draftAssetIds?: string[];
   isParentTask?: boolean;
   parentTaskId?: string;
+  integrationId?: string | null;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
@@ -193,6 +196,12 @@ async function createTask({
   let subtaskRelation: Awaited<ReturnType<typeof linkNewSubtask>> | undefined;
   const createdTask = await db.transaction(async (tx) => {
     const taskNumber = await claimTaskNumber(projectId, tx);
+    const repository = await resolveTaskRepository(
+      projectId,
+      integrationId,
+      parent,
+      tx,
+    );
     const nextPosition = await nextTaskPosition(
       tx,
       projectId,
@@ -215,6 +224,7 @@ async function createTask({
         number: taskNumber,
         position: nextPosition,
         isParentTask: isParentTask ?? false,
+        integrationId: repository,
       })
       .returning();
 

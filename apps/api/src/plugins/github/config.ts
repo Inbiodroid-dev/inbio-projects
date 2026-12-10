@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { type SyncRules, syncRulesSchema } from "../sync/rules";
+import { issueDirections } from "./issue-direction";
 
 export const branchPatterns = [
   "{slug}-{number}",
@@ -27,6 +28,7 @@ export const githubConfigSchema = v.object({
   branchPattern: v.optional(v.string()),
   customBranchRegex: v.optional(v.string()),
   commentTaskLinkOnGitHubIssue: v.optional(v.boolean()),
+  issueDirection: v.optional(v.picklist(issueDirections)),
   defaultAssigneeId: v.optional(v.string()),
   statusTransitions: v.optional(
     v.object({

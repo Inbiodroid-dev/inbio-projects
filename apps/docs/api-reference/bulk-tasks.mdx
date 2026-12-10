@@ -11,6 +11,8 @@ Save the following as `create.json`. The child's `parent.clientId` refers to ano
 
 Every task has an assignee. A task without a parent must set `userId`. A subtask takes its parent's assignee, so omit `userId` on it (naming the parent's assignee is accepted; naming anyone else returns HTTP 400). Project labels can only be attached to tasks of their own project.
 
+To choose the GitHub repository that receives a task's issue, set `integrationId` to the integration ID of a repository connected to the project, or `null` for no issue. When omitted, a subtask uses its parent's repository (including a parent in the same batch), and a project with exactly one GitHub repository uses that one.
+
 ```json
 {
   "tasks": [

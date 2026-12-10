@@ -186,7 +186,12 @@ describe("bulk resources", () => {
       );
   });
   it("rejects missing, foreign project and subtask parents", () => {
-    const parent = { id: "t", projectId: "p", userId: "u" };
+    const parent = {
+      id: "t",
+      projectId: "p",
+      userId: "u",
+      integrationId: null,
+    };
     expect(
       validateBulkParents(["t"], [parent], new Set(), "p").get("t"),
     ).toEqual(parent);

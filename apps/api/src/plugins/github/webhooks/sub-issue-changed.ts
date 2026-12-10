@@ -46,7 +46,9 @@ export async function handleSubIssueChanged(payload: SubIssuePayload) {
     payload.action !== "parent_issue_removed"
   )
     return;
-  const integrations = await findAllIntegrationsByRepo(payload);
+  const integrations = await findAllIntegrationsByRepo(payload, {
+    issues: true,
+  });
   const tag = `[GitHub Webhook] ${payload.action} #${payload.sub_issue.number} -> #${payload.parent_issue.number}:`;
   if (!integrations.length)
     console.log(`${tag} no linked integration for this repository`);

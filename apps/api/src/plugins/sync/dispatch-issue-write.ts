@@ -2,6 +2,7 @@ import type { IssueWrite } from "./issue-write";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import db from "../../database";
 import { labelTable } from "../../database/schema";
+import { writesIssues } from "../github/issue-direction";
 import { withIntegrationLink } from "../github/services/with-integration-link";
 import { canSyncTask } from "./eligibility";
 import { readSyncRules } from "./rules";
@@ -17,7 +18,9 @@ export async function dispatchIssueWrite<T>(
     where: (table, { eq }) => eq(table.id, link.integrationId!),
     with: { project: true },
   });
-  if (!integration) return;
+  // Not an ineligible task: skip the write without pausing the link, so the
+  // repository's own changes keep arriving.
+  if (!integration || !writesIssues(integration.config)) return;
   let request: Promise<{ value: T } | { error: unknown }> | undefined;
   try {
     await withIntegrationLink(

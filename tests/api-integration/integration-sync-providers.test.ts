@@ -200,6 +200,7 @@ async function setup(type: "github" | "gitea" | "gitlab") {
     .insert(schema.taskTable)
     .values({
       projectId: project.id,
+      integrationId: integration!.id,
       title: "Export task",
       number: 1,
       status: "to-do",
@@ -350,6 +351,7 @@ describe.each(["github", "gitea", "gitlab"] as const)(
       await db.insert(schema.taskTable).values(
         Array.from({ length: 30 }, (_, index) => ({
           projectId: f.project.id,
+          integrationId: f.integration.id,
           title: "Unmatched task",
           number: index + 2,
           status: "to-do",
@@ -1485,6 +1487,7 @@ it("exports a burst larger than the database pool without exhausting lease conne
     .values(
       Array.from({ length: 20 }, (_, index) => ({
         projectId: f.project.id,
+        integrationId: f.integration.id,
         number: index + 2,
         title: `Burst task ${index}`,
       })),
@@ -1517,7 +1520,12 @@ it("lets an unrelated export proceed while two provider calls are slow", async (
   await f.assign();
   const [other] = await db
     .insert(schema.taskTable)
-    .values({ projectId: f.project.id, number: 2, title: "Fast task" })
+    .values({
+      projectId: f.project.id,
+      integrationId: f.integration.id,
+      number: 2,
+      title: "Fast task",
+    })
     .returning();
   await db.insert(schema.labelTable).values({
     taskId: other!.id,
@@ -1546,7 +1554,12 @@ it("lets an unrelated export proceed while two provider calls are slow", async (
   });
   const [secondSlow] = await db
     .insert(schema.taskTable)
-    .values({ projectId: f.project.id, number: 3, title: "Second slow task" })
+    .values({
+      projectId: f.project.id,
+      integrationId: f.integration.id,
+      number: 3,
+      title: "Second slow task",
+    })
     .returning();
   await db.insert(schema.labelTable).values({
     taskId: secondSlow!.id,
@@ -1651,6 +1664,7 @@ it("refreshes scope once after a bulk run pauses multiple links", async () => {
     .insert(schema.taskTable)
     .values({
       projectId: f.project.id,
+      integrationId: f.integration.id,
       title: "Other linked task",
       number: 2,
       status: "to-do",
@@ -1714,6 +1728,7 @@ it("continues after a task export throws and leaves failed tasks available for e
     .insert(schema.taskTable)
     .values({
       projectId: f.project.id,
+      integrationId: f.integration.id,
       title: "Other task",
       number: 2,
       status: f.columns.todo.slug,

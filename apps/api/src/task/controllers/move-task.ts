@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, isNotNull, notInArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import createActivities from "../../activity/controllers/create-activities";
 import db from "../../database";
+import { resolveTaskRepository } from "../resolve-task-repository";
 import {
   assetTable,
   columnTable,
@@ -163,6 +164,13 @@ async function moveTask({
         columnId: resolvedColumn.id,
         number: nextTaskNumber,
         position: nextPosition,
+        // Repositories belong to a project: the destination's default applies.
+        integrationId: await resolveTaskRepository(
+          destinationProjectId,
+          undefined,
+          undefined,
+          tx,
+        ),
       })
       .where(
         and(

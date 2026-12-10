@@ -1,4 +1,5 @@
 import { canSyncTask } from "../../sync/eligibility";
+import { writesIssues } from "../issue-direction";
 import { and, asc, gt, sql } from "drizzle-orm";
 import db from "../../../database";
 import { externalLinkTable } from "../../../database/schema";
@@ -140,7 +141,9 @@ async function replayClaimedIssueEdits() {
         if (
           !integration?.isActive ||
           !["github", "gitea"].includes(integration.type) ||
-          issueEditScope(integration) !== job.scope
+          issueEditScope(integration) !== job.scope ||
+          // A repository that stopped accepting Kaneo's writes drops them.
+          !writesIssues(integration.config)
         ) {
           await updateExternalLink(link.id, { completeDeferredEdit: job.id });
           continue;

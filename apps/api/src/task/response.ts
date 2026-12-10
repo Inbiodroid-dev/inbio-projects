@@ -32,6 +32,10 @@ export const taskSchema = z
       description:
         "True when the task was explicitly created as a parent task.",
     }),
+    integrationId: z.string().nullable().optional().openapi({
+      description:
+        "The connected GitHub repository (integration ID) that receives the task's issue; null when the task creates no issue.",
+    }),
     createdAt: responseTimestamp,
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))

@@ -1,4 +1,5 @@
 import { responseTimestamp, z } from "../openapi";
+import { issueDirections } from "../plugins/github/issue-direction";
 
 export const importResultSchema = z
   .object({
@@ -35,6 +36,14 @@ export const githubIntegrationSchema = z
     defaultAssigneeId: z.string().nullable().optional().openapi({
       description:
         "Workspace member who owns tasks created from GitHub issues; null means the project lead.",
+    }),
+    customBranchRegex: z.string().nullable().optional().openapi({
+      description:
+        "Regular expression whose first group captures the task number; replaces the branch template for linking when set.",
+    }),
+    issueDirection: z.enum(issueDirections).optional().openapi({
+      description:
+        "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off.",
     }),
     isActive: z.boolean().nullable(),
     createdAt: responseTimestamp,

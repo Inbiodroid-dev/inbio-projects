@@ -154,6 +154,7 @@ parent and no subtasks of its own.
 - `delete_task` on a parent also deletes its subtasks.
 - Every task has an assignee. `create_task` requires `userId`, and `update_task` can change it but never clear it. A subtask always has its parent's assignee: `create_subtask` has no `userId`, and changing a parent's assignee changes its subtasks too.
 - Collaborators are the people helping next to the assignee. Pass `collaboratorIds` to `create_task` or `create_subtask`, use `add_task_collaborators` and `remove_task_collaborator` later, filter `list_tasks` with `collaboratorId`, and use `list_assigned_tasks` with `role` (`assignee` or `collaborator`) for the caller's own tasks. `get_task` returns the collaborators.
+- When a project connects several GitHub repositories, pass `integrationId` to `create_task`, `create_subtask` or each `bulk_create_tasks` item to choose the repository that receives the task's issue, or `null` for no issue. When omitted, a subtask uses its parent's repository, and a project with a single repository uses that one; with several, no issue is created.
 - Every project has a lead. `create_project` requires `leadId`; `update_project_lead` changes it (only the workspace owner or the current lead can). `get_ownership_gaps` lists projects without a lead and the open tasks without an assignee, for work created before these rules.
 
 ## Releasing

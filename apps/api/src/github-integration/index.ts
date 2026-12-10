@@ -20,6 +20,7 @@ import {
   type GitHubConfig,
   validateGitHubConfig,
 } from "../plugins/github/config";
+import { writesIssues } from "../plugins/github/issue-direction";
 import { handleGitHubWebhook } from "../plugins/github/webhook-handler";
 import { isGithubSsoConfigured } from "../utils/github-sso-env";
 import { requireUserSession } from "../utils/require-user-session";
@@ -378,6 +379,18 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
       };
     }
 
+    if (body.issueDirection !== undefined)
+      config = { ...config, issueDirection: body.issueDirection };
+    if (body.branchPattern !== undefined)
+      config = { ...config, branchPattern: body.branchPattern };
+    if (body.customBranchRegex !== undefined) {
+      const { customBranchRegex: _previous, ...rest } = config;
+      config =
+        body.customBranchRegex === null
+          ? rest
+          : { ...rest, customBranchRegex: body.customBranchRegex };
+    }
+
     if (body.defaultAssigneeId !== undefined) {
       const { defaultAssigneeId: _previous, ...rest } = config;
       if (body.defaultAssigneeId === null) config = rest;
@@ -419,7 +432,9 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
       });
 
     const updated = await getGithubIntegration(projectId, row.id);
-    if (body.isActive === true && !row.isActive)
+    // Turning on Kaneo's writes exports the tasks that waited meanwhile.
+    const writesResumed = !writesIssues(row.config) && writesIssues(config);
+    if ((body.isActive === true && !row.isActive) || writesResumed)
       await publishEvent("integration.sync_rules_changed", {
         projectId,
         integrationId: row.id,

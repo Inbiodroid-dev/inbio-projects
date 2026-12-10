@@ -19,6 +19,7 @@ const m = vi.hoisted(() => ({
   appInfo: vi.fn(),
   link: vi.fn(),
   importIssues: vi.fn(),
+  update: vi.fn(),
   integration: { current: null as null | Record<string, unknown> },
 }));
 vi.mock("@/fetchers/github-integration/get-app-info", () => ({
@@ -31,11 +32,24 @@ vi.mock("@/lib/auth-client", () => ({
   },
 }));
 vi.mock(
-  "@/hooks/queries/github-integration/use-get-github-integration",
+  "@/hooks/queries/github-integration/use-list-github-integrations",
   () => ({
-    default: () => ({ data: m.integration.current, isLoading: false }),
+    default: () => ({
+      data: m.integration.current
+        ? [{ id: "integration-1", ...m.integration.current }]
+        : [],
+      isLoading: false,
+    }),
   }),
 );
+vi.mock("@/hooks/queries/project/use-get-project", () => ({
+  default: () => ({ data: { slug: "cp" } }),
+}));
+vi.mock("@/components/project/sync-rules/sync-rules-section", () => ({
+  SyncRulesSection: ({ integrationId }: { integrationId?: string }) => (
+    <p>sync-rules:{integrationId}</p>
+  ),
+}));
 vi.mock(
   "@/hooks/mutations/github-integration/use-create-github-integration",
   () => ({
@@ -63,7 +77,7 @@ vi.mock(
   "@/hooks/mutations/github-integration/use-update-github-integration",
   () => ({
     useUpdateGithubIntegration: () => ({
-      mutateAsync: vi.fn(),
+      mutateAsync: m.update,
       isPending: false,
     }),
   }),
@@ -222,6 +236,7 @@ describe("saved GitHub import progress", () => {
     await waitFor(() =>
       expect(m.importIssues).toHaveBeenCalledWith({
         projectId: "project",
+        integrationId: "integration-1",
         runId: "saved-run",
       }),
     );
@@ -268,3 +283,88 @@ it.each(["create", "update"] as const)(
     ).toBeInTheDocument();
   },
 );
+
+describe("per-repository settings", () => {
+  beforeEach(() => {
+    m.appInfo.mockResolvedValue({
+      accountConnected: true,
+      accountLinkingAvailable: true,
+    });
+    m.integration.current = {
+      repositoryOwner: "owner",
+      repositoryName: "repo",
+      isActive: true,
+      requiresVerification: false,
+      branchPattern: "{slug}-{number}",
+      issueDirection: "both",
+    };
+  });
+
+  it("saves the branch template and expression for that repository", async () => {
+    m.update.mockResolvedValue({});
+    show();
+    expect(
+      await screen.findByText("sync-rules:integration-1"),
+    ).toBeInTheDocument();
+    fireEvent.change(
+      screen.getByLabelText("settings:githubIntegration.branchTemplateTitle"),
+      { target: { value: "feat/{slug}-{number}-{title}" } },
+    );
+    fireEvent.change(
+      screen.getByLabelText("settings:githubIntegration.branchRegexTitle"),
+      { target: { value: "^feat/cp-(\\d+)" } },
+    );
+    expect(
+      screen.getByText("settings:githubIntegration.branchRegexMatch"),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "settings:githubIntegration.saveBranchSettings",
+      }),
+    );
+    await waitFor(() =>
+      expect(m.update).toHaveBeenCalledWith({
+        projectId: "project",
+        integrationId: "integration-1",
+        json: {
+          branchPattern: "feat/{slug}-{number}-{title}",
+          customBranchRegex: "^feat/cp-(\\d+)",
+        },
+      }),
+    );
+  });
+
+  it("rejects a template without the task number", async () => {
+    show();
+    fireEvent.change(
+      await screen.findByLabelText(
+        "settings:githubIntegration.branchTemplateTitle",
+      ),
+      { target: { value: "feat/{slug}" } },
+    );
+    expect(
+      screen.getByText("settings:githubIntegration.branchTemplateError.number"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "settings:githubIntegration.saveBranchSettings",
+      }),
+    ).toBeDisabled();
+  });
+
+  it("disables imports when issues do not come from GitHub", async () => {
+    m.integration.current = {
+      ...m.integration.current,
+      issueDirection: "outgoing",
+    };
+    show();
+    expect(
+      await screen.findByRole("button", {
+        name: "settings:githubIntegration.importIssues",
+      }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText("settings:githubIntegration.importDirectionHint"),
+    ).toBeInTheDocument();
+  });
+});

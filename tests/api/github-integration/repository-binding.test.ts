@@ -21,6 +21,8 @@ vi.mock("../../../apps/api/src/database", () => ({
         findMany: m.integrations,
       },
     },
+    // The first repository adopts the project's existing tasks.
+    update: () => ({ set: () => ({ where: async () => {} }) }),
     insert: () => ({
       values: (data: unknown) => {
         m.insert(data);

@@ -71,6 +71,7 @@ import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
 import updateTaskHierarchy from "./controllers/update-task-hierarchy";
 import updateTaskPriority from "./controllers/update-task-priority";
+import updateTaskRepository from "./controllers/update-task-repository";
 import updateTaskStatus from "./controllers/update-task-status";
 import updateTaskTitle from "./controllers/update-task-title";
 import {
@@ -123,6 +124,7 @@ import {
   updateDescriptionBody,
   updateDueDateBody,
   updatePriorityBody,
+  updateRepositoryBody,
   updateStatusBody,
   updateTaskBody,
   updateTaskHierarchyBody,
@@ -686,6 +688,37 @@ const updateTaskPriorityRoute = createRoute({
   },
 });
 
+const updateTaskRepositoryRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskRepository",
+  path: "/repository/{id}",
+  tags: ["Tasks"],
+  summary: "Update task GitHub repository",
+  description:
+    "Choose which connected GitHub repository receives the task's issue, or null for none. Choosing one creates the issue there when the task matches that repository's sync rules. Fixed once the task has a GitHub issue.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateRepositoryBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    400: errorResponse("Not a GitHub repository connected to the project"),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Task not found"),
+    409: errorResponse("The task already has a GitHub issue"),
+  },
+});
+
 const updateTaskAssigneeRoute = createRoute({
   method: "put",
   operationId: "updateTaskAssignee",
@@ -1088,6 +1121,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       draftAssetIds,
       isParentTask,
       parentTaskId,
+      integrationId,
     } = c.req.valid("json");
 
     const parsedStartDate =
@@ -1116,6 +1150,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       draftAssetIds,
       isParentTask,
       parentTaskId,
+      integrationId,
     });
 
     return c.json(task, 200);
@@ -1260,6 +1295,16 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
 
     const task = await updateTaskPriority({ id, priority, currentUserId });
 
+    return c.json(task, 200);
+  })
+  .openapi(updateTaskRepositoryRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { integrationId } = c.req.valid("json");
+    const task = await updateTaskRepository({
+      id,
+      integrationId,
+      currentUserId: c.get("userId"),
+    });
     return c.json(task, 200);
   })
   .openapi(updateTaskAssigneeRoute, async (c) => {

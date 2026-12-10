@@ -22,7 +22,9 @@ type LabelCreatedPayload = {
 export async function handleLabelCreated(payload: LabelCreatedPayload) {
   const { label } = payload;
 
-  const integrations = await findAllIntegrationsByRepo(payload);
+  const integrations = await findAllIntegrationsByRepo(payload, {
+    issues: true,
+  });
 
   for (const integration of integrations) {
     if (!integration.project) {

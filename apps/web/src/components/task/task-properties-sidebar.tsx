@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetGiteaIntegration from "@/hooks/queries/gitea-integration/use-get-gitea-integration";
-import useGetGithubIntegration from "@/hooks/queries/github-integration/use-get-github-integration";
+import useListGithubIntegrations from "@/hooks/queries/github-integration/use-list-github-integrations";
 import useGetGitlabIntegration from "@/hooks/queries/gitlab-integration/use-get-gitlab-integration";
 import useGetLabelsByTask from "@/hooks/queries/label/use-get-labels-by-task";
 import useGetProject from "@/hooks/queries/project/use-get-project";
@@ -21,6 +21,7 @@ import useGetTask from "@/hooks/queries/task/use-get-task";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useTaskCopyShortcuts } from "@/hooks/use-task-copy-shortcuts";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
 import {
   dueDateStatusColors,
@@ -28,6 +29,7 @@ import {
   isTaskCompleted,
 } from "@/lib/due-date-status";
 import { formatDateShort } from "@/lib/format";
+import { generateBranchName } from "@/lib/branch-name";
 import { generateLink } from "@/lib/generate-link";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
@@ -41,30 +43,9 @@ import TaskCollaboratorsButton from "./task-collaborators-button";
 import TaskDueDatePopover from "./task-due-date-popover";
 import TaskLabelsPopover from "./task-labels-popover";
 import TaskPriorityPopover from "./task-priority-popover";
+import TaskRepositorySelect from "./task-repository-select";
 import TaskStartDatePopover from "./task-start-date-popover";
 import TaskStatusPopover from "./task-status-popover";
-
-function slugify(text: string | undefined): string {
-  if (!text) return "";
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 50);
-}
-
-function generateBranchName(
-  pattern: string,
-  projectSlug: string | undefined,
-  taskNumber: number | null | undefined,
-  taskTitle: string | undefined,
-): string {
-  if (!projectSlug || !taskNumber) return "";
-  return pattern
-    .replace("{slug}", projectSlug.toLowerCase())
-    .replace("{number}", taskNumber.toString())
-    .replace("{title}", slugify(taskTitle));
-}
 
 type TaskPropertiesSidebarProps = {
   taskId: string | undefined;
@@ -93,7 +74,9 @@ export default function TaskPropertiesSidebar({
   const taskIsCompleted = isTaskCompleted(task?.status ?? "", columns);
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(workspaceId);
   const { data: taskLabels = [] } = useGetLabelsByTask(taskId ?? "");
-  const { data: githubIntegration } = useGetGithubIntegration(projectId);
+  const { data: githubRepositories = [] } =
+    useListGithubIntegrations(projectId);
+  const { canUpdateTasks } = useWorkspacePermission();
   const { data: giteaIntegration } = useGetGiteaIntegration(projectId);
   const { data: gitlabIntegration } = useGetGitlabIntegration(projectId);
   const { data: workspaceProjects = [] } = useGetProjects({ workspaceId });
@@ -111,6 +94,11 @@ export default function TaskPropertiesSidebar({
 
   const projectSlug = project?.slug;
   const taskNumber = task?.number;
+  // The copied branch follows the template of the task's own repository.
+  const githubIntegration =
+    githubRepositories.find(
+      (repository) => repository.id === task?.integrationId,
+    ) ?? githubRepositories[0];
   const branchPattern =
     githubIntegration?.branchPattern ||
     giteaIntegration?.branchPattern ||
@@ -249,6 +237,15 @@ export default function TaskPropertiesSidebar({
                 <TaskCollaboratorsButton
                   task={task}
                   workspaceId={workspaceId}
+                />
+              )}
+              {task && githubRepositories.length > 0 && (
+                <TaskRepositorySelect
+                  taskId={task.id}
+                  projectId={projectId}
+                  value={task.integrationId ?? null}
+                  repositories={githubRepositories}
+                  disabled={!canUpdateTasks()}
                 />
               )}
               {task && (

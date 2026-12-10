@@ -1,0 +1,106 @@
+import { describe, expect, it, vi } from "vite-plus/test";
+import { registerTools } from "./register.js";
+
+type Tool = {
+  config: {
+    inputSchema: { safeParse: (value: unknown) => { success: boolean } };
+  };
+  handler: (args: Record<string, unknown>) => Promise<{ isError?: boolean }>;
+};
+
+function setup() {
+  const tools = new Map<string, Tool>();
+  const server = {
+    registerTool: vi.fn(
+      (name: string, config: Tool["config"], handler: Tool["handler"]) => {
+        tools.set(name, { config, handler });
+      },
+    ),
+  };
+  const client = { json: vi.fn().mockResolvedValue({ ok: true }) };
+  registerTools(server as never, { client: client as never });
+  return { tools, client };
+}
+
+const sentBody = (client: ReturnType<typeof setup>["client"]) =>
+  JSON.parse(
+    String((client.json.mock.calls[0] as [string, RequestInit])[1].body),
+  );
+
+const task = {
+  title: "T",
+  description: "",
+  priority: "low",
+  status: "to-do",
+};
+
+describe("task repository", () => {
+  it.each([["repo-b"], [null]])(
+    "create_task sends integrationId %s",
+    async (integrationId) => {
+      const { tools, client } = setup();
+      await tools
+        .get("create_task")!
+        .handler({ ...task, projectId: "p1", userId: "u1", integrationId });
+      expect(sentBody(client).integrationId).toBe(integrationId);
+    },
+  );
+
+  it("create_task omits integrationId when it is not given", async () => {
+    const { tools, client } = setup();
+    await tools
+      .get("create_task")!
+      .handler({ ...task, projectId: "p1", userId: "u1" });
+    expect(sentBody(client)).not.toHaveProperty("integrationId");
+  });
+
+  it("create_subtask sends integrationId", async () => {
+    const { tools, client } = setup();
+    await tools.get("create_subtask")!.handler({
+      ...task,
+      parentTaskId: "t1",
+      projectId: "p1",
+      integrationId: "repo-b",
+    });
+    expect(sentBody(client)).toMatchObject({
+      parentTaskId: "t1",
+      integrationId: "repo-b",
+    });
+  });
+
+  it("accepts integrationId in the create schemas", () => {
+    const { tools } = setup();
+    for (const integrationId of ["repo-b", null]) {
+      expect(
+        tools.get("create_task")!.config.inputSchema.safeParse({
+          ...task,
+          projectId: "p1",
+          userId: "u1",
+          integrationId,
+        }).success,
+      ).toBe(true);
+    }
+    expect(
+      tools.get("create_task")!.config.inputSchema.safeParse({
+        ...task,
+        projectId: "p1",
+        userId: "u1",
+        integrationId: "",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("bulk_create_tasks forwards integrationId per task", async () => {
+    const { tools, client } = setup();
+    const tasks = [
+      { ...task, clientId: "a", integrationId: "repo-b" },
+      { ...task, clientId: "b", integrationId: null },
+      { ...task, clientId: "c" },
+    ];
+    const result = await tools
+      .get("bulk_create_tasks")!
+      .handler({ projectId: "p", dryRun: true, tasks });
+    expect(result.isError).toBeFalsy();
+    expect(sentBody(client)).toEqual({ dryRun: true, tasks });
+  });
+});

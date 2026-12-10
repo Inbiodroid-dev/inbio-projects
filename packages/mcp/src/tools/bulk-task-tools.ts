@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { errorResult, run } from "../utils/mcp-result.js";
 import type { ToolClient, ToolRegistrar } from "./register.js";
+import { taskRepositorySchema } from "./task-repository.js";
 
 const id = z.string().trim().min(1);
 const priority = z.enum(["no-priority", "low", "medium", "high", "urgent"]);
@@ -20,6 +21,7 @@ const createTask = z.strictObject({
   draftAssetIds: z.array(id).max(100).optional(),
   customFields: customFields.optional(),
   labelIds: z.array(id).optional(),
+  integrationId: taskRepositorySchema,
   parent: z
     .union([
       z.strictObject({ clientId: id.max(128) }),

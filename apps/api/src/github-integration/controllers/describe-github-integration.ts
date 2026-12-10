@@ -9,6 +9,7 @@ import {
   type GitHubConfig,
   hasVerifiedGitHubBinding,
 } from "../../plugins/github/config";
+import { readIssueDirection } from "../../plugins/github/issue-direction";
 import { importProgress } from "../import-state";
 
 /** The public view of one GitHub integration, with its import progress. */
@@ -33,6 +34,8 @@ export async function describeGithubIntegration(
     branchPattern: config.branchPattern || defaultGitHubConfig.branchPattern,
     commentTaskLinkOnGitHubIssue: config.commentTaskLinkOnGitHubIssue !== false,
     defaultAssigneeId: config.defaultAssigneeId ?? null,
+    customBranchRegex: config.customBranchRegex ?? null,
+    issueDirection: readIssueDirection(config),
     isActive: integration.isActive && hasVerifiedGitHubBinding(config),
     requiresVerification: !hasVerifiedGitHubBinding(config),
     createdAt: integration.createdAt,

@@ -6,6 +6,8 @@ import { withSyncLease } from "../../plugins/sync/lease";
 import { SyncLeaseBusyError } from "../../plugins/sync/lease-busy-error";
 import { publishTaskMutation } from "../../task/controllers/task-mutation-effects";
 import { applySyncResume } from "./apply-resume";
+import { writesIssues } from "../../plugins/github/issue-direction";
+import { getSyncIntegration } from "./get-integration";
 import { lockResumeScope } from "./lock-resume-scope";
 import { reviewSyncResume } from "./review-resume";
 import { verifyResumeProvider } from "./verify-resume-provider";
@@ -45,6 +47,16 @@ async function resumeWithLease(
   source: "kaneo" | "provider",
   authorizedWorkspaceId: string,
 ) {
+  if (
+    source === "kaneo" &&
+    !writesIssues(
+      (await getSyncIntegration(projectId, provider, db, { linkId })).config,
+    )
+  )
+    throw new HTTPException(409, {
+      message:
+        "This repository does not accept changes from Kaneo; keep the repository's values",
+    });
   // Provider latency must not retain a pooled connection or block local edits.
   const initial = await reviewSyncResume(
     projectId,

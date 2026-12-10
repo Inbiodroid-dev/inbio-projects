@@ -1373,6 +1373,13 @@
             "type": "boolean",
             "description": "True when the task was explicitly created as a parent task."
           },
+          "integrationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The connected GitHub repository (integration ID) that receives the task's issue; null when the task creates no issue."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -3306,6 +3313,23 @@
             ],
             "description": "Workspace member who owns tasks created from GitHub issues; null means the project lead."
           },
+          "customBranchRegex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Regular expression whose first group captures the task number; replaces the branch template for linking when set."
+          },
+          "issueDirection": {
+            "type": "string",
+            "enum": [
+              "both",
+              "incoming",
+              "outgoing",
+              "off"
+            ],
+            "description": "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off."
+          },
           "isActive": {
             "type": [
               "boolean",
@@ -3403,6 +3427,23 @@
               "null"
             ],
             "description": "Workspace member who owns tasks created from GitHub issues; null means the project lead."
+          },
+          "customBranchRegex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Regular expression whose first group captures the task number; replaces the branch template for linking when set."
+          },
+          "issueDirection": {
+            "type": "string",
+            "enum": [
+              "both",
+              "incoming",
+              "outgoing",
+              "off"
+            ],
+            "description": "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off."
           },
           "isActive": {
             "type": [
@@ -11055,6 +11096,15 @@
                           "type": "boolean",
                           "description": "Marks the task as an explicit parent task, shown in the board's parent lane even with no subtasks yet."
                         },
+                        "integrationId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "description": "The connected GitHub repository (its integration ID) that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one."
+                        },
                         "clientId": {
                           "type": "string",
                           "minLength": 1,
@@ -12065,6 +12115,15 @@
                   "parentTaskId": {
                     "type": "string",
                     "description": "Creates the task as a subtask of this parent, atomically. The parent must not itself be a subtask, and cannot be combined with `isParentTask`."
+                  },
+                  "integrationId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "The connected GitHub repository (its integration ID) that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one."
                   }
                 },
                 "required": [
@@ -13219,6 +13278,115 @@
           },
           "404": {
             "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/repository/{id}": {
+      "put": {
+        "operationId": "updateTaskRepository",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Update task GitHub repository",
+        "description": "Choose which connected GitHub repository receives the task's issue, or null for none. Choosing one creates the issue there when the task matches that repository's sync rules. Fixed once the task has a GitHub issue.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "integrationId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "The connected GitHub repository (its integration ID) that receives the task's issue, or null for none."
+                  }
+                },
+                "required": [
+                  "integrationId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a GitHub repository connected to the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The task already has a GitHub issue",
             "content": {
               "application/json": {
                 "schema": {
@@ -18731,6 +18899,32 @@
                     "minLength": 1,
                     "maxLength": 128,
                     "description": "Workspace member who owns tasks created from GitHub issues. null clears it, falling back to the project lead."
+                  },
+                  "issueDirection": {
+                    "type": "string",
+                    "enum": [
+                      "both",
+                      "incoming",
+                      "outgoing",
+                      "off"
+                    ],
+                    "description": "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off. Pull requests and pushes always reach Kaneo."
+                  },
+                  "branchPattern": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[A-Za-z0-9._/{}-]+$",
+                    "description": "Template for branch names copied from a task, also used to link branches and pull requests. Placeholders: {slug}, {number} (required) and {title}, e.g. feat/{slug}-{number}-{title}."
+                  },
+                  "customBranchRegex": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Case-insensitive regular expression whose first group captures the task number, e.g. ^(?:feat|fix)/cp-(\\d+). When set it replaces the template for linking branches. null clears it."
                   }
                 }
               }

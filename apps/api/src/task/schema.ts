@@ -5,6 +5,9 @@ import { VALID_PRIORITIES } from "./validate-task-fields";
 
 export const taskParam = z.object({ id: z.string() });
 
+/** A connected GitHub repository's integration ID; null means no repository. */
+export const taskRepository = z.string().min(1).max(128).nullable();
+
 export const ticketIdParam = z.object({
   ticketId: z
     .string()
@@ -115,6 +118,10 @@ export const createTaskBody = z.object({
   parentTaskId: z.string().optional().openapi({
     description:
       "Creates the task as a subtask of this parent, atomically. The parent must not itself be a subtask, and cannot be combined with `isParentTask`.",
+  }),
+  integrationId: taskRepository.optional().openapi({
+    description:
+      "The connected GitHub repository (its integration ID) that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one.",
   }),
 });
 
@@ -386,4 +393,11 @@ export const reorderTasksBody = z.object({
       }),
     )
     .min(1),
+});
+
+export const updateRepositoryBody = z.object({
+  integrationId: taskRepository.openapi({
+    description:
+      "The connected GitHub repository (its integration ID) that receives the task's issue, or null for none.",
+  }),
 });

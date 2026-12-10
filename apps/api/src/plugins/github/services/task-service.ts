@@ -1,5 +1,5 @@
 import type { InferSelectModel } from "drizzle-orm";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import db from "../../../database";
 import {
   columnTable,
@@ -7,6 +7,7 @@ import {
   taskTable,
 } from "../../../database/schema";
 import { type GitHubConfig, hasVerifiedGitHubBinding } from "../config";
+import { readsIssues } from "../issue-direction";
 import { extractTaskLinks } from "../utils/task-references";
 
 import type { IntegrationDatabase } from "./integration-task-scope";
@@ -153,7 +154,14 @@ export type GitHubWebhookSource = {
   repository: { id: number };
 };
 
-export async function findAllIntegrationsByRepo(source: GitHubWebhookSource) {
+/**
+ * The verified integrations bound to the repository that sent a webhook. With
+ * `issues`, only those that accept issues from GitHub.
+ */
+export async function findAllIntegrationsByRepo(
+  source: GitHubWebhookSource,
+  options: { issues?: boolean } = {},
+) {
   const installationId = source.installation?.id;
   const repositoryId = source.repository.id;
   if (
@@ -165,6 +173,11 @@ export async function findAllIntegrationsByRepo(source: GitHubWebhookSource) {
     where: and(
       eq(integrationTable.type, "github"),
       eq(integrationTable.isActive, true),
+      // Rows written before the column existed carry the ID only in config.
+      or(
+        eq(integrationTable.repositoryId, repositoryId),
+        isNull(integrationTable.repositoryId),
+      ),
     ),
     with: { project: true },
   });
@@ -174,7 +187,8 @@ export async function findAllIntegrationsByRepo(source: GitHubWebhookSource) {
       return (
         hasVerifiedGitHubBinding(config) &&
         config.installationId === installationId &&
-        config.repositoryId === repositoryId
+        config.repositoryId === repositoryId &&
+        (!options.issues || readsIssues(config))
       );
     } catch {
       return false;

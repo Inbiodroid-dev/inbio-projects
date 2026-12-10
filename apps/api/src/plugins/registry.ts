@@ -246,6 +246,13 @@ export function initializeEventSubscriptions(): void {
       await reconcileTaskSync(data.toProjectId, data.taskId);
     },
   );
+  subscribeToEvent<{
+    taskId: string;
+    projectId: string;
+    integrationId: string;
+  }>("task.repository_changed", async (data) => {
+    await reconcileTaskSync(data.projectId, data.taskId, data.integrationId);
+  });
   subscribeToEvent<{ projectId: string; integrationId: string }>(
     "integration.sync_rules_changed",
     async (data) => {

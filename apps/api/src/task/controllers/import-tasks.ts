@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
+import { resolveTaskRepository } from "../resolve-task-repository";
 import {
   columnTable,
   projectTable,
@@ -178,6 +179,12 @@ async function importTasks(
             description: taskData.description || "",
             priority,
             number: taskNumber,
+            integrationId: await resolveTaskRepository(
+              projectId,
+              undefined,
+              undefined,
+              tx,
+            ),
           })
           .returning();
 

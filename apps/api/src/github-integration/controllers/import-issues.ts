@@ -33,6 +33,7 @@ import { getVerifiedInstallationOctokit } from "../../plugins/github/utils/githu
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { VIRTUAL_STATUSES } from "../../task/validate-task-fields";
 import { findProjectIntegration } from "../../integrations/find-project-integration";
+import { readsIssues } from "../../plugins/github/issue-direction";
 import { withGithubImportLock } from "../import-lock";
 import {
   commentsPageSchema,
@@ -128,6 +129,10 @@ export async function importIssues(
     if (!integration)
       throw new HTTPException(404, { message: "GitHub integration not found" });
     const config = readConfig(integration);
+    if (!readsIssues(config))
+      throw new HTTPException(400, {
+        message: "Issues from this repository do not sync to Kaneo",
+      });
     const repositoryId = config.repositoryId;
     if (!repositoryId) throw conflict();
     let run = await db.query.githubImportTable.findFirst({
@@ -577,6 +582,7 @@ async function importIssue(
       ...(await resolveImportedStatus(tx, projectId, status)),
       priority: priority ?? "low",
       number,
+      integrationId,
     })
     .returning({ id: taskTable.id });
   if (!created) throw new Error("Failed to create imported task");

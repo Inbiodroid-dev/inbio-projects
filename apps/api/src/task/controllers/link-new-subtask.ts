@@ -13,6 +13,7 @@ export type ParentTaskRef = {
   id: string;
   projectId: string;
   userId: string | null;
+  integrationId: string | null;
 };
 
 /**
@@ -29,6 +30,7 @@ export async function resolveParentTask(
       id: taskTable.id,
       projectId: taskTable.projectId,
       userId: taskTable.userId,
+      integrationId: taskTable.integrationId,
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))

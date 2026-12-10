@@ -1459,7 +1459,9 @@
 				"commentOnDisabled": "Task link comments on new issues are turned off",
 				"defaultAssigneeSaved": "Default assignee updated",
 				"defaultAssigneeCleared": "New issues will go to the project lead",
-				"settingsUpdateError": "Failed to update GitHub integration"
+				"settingsUpdateError": "Failed to update GitHub integration",
+				"issueDirectionSaved": "Issue sync direction updated",
+				"branchSaved": "Branch settings saved"
 			},
 			"connectionStatus": "Connection Status",
 			"connectedActive": "Repository connected and active",
@@ -1505,7 +1507,36 @@
 			"reverifyHint": "Reconnect this repository to verify access and resume synchronization.",
 			"resumeImport": "Resume import",
 			"importPaused": "This import has saved progress. You can resume it.",
-			"importSummary": "Created: {{imported}} · Updated: {{updated}} · Skipped: {{skipped}}"
+			"importSummary": "Created: {{imported}} · Updated: {{updated}} · Skipped: {{skipped}}",
+			"repositoriesTitle": "Connected repositories",
+			"repositoriesHint": "Each repository has its own settings. Each task chooses which repository receives its issue.",
+			"addRepositoryTitle": "Connect another repository",
+			"addRepositoryHint": "Connect another repository to this project, or reconnect one to verify it again.",
+			"openRepository": "Open repository on GitHub",
+			"issueDirectionTitle": "Issue sync direction",
+			"issueDirectionHint": "Pull requests and pushes always reach tasks. This only controls issues, their comments and labels.",
+			"issueDirection": {
+				"both": "Both ways",
+				"incoming": "Only GitHub to tasks",
+				"outgoing": "Only tasks to GitHub",
+				"off": "Off"
+			},
+			"branchTemplateTitle": "Branch name template",
+			"branchTemplateHint": "Used by Copy branch and to link branches. Use {slug}, {number} and {title}, for example feat/{slug}-{number}-{title}.",
+			"branchTemplateError": {
+				"required": "Write a branch template",
+				"number": "Include {number} exactly once",
+				"characters": "Use only letters, digits, . _ / - and placeholders"
+			},
+			"branchExample": "Example: {{branch}}",
+			"branchRegexTitle": "Custom branch expression",
+			"branchRegexHint": "Optional. A regular expression whose first group captures the task number, for example ^(?:feat|fix)/cp-(\\d+). When set, it replaces the template for linking.",
+			"branchRegexSample": "Branch name to test",
+			"branchRegexMatch": "Links to task number {{number}}",
+			"branchRegexNoMatch": "Does not link to any task",
+			"branchRegexInvalid": "Write a valid expression whose first group captures the task number",
+			"saveBranchSettings": "Save branch settings",
+			"importDirectionHint": "Importing needs issues to sync from GitHub to tasks."
 		},
 		"giteaIntegration": {
 			"validation": {
@@ -2652,7 +2683,12 @@
 			"noDate": "No date",
 			"collaborators": "Collaborators",
 			"collaboratorsCount_one": "{{count}} collaborator",
-			"collaboratorsCount_other": "{{count}} collaborators"
+			"collaboratorsCount_other": "{{count}} collaborators",
+			"repository": "GitHub repository",
+			"repositoryNone": "No issue",
+			"repositoryLocked": "The task already has a GitHub issue, so its repository is fixed",
+			"repositoryChanged": "Repository updated",
+			"repositoryChangeError": "Failed to update the repository"
 		},
 		"move": {
 			"title": "Move task",

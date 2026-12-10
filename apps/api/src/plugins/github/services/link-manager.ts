@@ -10,7 +10,7 @@ import {
   uncertainOutboundIntents,
   type SyncStamp,
 } from "../utils/sync-echo";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import db from "../../../database";
 import {
   externalLinkTable,
@@ -68,7 +68,7 @@ export async function createExternalLink(
     return db.transaction((tx) => createExternalLink(params, tx));
   }
   const [task] = await database
-    .select({ id: taskTable.id })
+    .select({ id: taskTable.id, type: integrationTable.type })
     .from(taskTable)
     .innerJoin(
       integrationTable,
@@ -101,6 +101,15 @@ export async function createExternalLink(
   if (!link) {
     throw new Error("Failed to create external link");
   }
+
+  // A GitHub issue fixes the task's repository to the one it lives in.
+  if (params.resourceType === "issue" && task.type === "github")
+    await database
+      .update(taskTable)
+      .set({ integrationId: params.integrationId })
+      .where(
+        and(eq(taskTable.id, params.taskId), isNull(taskTable.integrationId)),
+      );
 
   return link;
 }

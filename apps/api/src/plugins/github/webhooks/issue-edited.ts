@@ -60,7 +60,9 @@ export async function handleIssueEdited(payload: IssueEditedPayload) {
     return;
   }
 
-  const integrations = await findAllIntegrationsByRepo(payload);
+  const integrations = await findAllIntegrationsByRepo(payload, {
+    issues: true,
+  });
 
   for (const integration of integrations) {
     const externalLink = await findExternalLink(

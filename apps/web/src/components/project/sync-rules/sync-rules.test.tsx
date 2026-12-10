@@ -244,7 +244,7 @@ describe("advanced sync settings", () => {
       };
       act(() =>
         client.setQueryData(
-          ["integration-sync", param.projectId, param.provider, ""],
+          ["integration-sync", param.projectId, param.provider, "", ""],
           {
             ...initial,
             rules: { outgoing: { mode: "all" }, incoming: { mode: "all" } },
@@ -285,7 +285,7 @@ describe("advanced sync settings", () => {
     await screen.findByRole("checkbox", { name: "sync" });
     act(() =>
       client.setQueryData(
-        ["integration-sync", param.projectId, param.provider, ""],
+        ["integration-sync", param.projectId, param.provider, "", ""],
         {
           ...saved,
           rules: { outgoing: { mode: "all" }, incoming: { mode: "all" } },
@@ -312,6 +312,7 @@ describe("advanced sync settings", () => {
       "integration-sync-preview",
       param.projectId,
       param.provider,
+      "",
       saved.rules,
     ];
     client.setQueryData(key, { ...saved, paused: 1, needsReview: 1 });

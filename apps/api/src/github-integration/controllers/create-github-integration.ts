@@ -1,8 +1,12 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
 import db from "../../database";
-import { integrationTable, projectTable } from "../../database/schema";
+import {
+  integrationTable,
+  projectTable,
+  taskTable,
+} from "../../database/schema";
 import {
   defaultGitHubConfig,
   githubConfigSchema,
@@ -137,6 +141,19 @@ async function createGithubIntegration({
     throw new HTTPException(409, {
       message: "This repository was just connected; refresh and try again",
     });
+
+  // The first repository keeps the single-repository behaviour: existing tasks
+  // export to it. Later repositories are chosen per task.
+  if (!integrations.length)
+    await db
+      .update(taskTable)
+      .set({ integrationId: newIntegration.id })
+      .where(
+        and(
+          eq(taskTable.projectId, projectId),
+          isNull(taskTable.integrationId),
+        ),
+      );
 
   return {
     id: newIntegration?.id,

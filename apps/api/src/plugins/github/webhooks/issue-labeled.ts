@@ -38,7 +38,9 @@ type IssueLabeledPayload = {
 export async function handleIssueLabeled(payload: IssueLabeledPayload) {
   const { issue, label: addedLabel } = payload;
 
-  const integrations = await findAllIntegrationsByRepo(payload);
+  const integrations = await findAllIntegrationsByRepo(payload, {
+    issues: true,
+  });
 
   for (const integration of integrations) {
     const existingLink = await findExternalLink(

@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
+import { resolveTaskRepository } from "../resolve-task-repository";
 import {
   assetTable,
   columnTable,
@@ -328,6 +329,13 @@ async function duplicateTask({
           number: taskNumber,
           position: nextPosition,
           isParentTask: sourceTask.isParentTask,
+          // The copy has no issue yet; it goes to the original's repository.
+          integrationId: await resolveTaskRepository(
+            sourceTask.projectId,
+            undefined,
+            sourceTask,
+            tx,
+          ),
         })
         .returning();
 

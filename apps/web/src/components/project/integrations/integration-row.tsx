@@ -90,10 +90,9 @@ export function IntegrationRow({
       <CollapsiblePanel>
         <div className="border-t border-border bg-muted/40 p-4">
           <integration.Settings projectId={projectId} />
+          {/* GitHub shows sync rules for each connected repository. */}
           {isSetUp &&
-            (integration.id === "github" ||
-              integration.id === "gitea" ||
-              integration.id === "gitlab") && (
+            (integration.id === "gitea" || integration.id === "gitlab") && (
               <div className="mt-4">
                 <SyncRulesSection
                   key={`${projectId}:${integration.id}`}

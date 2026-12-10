@@ -35,9 +35,35 @@ For Kubernetes, pass the same values through a Secret using your deployment's ex
 
 Use a test repository for the first check, since synchronization creates real issues and comments. Review the event-to-column mappings under **Workflow → Automation Rules**.
 
+### Connecting several repositories
+
+A project can connect several repositories, for example one for software and one for firmware. Each repository is connected once and has its own settings: issue sync direction, default assignee for issues it sends, branch template, custom branch expression and sync rules. Connect another repository from the form below the connected ones; disconnecting one leaves the others and their links untouched.
+
+Each task chooses the repository that receives its issue, under **GitHub repository** in the task's properties:
+
+- When the project has a single repository and a task is created without a choice, the task uses that repository, as before. The same applies to subtasks and tasks created through the API, the MCP server or bulk creation, and to existing tasks when the project's first repository is connected.
+- With several repositories, a task without a choice creates no issue until one is chosen. Choosing a repository creates the issue there if the task matches that repository's sync rules.
+- **No issue** keeps the task out of GitHub.
+- A new subtask uses its parent's repository. A task moved to another project takes that project's single repository, or none.
+- Once a task has a GitHub issue, its repository cannot change, because issue numbers belong to their repository.
+- An issue opened in a repository creates its task with that repository.
+
+Pull requests do not depend on the task's repository: pull requests from any connected repository link to the task they reference, and a task moves to its merged column only when none of its pull requests remain open.
+
 ### Changing the connected repository
 
-Disconnect the existing integration before connecting a different repository. This preserves local tasks but removes their old external links and any unfinished import progress. Reconnecting the same verified repository, including after a rename or reinstall, preserves its links and project preferences. Legacy integrations without a verified numeric identity can be reverified for the same repository name; review their existing links before enabling synchronization.
+Reconnecting the same verified repository, including after a rename or reinstall, verifies it again and preserves its links and project preferences. Connecting a different repository adds it alongside the others. Disconnecting a repository preserves local tasks but removes its external links and any unfinished import progress. Legacy integrations without a verified numeric identity must be reverified or disconnected before another repository can be connected, since Kaneo cannot tell whether they already point to it.
+
+### Issue sync direction
+
+Each repository chooses which way issues sync:
+
+- **Both ways** (default): issues create and update tasks, and tasks create and update issues.
+- **Only GitHub to tasks**: issues, their edits, state, labels and comments update tasks, but nothing is written to the repository. Use it for public repositories that receive bug reports.
+- **Only tasks to GitHub**: tasks create and update issues; issues from the repository are ignored and cannot be imported.
+- **Off**: issues do not sync in either direction.
+
+Pull requests and pushes always reach tasks, whatever the direction. Unlike an outgoing sync rule, the direction does not pause issue links.
 
 ## Testing the Integration
 
@@ -103,18 +129,15 @@ Test both directions:
 
 ### Branch Naming Patterns
 
-Configure how Kaneo matches branches to tasks in your project's GitHub integration settings:
+Each repository has a branch template. **Copy branch** in a task uses the template of the task's repository, and Kaneo uses it to link branches and pull requests to tasks. Write any template with `{number}` exactly once, for example:
 
-**Predefined Patterns:**
-- `{slug}-{number}` (default) - e.g., `proj-123`
+- `{slug}-{number}` (default) - e.g., `proj-123`; Copy branch adds the title: `proj-123-fix-bug`
 - `{slug}-{number}-{title}` - e.g., `proj-123-fix-bug`
-- `{number}` - e.g., `123`
-- `{number}-{title}` - e.g., `123-fix-bug`
 - `feature/{slug}-{number}` - e.g., `feature/proj-123`
-- `fix/{slug}-{number}` - e.g., `fix/proj-123`
+- `feat/{slug}-{number}-{title}` - e.g., `feat/cp-42-odometry`
 
-**Custom Regex:**
-You can also provide a custom regex pattern for more complex matching.
+**Custom expression:**
+For other conventions, write a case-insensitive regular expression whose first group captures the task number, such as `^(?:feat|fix|hotfix|chore)/cp-(\d+)`. The settings show whether a sample branch name links and to which task number. When an expression is set, it replaces the template for linking branches; Copy branch still uses the template, so keep both consistent.
 
 <Tip>
 The `{slug}` variable is your project's slug (case-insensitive), `{number}` is the task number, and `{title}` is an optional slug of the task title.

@@ -40,7 +40,9 @@ export async function handleIssueCommentCreated(
     return;
   }
 
-  const integrations = await findAllIntegrationsByRepo(payload);
+  const integrations = await findAllIntegrationsByRepo(payload, {
+    issues: true,
+  });
 
   for (const integration of integrations) {
     const existingLink = await findExternalLink(

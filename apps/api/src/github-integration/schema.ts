@@ -1,4 +1,14 @@
 import { z } from "../openapi";
+import { issueDirections } from "../plugins/github/issue-direction";
+
+/** Number of capture groups in a pattern; matching an alternation with "" always succeeds. */
+function captureGroups(pattern: string) {
+  try {
+    return new RegExp(`${pattern}|`).exec("")!.length - 1;
+  } catch {
+    return -1;
+  }
+}
 
 const repositoryRef = {
   repositoryOwner: z.string().min(1).max(100),
@@ -19,6 +29,42 @@ export const updateGitHubBody = z.object({
     description:
       "Workspace member who owns tasks created from GitHub issues. null clears it, falling back to the project lead.",
   }),
+  issueDirection: z.enum(issueDirections).optional().openapi({
+    description:
+      "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off. Pull requests and pushes always reach Kaneo.",
+  }),
+  branchPattern: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .regex(
+      /^[A-Za-z0-9._/{}-]+$/,
+      "Use letters, digits, . _ / - and placeholders",
+    )
+    .refine(
+      (pattern) => pattern.split("{number}").length === 2,
+      "The branch template must contain {number} exactly once",
+    )
+    .optional()
+    .openapi({
+      description:
+        "Template for branch names copied from a task, also used to link branches and pull requests. Placeholders: {slug}, {number} (required) and {title}, e.g. feat/{slug}-{number}-{title}.",
+    }),
+  customBranchRegex: z
+    .string()
+    .min(1)
+    .max(200)
+    .refine(
+      (pattern) => captureGroups(pattern) >= 1,
+      "The regular expression must compile and capture the task number in its first group",
+    )
+    .nullable()
+    .optional()
+    .openapi({
+      description:
+        "Case-insensitive regular expression whose first group captures the task number, e.g. ^(?:feat|fix)/cp-(\\d+). When set it replaces the template for linking branches. null clears it.",
+    }),
 });
 
 export const repositoryPageQuery = z.object({

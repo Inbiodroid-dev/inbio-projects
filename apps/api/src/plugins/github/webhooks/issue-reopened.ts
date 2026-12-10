@@ -40,7 +40,9 @@ type IssueReopenedPayload = {
 export async function handleIssueReopened(payload: IssueReopenedPayload) {
   const { issue } = payload;
 
-  const integrations = await findAllIntegrationsByRepo(payload);
+  const integrations = await findAllIntegrationsByRepo(payload, {
+    issues: true,
+  });
 
   for (const integration of integrations) {
     const externalLink = await db.query.externalLinkTable.findFirst({

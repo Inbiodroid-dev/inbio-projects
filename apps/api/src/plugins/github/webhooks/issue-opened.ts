@@ -64,9 +64,9 @@ export async function handleIssueOpened(
     return;
   }
 
-  const integrations = (await findAllIntegrationsByRepo(payload)).filter(
-    (integration) => !integrationId || integration.id === integrationId,
-  );
+  const integrations = (
+    await findAllIntegrationsByRepo(payload, { issues: true })
+  ).filter((integration) => !integrationId || integration.id === integrationId);
 
   if (integrations.length === 0) {
     return;
@@ -131,6 +131,7 @@ export async function handleIssueOpened(
           columnId: targetColumn?.id ?? null,
           priority: priority ?? "low",
           number,
+          integrationId: integration.id,
         })
         .returning();
       if (!task) throw new Error("Failed to create task from GitHub issue");
