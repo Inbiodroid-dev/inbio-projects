@@ -97,7 +97,12 @@
 				"keyHint": "用於任務編號（例如 {{example}}-123）",
 				"createButton": "建立專案",
 				"successToast": "專案已建立",
-				"errorToast": "無法建立專案"
+				"errorToast": "無法建立專案",
+				"tasksStepTitle": "新增初始任務",
+				"tasksStepDescription": "專案已準備就緒。立即新增任務或開啟看板並稍後新增。",
+				"tasksStepSkip": "開板",
+				"tasksStepStart": "新增任務",
+				"refreshError": "項目已創建，但無法刷新項目清單。再試一次。"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",
@@ -154,7 +159,12 @@
 					"rose": "玫瑰紅",
 					"crimson": "緋紅"
 				},
-				"statusLoadError": "無法載入專案狀態。"
+				"statusLoadError": "無法載入專案狀態。",
+				"discardTitle_other": "放棄任務？",
+				"discardDescription_other": "您未儲存的任務詳細資料將會遺失。",
+				"discardButton_other": "放棄任務",
+				"assignNeededHint": "選擇誰負責創建任務",
+				"titleParent": "新家長任務"
 			}
 		},
 		"boolean": {
@@ -162,6 +172,113 @@
 			"notSet": "未設定",
 			"true": "是",
 			"undefined": "未定義"
+		},
+		"bulkCreate": {
+			"heading": "批次創建",
+			"descriptionHelp": "在此專案中建立獨立任務。確認前先驗證批次。",
+			"title": "任務標題",
+			"titleRow": "任務 {{number}} 標題",
+			"duplicateRow": "重複任務 {{number}}",
+			"removeRow": "刪除任務 {{number}}",
+			"status": "狀態",
+			"priority": "優先",
+			"assignee": "負責人",
+			"select": "選擇",
+			"details": "更多領域",
+			"description": "說明",
+			"startDate": "開始日期",
+			"dueDate": "到期日",
+			"collaborators": "合作者",
+			"labels": "標籤",
+			"applyAll": "將這些值套用至所有行",
+			"add": "新增任務",
+			"count": "{{count}} / 500 個任務",
+			"count_other": "{{count}} / 500 任務",
+			"required": "每項任務都需要標題、狀態、受讓人、有效日期和必填自訂欄位。",
+			"validated": "{{count}} 任務已驗證。確認創建它們。",
+			"validated_other": "{{count}} 個任務已驗證。確認創建它們。",
+			"validate": "驗證",
+			"confirm": "創建任務",
+			"retry": "重試創建",
+			"error": "出了點問題。",
+			"uncertain": "結果不確定。使用相同的請求重試以避免重複。",
+			"created": "創建了 {{count}} 任務。",
+			"created_other": "創建了 {{count}} 個任務。",
+			"done": "完成",
+			"discard": "放棄您輸入的任務？",
+			"loadError": "無法載入專案資料。關閉並重試。",
+			"loading": "正在載入專案資料..."
+		},
+		"batchTask": {
+			"add": "新增任務",
+			"untitled": "無標題任務",
+			"missingAssignee": "無受讓人",
+			"missing": "缺少必填字段",
+			"duplicate": "複製",
+			"attachmentDuplicate": "無法安全地複製具有臨時附件的任務。",
+			"required": "檢查任務 {{number}} 中的必填欄位。",
+			"create": "建立 {{count}} 任務",
+			"create_other": "建立 {{count}} 個任務",
+			"created": "創建了 {{count}} 任務",
+			"created_other": "創建了 {{count}} 個任務",
+			"validated": "任務已驗證。更改需要再次驗證。",
+			"uncertainClose": "結果不確定。關閉會遺失重試密鑰並可能導致重複任務。",
+			"row": "任務 {{number}}",
+			"count": "{{count}} / 500 個任務",
+			"count_other": "{{count}} / 500 任務"
+		},
+		"subtaskBatch": {
+			"title": "新子任務",
+			"add": "新增子任務",
+			"create": "建立子任務",
+			"createMany": "建立 {{count}} 子任務",
+			"createMany_other": "建立 {{count}} 個子任務",
+			"untitled": "無標題子任務",
+			"attachmentDuplicate": "無法安全地複製具有臨時附件的子任務。",
+			"required": "檢查子任務 {{number}} 中的必填欄位。",
+			"row": "子任務 {{number}}",
+			"description": "透過提供標題、描述和其他詳細資訊來建立新的子任務。",
+			"titlePlaceholder": "子任務標題",
+			"descriptionPlaceholder": "新增子任務的描述...",
+			"prepareError": "無法準備子任務",
+			"success": "子任務建立成功",
+			"createError": "建立子任務失敗",
+			"assignHint": "選擇誰負責建立子任務",
+			"duplicate": "複製此子任務",
+			"remove": "刪除子任務",
+			"count_other": "{{count}} / 500 個子任務",
+			"created_other": "創建了 {{count}} 個子任務",
+			"validated_other": "子任務已驗證。更改需要再次驗證。",
+			"uncertainClose_other": "結果不確定。關閉會遺失重試密鑰，並可能導致重複的子任務。",
+			"discardTitle_other": "放棄子任務？",
+			"discardDescription_other": "您未儲存的子任務詳細資料將會遺失。",
+			"discardButton_other": "放棄子任務"
+		},
+		"parentTaskBatch": {
+			"untitled": "無標題父任務",
+			"attachmentDuplicate": "無法安全地複製帶有臨時附件的父任務。",
+			"required": "檢查父任務 {{number}} 中的必填欄位。",
+			"row": "父任務 {{number}}",
+			"description": "透過提供標題、描述和其他詳細資訊來建立新的父任務。",
+			"titlePlaceholder": "父任務標題",
+			"descriptionPlaceholder": "新增父任務的描述...",
+			"prepareError": "無法準備父任務",
+			"success": "父任務建立成功",
+			"createError": "建立父任務失敗",
+			"assignHint": "選擇誰負責建立父任務",
+			"add": "新增父任務",
+			"create": "建立父任務",
+			"createMany": "建立 {{count}} 父任務",
+			"createMany_other": "建立 {{count}} 個父任務",
+			"duplicate": "複製此父任務",
+			"remove": "刪除父任務",
+			"count_other": "{{count}} / 500 父任務",
+			"created_other": "創建了 {{count}} 個父任務",
+			"validated_other": "父任務已驗證。更改需要再次驗證。",
+			"uncertainClose_other": "結果不確定。關閉會遺失重試金鑰，並可能導致重複的父任務。",
+			"discardTitle_other": "放棄父任務？",
+			"discardDescription_other": "您未儲存的父任務詳細資料將會遺失。",
+			"discardButton_other": "放棄父任務"
 		}
 	},
 	"auth": {
@@ -2568,6 +2685,9 @@
 					"rose": "玫瑰紅",
 					"crimson": "深紅"
 				}
+			},
+			"collaborators": {
+				"emptyForSubtask": "只有父任務的協作者可以幫助完成子任務。首先將它們新增到父級。"
 			}
 		},
 		"backlog": {
@@ -2760,7 +2880,11 @@
 			"actions": "操作",
 			"searchActions": "搜尋操作…",
 			"noActionsFound": "找不到操作。",
-			"changeStatus": "變更狀態"
+			"changeStatus": "變更狀態",
+			"selectionHint": "按住 {{modifier}} 並點擊以選取多個任務",
+			"selectVisible": "選取可見任務",
+			"clearSelection": "取消選取",
+			"rangeHint": "按住 Shift 並點擊以選取範圍"
 		},
 		"editor": {
 			"table": {
@@ -2784,6 +2908,40 @@
 		},
 		"board": {
 			"reorderFailed": "無法移動任務，請再試一次。"
+		},
+		"advancedEdit": {
+			"title": "資深編輯",
+			"limit": "選擇不超過 500 個任務。",
+			"loadError": "無法載入專案任務。",
+			"loading": "載入任務...",
+			"count": "{{count}} 選定的任務 · {{changed}} 已更改",
+			"count_other": "{{count}} 選定的任務 · {{changed}} 已更改",
+			"unassigned": "未分配",
+			"invalid": "檢查任務 {{task}} 的標題、日期和必填欄位。",
+			"error": "無法儲存變更。",
+			"uncertain": "結果不確定。重試解決此操作。",
+			"uncertainClose": "結果不確定。關閉會失去重試鍵，可能會重複操作。關閉？",
+			"discard": "放棄未儲存的變更嗎？",
+			"retry": "重試",
+			"save": "儲存更改",
+			"parentWarning": "更改負責父任務的人員也會更改負責其子任務的人員。子任務繼承負責其父任務的人員。",
+			"task": "任務",
+			"applyFirst": "將第一行的值應用於所有任務",
+			"reset": "重置",
+			"fields": {
+				"title": "標題",
+				"description": "說明",
+				"status": "狀態",
+				"priority": "優先",
+				"userId": "負責人",
+				"startDate": "開始日期",
+				"dueDate": "到期日",
+				"labels": "標籤",
+				"customFields": "自訂字段"
+			},
+			"clear": "清除",
+			"labelUnavailable": "更改後的標籤不再可用。關閉並重新載入任務。",
+			"success_other": "更新了 {{count}} 個任務"
 		}
 	},
 	"invitations": {

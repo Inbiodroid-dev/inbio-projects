@@ -15,6 +15,8 @@ import { useTranslation } from "react-i18next";
 import BacklogListView from "@/components/backlog-list-view";
 import ProjectLayout from "@/components/common/project-layout";
 import SortControl from "@/components/common/sort-control";
+import SelectionHint from "@/components/bulk-selection/selection-hint";
+import SelectionControls from "@/components/bulk-selection/selection-controls";
 import PageTitle from "@/components/page-title";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
@@ -678,6 +680,7 @@ function RouteComponent() {
                 })}
 
                 <SortControl sort={sort} onSortChange={setSort} />
+                <SelectionHint />
 
                 <DropdownMenu>
                   <DropdownMenuTrigger
@@ -960,6 +963,7 @@ function RouteComponent() {
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <SelectionControls scope="backlog" />
               </div>
             </div>
           </div>

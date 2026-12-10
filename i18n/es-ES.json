@@ -184,7 +184,10 @@
 				"discardDescription_one": "Los detalles de la tarea que no hayas guardado se perderán.",
 				"discardDescription_other": "Los detalles de las tareas que no hayas guardado se perderán.",
 				"discardButton_one": "Descartar tarea",
-				"discardButton_other": "Descartar tareas"
+				"discardButton_other": "Descartar tareas",
+				"discardTitle_many": "¿Descartar tareas?",
+				"discardDescription_many": "Los detalles de las tareas que no hayas guardado se perderán.",
+				"discardButton_many": "Descartar tareas"
 			}
 		},
 		"boolean": {
@@ -241,7 +244,8 @@
 			"row": "Tarea {{number}}",
 			"count": "{{count}} / 500 tareas",
 			"count_one": "{{count}} / 500 tarea",
-			"count_other": "{{count}} / 500 tareas"
+			"count_other": "{{count}} / 500 tareas",
+			"count_many": "{{count}} / 500 tareas"
 		},
 		"subtaskBatch": {
 			"title": "Nueva subtarea",
@@ -274,7 +278,14 @@
 			"discardButton_one": "Descartar subtarea",
 			"discardButton_other": "Descartar subtareas",
 			"duplicate": "Duplicar subtarea",
-			"remove": "Eliminar subtarea"
+			"remove": "Eliminar subtarea",
+			"count_many": "{{count}} / 500 subtareas",
+			"created_many": "Se crearon {{count}} subtareas",
+			"validated_many": "Subtareas validadas. Los cambios requieren otra validación.",
+			"uncertainClose_many": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podrían duplicarse las subtareas.",
+			"discardTitle_many": "¿Descartar subtareas?",
+			"discardDescription_many": "Los detalles de las subtareas que no hayas guardado se perderán.",
+			"discardButton_many": "Descartar subtareas"
 		},
 		"parentTaskBatch": {
 			"count_one": "{{count}} / 500 tarea padre",
@@ -306,7 +317,14 @@
 			"create": "Crear tarea padre",
 			"createMany": "Crear {{count}} tareas padre",
 			"duplicate": "Duplicar tarea padre",
-			"remove": "Eliminar tarea padre"
+			"remove": "Eliminar tarea padre",
+			"count_many": "{{count}} / 500 tareas padre",
+			"created_many": "Se crearon {{count}} tareas padre",
+			"validated_many": "Tareas padre validadas. Los cambios requieren otra validación.",
+			"uncertainClose_many": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podrían duplicarse las tareas padre.",
+			"discardTitle_many": "¿Descartar tareas padre?",
+			"discardDescription_many": "Los detalles de las tareas padre que no hayas guardado se perderán.",
+			"discardButton_many": "Descartar tareas padre"
 		}
 	},
 	"auth": {
@@ -3021,7 +3039,11 @@
 			"actions": "Actiones",
 			"searchActions": "Buscar acciones...",
 			"noActionsFound": "No se han encontrado acciones.",
-			"changeStatus": "Cambiar estado"
+			"changeStatus": "Cambiar estado",
+			"selectionHint": "{{modifier}} + clic para seleccionar varias tareas",
+			"selectVisible": "Seleccionar visibles",
+			"clearSelection": "Deseleccionar todas",
+			"rangeHint": "Shift + clic para seleccionar un rango"
 		},
 		"move": {
 			"title": "Mover tarea",
@@ -3079,6 +3101,41 @@
 			"listLabel_one": "{{count}} colaborador: {{names}}",
 			"listLabel_other": "{{count}} colaboradores: {{names}}",
 			"label": "Colaborador"
+		},
+		"advancedEdit": {
+			"title": "Edición avanzada",
+			"limit": "Selecciona como máximo 500 tareas.",
+			"loadError": "No se pudieron cargar las tareas del proyecto.",
+			"loading": "Cargando tareas…",
+			"count": "{{count}} tareas seleccionadas · {{changed}} modificadas",
+			"unassigned": "Sin responsable",
+			"invalid": "Revisa el título, las fechas y los campos obligatorios de la tarea {{task}}.",
+			"error": "No se pudieron guardar los cambios.",
+			"success_one": "Se actualizó {{count}} tarea",
+			"success_other": "Se actualizaron {{count}} tareas",
+			"uncertain": "El resultado es incierto. Reintenta para resolver la operación.",
+			"uncertainClose": "El resultado es incierto. Si cierras, perderás la clave de reintento y podrías repetir la operación. ¿Cerrar?",
+			"discard": "¿Descartar los cambios pendientes?",
+			"retry": "Reintentar",
+			"save": "Guardar cambios",
+			"parentWarning": "Cambiar el responsable de una tarea padre también reasigna sus subtareas. El responsable de una subtarea se hereda del padre.",
+			"task": "Tarea",
+			"applyFirst": "Aplicar primer valor a todas",
+			"reset": "Restablecer",
+			"fields": {
+				"title": "Título",
+				"description": "Descripción",
+				"status": "Estado",
+				"priority": "Prioridad",
+				"userId": "Responsable",
+				"startDate": "Inicio",
+				"dueDate": "Vencimiento",
+				"labels": "Etiquetas",
+				"customFields": "Campos personalizados"
+			},
+			"clear": "Borrar",
+			"labelUnavailable": "Una etiqueta modificada ya no está disponible. Cierra y vuelve a cargar las tareas.",
+			"success_many": "Se actualizaron {{count}} tareas"
 		}
 	},
 	"invitations": {

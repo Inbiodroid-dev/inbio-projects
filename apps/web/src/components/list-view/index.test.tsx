@@ -9,6 +9,7 @@ import { afterEach, expect, it, vi } from "vite-plus/test";
 import type { DragEndEvent } from "@dnd-kit/core";
 import type { ProjectWithTasks } from "@/types/project";
 import ListView from "./index";
+import useBulkSelectionStore from "@/store/bulk-selection";
 const m = vi.hoisted(() => ({
   props: {} as {
     sensors?: unknown[];
@@ -51,6 +52,43 @@ vi.mock("../shared/modals/archive-tasks-modal", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+it("selects only the current filtered and expanded list rows", () => {
+  useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
+  const project = {
+    id: "p",
+    workspaceId: "w",
+    columns: [
+      {
+        id: "todo",
+        slug: "todo",
+        name: "Todo",
+        tasks: [{ id: "a" }, { id: "b" }, { id: "c" }],
+      },
+    ],
+    plannedTasks: [],
+    archivedTasks: [],
+  } as unknown as ProjectWithTasks;
+  const { rerender } = render(<ListView project={project} />);
+  expect(useBulkSelectionStore.getState().availableTaskIds).toEqual([
+    "a",
+    "b",
+    "c",
+  ]);
+  const filtered = {
+    ...project,
+    columns: [
+      {
+        ...project.columns[0],
+        tasks: [project.columns[0].tasks[0], project.columns[0].tasks[2]],
+      },
+    ],
+  };
+  rerender(<ListView project={filtered} />);
+  act(() => useBulkSelectionStore.getState().selectAll());
+  expect(useBulkSelectionStore.getState().selectedTaskIds).toEqual(
+    new Set(["a", "c"]),
+  );
 });
 it("disables keyboard sensors and rejects drag completion on a partial board", () => {
   const project = {

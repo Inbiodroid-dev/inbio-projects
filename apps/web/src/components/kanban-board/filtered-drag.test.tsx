@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import type { TaskReorder } from "@/fetchers/task/reorder-tasks";
 import type { ProjectWithTasks } from "@/types/project";
 import KanbanBoard from "./index";
+import useBulkSelectionStore from "@/store/bulk-selection";
 
 const mocks = vi.hoisted(() => ({
   project: null as unknown,
@@ -133,6 +134,37 @@ vi.mock("@dnd-kit/core", () => ({
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 describe("filtered board dragging", () => {
+  it("exposes only visible cards, including parent cards, for select all", () => {
+    const parent = {
+      id: "parent",
+      title: "Parent",
+      number: 1,
+      projectId: "p",
+      status: "todo",
+      isParentTask: true,
+    };
+    const visible = { id: "visible", status: "todo" };
+    const project = {
+      id: "p",
+      workspaceId: "w",
+      columns: [
+        { id: "todo", slug: "todo", name: "Todo", tasks: [parent, visible] },
+      ],
+      plannedTasks: [],
+      archivedTasks: [],
+    } as unknown as ProjectWithTasks;
+    mocks.project = project;
+    useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
+    render(<KanbanBoard project={project} />);
+    expect(useBulkSelectionStore.getState().availableTaskIds).toEqual([
+      "parent",
+      "visible",
+    ]);
+    useBulkSelectionStore.getState().selectAll();
+    expect(useBulkSelectionStore.getState().selectedTaskIds).toEqual(
+      new Set(["parent", "visible"]),
+    );
+  });
   it("moves visible tasks in canonical state and sends one ordering mutation", () => {
     const columns = [
       {

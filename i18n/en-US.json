@@ -3032,7 +3032,11 @@
 			"actions": "Actions",
 			"searchActions": "Search actions...",
 			"noActionsFound": "No actions found.",
-			"changeStatus": "Change Status"
+			"changeStatus": "Change Status",
+			"selectionHint": "{{modifier}} + click to select multiple tasks",
+			"selectVisible": "Select visible",
+			"clearSelection": "Clear selection",
+			"rangeHint": "Shift + click to select a range"
 		},
 		"editor": {
 			"table": {
@@ -3077,6 +3081,40 @@
 			"listLabel_one": "{{count}} collaborator: {{names}}",
 			"listLabel_other": "{{count}} collaborators: {{names}}",
 			"label": "Collaborator"
+		},
+		"advancedEdit": {
+			"title": "Advanced edit",
+			"limit": "Select no more than 500 tasks.",
+			"loadError": "Could not load the project tasks.",
+			"loading": "Loading tasks…",
+			"count": "{{count}} selected tasks · {{changed}} changed",
+			"unassigned": "Unassigned",
+			"invalid": "Check the title, dates and required fields for task {{task}}.",
+			"error": "Could not save changes.",
+			"success_one": "Updated {{count}} task",
+			"success_other": "Updated {{count}} tasks",
+			"uncertain": "The outcome is uncertain. Retry to resolve this operation.",
+			"uncertainClose": "The outcome is uncertain. Closing loses the retry key and may repeat the operation. Close?",
+			"discard": "Discard unsaved changes?",
+			"retry": "Retry",
+			"save": "Save changes",
+			"parentWarning": "Reassigning a parent task also reassigns its subtasks. A subtask inherits its assignee from its parent.",
+			"task": "Task",
+			"applyFirst": "Apply first to all",
+			"reset": "Reset",
+			"fields": {
+				"title": "Title",
+				"description": "Description",
+				"status": "Status",
+				"priority": "Priority",
+				"userId": "Assignee",
+				"startDate": "Start date",
+				"dueDate": "Due date",
+				"labels": "Labels",
+				"customFields": "Custom fields"
+			},
+			"clear": "Clear",
+			"labelUnavailable": "A changed label is no longer available. Close and reload the tasks."
 		}
 	},
 	"invitations": {

@@ -56,6 +56,7 @@ import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
 import useBacklogBulkSelectionStore from "@/store/backlog-bulk-selection";
 import useProjectStore from "@/store/project";
+import AdvancedEditDialog from "./advanced-edit/advanced-edit-dialog";
 import { Button } from "../ui/button";
 import { Toolbar, ToolbarGroup, ToolbarSeparator } from "../ui/toolbar";
 
@@ -112,6 +113,7 @@ function BacklogBulkToolbar() {
   const canAssign = canAssignTasks();
   const canEditLabels = canUpdateLabels();
   const [isActionsOpen, setIsActionsOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
   const selectedCount = selectedTaskIds.size;
@@ -129,6 +131,7 @@ function BacklogBulkToolbar() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (advancedOpen) return;
       const target = e.target as HTMLElement | null;
       const isTypingContext = Boolean(
         target?.closest(
@@ -150,7 +153,7 @@ function BacklogBulkToolbar() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selectAll, clearSelection]);
+  }, [selectAll, clearSelection, advancedOpen]);
 
   const handleMoveToBoard = useCallback(
     async (status: string) => {
@@ -443,6 +446,21 @@ function BacklogBulkToolbar() {
           </>
         )}
 
+        {canEdit && selectedCount > 1 && project?.id && (
+          <>
+            <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
+            <ToolbarGroup>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setAdvancedOpen(true)}
+              >
+                {t("tasks:advancedEdit.title")}
+              </Button>
+            </ToolbarGroup>
+          </>
+        )}
+
         {groupedItems.length > 0 && (
           <>
             <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
@@ -467,6 +485,18 @@ function BacklogBulkToolbar() {
           </Button>
         </ToolbarGroup>
       </Toolbar>
+
+      {advancedOpen && project?.id && (
+        <AdvancedEditDialog
+          projectId={project.id}
+          taskIds={Array.from(selectedTaskIds)}
+          onClose={() => setAdvancedOpen(false)}
+          onSuccess={() => {
+            setAdvancedOpen(false);
+            clearSelection();
+          }}
+        />
+      )}
 
       <CommandDialog open={isActionsOpen} onOpenChange={setIsActionsOpen}>
         <CommandDialogPopup>
