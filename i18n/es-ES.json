@@ -900,7 +900,12 @@
 			"branchRegexNoMatch": "No se liga a ninguna tarea",
 			"branchRegexInvalid": "Escribe una expresión válida cuyo primer grupo capture el número de la tarea",
 			"saveBranchSettings": "Guardar configuración de rama",
-			"importDirectionHint": "Para importar, los issues deben sincronizarse de GitHub a las tareas."
+			"importDirectionHint": "Para importar, los issues deben sincronizarse de GitHub a las tareas.",
+			"linkError": {
+				"alreadyLinked": "Esta cuenta de GitHub ya está vinculada a otro usuario. Entra como ese usuario o desvincúlala ahí primero.",
+				"emailMismatch": "El correo de esta cuenta de GitHub no coincide con el tuyo.",
+				"generic": "No se pudo vincular GitHub ({{code}}). Inténtalo de nuevo o pide a un administrador que revise la configuración del inicio de sesión con GitHub."
+			}
 		},
 		"slackIntegration": {
 			"validation": {

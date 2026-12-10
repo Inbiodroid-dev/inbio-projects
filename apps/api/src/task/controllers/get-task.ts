@@ -38,6 +38,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
       assigneeId: userTable.id,
       projectId: taskTable.projectId,
       isParentTask: taskTable.isParentTask,
+      integrationId: taskTable.integrationId,
       workspaceId: sql<string>`(select ${projectTable.workspaceId} from ${projectTable} where ${projectTable.id} = ${taskTable.projectId})`,
     })
     .from(taskTable)

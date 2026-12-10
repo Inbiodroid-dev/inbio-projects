@@ -149,11 +149,26 @@ describe("GitHub account verification flow", () => {
       expect(m.link).toHaveBeenCalledWith({
         provider: "github",
         callbackURL: window.location.href,
+        errorCallbackURL: window.location.href,
       }),
     );
     expect(
       screen.getByRole("button", { name: "settings:githubIntegration.browse" }),
     ).toBeDisabled();
+  });
+  it("explains a failed link when GitHub sends the user back", async () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/settings?tab=github&error=account_already_linked_to_different_user",
+    );
+    show();
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "settings:githubIntegration.linkError.alreadyLinked",
+      ),
+    );
+    expect(window.location.search).toBe("?tab=github");
   });
   it("explains the administrator prerequisite when GitHub sign-in is disabled", async () => {
     m.appInfo.mockResolvedValue({

@@ -149,11 +149,17 @@ describe("API integration: the GitHub repository of a task", () => {
   });
 
   it("changes the repository until the task has a GitHub issue", async () => {
-    const { integrations, createTask, setRepository } = await setup([101, 102]);
+    const { app, integrations, createTask, setRepository } = await setup([
+      101, 102,
+    ]);
     const task = (await (await createTask()).json()) as { id: string };
     const chosen = await setRepository(task.id, integrations[0]!.id);
     expect(chosen.status).toBe(200);
     expect(await repositoryOf(chosen)).toBe(integrations[0]!.id);
+    // The task panel reads the repository from the task itself.
+    expect(await repositoryOf(await app.request(`/api/task/${task.id}`))).toBe(
+      integrations[0]!.id,
+    );
     expect((await setRepository(task.id, "missing")).status).toBe(400);
 
     await db.insert(schema.externalLinkTable).values({

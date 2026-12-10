@@ -13,6 +13,7 @@ import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
 import { GithubConnectForm } from "./github-integration/github-connect-form";
 import { GithubRepositoryCard } from "./github-integration/github-repository-card";
+import { useGithubLinkError } from "./github-integration/use-github-link-error";
 
 /** A project's GitHub repositories, each configured on its own, and a form to add one. */
 export function GitHubIntegrationSettings({
@@ -29,6 +30,7 @@ export function GitHubIntegrationSettings({
     queryFn: getGitHubAppInfo,
     enabled: Boolean(session?.user.id),
   });
+  useGithubLinkError();
   const [isLinkingAccount, setIsLinkingAccount] = React.useState(false);
   const linkAccount = async () => {
     setIsLinkingAccount(true);
@@ -36,6 +38,8 @@ export function GitHubIntegrationSettings({
       const result = await authClient.linkSocial({
         provider: "github",
         callbackURL: window.location.href,
+        // Without it a failed link lands on the auth server's error page.
+        errorCallbackURL: window.location.href,
       });
       if (result.error) throw new Error(result.error.message);
     } catch (error) {

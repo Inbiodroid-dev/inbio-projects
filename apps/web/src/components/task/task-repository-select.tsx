@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { GithubIcon } from "@/components/icons/github-icon";
 import {
@@ -82,6 +83,12 @@ export default function TaskRepositorySelect({
         <SelectValue>
           {items.find((item) => item.value === current)?.label}
         </SelectValue>
+        {hasIssue && (
+          <Lock
+            aria-label={t("tasks:properties.repositoryLocked")}
+            className="size-3 text-muted-foreground"
+          />
+        )}
       </SelectTrigger>
       <SelectPopup>
         {items.map((item) => (

@@ -1536,7 +1536,12 @@
 			"branchRegexNoMatch": "Does not link to any task",
 			"branchRegexInvalid": "Write a valid expression whose first group captures the task number",
 			"saveBranchSettings": "Save branch settings",
-			"importDirectionHint": "Importing needs issues to sync from GitHub to tasks."
+			"importDirectionHint": "Importing needs issues to sync from GitHub to tasks.",
+			"linkError": {
+				"alreadyLinked": "This GitHub account is already linked to another user. Sign in as that user, or unlink it there first.",
+				"emailMismatch": "This GitHub account's email does not match yours.",
+				"generic": "GitHub could not be linked ({{code}}). Try again, or ask an administrator to check the GitHub sign-in settings."
+			}
 		},
 		"giteaIntegration": {
 			"validation": {
