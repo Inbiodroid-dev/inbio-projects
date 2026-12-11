@@ -1474,6 +1474,7 @@
 				"branch_push": "Budaq göndərildi",
 				"pr_opened": "Birləşdirmə sorğusu açıldı",
 				"pr_merged": "Birləşdirmə sorğusu birləşdirildi",
+				"pr_closed": "Birləşdirmə sorğusu birləşdirilmədən bağlandı",
 				"issue_opened": "Məsələ açıldı",
 				"issue_closed": "Məsələ bağlandı"
 			},

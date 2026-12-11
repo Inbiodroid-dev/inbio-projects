@@ -1199,6 +1199,7 @@
 				"branch_push": "Push на гранка",
 				"pr_opened": "PR отворен",
 				"pr_merged": "PR спoен",
+				"pr_closed": "PR затворен без спојување",
 				"issue_opened": "Issue отворен",
 				"issue_closed": "Issue затворен"
 			},

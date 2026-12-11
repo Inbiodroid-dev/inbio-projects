@@ -1200,6 +1200,7 @@
 				"branch_push": "브랜치 푸시",
 				"pr_opened": "PR 열림",
 				"pr_merged": "PR 병합됨",
+				"pr_closed": "PR 병합 없이 닫힘",
 				"issue_opened": "이슈 열림",
 				"issue_closed": "이슈 닫힘"
 			},

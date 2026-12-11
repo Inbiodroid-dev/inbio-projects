@@ -1211,6 +1211,7 @@
 				"branch_push": "Push ветки",
 				"pr_opened": "PR открыт",
 				"pr_merged": "PR влит",
+				"pr_closed": "PR закрыт без слияния",
 				"issue_opened": "Issue открыт",
 				"issue_closed": "Issue закрыт"
 			},

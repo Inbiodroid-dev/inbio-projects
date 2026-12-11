@@ -1438,6 +1438,7 @@
 				"branch_push": "Push na branch",
 				"pr_opened": "PR aberto",
 				"pr_merged": "PR mesclado",
+				"pr_closed": "PR fechado sem mesclar",
 				"issue_opened": "Issue aberta",
 				"issue_closed": "Issue fechada"
 			},

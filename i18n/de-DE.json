@@ -1281,6 +1281,7 @@
 				"branch_push": "Branch-Push",
 				"pr_opened": "PR geöffnet",
 				"pr_merged": "PR zusammengeführt",
+				"pr_closed": "PR ohne Merge geschlossen",
 				"issue_opened": "Issue geöffnet",
 				"issue_closed": "Issue geschlossen"
 			},

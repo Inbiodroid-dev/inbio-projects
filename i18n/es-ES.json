@@ -798,6 +798,8 @@
 				"defaultAssigneeCleared": "Los nuevos issues irán al líder del proyecto",
 				"settingsUpdateError": "Error al actualizar la integración de GitHub",
 				"issueDirectionSaved": "Dirección de los issues actualizada",
+				"pullRequestDirectionSaved": "Dirección de los pull requests actualizada",
+				"targetBranchSaved": "Rama destino guardada",
 				"branchSaved": "Configuración de rama guardada"
 			},
 			"connectionStatus": "Estado de la conexión",
@@ -851,13 +853,25 @@
 			"addRepositoryHint": "Conecta otro repositorio a este proyecto, o vuelve a conectar uno para verificarlo de nuevo.",
 			"openRepository": "Abrir el repositorio en GitHub",
 			"issueDirectionTitle": "Dirección de los issues",
-			"issueDirectionHint": "Los pull requests y los push siempre llegan a las tareas. Esto solo controla los issues, sus comentarios y etiquetas.",
+			"issueDirectionHint": "Los push siempre llegan a las tareas y los pull requests tienen su propia opción. Esto solo controla los issues, sus comentarios y etiquetas.",
 			"issueDirection": {
 				"both": "En ambos sentidos",
 				"incoming": "Solo de GitHub a las tareas",
 				"outgoing": "Solo de las tareas a GitHub",
 				"off": "Apagado"
 			},
+			"pullRequestDirectionTitle": "Dirección de los pull requests",
+			"pullRequestDirectionHint": "Los pull requests siempre se ligan a su tarea. Desde GitHub: abrir uno pasa la tarea a revisión, un borrador la deja en progreso, mergearlo la completa y cerrarlo sin mergear la regresa. Hacia GitHub: pasar una tarea a revisión abre un pull request desde su rama, o marca su borrador como listo.",
+			"pullRequestDirection": {
+				"both": "En ambos sentidos",
+				"incoming": "Solo de GitHub a las tareas",
+				"outgoing": "Solo de las tareas a GitHub",
+				"off": "Apagado"
+			},
+			"targetBranchTitle": "Rama destino",
+			"targetBranchHint": "Solo los pull requests hacia esta rama mueven tareas, y Kaneo abre los pull requests hacia ella. Déjala vacía para contar todas las ramas y abrirlos hacia la rama por defecto.",
+			"targetBranchPlaceholder": "develop",
+			"targetBranchSave": "Guardar",
 			"branchTemplateTitle": "Plantilla del nombre de rama",
 			"branchTemplateHint": "La usan Copiar rama y el enlace de ramas. Usa {slug}, {number} y {title}, por ejemplo feat/{slug}-{number}-{title}.",
 			"branchTemplateError": {
@@ -1054,6 +1068,7 @@
 				"branch_push": "Push a una rama",
 				"pr_opened": "PR abierta",
 				"pr_merged": "PR mergeada",
+				"pr_closed": "PR cerrada sin mergear",
 				"issue_opened": "Issue abierto",
 				"issue_closed": "Issue cerrado"
 			},

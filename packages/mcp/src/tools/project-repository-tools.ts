@@ -19,6 +19,8 @@ type GithubIntegration = {
   isActive: boolean;
   requiresVerification: boolean;
   issueDirection: string;
+  pullRequestDirection?: string;
+  targetBranch?: string | null;
   branchPattern: string;
   customBranchRegex: string | null;
 };
@@ -31,7 +33,7 @@ export function registerProjectRepositoryTools(
     "list_project_repositories",
     {
       description:
-        "List the GitHub repositories connected to a project, oldest first. Each id is the integrationId that create_task, create_subtask and bulk_create_tasks accept to choose the repository that receives a task's issue. issueDirection is both, incoming (GitHub to tasks only), outgoing (tasks to GitHub only) or off; only both and outgoing create issues from tasks. Inactive repositories, or ones that need verification, do not sync.",
+        "List the GitHub repositories connected to a project, oldest first. Each id is the integrationId that create_task, create_subtask and bulk_create_tasks accept to choose the repository that receives a task's issue. issueDirection is both, incoming (GitHub to tasks only), outgoing (tasks to GitHub only) or off; only both and outgoing create issues from tasks. pullRequestDirection uses the same values for pull requests: incoming lets pull request events move tasks, outgoing lets moving a task into review open or ready its pull request. targetBranch is the base branch whose pull requests count, or null for any branch. Inactive repositories, or ones that need verification, do not sync.",
       inputSchema: z.object({ projectId: z.string().trim().min(1) }),
     },
     async (args) =>
@@ -46,6 +48,8 @@ export function registerProjectRepositoryTools(
           isActive: integration.isActive,
           requiresVerification: integration.requiresVerification,
           issueDirection: integration.issueDirection,
+          pullRequestDirection: integration.pullRequestDirection ?? "incoming",
+          targetBranch: integration.targetBranch ?? null,
           branchPattern: integration.branchPattern,
           customBranchRegex: integration.customBranchRegex,
         }));

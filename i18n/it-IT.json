@@ -1438,6 +1438,7 @@
 				"branch_push": "Push Ramo",
 				"pr_opened": "PR Aperta",
 				"pr_merged": "PR Unita",
+				"pr_closed": "PR Chiusa Senza Unione",
 				"issue_opened": "Issue Aperta",
 				"issue_closed": "Issue Chiusa"
 			},

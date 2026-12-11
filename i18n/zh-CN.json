@@ -1472,6 +1472,7 @@
 				"branch_push": "分支推送",
 				"pr_opened": "PR 已开启",
 				"pr_merged": "PR 已合并",
+				"pr_closed": "PR 未合并即关闭",
 				"issue_opened": "Issue 已开启",
 				"issue_closed": "Issue 已关闭"
 			},

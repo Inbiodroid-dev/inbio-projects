@@ -15,9 +15,13 @@ const GITHUB_EVENT_TYPES = [
   "branch_push",
   "pr_opened",
   "pr_merged",
+  "pr_closed",
   "issue_opened",
   "issue_closed",
 ] as const;
+
+// Only the GitHub plugin acts on a pull request closed without merging.
+const GITHUB_ONLY_EVENT_TYPES: ReadonlyArray<string> = ["pr_closed"];
 
 type WorkflowEditorProps = {
   projectId: string;
@@ -62,7 +66,11 @@ export default function WorkflowEditor({ projectId }: WorkflowEditorProps) {
       </div>
 
       <div className="space-y-2">
-        {GITHUB_EVENT_TYPES.map((eventType) => {
+        {GITHUB_EVENT_TYPES.filter(
+          (eventType) =>
+            integrationType === "github" ||
+            !GITHUB_ONLY_EVENT_TYPES.includes(eventType),
+        ).map((eventType) => {
           const currentRule = rules?.find(
             (r) =>
               r.integrationType === integrationType &&

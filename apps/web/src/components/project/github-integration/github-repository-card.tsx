@@ -29,6 +29,7 @@ import { useUpdateGithubIntegration } from "@/hooks/mutations/github-integration
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { GithubBranchSettings } from "./github-branch-settings";
+import { GithubPullRequestSettings } from "./github-pull-request-settings";
 import {
   GithubIssueDirectionSelect,
   type IssueDirection,
@@ -213,6 +214,27 @@ export function GithubRepositoryCard({
                     }
                   />
                 </div>
+
+                <Separator />
+                <GithubPullRequestSettings
+                  direction={integration.pullRequestDirection ?? "incoming"}
+                  targetBranch={integration.targetBranch ?? null}
+                  disabled={isUpdating}
+                  onSaveDirection={(pullRequestDirection) =>
+                    void save(
+                      { pullRequestDirection },
+                      t(
+                        "settings:githubIntegration.toast.pullRequestDirectionSaved",
+                      ),
+                    )
+                  }
+                  onSaveTargetBranch={(targetBranch) =>
+                    save(
+                      { targetBranch },
+                      t("settings:githubIntegration.toast.targetBranchSaved"),
+                    )
+                  }
+                />
 
                 <Separator />
                 <div className="flex items-center justify-between gap-4">

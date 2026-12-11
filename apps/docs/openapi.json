@@ -3330,6 +3330,23 @@
             ],
             "description": "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off."
           },
+          "pullRequestDirection": {
+            "type": "string",
+            "enum": [
+              "both",
+              "incoming",
+              "outgoing",
+              "off"
+            ],
+            "description": "Which way pull requests drive tasks: both, incoming (pull request events move tasks), outgoing (moving a task into review opens or readies its pull request) or off."
+          },
+          "targetBranch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Base branch whose pull requests move tasks; null means any branch."
+          },
           "isActive": {
             "type": [
               "boolean",
@@ -3444,6 +3461,23 @@
               "off"
             ],
             "description": "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off."
+          },
+          "pullRequestDirection": {
+            "type": "string",
+            "enum": [
+              "both",
+              "incoming",
+              "outgoing",
+              "off"
+            ],
+            "description": "Which way pull requests drive tasks: both, incoming (pull request events move tasks), outgoing (moving a task into review opens or readies its pull request) or off."
+          },
+          "targetBranch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Base branch whose pull requests move tasks; null means any branch."
           },
           "isActive": {
             "type": [
@@ -18909,6 +18943,25 @@
                       "off"
                     ],
                     "description": "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off. Pull requests and pushes always reach Kaneo."
+                  },
+                  "pullRequestDirection": {
+                    "type": "string",
+                    "enum": [
+                      "both",
+                      "incoming",
+                      "outgoing",
+                      "off"
+                    ],
+                    "description": "Which way pull requests drive tasks: both, incoming (pull request events move tasks), outgoing (moving a task into review opens or readies its pull request) or off. Pull requests are linked to tasks in every mode."
+                  },
+                  "targetBranch": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 255,
+                    "pattern": "^[^\\s~^:?*[\\\\]+$",
+                    "description": "Base branch whose pull requests move tasks, such as develop. null clears it, so a pull request into any branch counts."
                   },
                   "branchPattern": {
                     "type": "string",

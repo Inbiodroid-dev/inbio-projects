@@ -1200,6 +1200,7 @@
 				"branch_push": "Push Branch",
 				"pr_opened": "PR Dibuka",
 				"pr_merged": "PR Digabung",
+				"pr_closed": "PR Ditutup Tanpa Digabung",
 				"issue_opened": "Issue Dibuka",
 				"issue_closed": "Issue Ditutup"
 			},

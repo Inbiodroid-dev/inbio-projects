@@ -1436,6 +1436,7 @@
 				"branch_push": "Branch Push",
 				"pr_opened": "PR खुला",
 				"pr_merged": "PR मर्ज किया",
+				"pr_closed": "PR बिना मर्ज किए बंद",
 				"issue_opened": "Issue खुला",
 				"issue_closed": "Issue बंद"
 			},

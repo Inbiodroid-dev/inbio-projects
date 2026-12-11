@@ -973,6 +973,7 @@
 				"branch_push": "Branch Push",
 				"pr_opened": "PR Geopend",
 				"pr_merged": "PR Samengevoegd",
+				"pr_closed": "PR gesloten zonder samenvoegen",
 				"issue_opened": "Issue Geopend",
 				"issue_closed": "Issue Gesloten"
 			},

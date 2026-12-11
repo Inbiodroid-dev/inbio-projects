@@ -5512,6 +5512,12 @@
 								},
 								"settingsUpdateError": {
 									"type": "string"
+								},
+								"pullRequestDirectionSaved": {
+									"type": "string"
+								},
+								"targetBranchSaved": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -5530,7 +5536,9 @@
 								"importError",
 								"commentOnEnabled",
 								"commentOnDisabled",
-								"settingsUpdateError"
+								"settingsUpdateError",
+								"pullRequestDirectionSaved",
+								"targetBranchSaved"
 							]
 						},
 						"connectionStatus": {
@@ -5655,6 +5663,43 @@
 						},
 						"importSummary": {
 							"type": "string"
+						},
+						"pullRequestDirectionTitle": {
+							"type": "string"
+						},
+						"pullRequestDirectionHint": {
+							"type": "string"
+						},
+						"targetBranchTitle": {
+							"type": "string"
+						},
+						"targetBranchHint": {
+							"type": "string"
+						},
+						"targetBranchPlaceholder": {
+							"type": "string"
+						},
+						"targetBranchSave": {
+							"type": "string"
+						},
+						"pullRequestDirection": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"both": {
+									"type": "string"
+								},
+								"incoming": {
+									"type": "string"
+								},
+								"outgoing": {
+									"type": "string"
+								},
+								"off": {
+									"type": "string"
+								}
+							},
+							"required": ["both", "incoming", "outgoing", "off"]
 						}
 					},
 					"required": [
@@ -5700,7 +5745,14 @@
 						"reverifyHint",
 						"resumeImport",
 						"importPaused",
-						"importSummary"
+						"importSummary",
+						"pullRequestDirectionTitle",
+						"pullRequestDirectionHint",
+						"targetBranchTitle",
+						"targetBranchHint",
+						"targetBranchPlaceholder",
+						"targetBranchSave",
+						"pullRequestDirection"
 					]
 				},
 				"giteaIntegration": {
@@ -7441,6 +7493,9 @@
 								"pr_merged": {
 									"type": "string"
 								},
+								"pr_closed": {
+									"type": "string"
+								},
 								"issue_opened": {
 									"type": "string"
 								},
@@ -7452,6 +7507,7 @@
 								"branch_push",
 								"pr_opened",
 								"pr_merged",
+								"pr_closed",
 								"issue_opened",
 								"issue_closed"
 							]

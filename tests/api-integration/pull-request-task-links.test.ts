@@ -10,6 +10,7 @@ import { handleGiteaPullRequestOpened } from "../../apps/api/src/plugins/gitea/w
 import { resolvePullRequestTask } from "../../apps/api/src/plugins/github/services/resolve-pull-request-task";
 import { handlePullRequestClosed } from "../../apps/api/src/plugins/github/webhooks/pull-request-closed";
 import { handlePullRequestOpened } from "../../apps/api/src/plugins/github/webhooks/pull-request-opened";
+import { handlePullRequestUpdated } from "../../apps/api/src/plugins/github/webhooks/pull-request-updated";
 import { handlePush } from "../../apps/api/src/plugins/github/webhooks/push";
 import { handleGiteaPush } from "../../apps/api/src/plugins/gitea/webhooks/push";
 import { resetTestDatabase } from "./helpers/database";
@@ -621,3 +622,211 @@ describe.each(["github", "gitea"] as const)(
     }
   },
 );
+
+describe("github pull request task status", () => {
+  let fixture: Awaited<ReturnType<typeof createFixture>>;
+  const pull = (
+    number: number,
+    { state = "open", draft = false, base = "develop", merged = false } = {},
+  ) => ({
+    installation: { id: 1 },
+    repository: {
+      id: 2,
+      owner: { login: "acme" },
+      name: "repo",
+      html_url: "https://github.com/acme/repo",
+    },
+    pull_request: {
+      number,
+      title: `Change ${number}`,
+      body: "Closes #61",
+      head: { ref: `branch-${number}` },
+      base: { ref: base },
+      html_url: `https://github.com/acme/repo/pull/${number}`,
+      state,
+      draft,
+      merged,
+      merged_at: merged ? "2026-01-01T00:00:00Z" : null,
+      user: { login: "octocat" },
+    },
+  });
+  const open = (
+    number: number,
+    options: { draft?: boolean; base?: string } = {},
+  ) => handlePullRequestOpened({ ...pull(number, options), action: "opened" });
+  const close = (
+    number: number,
+    options: { merged?: boolean; base?: string } = {},
+  ) =>
+    handlePullRequestClosed({
+      ...pull(number, { ...options, state: "closed" }),
+      action: "closed",
+    });
+  const update = (
+    action: string,
+    number: number,
+    options: { draft?: boolean; base?: string } = {},
+    changes?: { base: { ref: { from: string } } },
+  ) =>
+    handlePullRequestUpdated({
+      ...pull(number, options),
+      action,
+      ...(changes ? { changes } : {}),
+    });
+  const status = async () =>
+    (
+      await db.query.taskTable.findFirst({
+        where: eq(schema.taskTable.id, fixture.intended.id),
+      })
+    )?.status;
+  const configure = async (settings: Record<string, unknown>) => {
+    const config = JSON.parse(fixture.integration.config);
+    await db
+      .update(schema.integrationTable)
+      .set({ config: JSON.stringify({ ...config, ...settings }) })
+      .where(eq(schema.integrationTable.id, fixture.integration.id));
+  };
+
+  beforeEach(async () => {
+    await resetTestDatabase();
+    fixture = await createFixture("github");
+    await db.insert(schema.externalLinkTable).values({
+      taskId: fixture.intended.id,
+      integrationId: fixture.integration.id,
+      resourceType: "issue",
+      externalId: "61",
+      url: "https://github.com/acme/repo/issues/61",
+    });
+  });
+
+  describe("closed without merging", () => {
+    it("moves the task back to progress when its only PR closes", async () => {
+      await open(109);
+      expect(await status()).toBe("in-review");
+      await close(109);
+      expect(await status()).toBe("in-progress");
+    });
+
+    it("keeps the task in review while another PR is open", async () => {
+      await open(109);
+      await open(110);
+      await close(109);
+      expect(await status()).toBe("in-review");
+    });
+
+    it("uses the project's pr_closed workflow rule", async () => {
+      await db.insert(schema.workflowRuleTable).values({
+        projectId: fixture.project.id,
+        integrationType: "github",
+        eventType: "pr_closed",
+        columnId: fixture.columns.todo.id,
+      });
+      await open(109);
+      await close(109);
+      expect(await status()).toBe("to-do");
+    });
+
+    it("leaves a task that was moved out of review by hand", async () => {
+      await open(109);
+      await db
+        .update(schema.taskTable)
+        .set({ status: "done", columnId: fixture.columns.done.id })
+        .where(eq(schema.taskTable.id, fixture.intended.id));
+      await close(109);
+      expect(await status()).toBe("done");
+    });
+
+    it("returns the task to review when the PR reopens", async () => {
+      await open(109);
+      await close(109);
+      await update("reopened", 109);
+      expect(await status()).toBe("in-review");
+    });
+  });
+
+  it("completes the task when its PR merges", async () => {
+    await open(109);
+    await close(109, { merged: true });
+    expect(await status()).toBe("done");
+  });
+
+  describe("drafts", () => {
+    it("keeps the task in progress for a draft and reviews it once ready", async () => {
+      await open(109, { draft: true });
+      expect(await status()).toBe("in-progress");
+      await update("ready_for_review", 109);
+      expect(await status()).toBe("in-review");
+    });
+
+    it("returns the task to progress when the PR becomes a draft again", async () => {
+      await open(109);
+      await update("converted_to_draft", 109, { draft: true });
+      expect(await status()).toBe("in-progress");
+    });
+
+    it("does not pull a task out of review for another PR's draft", async () => {
+      await open(109);
+      await open(110, { draft: true });
+      expect(await status()).toBe("in-review");
+    });
+  });
+
+  describe("target branch", () => {
+    beforeEach(() => configure({ targetBranch: "develop" }));
+
+    it("links a PR into another branch without moving the task", async () => {
+      await open(109, { base: "main" });
+      expect(await status()).toBe("to-do");
+      const link = await db.query.externalLinkTable.findFirst({
+        where: and(
+          eq(schema.externalLinkTable.resourceType, "pull_request"),
+          eq(schema.externalLinkTable.externalId, "109"),
+        ),
+      });
+      expect(link?.taskId).toBe(fixture.intended.id);
+    });
+
+    it("moves the task for a PR into the target branch", async () => {
+      await open(109, { base: "develop" });
+      expect(await status()).toBe("in-review");
+    });
+
+    it("follows a PR retargeted onto and away from the target branch", async () => {
+      await open(109, { base: "main" });
+      await update(
+        "edited",
+        109,
+        { base: "develop" },
+        {
+          base: { ref: { from: "main" } },
+        },
+      );
+      expect(await status()).toBe("in-review");
+      await update(
+        "edited",
+        109,
+        { base: "main" },
+        {
+          base: { ref: { from: "develop" } },
+        },
+      );
+      expect(await status()).toBe("in-progress");
+    });
+
+    it("ignores a title edit", async () => {
+      await open(109);
+      await db
+        .update(schema.taskTable)
+        .set({ status: "done", columnId: fixture.columns.done.id })
+        .where(eq(schema.taskTable.id, fixture.intended.id));
+      await update("edited", 109);
+      expect(await status()).toBe("done");
+    });
+  });
+
+  it("links but does not move tasks when pull requests only go out", async () => {
+    await configure({ pullRequestDirection: "outgoing" });
+    await open(109);
+    expect(await status()).toBe("to-do");
+  });
+});

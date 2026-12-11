@@ -1434,6 +1434,8 @@
 				"defaultAssigneeCleared": "New issues will go to the project lead",
 				"settingsUpdateError": "Failed to update GitHub integration",
 				"issueDirectionSaved": "Issue sync direction updated",
+				"pullRequestDirectionSaved": "Pull request sync direction updated",
+				"targetBranchSaved": "Target branch saved",
 				"branchSaved": "Branch settings saved"
 			},
 			"connectionStatus": "Connection Status",
@@ -1487,13 +1489,25 @@
 			"addRepositoryHint": "Connect another repository to this project, or reconnect one to verify it again.",
 			"openRepository": "Open repository on GitHub",
 			"issueDirectionTitle": "Issue sync direction",
-			"issueDirectionHint": "Pull requests and pushes always reach tasks. This only controls issues, their comments and labels.",
+			"issueDirectionHint": "Pushes always reach tasks and pull requests have their own setting. This only controls issues, their comments and labels.",
 			"issueDirection": {
 				"both": "Both ways",
 				"incoming": "Only GitHub to tasks",
 				"outgoing": "Only tasks to GitHub",
 				"off": "Off"
 			},
+			"pullRequestDirectionTitle": "Pull request sync direction",
+			"pullRequestDirectionHint": "Pull requests are always linked to their task. From GitHub: opening one moves the task to review, a draft keeps it in progress, merging completes it and closing it without merging sends it back. To GitHub: moving a task to review opens a pull request from its branch, or marks its draft ready.",
+			"pullRequestDirection": {
+				"both": "Both ways",
+				"incoming": "Only GitHub to tasks",
+				"outgoing": "Only tasks to GitHub",
+				"off": "Off"
+			},
+			"targetBranchTitle": "Target branch",
+			"targetBranchHint": "Only pull requests into this branch move tasks, and Kaneo opens pull requests into it. Leave it empty to count every branch and open them into the default branch.",
+			"targetBranchPlaceholder": "develop",
+			"targetBranchSave": "Save",
 			"branchTemplateTitle": "Branch name template",
 			"branchTemplateHint": "Used by Copy branch and to link branches. Use {slug}, {number} and {title}, for example feat/{slug}-{number}-{title}.",
 			"branchTemplateError": {
@@ -1933,6 +1947,7 @@
 				"branch_push": "Branch Push",
 				"pr_opened": "PR Opened",
 				"pr_merged": "PR Merged",
+				"pr_closed": "PR Closed Without Merge",
 				"issue_opened": "Issue Opened",
 				"issue_closed": "Issue Closed"
 			}

@@ -1199,6 +1199,7 @@
 				"branch_push": "Push κλάδου",
 				"pr_opened": "Άνοιγμα PR",
 				"pr_merged": "Συγχώνευση PR",
+				"pr_closed": "Κλείσιμο PR χωρίς συγχώνευση",
 				"issue_opened": "Άνοιγμα issue",
 				"issue_closed": "Κλείσιμο issue"
 			},

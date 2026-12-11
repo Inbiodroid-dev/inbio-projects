@@ -1203,6 +1203,7 @@
 				"branch_push": "Push гілки",
 				"pr_opened": "PR відкрито",
 				"pr_merged": "PR змерджено",
+				"pr_closed": "PR закрито без злиття",
 				"issue_opened": "Issue відкрито",
 				"issue_closed": "Issue закрито"
 			},

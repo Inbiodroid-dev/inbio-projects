@@ -10,6 +10,7 @@ import {
   hasVerifiedGitHubBinding,
 } from "../../plugins/github/config";
 import { readIssueDirection } from "../../plugins/github/issue-direction";
+import { readPullRequestDirection } from "../../plugins/github/pull-request-direction";
 import { importProgress } from "../import-state";
 
 /** The public view of one GitHub integration, with its import progress. */
@@ -36,6 +37,8 @@ export async function describeGithubIntegration(
     defaultAssigneeId: config.defaultAssigneeId ?? null,
     customBranchRegex: config.customBranchRegex ?? null,
     issueDirection: readIssueDirection(config),
+    pullRequestDirection: readPullRequestDirection(config),
+    targetBranch: config.targetBranch?.trim() || null,
     isActive: integration.isActive && hasVerifiedGitHubBinding(config),
     requiresVerification: !hasVerifiedGitHubBinding(config),
     createdAt: integration.createdAt,

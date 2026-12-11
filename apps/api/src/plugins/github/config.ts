@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { type SyncRules, syncRulesSchema } from "../sync/rules";
 import { issueDirections } from "./issue-direction";
+import { pullRequestDirections } from "./pull-request-direction";
 
 export const branchPatterns = [
   "{slug}-{number}",
@@ -29,12 +30,15 @@ export const githubConfigSchema = v.object({
   customBranchRegex: v.optional(v.string()),
   commentTaskLinkOnGitHubIssue: v.optional(v.boolean()),
   issueDirection: v.optional(v.picklist(issueDirections)),
+  pullRequestDirection: v.optional(v.picklist(pullRequestDirections)),
+  targetBranch: v.optional(v.string()),
   defaultAssigneeId: v.optional(v.string()),
   statusTransitions: v.optional(
     v.object({
       onBranchPush: v.optional(v.string()),
       onPROpen: v.optional(v.string()),
       onPRMerge: v.optional(v.string()),
+      onPRClose: v.optional(v.string()),
     }),
   ),
 });
@@ -68,6 +72,7 @@ export const defaultGitHubConfig: Partial<GitHubConfig> = {
     onBranchPush: "in-progress",
     onPROpen: "in-review",
     onPRMerge: "done",
+    onPRClose: "in-progress",
   },
 };
 

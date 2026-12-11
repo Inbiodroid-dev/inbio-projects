@@ -381,6 +381,15 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
 
     if (body.issueDirection !== undefined)
       config = { ...config, issueDirection: body.issueDirection };
+    if (body.pullRequestDirection !== undefined)
+      config = { ...config, pullRequestDirection: body.pullRequestDirection };
+    if (body.targetBranch !== undefined) {
+      const { targetBranch: _previous, ...rest } = config;
+      config =
+        body.targetBranch === null
+          ? rest
+          : { ...rest, targetBranch: body.targetBranch };
+    }
     if (body.branchPattern !== undefined)
       config = { ...config, branchPattern: body.branchPattern };
     if (body.customBranchRegex !== undefined) {

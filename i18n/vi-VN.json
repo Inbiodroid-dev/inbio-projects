@@ -1434,6 +1434,7 @@
 				"branch_push": "Push nhánh",
 				"pr_opened": "Mở PR",
 				"pr_merged": "Gộp PR",
+				"pr_closed": "Đóng PR không gộp",
 				"issue_opened": "Mở issue",
 				"issue_closed": "Đóng issue"
 			},

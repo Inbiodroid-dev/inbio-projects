@@ -1202,6 +1202,7 @@
 				"branch_push": "Push de branche",
 				"pr_opened": "PR Ouverte",
 				"pr_merged": "PR Fusionné",
+				"pr_closed": "PR Fermé Sans Fusion",
 				"issue_opened": "Problème Ouvert",
 				"issue_closed": "Problème Fermé"
 			},

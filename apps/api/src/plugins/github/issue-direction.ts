@@ -1,6 +1,7 @@
 /**
- * Which way issues sync for one repository. Pull requests and pushes always
- * reach Kaneo; this only governs issues, their comments and their labels.
+ * Which way issues sync for one repository. Pushes always reach Kaneo and pull
+ * requests follow their own direction; this only governs issues, their
+ * comments and their labels.
  */
 export const issueDirections = ["both", "incoming", "outgoing", "off"] as const;
 export type IssueDirection = (typeof issueDirections)[number];

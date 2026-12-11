@@ -1,13 +1,12 @@
 import { withIntegrationTask } from "../services/integration-task-scope";
 import { publishEvent } from "../../../events";
 import type { GitHubConfig } from "../config";
+import { readsPullRequests } from "../pull-request-direction";
 import { createExternalLink, findExternalLink } from "../services/link-manager";
+import { enterReview, enterWork } from "../services/pull-request-task-status";
 import { resolvePullRequestTask } from "../services/resolve-pull-request-task";
-import {
-  findAllIntegrationsByRepo,
-  updateTaskStatus,
-} from "../services/task-service";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { findAllIntegrationsByRepo } from "../services/task-service";
+import { targetsConfiguredBranch } from "../utils/target-branch";
 
 type PROpenedPayload = {
   action: string;
@@ -20,6 +19,9 @@ type PROpenedPayload = {
     draft: boolean;
     merged: boolean;
     head: {
+      ref: string;
+    };
+    base?: {
       ref: string;
     };
     user: { login: string } | null;
@@ -90,7 +92,7 @@ export async function handlePullRequestOpened(payload: PROpenedPayload) {
         )
       )
         return;
-      await createExternalLink(
+      const link = await createExternalLink(
         {
           taskId: task.id,
           integrationId: integration.id,
@@ -103,6 +105,7 @@ export async function handlePullRequestOpened(payload: PROpenedPayload) {
             draft: pull_request.draft,
             merged: pull_request.merged,
             branch: branchName,
+            ...(pull_request.base ? { base: pull_request.base.ref } : {}),
             author: pull_request.user?.login,
           },
         },
@@ -116,37 +119,24 @@ export async function handlePullRequestOpened(payload: PROpenedPayload) {
         }),
       );
 
-      const targetStatus = await resolveTargetStatus(
-        integration.projectId,
-        "pr_opened",
-        config.statusTransitions?.onPROpen || "in-review",
+      // A pull request into another branch is linked but does not move the
+      // task, and neither does any pull request when this repository's pull
+      // requests do not drive tasks.
+      if (
+        !readsPullRequests(config) ||
+        !targetsConfiguredBranch(config, pull_request.base?.ref)
+      )
+        return;
+      const scope = {
+        task: currentTask,
+        linkId: link.id,
+        integration,
+        config,
         database,
-      );
-
-      if (currentTask.status !== targetStatus) {
-        const statusResult = await updateTaskStatus(
-          task.id,
-          targetStatus,
-          database,
-        );
-        if (
-          statusResult.applied &&
-          statusResult.before.status !== statusResult.after.status
-        ) {
-          afterCommit(() =>
-            publishEvent("task.status_changed", {
-              taskId: statusResult.after.id,
-              projectId: statusResult.after.projectId,
-              userId: null,
-              oldStatus: statusResult.before.status,
-              newStatus: statusResult.after.status,
-              title: statusResult.after.title,
-              assigneeId: statusResult.after.userId,
-              type: "status_changed",
-            }),
-          );
-        }
-      }
+        afterCommit,
+      };
+      if (pull_request.draft) await enterWork(scope);
+      else await enterReview(scope);
     },
   );
 }

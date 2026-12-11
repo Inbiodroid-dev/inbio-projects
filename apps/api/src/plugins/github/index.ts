@@ -4,9 +4,11 @@ import { validateGitHubConfig } from "./config";
 import { handleTaskCommentCreated } from "./events/task-comment-created";
 import { handleTaskCreated } from "./events/task-created";
 import { handleTaskDescriptionChanged } from "./events/task-description-changed";
+import { handleTaskEnteredReview } from "./events/task-entered-review";
 import { handleTaskPriorityChanged } from "./events/task-priority-changed";
 import { handleTaskStatusChanged } from "./events/task-status-changed";
 import { handleTaskTitleChanged } from "./events/task-title-changed";
+import { writesPullRequests } from "./pull-request-direction";
 import { setupWebhookHandlers } from "./webhook-handler";
 
 /** Task changes reach the repository only while it accepts issues from Kaneo. */
@@ -22,7 +24,11 @@ export const githubPlugin: IntegrationPlugin = {
   type: "github",
   name: "GitHub",
   onTaskCreated: outgoing(handleTaskCreated),
-  onTaskStatusChanged: outgoing(handleTaskStatusChanged),
+  onTaskStatusChanged: async (event, context) => {
+    await outgoing(handleTaskStatusChanged)(event, context);
+    if (writesPullRequests(context.config))
+      await handleTaskEnteredReview(event, context);
+  },
   onTaskPriorityChanged: outgoing(handleTaskPriorityChanged),
   onTaskTitleChanged: outgoing(handleTaskTitleChanged),
   onTaskDescriptionChanged: outgoing(handleTaskDescriptionChanged),

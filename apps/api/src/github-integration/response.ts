@@ -1,5 +1,6 @@
 import { responseTimestamp, z } from "../openapi";
 import { issueDirections } from "../plugins/github/issue-direction";
+import { pullRequestDirections } from "../plugins/github/pull-request-direction";
 
 export const importResultSchema = z
   .object({
@@ -44,6 +45,14 @@ export const githubIntegrationSchema = z
     issueDirection: z.enum(issueDirections).optional().openapi({
       description:
         "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off.",
+    }),
+    pullRequestDirection: z.enum(pullRequestDirections).optional().openapi({
+      description:
+        "Which way pull requests drive tasks: both, incoming (pull request events move tasks), outgoing (moving a task into review opens or readies its pull request) or off.",
+    }),
+    targetBranch: z.string().nullable().optional().openapi({
+      description:
+        "Base branch whose pull requests move tasks; null means any branch.",
     }),
     isActive: z.boolean().nullable(),
     createdAt: responseTimestamp,

@@ -121,7 +121,7 @@ export const workflowSet = Command.make(
     ),
     event: Argument.String("event").pipe(
       Argument.withDescription(
-        "branch_push, pr_opened, pr_merged, issue_opened, issue_closed or issue_reopened",
+        "branch_push, pr_opened, pr_merged, pr_closed, issue_opened, issue_closed or issue_reopened",
       ),
       Argument.optional,
     ),

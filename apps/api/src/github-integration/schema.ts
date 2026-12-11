@@ -1,5 +1,6 @@
 import { z } from "../openapi";
 import { issueDirections } from "../plugins/github/issue-direction";
+import { pullRequestDirections } from "../plugins/github/pull-request-direction";
 
 /** Number of capture groups in a pattern; matching an alternation with "" always succeeds. */
 function captureGroups(pattern: string) {
@@ -31,8 +32,23 @@ export const updateGitHubBody = z.object({
   }),
   issueDirection: z.enum(issueDirections).optional().openapi({
     description:
-      "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off. Pull requests and pushes always reach Kaneo.",
+      "Which way issues sync: both, incoming (GitHub to Kaneo only), outgoing (Kaneo to GitHub only) or off. Pushes always reach Kaneo; pull requests follow pullRequestDirection.",
   }),
+  pullRequestDirection: z.enum(pullRequestDirections).optional().openapi({
+    description:
+      "Which way pull requests drive tasks: both, incoming (pull request events move tasks), outgoing (moving a task into review opens or readies its pull request) or off. Pull requests are linked to tasks in every mode.",
+  }),
+  targetBranch: z
+    .string()
+    .trim()
+    .max(255)
+    .regex(/^[^\s~^:?*[\\]+$/, "Use a valid branch name")
+    .nullable()
+    .optional()
+    .openapi({
+      description:
+        "Base branch whose pull requests move tasks, such as develop. null clears it, so a pull request into any branch counts.",
+    }),
   branchPattern: z
     .string()
     .trim()

@@ -8,6 +8,7 @@ import { handleIssueReopened } from "./webhooks/issue-reopened";
 import { handleLabelCreated } from "./webhooks/label-created";
 import { handlePullRequestClosed } from "./webhooks/pull-request-closed";
 import { handlePullRequestOpened } from "./webhooks/pull-request-opened";
+import { handlePullRequestUpdated } from "./webhooks/pull-request-updated";
 import { handlePush } from "./webhooks/push";
 import { handleSubIssueChanged } from "./webhooks/sub-issue-changed";
 
@@ -201,23 +202,27 @@ export function setupWebhookHandlers() {
     }
   });
 
-  githubApp.webhooks.on("pull_request.reopened", async ({ payload }) => {
-    console.log("[GitHub Webhook] Handling pull_request.reopened");
-    try {
-      await handlePullRequestOpened(
-        payload as Parameters<typeof handlePullRequestOpened>[0],
-      );
-      console.log(
-        "[GitHub Webhook] pull_request.reopened handled successfully",
-      );
-    } catch (error) {
-      console.error(
-        "[GitHub Webhook] pull_request.reopened handler error:",
-        error,
-      );
-      throw error;
-    }
-  });
+  githubApp.webhooks.on(
+    [
+      "pull_request.reopened",
+      "pull_request.ready_for_review",
+      "pull_request.converted_to_draft",
+      "pull_request.edited",
+    ],
+    async ({ payload }) => {
+      const event = `pull_request.${payload.action}`;
+      console.log(`[GitHub Webhook] Handling ${event}`);
+      try {
+        await handlePullRequestUpdated(
+          payload as Parameters<typeof handlePullRequestUpdated>[0],
+        );
+        console.log(`[GitHub Webhook] ${event} handled successfully`);
+      } catch (error) {
+        console.error(`[GitHub Webhook] ${event} handler error:`, error);
+        throw error;
+      }
+    },
+  );
 
   githubApp.webhooks.on("label.created", async ({ payload }) => {
     console.log("[GitHub Webhook] Handling label.created");
