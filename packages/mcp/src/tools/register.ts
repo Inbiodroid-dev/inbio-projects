@@ -30,7 +30,6 @@ const prioritySchema = z.enum([
 
 const nonEmptyString = z.string().trim().min(1);
 const optionalNonEmptyString = nonEmptyString.optional();
-const nullableOptionalNonEmptyString = nonEmptyString.nullable().optional();
 const isoDateTimeSchema = z.string().datetime({ offset: true });
 const optionalIsoDateTimeSchema = isoDateTimeSchema.optional();
 const nullableOptionalIsoDateTimeSchema = isoDateTimeSchema
@@ -124,12 +123,14 @@ export function registerTools(
   registerTool(
     "create_project",
     {
-      description: "Create a project in a workspace.",
+      description:
+        "Create a project in a workspace. Only workspace owners and admins can; members get a permission error. leadId (a workspace member's user id) is required.",
       inputSchema: z.object({
         name: nonEmptyString,
         workspaceId: nonEmptyString,
         icon: nonEmptyString,
         slug: nonEmptyString,
+        leadId: nonEmptyString,
       }),
     },
     async (args) =>
@@ -141,7 +142,27 @@ export function registerTools(
             workspaceId: args.workspaceId,
             icon: args.icon,
             slug: args.slug,
+            leadId: args.leadId,
           }),
+        }),
+      ),
+  );
+
+  registerTool(
+    "update_project_lead",
+    {
+      description:
+        "Set a project's lead. Every project must have one. Only the workspace owner or the current lead can change it; for a project with no lead yet, anyone allowed to update projects can set it. leadId is a workspace member's user id (see list_workspace_members).",
+      inputSchema: z.object({
+        id: nonEmptyString,
+        leadId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/project/${encodeURIComponent(args.id)}/lead`, {
+          method: "PUT",
+          body: JSON.stringify({ leadId: args.leadId }),
         }),
       ),
   );
@@ -213,6 +234,9 @@ export function registerTools(
     status: optionalNonEmptyString,
     priority: prioritySchema.optional(),
     assigneeId: optionalNonEmptyString,
+    collaboratorId: optionalNonEmptyString.describe(
+      "Only tasks where this user is a collaborator.",
+    ),
     page: z.number().int().min(1).max(1_000_000).optional(),
     relatedPage: z.number().int().min(1).max(1_000_000).optional(),
     limit: z.number().int().min(1).max(100).optional(),
@@ -237,7 +261,7 @@ export function registerTools(
     "list_tasks",
     {
       description:
-        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts and parentTask; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
+        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts, parentTask and its collaborators; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
       inputSchema: listTasksSchema,
     },
     async (args) => {
@@ -253,6 +277,53 @@ export function registerTools(
       const path = `/api/task/tasks/${encodeURIComponent(projectId)}${q ? `?${q}` : ""}`;
       return run(() => client.json(path, { method: "GET" }));
     },
+  );
+
+  registerTool(
+    "list_assigned_tasks",
+    {
+      description:
+        "List the caller's open tasks across a workspace's active projects, soonest due date first (at most 100; total counts all of them). role chooses which: 'assignee' (default) for tasks the caller is responsible for, or 'collaborator' for tasks where the caller is a collaborator. Set countOnly to get just the total.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString.describe("Workspace ID"),
+        role: z
+          .enum(["assignee", "collaborator"])
+          .optional()
+          .describe(
+            "assignee (default): tasks the caller is responsible for. collaborator: tasks the caller collaborates on.",
+          ),
+        countOnly: z
+          .boolean()
+          .optional()
+          .describe("Return only the total, without loading the tasks."),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams({ workspaceId: args.workspaceId });
+      if (args.role !== undefined) qs.set("role", args.role);
+      if (args.countOnly === true) qs.set("countOnly", "true");
+      return run(() =>
+        client.json(`/api/task/assigned?${qs.toString()}`, { method: "GET" }),
+      );
+    },
+  );
+
+  registerTool(
+    "get_ownership_gaps",
+    {
+      description:
+        "List what still has no owner in a workspace, among the projects the caller can open: projects without a lead (up to 50, with id and name) and the number of open tasks without an assignee. Only work created before leads and assignees became required can appear. Fix them with update_project_lead and update_task (userId); find the tasks with list_tasks.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString.describe("Workspace ID"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/project/ownership-gaps?workspaceId=${encodeURIComponent(args.workspaceId)}`,
+          { method: "GET" },
+        ),
+      ),
   );
 
   registerTool(
@@ -308,12 +379,21 @@ export function registerTools(
         status: nonEmptyString,
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
-        userId: optionalNonEmptyString,
+        userId: nonEmptyString.describe(
+          "The assignee's user id. Required: every task has an assignee.",
+        ),
         isParentTask: z
           .boolean()
           .optional()
           .describe(
             "Defaults to true. Set false only for a standalone task that is not marked as a parent.",
+          ),
+        collaboratorIds: z
+          .array(nonEmptyString)
+          .max(50)
+          .optional()
+          .describe(
+            "User ids of the people helping with it, added as collaborators. The assignee cannot also be a collaborator.",
           ),
         customFields: customFieldValuesSchema,
       }),
@@ -332,8 +412,9 @@ export function registerTools(
       if (args.dueDate !== undefined) {
         body.dueDate = args.dueDate;
       }
-      if (args.userId !== undefined) {
-        body.userId = args.userId;
+      body.userId = args.userId;
+      if (args.collaboratorIds?.length) {
+        body.collaboratorIds = args.collaboratorIds;
       }
       if (args.customFields !== undefined) {
         body.customFields = args.customFields;
@@ -351,7 +432,7 @@ export function registerTools(
     "create_subtask",
     {
       description:
-        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns).",
+        "Create a subtask under an existing parent task, in one step. The parent must not itself be a subtask (subtasks are one level deep). The subtask is created in the parent's project unless projectId is given; status must be a column slug of that project (see list_project_columns). A subtask always has its parent's assignee, so there is no userId: pass collaboratorIds for the people helping with it, who must already collaborate on the parent task. The call fails if the parent's assignee cannot be assigned in the subtask's project.",
       inputSchema: z.object({
         parentTaskId: nonEmptyString,
         title: nonEmptyString,
@@ -363,7 +444,13 @@ export function registerTools(
         ),
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
-        userId: optionalNonEmptyString,
+        collaboratorIds: z
+          .array(nonEmptyString)
+          .max(50)
+          .optional()
+          .describe(
+            "User ids of the people helping with it, added as collaborators. The assignee cannot also be a collaborator.",
+          ),
         customFields: customFieldValuesSchema,
       }),
     },
@@ -389,7 +476,8 @@ export function registerTools(
         };
         if (args.startDate !== undefined) body.startDate = args.startDate;
         if (args.dueDate !== undefined) body.dueDate = args.dueDate;
-        if (args.userId !== undefined) body.userId = args.userId;
+        if (args.collaboratorIds?.length)
+          body.collaboratorIds = args.collaboratorIds;
         if (args.customFields !== undefined)
           body.customFields = args.customFields;
         return client.json(`/api/task/${encodeURIComponent(projectId)}`, {
@@ -403,7 +491,7 @@ export function registerTools(
     "duplicate_task",
     {
       description:
-        "Duplicate a task in the same project, copying its fields and labels. Pass title to rename the copy. A duplicated subtask keeps its parent; a duplicated parent is copied without its subtasks.",
+        "Duplicate a task in the same project, copying its fields and labels. Pass title to rename the copy. A duplicated subtask keeps its parent; a duplicated parent is copied without its subtasks. The copy keeps the assignee if that person can still hold the task; otherwise it goes to the project's lead, or to you when the project has none. Collaborators who can still open the project are copied.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         title: optionalNonEmptyString,
@@ -433,7 +521,7 @@ export function registerTools(
     position: z.number().optional(),
     startDate: nullableOptionalIsoDateTimeSchema,
     dueDate: nullableOptionalIsoDateTimeSchema,
-    userId: nullableOptionalNonEmptyString,
+    userId: optionalNonEmptyString,
     isParentTask: z
       .boolean()
       .optional()
@@ -446,7 +534,7 @@ export function registerTools(
     "update_task",
     {
       description:
-        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (assignee; null unassigns), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
+        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (the assignee: it can be changed but never cleared, and a subtask's cannot be changed because it is its parent's; changing a parent's assignee changes its subtasks too), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
       inputSchema: updateTaskSchema,
     },
     async (args) => {
@@ -508,7 +596,7 @@ export function registerTools(
     "move_task",
     {
       description:
-        "Move a task to another project (and optional column status).",
+        "Move a task to another project (and optional column status). If the task's assignee cannot open the destination project, the task goes to that project's lead instead (and its subtasks follow); a subtask cannot be moved this way, because its assignee is its parent's. Collaborators who cannot open the destination project are removed.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         destinationProjectId: nonEmptyString,
@@ -647,6 +735,50 @@ export function registerTools(
   );
 
   registerTool(
+    "add_task_collaborators",
+    {
+      description:
+        "Add people as collaborators on a task, next to its assignee. The assignee cannot also be a collaborator, and each person must be a workspace member with access to the project. On a subtask, only people who already collaborate on its parent task can be added; add them to the parent first. People who already collaborate are ignored. Returns the task's collaborators.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        userIds: z
+          .array(nonEmptyString)
+          .min(1)
+          .max(50)
+          .describe(
+            "User ids of the people to add (see list_workspace_members).",
+          ),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/task/${encodeURIComponent(args.taskId)}/collaborators`,
+          { method: "POST", body: JSON.stringify({ userIds: args.userIds }) },
+        ),
+      ),
+  );
+
+  registerTool(
+    "remove_task_collaborator",
+    {
+      description:
+        "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing; removing one from a parent task also removes them from its subtasks. Returns the task's collaborators.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        userId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/task/${encodeURIComponent(args.taskId)}/collaborators/${encodeURIComponent(args.userId)}`,
+          { method: "DELETE" },
+        ),
+      ),
+  );
+
+  registerTool(
     "delete_task_comment",
     {
       description: "Delete one of your comments from a task.",
@@ -663,13 +795,35 @@ export function registerTools(
   registerTool(
     "list_workspace_labels",
     {
-      description: "List labels defined in a workspace.",
-      inputSchema: z.object({ workspaceId: nonEmptyString }),
+      description:
+        "List the label catalog of a workspace: { workspace: [...], projects: { [projectId]: [...] } }. Workspace labels are shared by every project; project labels belong to one project. Pass scope to return only 'workspace' labels or only 'project' labels.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        scope: z.enum(["workspace", "project"]).optional(),
+      }),
     },
     async (args) =>
       run(() =>
         client.json(
-          `/api/label/workspace/${encodeURIComponent(args.workspaceId)}`,
+          `/api/label/workspace/${encodeURIComponent(args.workspaceId)}${
+            args.scope ? `?scope=${args.scope}` : ""
+          }`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "list_project_labels",
+    {
+      description:
+        "List the labels a project can use: { project: [...], workspace: [...] }, its own labels and the workspace's shared ones.",
+      inputSchema: z.object({ projectId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/label/project/${encodeURIComponent(args.projectId)}`,
           { method: "GET" },
         ),
       ),
@@ -679,7 +833,7 @@ export function registerTools(
     "create_label",
     {
       description:
-        "Create a label in a workspace (optionally attach to a task).",
+        "Create a workspace label, shared by every project (optionally attach to a task). Names are unique ignoring case: an existing workspace label is returned as is, and a name already used by a project label fails with LABEL_NAME_CONFLICT (use move_project_label_to_workspace instead). For a label that belongs to one project use create_project_label.",
       inputSchema: z.object({
         name: nonEmptyString,
         color: hexColorSchema,
@@ -689,7 +843,7 @@ export function registerTools(
     },
     async (args) =>
       run(() =>
-        client.json("/api/label", {
+        client.json("/api/label/workspace", {
           method: "POST",
           body: JSON.stringify({
             name: args.name,
@@ -702,9 +856,93 @@ export function registerTools(
   );
 
   registerTool(
+    "create_project_label",
+    {
+      description:
+        "Create a label that belongs to one project (optionally attach to one of its tasks). Requires permission to update the project, which owners and admins have. A name already used by a workspace label fails with LABEL_NAME_CONFLICT: the workspace label wins.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        name: nonEmptyString,
+        color: hexColorSchema,
+        taskId: optionalNonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/label/project/${encodeURIComponent(args.projectId)}`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              name: args.name,
+              color: args.color,
+              ...(args.taskId !== undefined ? { taskId: args.taskId } : {}),
+            }),
+          },
+        ),
+      ),
+  );
+
+  registerTool(
+    "move_project_label_to_workspace",
+    {
+      description:
+        "Turn a project label into a workspace label. Labels with the same name in other projects are merged into it and their tasks keep the label; an existing workspace label with that name wins and absorbs them.",
+      inputSchema: z.object({ labelId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/label/${encodeURIComponent(args.labelId)}/move-to-workspace`,
+          { method: "POST" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "update_label",
+    {
+      description:
+        "Rename or recolor a label by ID. Pass name, color or both; whatever you leave out keeps its current value. Works for workspace and project labels (project labels need permission to update the project, which owners and admins have). Renaming to a name that already exists in the same scope fails with LABEL_NAME_CONFLICT.",
+      inputSchema: z
+        .object({
+          labelId: nonEmptyString,
+          name: optionalNonEmptyString,
+          color: hexColorSchema.optional(),
+        })
+        .refine(
+          (value) => value.name !== undefined || value.color !== undefined,
+          {
+            message: "Pass name, color or both",
+          },
+        ),
+    },
+    async (args) =>
+      run(async () => {
+        const path = `/api/label/${encodeURIComponent(args.labelId)}`;
+        // The API replaces both fields, so fill in the one that was not given.
+        const current =
+          args.name === undefined || args.color === undefined
+            ? ((await client.json(path, { method: "GET" })) as {
+                name: string;
+                color: string;
+              })
+            : undefined;
+        return client.json(path, {
+          method: "PUT",
+          body: JSON.stringify({
+            name: args.name ?? current?.name,
+            color: args.color ?? current?.color,
+          }),
+        });
+      }),
+  );
+
+  registerTool(
     "attach_label_to_task",
     {
-      description: "Attach an existing label to a task.",
+      description:
+        "Attach an existing label to a task. A project label can only be attached to tasks of its project.",
       inputSchema: z.object({
         labelId: nonEmptyString,
         taskId: nonEmptyString,
@@ -737,7 +975,7 @@ export function registerTools(
     "create_task_relation",
     {
       description:
-        "Create a relation between two tasks. relationType: 'subtask' (sourceTaskId is the parent, targetTaskId the child), 'blocks' (sourceTaskId blocks targetTaskId), or 'related' (bidirectional). Subtask rules: one level only (a subtask cannot have subtasks), one parent per subtask, and a task created as a parent task cannot become a subtask. To create a new subtask directly use create_subtask; a task cannot be turned into a subtask by updating it.",
+        "Create a relation between two tasks. relationType: 'subtask' (sourceTaskId is the parent, targetTaskId the child), 'blocks' (sourceTaskId blocks targetTaskId), or 'related' (bidirectional). Subtask rules: one level only (a subtask cannot have subtasks), one parent per subtask, and a task created as a parent task cannot become a subtask. To create a new subtask directly use create_subtask; a task cannot be turned into a subtask by updating it. Linking a task as a subtask gives it its parent's assignee: whoever held it before stays on it as a collaborator.",
       inputSchema: z.object({
         sourceTaskId: nonEmptyString,
         targetTaskId: nonEmptyString,
@@ -790,7 +1028,7 @@ export function registerTools(
     "delete_label",
     {
       description:
-        "Delete a task or workspace label by ID. Workspace-label cascades resume automatically; repeat the tool if pendingDeletion remains true.",
+        "Delete a task, workspace or project label by ID. Deleting a project label needs permission to update the project. Workspace and project label cascades resume automatically; repeat the tool if pendingDeletion remains true.",
       inputSchema: z.object({ id: nonEmptyString }),
     },
     async (args) =>

@@ -14,6 +14,7 @@ function useCreateTask() {
       title,
       description,
       userId,
+      collaboratorIds,
       projectId,
       status,
       startDate,
@@ -37,6 +38,7 @@ function useCreateTask() {
         draftAssetIds,
         isParentTask,
         parentTaskId,
+        collaboratorIds,
       ),
     onSuccess: (data, variables) => {
       invalidateMyWork(queryClient);
@@ -51,6 +53,9 @@ function useCreateTask() {
       // Creating under a parent also links the two, which creating the link on
       // its own would have refreshed.
       if (variables.parentTaskId) {
+        void queryClient.invalidateQueries({
+          queryKey: ["task", variables.parentTaskId],
+        });
         void invalidateRelationTaskProject(queryClient, variables.parentTaskId);
         for (const taskId of [variables.parentTaskId, data.id]) {
           void queryClient.invalidateQueries({

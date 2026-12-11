@@ -51,7 +51,10 @@ describe("label deletion cache state", () => {
       finish(root);
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(client.getQueryData(["labels", "workspace"])).toEqual([]);
+    // Label lists are grouped by scope now, so they refetch instead of being edited.
+    expect(client.getQueryState(["labels", "workspace"])?.isInvalidated).toBe(
+      true,
+    );
     expect(client.getQueryState(["tasks", "project"])?.isInvalidated).toBe(
       true,
     );

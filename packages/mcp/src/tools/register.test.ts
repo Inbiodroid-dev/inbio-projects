@@ -3,7 +3,12 @@ import { registerTools } from "./register.js";
 
 type RegisteredTool = {
   name: string;
-  config: { inputSchema?: { parse: (args: unknown) => unknown } };
+  config: {
+    inputSchema?: {
+      parse: (args: unknown) => unknown;
+      safeParse?: (args: unknown) => { success: boolean };
+    };
+  };
   handler: (args: Record<string, unknown>) => Promise<{
     content: Array<{ type: string; text: string }>;
     isError?: boolean;
@@ -441,6 +446,68 @@ describe("registerTools", () => {
     });
   });
 
+  it("scopes label tools to the workspace, a project, or a move", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ id: "label-1" }) };
+    registerTools(server as never, { client: client as never });
+
+    await tools
+      .get("list_workspace_labels")
+      ?.handler({ workspaceId: "ws", scope: "project" });
+    await tools.get("list_project_labels")?.handler({ projectId: "p 1" });
+    await tools.get("create_label")?.handler({
+      name: "Bug",
+      color: "#ff0000",
+      workspaceId: "ws",
+    });
+    await tools.get("create_project_label")?.handler({
+      projectId: "p1",
+      name: "Backend",
+      color: "#00ff00",
+    });
+    await tools
+      .get("move_project_label_to_workspace")
+      ?.handler({ labelId: "label-1" });
+
+    const calls = client.json.mock.calls.map(
+      ([path, init]) => `${init.method} ${path}`,
+    );
+    expect(calls).toEqual([
+      "GET /api/label/workspace/ws?scope=project",
+      "GET /api/label/project/p%201",
+      "POST /api/label/workspace",
+      "POST /api/label/project/p1",
+      "POST /api/label/label-1/move-to-workspace",
+    ]);
+    expect(JSON.parse(client.json.mock.calls[3][1].body)).toEqual({
+      name: "Backend",
+      color: "#00ff00",
+    });
+  });
+
+  it("updates a label, keeping the field that was not given", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi
+        .fn()
+        .mockResolvedValueOnce({ id: "l1", name: "Old", color: "#111111" })
+        .mockResolvedValueOnce({ id: "l1" }),
+    };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("update_label")?.handler({ labelId: "l1", name: "New" });
+
+    expect(client.json).toHaveBeenNthCalledWith(1, "/api/label/l1", {
+      method: "GET",
+    });
+    expect(client.json).toHaveBeenNthCalledWith(2, "/api/label/l1", {
+      method: "PUT",
+      body: JSON.stringify({ name: "New", color: "#111111" }),
+    });
+    const schema = tools.get("update_label")?.config.inputSchema;
+    expect(() => schema?.parse({ labelId: "l1" })).toThrow(/name, color/i);
+  });
+
   it("deletes a task-associated label without an obsolete preflight", async () => {
     const { server, tools } = createServerMock();
     const client = { json: vi.fn().mockResolvedValue({ id: "label-1" }) };
@@ -526,6 +593,62 @@ describe("registerTools", () => {
       }),
     ]);
   });
+
+  it("lists the caller's tasks by role", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ tasks: [], total: 0 }) };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("list_assigned_tasks")?.handler({
+      workspaceId: "w1",
+      role: "collaborator",
+    });
+    await tools.get("list_assigned_tasks")?.handler({
+      workspaceId: "w1",
+      countOnly: true,
+    });
+
+    expect(client.json).toHaveBeenNthCalledWith(
+      1,
+      "/api/task/assigned?workspaceId=w1&role=collaborator",
+      { method: "GET" },
+    );
+    // Without a role the API keeps its default: the tasks the caller is
+    // responsible for.
+    expect(client.json).toHaveBeenNthCalledWith(
+      2,
+      "/api/task/assigned?workspaceId=w1&countOnly=true",
+      { method: "GET" },
+    );
+  });
+
+  it("only accepts the roles the API knows", () => {
+    const { server, tools } = createServerMock();
+    registerTools(server as never, { client: { json: vi.fn() } as never });
+    const schema = tools.get("list_assigned_tasks")?.config.inputSchema;
+
+    expect(
+      schema?.safeParse?.({ workspaceId: "w1", role: "admin" }).success,
+    ).toBe(false);
+  });
+
+  it("reads the projects and tasks that still have no owner", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi.fn().mockResolvedValue({
+        projectsWithoutLead: [],
+        tasksWithoutAssignee: 0,
+      }),
+    };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("get_ownership_gaps")?.handler({ workspaceId: "w 1" });
+
+    expect(client.json).toHaveBeenCalledWith(
+      "/api/project/ownership-gaps?workspaceId=w%201",
+      { method: "GET" },
+    );
+  });
 });
 
 describe("bulk task tools", () => {
@@ -585,13 +708,13 @@ describe("bulk task tools", () => {
     const result = await tools.get("bulk_update_tasks")!.handler({
       projectId: "p",
       dryRun: true,
-      tasks: [{ taskId: "t", changes: { userId: null } }],
+      tasks: [{ taskId: "t", changes: { dueDate: null } }],
     });
     expect(client.json).toHaveBeenCalledWith("/api/task/bulk/p", {
       method: "PATCH",
       body: JSON.stringify({
         dryRun: true,
-        tasks: [{ taskId: "t", changes: { userId: null } }],
+        tasks: [{ taskId: "t", changes: { dueDate: null } }],
       }),
     });
     expect(result.isError).toBe(true);
@@ -616,6 +739,8 @@ it("bulk creation forwards both parent reference forms and rejects over 500 item
     { ...base, clientId: "a" },
     { ...base, clientId: "b", parent: { clientId: "a" } },
     { ...base, clientId: "c", parent: { taskId: "existing" } },
+    { ...base, clientId: "child-d", parent: { clientId: "d" } },
+    { ...base, clientId: "d" },
   ];
   await tools
     .get("bulk_create_tasks")!

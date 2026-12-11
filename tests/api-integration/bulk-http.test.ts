@@ -1,16 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeAll, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import { createApp } from "../../apps/api/src/index";
 import * as events from "../../apps/api/src/events";
 import { mockAnonymousSession, mockAuthenticatedSession } from "./helpers/auth";
+import { ensureTestDatabaseMigrated } from "./helpers/database";
 import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
 
 const cleanup: { workspaceId: string; userId: string }[] = [];
+beforeAll(ensureTestDatabaseMigrated);
 afterEach(async () => {
   vi.restoreAllMocks();
   for (const entry of cleanup.splice(0)) {
@@ -22,6 +24,7 @@ afterEach(async () => {
       .where(eq(schema.userTable.id, entry.userId));
   }
 });
+const userByApp = new WeakMap<object, string>();
 async function fixture(role = "owner") {
   const member = await createWorkspaceMember({ role });
   cleanup.push({ workspaceId: member.workspace.id, userId: member.user.id });
@@ -30,7 +33,21 @@ async function fixture(role = "owner") {
   });
   mockAuthenticatedSession(member.user);
   const { app } = createApp();
+  userByApp.set(app, member.user.id);
   return { ...member, project, app };
+}
+// Every task needs an assignee: the caller, unless the task is a subtask.
+function withAssignee(app: object, body: unknown) {
+  const { tasks } = body as { tasks?: Record<string, unknown>[] };
+  if (!Array.isArray(tasks)) return body;
+  return {
+    ...(body as object),
+    tasks: tasks.map((task) =>
+      task.parent || task.userId || !("clientId" in task)
+        ? task
+        : { ...task, userId: userByApp.get(app) },
+    ),
+  };
 }
 function request(
   app: ReturnType<typeof createApp>["app"],
@@ -45,7 +62,7 @@ function request(
       "content-type": "application/json",
       ...(key ? { "idempotency-key": key } : {}),
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify(method === "POST" ? withAssignee(app, body) : body),
   });
 }
 const item = {
@@ -174,7 +191,7 @@ it("requires authentication, permissions and project access before replay", asyn
     (await request(outsider.app, f.project.id, "POST", body, "replay")).status,
   );
 });
-it("requires assignment permission for create and patch and preserves legacy bulk", async () => {
+it("creates with an assignee without task:assign, requires it to patch and preserves legacy bulk", async () => {
   const f = await fixture("member");
   expect(
     (
@@ -186,14 +203,14 @@ it("requires assignment permission for create and patch and preserves legacy bul
         "assign",
       )
     ).status,
-  ).toBe(403);
+  ).toBe(200);
   const [task] = await db
     .insert(schema.taskTable)
     .values({
       projectId: f.project.id,
       title: "existing",
       status: "to-do",
-      number: 1,
+      number: 2,
     })
     .returning();
   expect(
@@ -202,7 +219,7 @@ it("requires assignment permission for create and patch and preserves legacy bul
         f.app,
         f.project.id,
         "PATCH",
-        { tasks: [{ taskId: task!.id, changes: { userId: null } }] },
+        { tasks: [{ taskId: task!.id, changes: { userId: f.user.id } }] },
         "assign",
       )
     ).status,

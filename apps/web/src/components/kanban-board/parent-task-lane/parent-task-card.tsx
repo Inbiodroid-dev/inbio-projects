@@ -1,7 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, CircleAlert } from "lucide-react";
+import { ArrowUpRight, Check, CircleAlert } from "lucide-react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
+import useBulkSelectionStore from "@/store/bulk-selection";
 import type { ParentTaskGroup } from "../task-groups";
 
 type ParentTaskCardProps = {
@@ -23,13 +25,25 @@ export function ParentTaskCard({
 }: ParentTaskCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const bulkSelectionDescriptionId = useId();
   const { parent, color, completed, total } = group;
+  const bulkSelected = useBulkSelectionStore((state) =>
+    state.selectedTaskIds.has(parent.id),
+  );
+  const toggleSelection = useBulkSelectionStore(
+    (state) => state.toggleSelection,
+  );
+  const selectRange = useBulkSelectionStore((state) => state.selectRange);
+  const setSelectionAnchor = useBulkSelectionStore(
+    (state) => state.setSelectionAnchor,
+  );
   const percentage = total > 0 ? (completed / total) * 100 : 0;
 
   return (
     <div
       className={cn(
         "group relative w-72 shrink-0 overflow-hidden rounded-xl border transition-[border-color,background-color,box-shadow] duration-150 ease-out",
+        bulkSelected && "ring-2 ring-inset ring-primary",
         selected
           ? "bg-accent/40 shadow-sm"
           : "border-border/70 bg-card hover:border-border hover:bg-accent/25",
@@ -48,11 +62,28 @@ export function ParentTaskCard({
         className="absolute inset-y-2 left-0 w-1 rounded-full"
         style={{ backgroundColor: color }}
       />
+      {bulkSelected && (
+        <span id={bulkSelectionDescriptionId} className="sr-only">
+          {t("tasks:bulk.selectedCount", { count: 1 })}
+        </span>
+      )}
       <button
         type="button"
         aria-pressed={selected}
+        aria-describedby={bulkSelected ? bulkSelectionDescriptionId : undefined}
         className="flex w-full flex-col gap-2 p-3 pl-4 text-left"
-        onClick={() => onSelect(selected ? null : parent.id)}
+        onClick={(event) => {
+          if (event.shiftKey) {
+            event.preventDefault();
+            selectRange(parent.id);
+          } else if (event.metaKey || event.ctrlKey) {
+            event.preventDefault();
+            toggleSelection(parent.id);
+          } else {
+            setSelectionAnchor(parent.id);
+            onSelect(selected ? null : parent.id);
+          }
+        }}
       >
         <span className="flex items-center gap-1.5 pr-7 text-[11px] text-muted-foreground">
           {parent.number !== null && <span>#{parent.number}</span>}
@@ -82,6 +113,14 @@ export function ParentTaskCard({
           </span>
         )}
       </button>
+      {bulkSelected && (
+        <span
+          className="absolute right-2 bottom-2 rounded-full bg-primary p-1 text-primary-foreground"
+          aria-hidden="true"
+        >
+          <Check className="size-3" />
+        </span>
+      )}
       <button
         type="button"
         aria-label={t("tasks:board.taskGroups.open")}

@@ -35,7 +35,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     isCheckingPermissions: false,
   }),
 }));
-vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
+vi.mock("@/hooks/queries/label/use-get-labels-by-project", () => ({
   default: () => ({
     data: labelsUnavailable
       ? []

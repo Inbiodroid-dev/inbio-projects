@@ -8,6 +8,7 @@ import {
   integrationTable,
   labelTable,
   projectTable,
+  taskCollaboratorTable,
   taskRelationTable,
   taskTable,
   userNotificationWorkspaceProjectTable,
@@ -15,7 +16,9 @@ import {
   workspaceUserTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { reconcileMovedProjectLabels } from "../../label/reconcile-moved-project-labels";
 import { grantProjectToRestrictedMember } from "../../project-access/grant-project-to-restricted-member";
+import { reassignmentActivities } from "../../task/reassignment-activities";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import { closeProjectConnections } from "../../ws";
 import { findProjectKeyConflict } from "../project-key";
@@ -32,7 +35,12 @@ async function moveProject(
     });
   }
 
-  const { movedProject, unassignedTasks } = await db.transaction(async (tx) => {
+  const {
+    movedProject,
+    unassignedTasks,
+    removedCollaborations,
+    previousLeadId,
+  } = await db.transaction(async (tx) => {
     // Use a stable order for both workspaces before locking the project row.
     // This also keeps source reorders from updating a project after it moves.
     for (const workspaceId of [sourceWorkspaceId, targetWorkspaceId].sort()) {
@@ -143,6 +151,37 @@ async function moveProject(
       projectId: id,
     });
 
+    // A project always has a lead: keep it only while that person is a member
+    // of the target workspace with access; otherwise the mover takes over.
+    let leadId = movedProject.leadId;
+    let previousLeadId: string | null = null;
+    if (leadId !== currentUserId) {
+      const [leadMembership] = leadId
+        ? await tx
+            .select({ userId: workspaceUserTable.userId })
+            .from(workspaceUserTable)
+            .where(
+              and(
+                eq(workspaceUserTable.workspaceId, targetWorkspaceId),
+                eq(workspaceUserTable.userId, leadId),
+              ),
+            )
+            .limit(1)
+        : [];
+      const leadStays =
+        leadMembership &&
+        (await filterUsersWithProjectAccess([leadMembership.userId], id, tx))
+          .size > 0;
+      if (!leadStays) {
+        previousLeadId = leadId;
+        leadId = currentUserId;
+        await tx
+          .update(projectTable)
+          .set({ leadId })
+          .where(eq(projectTable.id, id));
+      }
+    }
+
     const tasks = await tx
       .select({
         id: taskTable.id,
@@ -152,6 +191,7 @@ async function moveProject(
       .where(eq(taskTable.projectId, id));
 
     let unassigned: typeof tasks = [];
+    let removedCollaborations = 0;
     const assigneeIds = [
       ...new Set(
         tasks
@@ -186,9 +226,11 @@ async function moveProject(
         // Predicated on the assignees rather than the task ids: the member set
         // is bounded by workspace size, while the task list isn't, and Postgres
         // caps a statement at 65535 bind parameters.
+        // Their tasks go to the project's lead rather than being left without
+        // an assignee.
         await tx
           .update(taskTable)
-          .set({ userId: null })
+          .set({ userId: leadId ?? currentUserId })
           .where(
             and(
               eq(taskTable.projectId, id),
@@ -198,6 +240,91 @@ async function moveProject(
                 : undefined,
             ),
           );
+        // The lead cannot also be a collaborator on a task they now hold.
+        await tx.delete(taskCollaboratorTable).where(
+          and(
+            eq(taskCollaboratorTable.userId, leadId ?? currentUserId),
+            inArray(
+              taskCollaboratorTable.taskId,
+              tx
+                .select({ id: taskTable.id })
+                .from(taskTable)
+                .where(
+                  and(
+                    eq(taskTable.projectId, id),
+                    eq(taskTable.userId, leadId ?? currentUserId),
+                  ),
+                ),
+            ),
+          ),
+        );
+      }
+    }
+
+    // Collaborators follow the same rule as assignees: only people who are
+    // members of the target workspace with access to the project stay.
+    const collaborations = await tx
+      .select({
+        taskId: taskCollaboratorTable.taskId,
+        userId: taskCollaboratorTable.userId,
+      })
+      .from(taskCollaboratorTable)
+      .where(
+        inArray(
+          taskCollaboratorTable.taskId,
+          tx
+            .select({ id: taskTable.id })
+            .from(taskTable)
+            .where(eq(taskTable.projectId, id)),
+        ),
+      );
+    const collaboratorIds = [
+      ...new Set(collaborations.map((row) => row.userId)),
+    ];
+    if (collaboratorIds.length > 0) {
+      const targetMembers = await tx
+        .select({ userId: workspaceUserTable.userId })
+        .from(workspaceUserTable)
+        .where(
+          and(
+            eq(workspaceUserTable.workspaceId, targetWorkspaceId),
+            inArray(workspaceUserTable.userId, collaboratorIds),
+          ),
+        );
+      const staying = await filterUsersWithProjectAccess(
+        targetMembers.map((member) => member.userId),
+        id,
+        tx,
+      );
+      const leaving = collaborations.filter((row) => !staying.has(row.userId));
+      if (leaving.length > 0) {
+        await tx
+          .delete(taskCollaboratorTable)
+          .where(
+            and(
+              inArray(
+                taskCollaboratorTable.taskId,
+                tx
+                  .select({ id: taskTable.id })
+                  .from(taskTable)
+                  .where(eq(taskTable.projectId, id)),
+              ),
+              staying.size > 0
+                ? notInArray(taskCollaboratorTable.userId, [...staying])
+                : undefined,
+            ),
+          );
+        await createActivities(
+          leaving.map((row) => ({
+            taskId: row.taskId,
+            type: "collaborator_removed",
+            userId: currentUserId,
+            content: null,
+            eventData: { collaboratorId: row.userId },
+          })),
+          tx,
+        );
+        removedCollaborations = leaving.length;
       }
     }
 
@@ -245,19 +372,27 @@ async function moveProject(
         ),
       );
 
+    await reconcileMovedProjectLabels(tx, id, targetWorkspaceId);
+
     // Keep history atomic with the move while bounding each insert's size.
     await createActivities(
-      unassigned.map((task) => ({
-        taskId: task.id,
-        type: "unassigned",
-        userId: currentUserId,
-        content: null,
-        eventData: {},
-      })),
+      await reassignmentActivities(
+        tx,
+        unassigned.map((task) => ({
+          taskId: task.id,
+          newAssigneeId: leadId ?? currentUserId,
+        })),
+        currentUserId,
+      ),
       tx,
     );
 
-    return { movedProject, unassignedTasks: unassigned };
+    return {
+      movedProject: { ...movedProject, leadId },
+      unassignedTasks: unassigned,
+      removedCollaborations,
+      previousLeadId,
+    };
   });
 
   await closeProjectConnections(id);
@@ -265,7 +400,18 @@ async function moveProject(
   await publishEvent("integration.sync_labels_changed", { projectId: id });
   await publishEvent("project.updated", { projectId: id });
 
-  if (unassignedTasks.length > 0) {
+  if (movedProject.leadId && previousLeadId !== null) {
+    await publishEvent("project.lead_changed", {
+      projectId: id,
+      workspaceId: targetWorkspaceId,
+      projectName: movedProject.name,
+      userId: currentUserId,
+      oldLeadId: previousLeadId,
+      newLeadId: movedProject.leadId,
+    });
+  }
+
+  if (unassignedTasks.length > 0 || removedCollaborations > 0) {
     await publishEvent("task.bulk_unassigned", {
       projectId: id,
       userId: currentUserId,

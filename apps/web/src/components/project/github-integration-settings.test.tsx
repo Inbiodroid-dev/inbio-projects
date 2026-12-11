@@ -68,6 +68,19 @@ vi.mock(
     }),
   }),
 );
+vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
+  default: () => ({ data: { id: "workspace-1" } }),
+}));
+vi.mock(
+  "@/hooks/queries/workspace-users/use-get-active-workspace-users",
+  () => ({
+    useGetActiveWorkspaceUsers: () => ({
+      data: {
+        members: [{ userId: "user-2", user: { name: "Nati", image: null } }],
+      },
+    }),
+  }),
+);
 vi.mock("@/components/project/repository-browser-modal", () => ({
   RepositoryBrowserModal: () => null,
 }));

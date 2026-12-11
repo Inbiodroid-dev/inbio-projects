@@ -74,7 +74,6 @@ it("persists heterogeneous changes in one transaction and rolls them back", asyn
               changes: {
                 title: "new",
                 status: "done",
-                userId: null,
                 dueDate: null,
                 labels: { add: [labelId] },
                 customFields: [{ fieldId, value: "42" }],
@@ -102,7 +101,7 @@ it("persists heterogeneous changes in one transaction and rolls them back", asyn
         status: "done",
         columnId: done,
         position: 1,
-        userId: null,
+        userId,
         dueDate: null,
       });
       expect(

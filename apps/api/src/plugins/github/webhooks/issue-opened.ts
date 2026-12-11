@@ -1,3 +1,4 @@
+import { resolveIssueAssigneeId } from "../../../project/resolve-issue-assignee-id";
 import { acceptsIssue } from "../../sync/rules";
 import { importIssueLabels } from "../../sync/issue-labels";
 import { canSyncTask } from "../../sync/eligibility";
@@ -122,7 +123,8 @@ export async function handleIssueOpened(
         .insert(taskTable)
         .values({
           projectId,
-          userId: null,
+          userId: await resolveIssueAssigneeId(projectId, integration.id, tx),
+          isParentTask: true,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
           status: closed ? (targetColumn?.slug ?? "done") : targetStatus,

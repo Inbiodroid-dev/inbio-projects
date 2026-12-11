@@ -77,6 +77,7 @@ export const runProjectCreate = Effect.fn("command.project.create")(
     readonly description: Option.Option<string>;
     readonly descriptionFile: Option.Option<string>;
     readonly icon: Option.Option<string>;
+    readonly lead: string;
   }) {
     const session = yield* Session;
     const icon = yield* Option.match(options.icon, {
@@ -93,7 +94,13 @@ export const runProjectCreate = Effect.fn("command.project.create")(
     const key = yield* resolveKey(name, options.key);
 
     const created = yield* withSpinner(`Creating ${name}`)(
-      createProject({ workspaceId, name, slug: key, icon }),
+      createProject({
+        workspaceId,
+        name,
+        slug: key,
+        icon,
+        leadId: options.lead,
+      }),
     ).pipe(
       Effect.catchTag("Conflict", (conflict) =>
         explainKeyConflict(conflict, { workspaceId, name, key }),
@@ -160,6 +167,11 @@ export const projectCreate = Command.make(
       Flag.withAlias("F"),
       Flag.withDescription("Read the description from a file, or - for stdin"),
       Flag.optional,
+    ),
+    lead: Flag.String("lead").pipe(
+      Flag.withDescription(
+        "User id of the project lead, who must be a workspace member (required)",
+      ),
     ),
     icon: Flag.String("icon").pipe(
       Flag.withDescription(

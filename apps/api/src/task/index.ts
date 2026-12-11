@@ -1,5 +1,5 @@
 import { withVerifiedStorageObject } from "../storage/cleanup-queue";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
 import db from "../database";
@@ -26,6 +26,7 @@ import {
   verifyTaskAssetUpload,
 } from "../storage/s3";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
+import { assertProjectAccess } from "../project-access/assert-project-access";
 import {
   hasWorkspacePermission,
   requireWorkspacePermission,
@@ -64,6 +65,8 @@ import {
   requireTaskAssigneePermission,
 } from "./controllers/require-task-permission";
 import updateTask from "./controllers/update-task";
+import addTaskCollaborators from "./controllers/add-task-collaborators";
+import removeTaskCollaborator from "./controllers/remove-task-collaborator";
 import updateTaskAssignee from "./controllers/update-task-assignee";
 import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
@@ -90,12 +93,14 @@ import {
   taskExportSchema,
   taskImportResultSchema,
   taskSchema,
+  taskCollaboratorsSchema,
   taskWithAssigneeSchema,
 } from "./response";
 import {
   assignedTasksQuery,
   bulkUpdateBody,
   bulkCreateTasksBody,
+  bulkCreateSubtasksBody,
   bulkPatchTasksBody,
   bulkIdempotencyHeaders,
   createTaskBody,
@@ -114,6 +119,8 @@ import {
   taskParam,
   ticketIdParam,
   ticketIdQuery,
+  addCollaboratorsBody,
+  collaboratorParam,
   updateAssigneeBody,
   updateDescriptionBody,
   updateDueDateBody,
@@ -131,7 +138,7 @@ const listAssignedTasksRoute = createRoute({
   tags: ["Tasks"],
   summary: "List my assigned tasks",
   description:
-    "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels.",
+    "Get the open tasks assigned to the caller, or where the caller is a collaborator when role=collaborator, across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels.",
   middleware: [
     workspaceAccess.fromQuery(),
     requireWorkspacePermission({ project: ["read"], task: ["read"] }),
@@ -223,6 +230,37 @@ const bulkCreateProjectRoute = createRoute({
     401: errorResponse("Unauthorized"),
     403: errorResponse("Insufficient permissions"),
     404: errorResponse("Project or resource not found"),
+    409: errorResponse("Conflict"),
+  },
+});
+const bulkCreateSubtasksRoute = createRoute({
+  method: "post",
+  operationId: "createSubtasksBulk",
+  path: "/{taskId}/subtasks/bulk",
+  tags: ["Tasks"],
+  summary: "Create subtasks in bulk",
+  description:
+    "Create up to 500 subtasks atomically. An Idempotency-Key is required except for dry runs.",
+  middleware: [
+    workspaceAccess.fromTaskId("taskId"),
+    requireWorkspacePermission({ task: ["create"] }),
+    requireBulkRequestPermissions("subtasks"),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: z.object({ taskId: z.string().min(1) }),
+    headers: bulkIdempotencyHeaders,
+    body: {
+      required: true,
+      content: { "application/json": { schema: bulkCreateSubtasksBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("Bulk creation result", bulkCreateResponseSchema),
+    400: errorResponse("Invalid request"),
+    401: errorResponse("Unauthorized"),
+    403: errorResponse("Insufficient permissions"),
+    404: errorResponse("Parent not found"),
     409: errorResponse("Conflict"),
   },
 });
@@ -692,7 +730,7 @@ const updateTaskAssigneeRoute = createRoute({
   tags: ["Tasks"],
   summary: "Update task assignee",
   description:
-    "Assign a task to a workspace member, or send null to unassign it.",
+    "Assign a task to a workspace member. A task always has an assignee, so it cannot be cleared. Setting a parent task's assignee also gives it to all of its subtasks, and someone who held a subtask stays on it as a collaborator. A subtask cannot be assigned directly: it takes its parent's assignee.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["assign"] }),
@@ -714,6 +752,63 @@ const updateTaskAssigneeRoute = createRoute({
     404: errorResponse(
       "Task not found, or assignee is not a member of the workspace",
     ),
+    409: errorResponse(
+      "The task is a subtask, or the new assignee cannot access the project of one of its subtasks",
+    ),
+  },
+});
+
+const addTaskCollaboratorsRoute = createRoute({
+  method: "post",
+  operationId: "addTaskCollaborators",
+  path: "/{id}/collaborators",
+  tags: ["Tasks"],
+  summary: "Add task collaborators",
+  description:
+    "Add workspace members as collaborators on a task. The assignee cannot also be a collaborator. Members who are already collaborators are ignored. On a subtask, only people who already collaborate on its parent task can be added; anyone else is rejected until they are added to the parent.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["assign"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: addCollaboratorsBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The task's collaborators", taskCollaboratorsSchema),
+    400: errorResponse("Invalid body, or a user is the task assignee"),
+    403: errorResponse(
+      "No access to the project, missing task:assign permission, or a user cannot be assigned to this project",
+    ),
+    404: errorResponse("Task not found"),
+    409: errorResponse("Task hierarchy changed; retry the request"),
+  },
+});
+
+const removeTaskCollaboratorRoute = createRoute({
+  method: "delete",
+  operationId: "removeTaskCollaborator",
+  path: "/{id}/collaborators/{userId}",
+  tags: ["Tasks"],
+  summary: "Remove a task collaborator",
+  description:
+    "Remove a collaborator from a task. Removing someone who is not a collaborator changes nothing. Removing a collaborator from a parent task also removes them from its subtasks.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["assign"] }),
+    requireEntitlement,
+  ] as const,
+  request: { params: collaboratorParam },
+  responses: {
+    200: jsonResponse("The task's collaborators", taskCollaboratorsSchema),
+    403: errorResponse(
+      "No access to the project, or missing task:assign permission",
+    ),
+    404: errorResponse("Task not found"),
   },
 });
 
@@ -921,12 +1016,13 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   // Registered ahead of the `/{id}` routes, which would otherwise claim it.
   .openapi(listAssignedTasksRoute, async (c) => {
-    const { workspaceId, countOnly } = c.req.valid("query");
+    const { workspaceId, countOnly, role } = c.req.valid("query");
     return c.json(
       await getAssignedTasks(
         workspaceId,
         c.get("userId"),
         countOnly === "true",
+        role,
       ),
       200,
     );
@@ -971,6 +1067,38 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       projectId: c.req.valid("param").projectId,
       currentUserId: c.get("userId"),
       body: c.req.valid("json"),
+      idempotencyKey: c.req.valid("header")["idempotency-key"],
+    });
+    if ("events" in outcome && outcome.events)
+      await publishBulkCreateEffects(outcome.events);
+    return c.json("result" in outcome ? outcome.result : outcome, 200);
+  })
+  .openapi(bulkCreateSubtasksRoute, async (c) => {
+    const { taskId } = c.req.valid("param");
+    const [parent] = await db
+      .select({ projectId: taskTable.projectId })
+      .from(taskTable)
+      .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+      .where(
+        and(
+          eq(taskTable.id, taskId),
+          eq(projectTable.workspaceId, c.get("workspaceId")),
+        ),
+      )
+      .limit(1);
+    if (!parent)
+      throw new HTTPException(404, { message: "Parent task not found" });
+    await assertProjectAccess(c.get("userId"), parent.projectId);
+    const input = c.req.valid("json");
+    const outcome = await prepareBulkCreateTransaction({
+      projectId: parent.projectId,
+      currentUserId: c.get("userId"),
+      parentTaskId: taskId,
+      expectedWorkspaceId: c.get("workspaceId"),
+      body: {
+        ...input,
+        tasks: input.tasks.map((task) => ({ ...task, parent: { taskId } })),
+      },
       idempotencyKey: c.req.valid("header")["idempotency-key"],
     });
     if ("events" in outcome && outcome.events)
@@ -1025,6 +1153,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       priority,
       status,
       userId,
+      collaboratorIds,
       customFields,
       draftAssetIds,
       isParentTask,
@@ -1046,6 +1175,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       projectId,
       currentUserId: c.get("userId"),
       userId: userId,
+      collaboratorIds,
       title,
       description,
       startDate: parsedStartDate,
@@ -1213,6 +1343,31 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const task = await updateTaskAssignee({ id, userId, currentUserId });
 
     return c.json(task, 200);
+  })
+  .openapi(addTaskCollaboratorsRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { userIds } = c.req.valid("json");
+    const currentUserId = c.get("userId");
+
+    const collaborators = await addTaskCollaborators({
+      id,
+      userIds,
+      currentUserId,
+    });
+
+    return c.json(collaborators, 200);
+  })
+  .openapi(removeTaskCollaboratorRoute, async (c) => {
+    const { id, userId } = c.req.valid("param");
+    const currentUserId = c.get("userId");
+
+    const collaborators = await removeTaskCollaborator({
+      id,
+      collaboratorId: userId,
+      currentUserId,
+    });
+
+    return c.json(collaborators, 200);
   })
   .openapi(updateTaskDueDateRoute, async (c) => {
     const { id } = c.req.valid("param");

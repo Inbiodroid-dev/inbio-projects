@@ -1,3 +1,4 @@
+import { TaskCollaboratorsStack } from "@/components/task/task-collaborators-stack";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useNavigate } from "@tanstack/react-router";
@@ -225,6 +226,10 @@ function TaskRow({ task, projectSlug }: TaskRowProps) {
                     "no-due-date") && <Calendar className="w-3 h-3" />}
                 <span>{format(new Date(task.dueDate), "MMM d")}</span>
               </div>
+            )}
+
+            {showAssignees && (
+              <TaskCollaboratorsStack collaborators={task.collaborators} />
             )}
 
             {showAssignees && (

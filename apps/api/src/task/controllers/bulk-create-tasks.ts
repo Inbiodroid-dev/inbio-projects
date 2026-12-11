@@ -17,9 +17,13 @@ import {
   projectTable,
   taskTable,
   taskRelationTable,
+  taskCollaboratorTable,
+  bulkIdempotencyTable,
 } from "../../database/schema";
 import claimTaskNumbers from "./claim-task-numbers";
 import { planBulkTaskIds, resolveBulkParentId } from "./plan-bulk-task-ids";
+import { prepareBulkCollaborators } from "./prepare-bulk-collaborators";
+import { resolveBulkAssignees } from "./resolve-bulk-assignees";
 import { reserveBulkTaskPositions } from "./reserve-bulk-task-positions";
 import { validateBulkTaskNumbers } from "./validate-bulk-task-numbers";
 
@@ -30,6 +34,8 @@ type BulkCreateParams = {
   currentUserId: string;
   body: BulkCreateInput;
   idempotencyKey?: string;
+  parentTaskId?: string;
+  expectedWorkspaceId?: string;
 };
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -115,19 +121,27 @@ async function createBulkTasksInTransaction(
 
   const resolvedTasks = resolveTaskStatuses(preparedTasks, columnIdByStatus);
 
-  await validateBulkAssignees(
-    tx,
-    resolvedTasks,
-    project.workspaceId,
-    projectId,
-  );
-
-  const preparedResources = await prepareBulkResources(
+  const withResources = await prepareBulkResources(
     tx,
     resolvedTasks,
     projectId,
     project.workspaceId,
     currentUserId,
+  );
+  // Every task has an assignee: named for a task, inherited for a subtask.
+  const preparedResources = resolveBulkAssignees(withResources);
+  await validateBulkAssignees(
+    tx,
+    preparedResources,
+    project.workspaceId,
+    projectId,
+  );
+
+  const collaborators = await prepareBulkCollaborators(
+    tx,
+    preparedResources,
+    project.workspaceId,
+    projectId,
   );
 
   await validateBulkTaskNumbers(
@@ -180,7 +194,7 @@ async function createBulkTasksInTransaction(
       status: task.status,
       columnId: task.columnId,
       priority: task.priority,
-      userId: task.userId ?? null,
+      userId: task.userId,
       startDate: task.startDate ?? null,
       dueDate: task.dueDate ?? null,
       isParentTask: task.isParentTask ?? false,
@@ -212,12 +226,21 @@ async function createBulkTasksInTransaction(
       ...(await tx.insert(taskRelationTable).values(chunk).returning()),
     );
   }
+  const collaboratorRows = preparedResources.flatMap((task) =>
+    collaborators.get(task.clientId)!.map((userId) => ({
+      taskId: taskIdByClientId.get(task.clientId)!,
+      userId,
+    })),
+  );
+  for (const chunk of chunks(collaboratorRows))
+    await tx.insert(taskCollaboratorTable).values(chunk);
   const labelRows = preparedResources.flatMap((task) =>
     task.labels.map((label) => ({
       taskId: taskIdByClientId.get(task.clientId)!,
       workspaceId: project.workspaceId,
       name: label.name,
       color: label.color,
+      projectId: label.projectId,
     })),
   );
   const labels: (typeof labelTable.$inferSelect)[] = [];
@@ -285,6 +308,7 @@ async function createBulkTasksInTransaction(
       tasks: createdTasks,
       relations,
       labels,
+      collaborators: collaboratorRows,
       workspaceId: project.workspaceId,
       currentUserId,
       projectId,
@@ -298,6 +322,48 @@ export async function executeBulkCreateInTransaction(
 ) {
   const preparedTasks = prepareBulkTasks(params.body.tasks);
   const project = await lockProject(tx, params.projectId);
+  if (
+    params.expectedWorkspaceId &&
+    project.workspaceId !== params.expectedWorkspaceId
+  )
+    throw new HTTPException(404, { message: "Parent task not found" });
+  if (params.parentTaskId) {
+    const [parent] = await tx
+      .select({ id: taskTable.id })
+      .from(taskTable)
+      .where(
+        and(
+          eq(taskTable.id, params.parentTaskId),
+          eq(taskTable.projectId, params.projectId),
+        ),
+      )
+      .for("update");
+    if (!parent)
+      throw new HTTPException(404, {
+        message: "Parent task not found in project",
+      });
+    if (!params.body.dryRun && params.idempotencyKey) {
+      const [previous] = await tx
+        .select({ projectId: bulkIdempotencyTable.projectId })
+        .from(bulkIdempotencyTable)
+        .where(
+          and(
+            eq(bulkIdempotencyTable.workspaceId, project.workspaceId),
+            eq(bulkIdempotencyTable.userId, params.currentUserId),
+            eq(
+              bulkIdempotencyTable.operation,
+              `bulk-subtasks:${params.parentTaskId}`,
+            ),
+            eq(bulkIdempotencyTable.key, params.idempotencyKey.trim()),
+          ),
+        )
+        .limit(1);
+      if (previous && previous.projectId !== params.projectId)
+        throw new HTTPException(409, {
+          message: "Parent project changed since this idempotency key was used",
+        });
+    }
+  }
   if (params.body.dryRun)
     return createBulkTasksInTransaction(tx, params, project, preparedTasks);
   return executeIdempotentBulk(
@@ -306,7 +372,9 @@ export async function executeBulkCreateInTransaction(
       workspaceId: project.workspaceId,
       projectId: params.projectId,
       userId: params.currentUserId,
-      operation: "bulk-create",
+      operation: params.parentTaskId
+        ? `bulk-subtasks:${params.parentTaskId}`
+        : "bulk-create",
       key: params.idempotencyKey,
     },
     preparedTasks.map((task) => ({
@@ -339,7 +407,7 @@ export default async function bulkCreateTasks(params: BulkCreateParams) {
 
 async function validateBulkAssignees(
   tx: Transaction,
-  tasks: ReturnType<typeof prepareBulkTasks>,
+  tasks: { userId: string }[],
   workspaceId: string,
   projectId: string,
 ) {

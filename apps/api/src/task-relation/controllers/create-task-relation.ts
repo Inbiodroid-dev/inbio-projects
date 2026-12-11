@@ -7,6 +7,12 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import {
+  cascadeAssigneeToSubtasks,
+  publishSubtaskReassignment,
+  type ReassignedSubtask,
+} from "../../task/subtask-assignment";
+import { promoteSubtaskCollaboratorsToParents } from "../../task/subtask-collaborators";
 import { assertSubtaskLink } from "../assert-subtask-link";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 
@@ -42,131 +48,157 @@ async function createTaskRelation({
     });
   }
 
-  const { relation, sourceTask } = await db.transaction(async (tx) => {
-    // Serialize relation creation with project moves before validating either
-    // workspace. A move must see this relation or this request must see the move.
-    await tx
-      .select({ id: projectTable.id })
-      .from(projectTable)
-      .where(
-        inArray(
-          projectTable.id,
-          tx
-            .select({ projectId: taskTable.projectId })
-            .from(taskTable)
-            .where(inArray(taskTable.id, [sourceTaskId, targetTaskId])),
-        ),
-      )
-      .orderBy(projectTable.id)
-      .for("share");
-    // Lock both tasks (ordered by id) so concurrent relation writes that could
-    // form a chain or give a task two parents are validated one at a time.
-    await tx
-      .select({ id: taskTable.id })
-      .from(taskTable)
-      .where(inArray(taskTable.id, [sourceTaskId, targetTaskId]))
-      .orderBy(taskTable.id)
-      .for("update");
-    const [sourceTask] = await tx
-      .select({
-        id: taskTable.id,
-        projectId: taskTable.projectId,
-        workspaceId: projectTable.workspaceId,
-      })
-      .from(taskTable)
-      .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-      .where(
-        and(
-          eq(taskTable.id, sourceTaskId),
-          eq(projectTable.workspaceId, workspaceId),
-        ),
-      )
-      .limit(1);
+  const { relation, sourceTask, reassigned } = await db.transaction(
+    async (tx) => {
+      // Serialize relation creation with project moves before validating either
+      // workspace. A move must see this relation or this request must see the move.
+      await tx
+        .select({ id: projectTable.id })
+        .from(projectTable)
+        .where(
+          inArray(
+            projectTable.id,
+            tx
+              .select({ projectId: taskTable.projectId })
+              .from(taskTable)
+              .where(inArray(taskTable.id, [sourceTaskId, targetTaskId])),
+          ),
+        )
+        .orderBy(projectTable.id)
+        .for("share");
+      // Lock both tasks (ordered by id) so concurrent relation writes that could
+      // form a chain or give a task two parents are validated one at a time.
+      await tx
+        .select({ id: taskTable.id })
+        .from(taskTable)
+        .where(inArray(taskTable.id, [sourceTaskId, targetTaskId]))
+        .orderBy(taskTable.id)
+        .for("update");
+      const [sourceTask] = await tx
+        .select({
+          id: taskTable.id,
+          projectId: taskTable.projectId,
+          workspaceId: projectTable.workspaceId,
+        })
+        .from(taskTable)
+        .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+        .where(
+          and(
+            eq(taskTable.id, sourceTaskId),
+            eq(projectTable.workspaceId, workspaceId),
+          ),
+        )
+        .limit(1);
 
-    if (!sourceTask) {
-      throw new HTTPException(404, { message: "Source task not found" });
-    }
+      if (!sourceTask) {
+        throw new HTTPException(404, { message: "Source task not found" });
+      }
 
-    const [targetTask] = await tx
-      .select({
-        id: taskTable.id,
-        projectId: taskTable.projectId,
-        workspaceId: projectTable.workspaceId,
-        isParentTask: taskTable.isParentTask,
-      })
-      .from(taskTable)
-      .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-      .where(
-        and(
-          eq(taskTable.id, targetTaskId),
-          eq(projectTable.workspaceId, workspaceId),
-        ),
-      )
-      .limit(1);
+      const [targetTask] = await tx
+        .select({
+          id: taskTable.id,
+          projectId: taskTable.projectId,
+          workspaceId: projectTable.workspaceId,
+          isParentTask: taskTable.isParentTask,
+        })
+        .from(taskTable)
+        .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+        .where(
+          and(
+            eq(taskTable.id, targetTaskId),
+            eq(projectTable.workspaceId, workspaceId),
+          ),
+        )
+        .limit(1);
 
-    if (!targetTask) {
-      throw new HTTPException(404, { message: "Target task not found" });
-    }
+      if (!targetTask) {
+        throw new HTTPException(404, { message: "Target task not found" });
+      }
 
-    await assertProjectAccess(userId, targetTask.projectId);
+      await assertProjectAccess(userId, targetTask.projectId);
 
-    if (relationType === "subtask") {
-      await assertSubtaskLink(tx, {
-        parentTaskId: sourceTaskId,
-        childTaskId: targetTaskId,
-        childIsParentTask: targetTask.isParentTask,
-      });
-    }
+      if (relationType === "subtask") {
+        await assertSubtaskLink(tx, {
+          parentTaskId: sourceTaskId,
+          childTaskId: targetTaskId,
+          childIsParentTask: targetTask.isParentTask,
+        });
+      }
 
-    const existing = await tx
-      .select({ id: taskRelationTable.id })
-      .from(taskRelationTable)
-      .where(
-        and(
-          eq(taskRelationTable.relationType, relationType),
-          or(
-            and(
-              eq(taskRelationTable.sourceTaskId, sourceTaskId),
-              eq(taskRelationTable.targetTaskId, targetTaskId),
-            ),
-            and(
-              eq(taskRelationTable.sourceTaskId, targetTaskId),
-              eq(taskRelationTable.targetTaskId, sourceTaskId),
+      const existing = await tx
+        .select({ id: taskRelationTable.id })
+        .from(taskRelationTable)
+        .where(
+          and(
+            eq(taskRelationTable.relationType, relationType),
+            or(
+              and(
+                eq(taskRelationTable.sourceTaskId, sourceTaskId),
+                eq(taskRelationTable.targetTaskId, targetTaskId),
+              ),
+              and(
+                eq(taskRelationTable.sourceTaskId, targetTaskId),
+                eq(taskRelationTable.targetTaskId, sourceTaskId),
+              ),
             ),
           ),
-        ),
-      )
-      .limit(1);
+        )
+        .limit(1);
 
-    if (existing.length > 0) {
-      throw new HTTPException(409, {
-        message: "This relation already exists",
-      });
-    }
+      if (existing.length > 0) {
+        throw new HTTPException(409, {
+          message: "This relation already exists",
+        });
+      }
 
-    const [relation] = await tx
-      .insert(taskRelationTable)
-      .values({
-        sourceTaskId,
-        targetTaskId,
-        relationType,
-      })
-      .returning()
-      .catch((error: unknown) => {
-        // The database trigger is the last line of defense for the hierarchy.
-        const message = findSubtaskHierarchyMessage(error);
-        if (message) throw new HTTPException(400, { message });
-        throw error;
-      });
+      const [relation] = await tx
+        .insert(taskRelationTable)
+        .values({
+          sourceTaskId,
+          targetTaskId,
+          relationType,
+        })
+        .returning()
+        .catch((error: unknown) => {
+          // The database trigger is the last line of defense for the hierarchy.
+          const message = findSubtaskHierarchyMessage(error);
+          if (message) throw new HTTPException(400, { message });
+          throw error;
+        });
 
-    if (!relation) {
-      throw new HTTPException(500, {
-        message: "Failed to create task relation",
-      });
-    }
+      if (!relation) {
+        throw new HTTPException(500, {
+          message: "Failed to create task relation",
+        });
+      }
 
-    return { relation, sourceTask };
-  });
+      // The new subtask takes its parent's assignee; whoever held it stays on it
+      // as a collaborator.
+      let reassigned: ReassignedSubtask[] = [];
+      if (relationType === "subtask") {
+        // Its collaborators now help with a subtask, so they join the parent too.
+        await promoteSubtaskCollaboratorsToParents(tx, {
+          parentIds: [sourceTaskId],
+          actorId: userId,
+        });
+        const [parent] = await tx
+          .select({ userId: taskTable.userId })
+          .from(taskTable)
+          .where(eq(taskTable.id, sourceTaskId));
+        if (parent?.userId) {
+          reassigned = await cascadeAssigneeToSubtasks(tx, {
+            parentIds: [sourceTaskId],
+            assigneeId: parent.userId,
+            actorId: userId,
+          });
+        }
+      }
+
+      return { relation, sourceTask, reassigned };
+    },
+  );
+
+  await publishSubtaskReassignment(reassigned, userId);
 
   await publishEvent("task-relation.created", {
     ...relation,

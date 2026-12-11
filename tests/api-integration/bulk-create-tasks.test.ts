@@ -35,6 +35,15 @@ function items(count: number) {
     priority: "low" as const,
   }));
 }
+// Every task needs an assignee: the fixture user, unless the task is a subtask.
+function withAssignee(
+  f: Awaited<ReturnType<typeof fixture>>,
+  tasks: unknown[],
+) {
+  return (tasks as Record<string, unknown>[]).map((task) =>
+    task.parent || task.userId ? task : { ...task, userId: f.user.id },
+  );
+}
 function run(
   f: Awaited<ReturnType<typeof fixture>>,
   tasks: unknown[],
@@ -43,7 +52,10 @@ function run(
   return bulkCreateTasks({
     projectId: f.project.id,
     currentUserId: f.user.id,
-    body: bulkCreateTasksBody.parse({ tasks, dryRun }),
+    body: bulkCreateTasksBody.parse({
+      tasks: withAssignee(f, tasks),
+      dryRun,
+    }),
     idempotencyKey: randomUUID(),
   });
 }
@@ -98,6 +110,7 @@ it("persists 150 ordered tasks, forward and existing parents, labels, fields and
       columnId: f.columns.todo.id,
       number: 1,
       position: 1,
+      userId: f.user.id,
     })
     .returning();
   await db
@@ -120,7 +133,7 @@ it("persists 150 ordered tasks, forward and existing parents, labels, fields and
   const outcome = await prepareBulkCreateTransaction({
     projectId: f.project.id,
     currentUserId: f.user.id,
-    body: bulkCreateTasksBody.parse({ tasks }),
+    body: bulkCreateTasksBody.parse({ tasks: withAssignee(f, tasks) }),
     idempotencyKey: randomUUID(),
   });
   expect("result" in outcome).toBe(true);

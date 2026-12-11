@@ -138,6 +138,7 @@ describe("migrate (dry run)", () => {
       planka: fakePlanka(bundleWith({})),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: true,
       skipComments: false,
@@ -158,6 +159,7 @@ describe("migrate (dry run)", () => {
       planka: fakePlanka(bundle),
       kaneo: fakeKaneo([]),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: true,
       skipComments: false,
@@ -174,6 +176,7 @@ describe("migrate (write)", () => {
       planka: fakePlanka(bundleWith({})),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -201,6 +204,7 @@ describe("migrate (write)", () => {
       planka: fakePlanka(bundleWith({})),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -229,6 +233,7 @@ describe("migrate (write)", () => {
       ),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -262,6 +267,7 @@ describe("migrate (write)", () => {
       ),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -273,7 +279,7 @@ describe("migrate (write)", () => {
     expect(report?.assignees).toBe(1);
   });
 
-  it("leaves the task unassigned when the member is not in the workspace", async () => {
+  it("gives the task to the project lead when the member is not in the workspace", async () => {
     const calls: Call[] = [];
     await migrate({
       planka: fakePlanka(
@@ -291,6 +297,7 @@ describe("migrate (write)", () => {
       ),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -298,7 +305,7 @@ describe("migrate (write)", () => {
 
     const task = calls.find((call) => call.method === "createTask")
       ?.args[0] as { userId?: string };
-    expect(task.userId).toBeUndefined();
+    expect(task.userId).toBe("usr_1");
   });
 
   it("skips cards that live in archive or trash lists", async () => {
@@ -321,6 +328,7 @@ describe("migrate (write)", () => {
       planka: fakePlanka(bundle),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -346,6 +354,7 @@ describe("migrate (write)", () => {
       ]),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -368,6 +377,7 @@ describe("migrate (write)", () => {
       planka: failing,
       kaneo: fakeKaneo([]),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -388,6 +398,7 @@ describe("migrate (write)", () => {
       ),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -415,6 +426,7 @@ describe("migrate (write)", () => {
       ),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -455,6 +467,7 @@ describe("migrate (write)", () => {
       planka: fakePlanka(bundle),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,
@@ -494,6 +507,7 @@ describe("migrate (write)", () => {
       ]),
       kaneo: fakeKaneo(calls),
       workspaceId: "ws_1",
+      leadId: "usr_1",
       targets: [target],
       dryRun: false,
       skipComments: false,

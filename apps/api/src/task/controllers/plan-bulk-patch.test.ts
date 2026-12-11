@@ -31,6 +31,7 @@ const label: typeof labelTable.$inferSelect = {
   name: "label",
   color: "red",
   workspaceId: "w",
+  projectId: null,
   taskId: null,
   deletionStartedAt: null,
   createdAt: date,
@@ -58,13 +59,16 @@ const value: typeof customFieldValueTable.$inferSelect = {
 };
 function plan(
   changes: unknown,
-  options: { assignments?: (typeof labelTable.$inferSelect)[] } = {},
+  options: {
+    assignments?: (typeof labelTable.$inferSelect)[];
+    label?: typeof labelTable.$inferSelect;
+  } = {},
 ) {
   const input = bulkPatchTasksBody.parse({ tasks: [{ taskId: "t", changes }] });
   return planBulkPatch(
     input.tasks,
     [task],
-    [label],
+    [options.label ?? label],
     options.assignments ?? [],
     [field],
     [value],
@@ -78,7 +82,7 @@ function plan(
 describe("bulk patch planning", () => {
   it("merges nullable and omitted values and detects effective changes", () => {
     const result = plan({
-      userId: null,
+      userId: "other",
       dueDate: null,
       status: "done",
       labels: { add: ["l"] },
@@ -87,7 +91,7 @@ describe("bulk patch planning", () => {
     expect(result.after).toMatchObject({
       title: "old",
       description: "description",
-      userId: null,
+      userId: "other",
       dueDate: null,
       startDate: date,
       status: "done",
@@ -110,6 +114,16 @@ describe("bulk patch planning", () => {
       ).changed,
     ).toBe(false);
     expect(plan({ labels: { remove: ["l"] } }).changed).toBe(false);
+  });
+  it("only attaches project labels to tasks of their own project", () => {
+    const own = { ...label, projectId: "p" };
+    const foreign = { ...label, projectId: "other" };
+    expect(plan({ labels: { add: ["l"] } }, { label: own }).added).toEqual([
+      own,
+    ]);
+    expect(() => plan({ labels: { add: ["l"] } }, { label: foreign })).toThrow(
+      "belongs to another project",
+    );
   });
   it("rejects invalid references, values and final dates before persistence", () => {
     expect(() => plan({ status: "missing" })).toThrow();

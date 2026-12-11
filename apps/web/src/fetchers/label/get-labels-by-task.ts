@@ -6,19 +6,18 @@ export type GetLabelsByTaskRequest = InferRequestType<
   (typeof client)["label"]["task"][":taskId"]["$get"]
 >["param"];
 
+// Callers work with one list; each label's projectId says which scope it has.
 async function getLabelsByTask({ taskId }: GetLabelsByTaskRequest) {
   const response = await client.label.task[":taskId"].$get({
-    param: {
-      taskId,
-    },
+    param: { taskId },
   });
 
   if (!response.ok) {
     throw await HttpError.fromResponse(response);
   }
 
-  const data = await response.json();
-  return data;
+  const { project, workspace } = await response.json();
+  return [...project, ...workspace];
 }
 
 export default getLabelsByTask;

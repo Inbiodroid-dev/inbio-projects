@@ -61,6 +61,12 @@ async function assignLabelToTask(id: string, taskId: string, userId: string) {
     });
   }
 
+  if (label.projectId && label.projectId !== task.projectId) {
+    throw new HTTPException(400, {
+      message: "A project label can only be attached to tasks of its project",
+    });
+  }
+
   await assertProjectAccess(userId, task.projectId);
 
   if (label.taskId === taskId) {
@@ -108,6 +114,13 @@ async function assignLabelToTask(id: string, taskId: string, userId: string) {
         };
       }
 
+      if (currentLabel.projectId && currentLabel.projectId !== task.projectId) {
+        throw new HTTPException(400, {
+          message:
+            "A project label can only be attached to tasks of its project",
+        });
+      }
+
       const previousTaskId = currentLabel.taskId;
       if (previousTaskId) {
         await tx.delete(labelTable).where(eq(labelTable.id, id));
@@ -120,6 +133,7 @@ async function assignLabelToTask(id: string, taskId: string, userId: string) {
           color: currentLabel.color,
           taskId,
           workspaceId: task.workspaceId,
+          projectId: currentLabel.projectId,
         })
         .onConflictDoNothing({
           target: [labelTable.taskId, labelTable.name],

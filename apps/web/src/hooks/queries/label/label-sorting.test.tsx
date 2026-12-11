@@ -20,18 +20,18 @@ import { TaskLabels } from "@/components/kanban-board/task-labels";
 import { localeCompareSort } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import useGetLabelsByTask from "./use-get-labels-by-task";
-import useGetLabelsByWorkspace from "./use-get-labels-by-workspace";
+import useGetLabelsByProject from "./use-get-labels-by-project";
 
-const { getTaskLabels, getWorkspaceLabels } = vi.hoisted(() => ({
+const { getTaskLabels, getProjectLabels } = vi.hoisted(() => ({
   getTaskLabels: vi.fn(),
-  getWorkspaceLabels: vi.fn(),
+  getProjectLabels: vi.fn(),
 }));
 
 vi.mock("@/fetchers/label/get-labels-by-task", () => ({
   default: getTaskLabels,
 }));
-vi.mock("@/fetchers/label/get-label-by-workspace", () => ({
-  default: getWorkspaceLabels,
+vi.mock("@/fetchers/label/get-labels-by-project", () => ({
+  default: getProjectLabels,
 }));
 vi.mock("@/lib/i18n", async () => {
   const { createInstance } = await import("i18next");
@@ -71,7 +71,10 @@ beforeEach(async () => {
   vi.spyOn(navigator, "languages", "get").mockReturnValue(["en-US"]);
   await i18n.changeLanguage("en-US");
   getTaskLabels.mockResolvedValue(labels);
-  getWorkspaceLabels.mockResolvedValue(labels);
+  getProjectLabels.mockResolvedValue({
+    project: labels.slice(0, 1),
+    workspace: labels.slice(1),
+  });
 });
 
 afterEach(() => {
@@ -92,11 +95,17 @@ describe("label sorting", () => {
   });
 
   it.each([
-    ["task", useGetLabelsByTask, getTaskLabels],
-    ["workspace", useGetLabelsByWorkspace, getWorkspaceLabels],
+    ["task", useGetLabelsByTask, getTaskLabels, ["labels", "test-id"], labels],
+    [
+      "project",
+      useGetLabelsByProject,
+      getProjectLabels,
+      ["labels", "project", "test-id"],
+      { project: labels.slice(0, 1), workspace: labels.slice(1) },
+    ],
   ] as const)(
     "reorders cached %s labels when the app language changes",
-    async (_, useLabels, fetchLabels) => {
+    async (_, useLabels, fetchLabels, cacheKey, cached) => {
       const { result } = renderHook(() => useLabels("test-id"), {
         wrapper: Wrapper,
       });
@@ -120,7 +129,7 @@ describe("label sorting", () => {
         ]),
       );
       expect(fetchLabels).toHaveBeenCalledTimes(1);
-      expect(queryClient.getQueryData(["labels", "test-id"])).toEqual(labels);
+      expect(queryClient.getQueryData(cacheKey)).toEqual(cached);
 
       await act(async () => {
         await i18n.changeLanguage("en-US");

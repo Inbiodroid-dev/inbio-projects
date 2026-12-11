@@ -1,12 +1,22 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { produce } from "immer";
-import { ArrowRight, Calendar, Filter, Plus, User, X } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  Filter,
+  Plus,
+  User,
+  Users,
+  X,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import BacklogListView from "@/components/backlog-list-view";
 import ProjectLayout from "@/components/common/project-layout";
 import SortControl from "@/components/common/sort-control";
+import SelectionHint from "@/components/bulk-selection/selection-hint";
+import SelectionControls from "@/components/bulk-selection/selection-controls";
 import PageTitle from "@/components/page-title";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
@@ -30,7 +40,7 @@ import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import useGetCachedCustomFieldValues from "@/hooks/queries/custom-field/use-get-all-custom-field-values-by-project";
 import useGetCustomFieldFilterValues from "@/hooks/queries/custom-field/use-get-custom-field-filter-values";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
-import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
+import useGetLabelsByProject from "@/hooks/queries/label/use-get-labels-by-project";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
@@ -74,7 +84,7 @@ function RouteComponent() {
   });
 
   const { data: users } = useGetActiveWorkspaceUsers(workspaceId);
-  const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(workspaceId);
+  const { data: workspaceLabels = [] } = useGetLabelsByProject(projectId);
   const queryClient = useQueryClient();
 
   const { data: rawCustomFields = [] } = useGetCustomFieldsByProject(projectId);
@@ -135,6 +145,7 @@ function RouteComponent() {
   const [filters, setFilters] = useState({
     priority: null as string | null,
     assignee: null as string | null,
+    collaborator: null as string | null,
     dueDate: null as string | null,
     labels: [] as string[],
     customFields: {} as Record<string, string[]>,
@@ -181,6 +192,7 @@ function RouteComponent() {
     setFilters({
       priority: null,
       assignee: null,
+      collaborator: null,
       dueDate: null,
       labels: [],
       customFields: {},
@@ -231,6 +243,15 @@ function RouteComponent() {
         }
 
         if (filters.assignee && task.userId !== filters.assignee) {
+          return false;
+        }
+
+        if (
+          filters.collaborator &&
+          !(task.collaborators ?? []).some(
+            (collaborator) => collaborator.id === filters.collaborator,
+          )
+        ) {
           return false;
         }
 
@@ -512,6 +533,32 @@ function RouteComponent() {
                   </Button>
                 )}
 
+                {filters.collaborator && (
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    className="h-7 rounded-md px-2 text-xs font-medium gap-1.5"
+                  >
+                    <Users className="h-3 w-3" />
+                    <span>
+                      {t("tasks:backlog.filters.collaborator", {
+                        name: getAssigneeDisplayName(filters.collaborator),
+                      })}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-4 w-4 p-0 ml-1 hover:bg-destructive hover:text-destructive-foreground"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        updateFilter("collaborator", null);
+                      }}
+                    >
+                      <X className="h-2.5 w-2.5" />
+                    </Button>
+                  </Button>
+                )}
+
                 {filters.dueDate && (
                   <Button
                     variant="secondary"
@@ -633,6 +680,7 @@ function RouteComponent() {
                 })}
 
                 <SortControl sort={sort} onSortChange={setSort} />
+                <SelectionHint />
 
                 <DropdownMenu>
                   <DropdownMenuTrigger
@@ -702,6 +750,37 @@ function RouteComponent() {
                         onCheckedChange={(checked) =>
                           updateFilter(
                             "assignee",
+                            checked ? member.userId : null,
+                          )
+                        }
+                        className="h-8 rounded-md text-sm"
+                      >
+                        <Avatar className="h-6 w-6 mr-2">
+                          <AvatarImage
+                            src={member.user?.image ?? ""}
+                            alt={member.user?.name || ""}
+                          />
+                          <AvatarFallback className="text-xs font-medium border border-border/30">
+                            {getInitials(member.user?.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span>{member.user?.name}</span>
+                      </DropdownMenuCheckboxItem>
+                    ))}
+
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="text-[11px] uppercase tracking-wide">
+                        {t("tasks:collaborators.label")}
+                      </DropdownMenuLabel>
+                    </DropdownMenuGroup>
+                    {users?.members?.map((member) => (
+                      <DropdownMenuCheckboxItem
+                        key={`collaborator-${member.userId}`}
+                        checked={filters.collaborator === member.userId}
+                        onCheckedChange={(checked) =>
+                          updateFilter(
+                            "collaborator",
                             checked ? member.userId : null,
                           )
                         }
@@ -884,6 +963,7 @@ function RouteComponent() {
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <SelectionControls scope="backlog" />
               </div>
             </div>
           </div>

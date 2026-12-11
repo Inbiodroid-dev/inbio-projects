@@ -16,6 +16,7 @@ import {
   findExternalLinkByTaskAndType,
 } from "../services/link-manager";
 import { formatIssueBody, formatIssueTitle } from "../utils/format";
+import { linkSubIssues } from "../services/link-sub-issues";
 import { taskLinkCommentExists } from "../services/task-link-comment-exists";
 import {
   getGithubApp,
@@ -102,6 +103,14 @@ async function createTaskIssue(
       });
       return;
     }
+
+    await linkSubIssues(
+      octokit,
+      { owner: repositoryOwner, repo: repositoryName },
+      context.integrationId,
+      event.taskId,
+      issueNumber,
+    );
 
     let comment: string | undefined;
     if (config.commentTaskLinkOnGitHubIssue !== false) {

@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
+import { canOwnProjectTasks } from "../project/resolve-issue-assignee-id";
 import { publishEvent } from "../events";
 import { accountTable, integrationTable } from "../database/schema";
 import { scopeToProjectFromBody } from "../integrations/middleware";
@@ -343,6 +344,19 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
         ...config,
         commentTaskLinkOnGitHubIssue: body.commentTaskLinkOnGitHubIssue,
       };
+    }
+
+    if (body.defaultAssigneeId !== undefined) {
+      const { defaultAssigneeId: _previous, ...rest } = config;
+      if (body.defaultAssigneeId === null) config = rest;
+      else {
+        if (!(await canOwnProjectTasks(body.defaultAssigneeId, projectId)))
+          throw new HTTPException(400, {
+            message:
+              "The default assignee must be a workspace member with access to this project",
+          });
+        config = { ...rest, defaultAssigneeId: body.defaultAssigneeId };
+      }
     }
 
     const validation = await validateGitHubConfig(config);

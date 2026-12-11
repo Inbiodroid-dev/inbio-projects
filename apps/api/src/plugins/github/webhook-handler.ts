@@ -9,6 +9,7 @@ import { handleLabelCreated } from "./webhooks/label-created";
 import { handlePullRequestClosed } from "./webhooks/pull-request-closed";
 import { handlePullRequestOpened } from "./webhooks/pull-request-opened";
 import { handlePush } from "./webhooks/push";
+import { handleSubIssueChanged } from "./webhooks/sub-issue-changed";
 
 export async function handleGitHubWebhook(
   body: string,
@@ -36,7 +37,8 @@ export async function handleGitHubWebhook(
         | "pull_request"
         | "push"
         | "label"
-        | "issue_comment",
+        | "issue_comment"
+        | "sub_issues",
       signature,
       payload: body,
     });
@@ -138,6 +140,23 @@ export function setupWebhookHandlers() {
       throw error;
     }
   });
+
+  for (const action of [
+    "parent_issue_added",
+    "parent_issue_removed",
+  ] as const) {
+    githubApp.webhooks.on(`sub_issues.${action}`, async ({ payload }) => {
+      console.log(`[GitHub Webhook] Handling sub_issues.${action}`);
+      try {
+        await handleSubIssueChanged(
+          payload as unknown as Parameters<typeof handleSubIssueChanged>[0],
+        );
+      } catch (error) {
+        console.error(`[GitHub Webhook] sub_issues.${action} error:`, error);
+        throw error;
+      }
+    });
+  }
 
   githubApp.webhooks.on("push", async ({ payload }) => {
     console.log("[GitHub Webhook] Handling push");

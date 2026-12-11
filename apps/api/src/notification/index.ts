@@ -10,6 +10,7 @@ import {
 } from "../openapi";
 import clearNotifications from "./controllers/clear-notifications";
 import createNotification from "./controllers/create-notification";
+import { notifyCollaboratorAdded } from "./controllers/notify-collaborator-added";
 import getNotifications from "./controllers/get-notifications";
 import markAllNotificationsAsRead from "./controllers/mark-all-notifications-as-read";
 import markAsRead from "./controllers/mark-notification-as-read";
@@ -161,8 +162,13 @@ subscribeToEvent<{
   currentUserId?: string;
   title: string;
   projectId: string;
+  skipNotification?: boolean;
 }>("task.created", async (data) => {
-  if (data.userId && data.userId !== data.currentUserId) {
+  if (
+    data.userId &&
+    data.userId !== data.currentUserId &&
+    !data.skipNotification
+  ) {
     const [project] = await db
       .select({ workspaceId: projectTable.workspaceId })
       .from(projectTable)
@@ -276,6 +282,53 @@ subscribeToEvent<{
       resourceType: "task",
     });
   }
+});
+
+subscribeToEvent<{
+  taskId: string;
+  userId: string;
+  collaboratorId: string;
+  title: string;
+  projectId: string;
+  skipNotification?: boolean;
+}>("task.collaborator_added", async (data) => {
+  // Adding yourself is not news to you; batches notify once on their own.
+  if (
+    !data.collaboratorId ||
+    data.collaboratorId === data.userId ||
+    data.skipNotification
+  )
+    return;
+  await notifyCollaboratorAdded({
+    collaboratorId: data.collaboratorId,
+    taskId: data.taskId,
+    taskTitle: data.title,
+    projectId: data.projectId,
+  });
+});
+
+subscribeToEvent<{
+  projectId: string;
+  workspaceId: string;
+  projectName: string;
+  userId: string;
+  newLeadId: string | null;
+}>("project.lead_changed", async (data) => {
+  // Taking the project yourself is not news to you.
+  if (!data.newLeadId || data.newLeadId === data.userId) return;
+  await createNotification({
+    userId: data.newLeadId,
+    type: "project_lead_assigned",
+    title: "You are now a project lead",
+    content: `You are now the lead of ${data.projectName}.`,
+    eventData: {
+      projectName: data.projectName,
+      projectId: data.projectId,
+      workspaceId: data.workspaceId,
+    },
+    resourceId: data.workspaceId,
+    resourceType: "workspace",
+  });
 });
 
 subscribeToEvent<{

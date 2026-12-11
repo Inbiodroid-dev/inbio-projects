@@ -5,6 +5,11 @@ import { labelTable, projectTable, taskTable } from "../../database/schema";
 
 import { publishEvent } from "../../events";
 import { notifySyncWorkspaceLabelChanged } from "../../plugins/sync/workspace-label-changed";
+import {
+  assertRenameAllowed,
+  findCatalogLabelsByName,
+  lockLabelName,
+} from "../name-conflicts";
 
 async function updateLabel(id: string, name: string, color: string) {
   const result = await db.transaction(async (tx) => {
@@ -23,6 +28,16 @@ async function updateLabel(id: string, name: string, color: string) {
         message: "This label is being deleted; resume its deletion instead",
       });
 
+    const isCatalog = !label.taskId && label.workspaceId;
+    if (isCatalog && label.workspaceId && name !== label.name) {
+      await lockLabelName(tx, label.workspaceId, name);
+      assertRenameAllowed(
+        await findCatalogLabelsByName(tx, label.workspaceId, name),
+        label.projectId,
+        label.id,
+      );
+    }
+
     const [updatedLabel] = await tx
       .update(labelTable)
       .set({ name, color })
@@ -32,9 +47,9 @@ async function updateLabel(id: string, name: string, color: string) {
     if (!updatedLabel)
       throw new HTTPException(409, { message: "This label is being deleted" });
 
-    // If this is a workspace-level label, cascade the changes to all
-    // task-level copies so existing label assignments reflect the new color/name
-    if (!label.taskId && label.workspaceId) {
+    // If this is a catalog label, cascade the changes to the task-level copies
+    // of the same scope so existing assignments reflect the new color/name.
+    if (isCatalog && label.workspaceId) {
       await tx
         .update(labelTable)
         .set({ name, color })
@@ -43,34 +58,40 @@ async function updateLabel(id: string, name: string, color: string) {
             eq(labelTable.workspaceId, label.workspaceId),
             eq(labelTable.name, label.name),
             isNotNull(labelTable.taskId),
+            label.projectId
+              ? eq(labelTable.projectId, label.projectId)
+              : isNull(labelTable.projectId),
           ),
         );
     }
 
     // Workspace labels appear in every board's choices, including unassigned
-    // labels. Publish only project IDs within this workspace after commit.
+    // labels; a project label only in its own board. Publish only project IDs
+    // within this workspace after commit.
     const projects =
-      !label.taskId && label.workspaceId
-        ? await tx
-            .select({ projectId: projectTable.id })
-            .from(projectTable)
-            .where(eq(projectTable.workspaceId, label.workspaceId))
-        : await tx
-            .selectDistinct({ projectId: taskTable.projectId })
-            .from(labelTable)
-            .innerJoin(taskTable, eq(labelTable.taskId, taskTable.id))
-            .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-            .where(
-              and(
-                label.taskId
-                  ? eq(labelTable.id, id)
-                  : and(
-                      eq(labelTable.workspaceId, label.workspaceId ?? ""),
-                      eq(labelTable.name, name),
-                    ),
-                eq(projectTable.workspaceId, label.workspaceId ?? ""),
-              ),
-            );
+      isCatalog && label.projectId
+        ? [{ projectId: label.projectId }]
+        : !label.taskId && label.workspaceId
+          ? await tx
+              .select({ projectId: projectTable.id })
+              .from(projectTable)
+              .where(eq(projectTable.workspaceId, label.workspaceId))
+          : await tx
+              .selectDistinct({ projectId: taskTable.projectId })
+              .from(labelTable)
+              .innerJoin(taskTable, eq(labelTable.taskId, taskTable.id))
+              .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+              .where(
+                and(
+                  label.taskId
+                    ? eq(labelTable.id, id)
+                    : and(
+                        eq(labelTable.workspaceId, label.workspaceId ?? ""),
+                        eq(labelTable.name, name),
+                      ),
+                  eq(projectTable.workspaceId, label.workspaceId ?? ""),
+                ),
+              );
     return { updatedLabel, projects, original: label };
   });
   for (const { projectId } of result.projects) {

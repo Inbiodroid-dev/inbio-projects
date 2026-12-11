@@ -1,3 +1,4 @@
+import { getProjectLeadId } from "../../../project/get-project-lead-id";
 import { acceptsIssue } from "../../sync/rules";
 import { importIssueLabels } from "../../sync/issue-labels";
 import { canSyncTask } from "../../sync/eligibility";
@@ -143,7 +144,8 @@ export async function handleGitlabIssueOpened(
         .insert(taskTable)
         .values({
           projectId,
-          userId: null,
+          userId: await getProjectLeadId(projectId, tx),
+          isParentTask: true,
           title: issue.title,
           description: taskDescriptionFromIssue(issue.description),
           status: closed ? (targetColumn?.slug ?? "done") : resolvedStatus,

@@ -13,12 +13,6 @@ function useDeleteLabel() {
       void queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
     onSuccess: (deletedLabel) => {
-      queryClient.setQueryData(
-        ["labels", deletedLabel.workspaceId],
-        (existingLabels: Array<typeof deletedLabel> | undefined) =>
-          existingLabels?.filter((label) => label.id !== deletedLabel.id) ?? [],
-      );
-
       if (deletedLabel.taskId) {
         queryClient.setQueryData(
           ["labels", deletedLabel.taskId],
@@ -35,7 +29,10 @@ function useDeleteLabel() {
       }
 
       void queryClient.invalidateQueries({
-        queryKey: ["labels", deletedLabel.workspaceId],
+        queryKey: ["labels", "workspace"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["labels", "project"],
       });
 
       if (deletedLabel.taskId) {

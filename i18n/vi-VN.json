@@ -97,7 +97,12 @@
 				"keyHint": "Dùng cho mã số phiếu (ví dụ: {{example}}-123)",
 				"createButton": "Tạo dự án",
 				"successToast": "Tạo dự án thành công",
-				"errorToast": "Không thể tạo dự án"
+				"errorToast": "Không thể tạo dự án",
+				"tasksStepTitle": "Thêm nhiệm vụ ban đầu",
+				"tasksStepDescription": "Dự án đã sẵn sàng. Thêm nhiệm vụ ngay bây giờ hoặc mở bảng và thêm chúng sau.",
+				"tasksStepSkip": "Bảng mở",
+				"tasksStepStart": "Thêm nhiệm vụ",
+				"refreshError": "Dự án đã được tạo nhưng không thể làm mới danh sách dự án. Hãy thử lại."
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",
@@ -154,7 +159,12 @@
 					"rose": "Hồng",
 					"crimson": "Đỏ thẫm"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"discardTitle_other": "Hủy nhiệm vụ?",
+				"discardDescription_other": "Chi tiết nhiệm vụ chưa được lưu của bạn sẽ bị mất.",
+				"discardButton_other": "Loại bỏ nhiệm vụ",
+				"assignNeededHint": "Chọn người chịu trách nhiệm tạo nhiệm vụ",
+				"titleParent": "Nhiệm vụ mới của phụ huynh"
 			}
 		},
 		"boolean": {
@@ -162,6 +172,113 @@
 			"notSet": "Not Set",
 			"true": "True",
 			"undefined": "Undefined"
+		},
+		"bulkCreate": {
+			"heading": "Tạo hàng loạt",
+			"descriptionHelp": "Tạo các nhiệm vụ độc lập trong dự án này. Xác nhận lô trước khi xác nhận.",
+			"title": "Tiêu đề nhiệm vụ",
+			"titleRow": "{{number}}",
+			"duplicateRow": "Nhiệm vụ trùng lặp {{number}}",
+			"removeRow": "Xóa nhiệm vụ {{number}}",
+			"status": "Ưu tiên",
+			"priority": "Sự ưu tiên",
+			"assignee": "Người phụ trách",
+			"select": "Chọn",
+			"details": "Thêm trường",
+			"description": "Sự miêu tả",
+			"startDate": "Ngày bắt đầu",
+			"dueDate": "Ngày đến hạn",
+			"collaborators": "Nhãn",
+			"labels": "Nhãn",
+			"applyAll": "Áp dụng các giá trị này cho tất cả các hàng",
+			"add": "Thêm nhiệm vụ",
+			"count": "{{count}} / 500 nhiệm vụ",
+			"count_other": "{{count}}/500 nhiệm vụ",
+			"required": "Mỗi nhiệm vụ cần có tiêu đề, trạng thái, người được giao, ngày hợp lệ và các trường tùy chỉnh bắt buộc.",
+			"validated": "{{count}} đã được xác thực. Xác nhận để tạo chúng.",
+			"validated_other": "{{count}} nhiệm vụ đã được xác thực. Xác nhận để tạo chúng.",
+			"validate": "Xác thực",
+			"confirm": "Tạo nhiệm vụ",
+			"retry": "Thử tạo lại",
+			"error": "Đã xảy ra lỗi.",
+			"uncertain": "Kết quả không chắc chắn. Hãy thử lại với cùng một yêu cầu để tránh trùng lặp.",
+			"created": "Đã tạo nhiệm vụ {{count}}.",
+			"created_other": "Đã tạo {{count}} nhiệm vụ.",
+			"done": "Xong",
+			"discard": "Hủy nhiệm vụ bạn đã nhập?",
+			"loadError": "Không thể tải dữ liệu dự án. Đóng và thử lại.",
+			"loading": "Đang tải dữ liệu dự án…"
+		},
+		"batchTask": {
+			"add": "Thêm nhiệm vụ",
+			"untitled": "Nhiệm vụ không có tiêu đề",
+			"missingAssignee": "Không có người được chuyển nhượng",
+			"missing": "Thiếu trường bắt buộc",
+			"duplicate": "Nhân bản",
+			"attachmentDuplicate": "Nhiệm vụ có tệp đính kèm tạm thời không thể được sao chép một cách an toàn.",
+			"required": "Kiểm tra các trường bắt buộc trong tác vụ {{number}}.",
+			"create": "Tạo nhiệm vụ {{count}}",
+			"create_other": "Tạo {{count}} nhiệm vụ",
+			"created": "Đã tạo nhiệm vụ {{count}}",
+			"created_other": "Đã tạo {{count}} nhiệm vụ",
+			"validated": "đã được xác thực. Những thay đổi yêu cầu xác nhận khác.",
+			"uncertainClose": "Kết quả không chắc chắn. Việc đóng sẽ làm mất khóa thử lại và có thể dẫn đến các tác vụ trùng lặp.",
+			"row": "Nhiệm vụ {{number}}",
+			"count": "{{count}} / 500 nhiệm vụ",
+			"count_other": "{{count}}/500 nhiệm vụ"
+		},
+		"subtaskBatch": {
+			"title": "Nhiệm vụ con mới",
+			"add": "Thêm nhiệm vụ con",
+			"create": "Tạo nhiệm vụ con",
+			"createMany": "Tạo nhiệm vụ con {{count}}",
+			"createMany_other": "Tạo {{count}} nhiệm vụ con",
+			"untitled": "Nhiệm vụ phụ không có tiêu đề",
+			"attachmentDuplicate": "Một nhiệm vụ con có tệp đính kèm tạm thời không thể được sao chép một cách an toàn.",
+			"required": "Kiểm tra các trường bắt buộc trong nhiệm vụ con {{number}}.",
+			"row": "Nhiệm vụ con {{number}}",
+			"description": "Tạo một nhiệm vụ con mới bằng cách cung cấp tiêu đề, mô tả và các chi tiết khác.",
+			"titlePlaceholder": "Tiêu đề nhiệm vụ phụ",
+			"descriptionPlaceholder": "Thêm mô tả cho nhiệm vụ con...",
+			"prepareError": "Không thể chuẩn bị nhiệm vụ phụ",
+			"success": "được tạo thành công",
+			"createError": "Không tạo được nhiệm vụ phụ",
+			"assignHint": "Chọn người chịu trách nhiệm tạo nhiệm vụ con",
+			"duplicate": "Sao chép nhiệm vụ phụ này",
+			"remove": "Xóa nhiệm vụ phụ",
+			"count_other": "{{count}}/500 nhiệm vụ phụ",
+			"created_other": "Đã tạo {{count}} nhiệm vụ phụ",
+			"validated_other": "đã được xác thực. Những thay đổi yêu cầu xác nhận khác.",
+			"uncertainClose_other": "Kết quả không chắc chắn. Việc đóng sẽ làm mất khóa thử lại và có thể dẫn đến các nhiệm vụ con trùng lặp.",
+			"discardTitle_other": "Hủy nhiệm vụ con?",
+			"discardDescription_other": "Chi tiết nhiệm vụ con chưa lưu của bạn sẽ bị mất.",
+			"discardButton_other": "Loại bỏ nhiệm vụ phụ"
+		},
+		"parentTaskBatch": {
+			"untitled": "Nhiệm vụ gốc không có tiêu đề",
+			"attachmentDuplicate": "Một tác vụ gốc có phần đính kèm tạm thời không thể được sao chép một cách an toàn.",
+			"required": "Kiểm tra các trường bắt buộc trong tác vụ cha {{number}}.",
+			"row": "Nhiệm vụ chính {{number}}",
+			"description": "Tạo tác vụ gốc mới bằng cách cung cấp tiêu đề, mô tả và các chi tiết khác.",
+			"titlePlaceholder": "Tiêu đề nhiệm vụ phụ huynh",
+			"descriptionPlaceholder": "Thêm mô tả cho tác vụ chính...",
+			"prepareError": "Không chuẩn bị được tác vụ gốc",
+			"success": "Tác vụ gốc đã được tạo thành công",
+			"createError": "Không tạo được tác vụ gốc",
+			"assignHint": "Chọn người chịu trách nhiệm tạo nhiệm vụ chính",
+			"add": "Thêm nhiệm vụ chính",
+			"create": "Tạo tác vụ gốc",
+			"createMany": "Tạo tác vụ cha {{count}}",
+			"createMany_other": "Tạo {{count}} nhiệm vụ gốc",
+			"duplicate": "Sao chép nhiệm vụ gốc này",
+			"remove": "Xóa tác vụ gốc",
+			"count_other": "{{count}} / 500 nhiệm vụ cha mẹ",
+			"created_other": "Đã tạo {{count}} nhiệm vụ gốc",
+			"validated_other": "Nhiệm vụ chính đã được xác thực. Những thay đổi yêu cầu xác nhận khác.",
+			"uncertainClose_other": "Kết quả không chắc chắn. Việc đóng sẽ làm mất khóa thử lại và có thể dẫn đến các tác vụ gốc trùng lặp.",
+			"discardTitle_other": "Hủy nhiệm vụ gốc?",
+			"discardDescription_other": "Chi tiết nhiệm vụ gốc chưa được lưu của bạn sẽ bị mất.",
+			"discardButton_other": "Loại bỏ nhiệm vụ gốc"
 		}
 	},
 	"auth": {
@@ -2568,6 +2685,9 @@
 					"rose": "Hồng",
 					"crimson": "Đỏ thẫm"
 				}
+			},
+			"collaborators": {
+				"emptyForSubtask": "Chỉ những người cộng tác với nhiệm vụ chính mới có thể trợ giúp một nhiệm vụ phụ. Thêm chúng vào cha mẹ trước."
 			}
 		},
 		"backlog": {
@@ -2744,10 +2864,14 @@
 			"addLabelError": "Không thể thêm nhãn",
 			"setDueDate": "Đặt ngày đến hạn",
 			"updateDueDateError": "Không thể cập nhật ngày đến hạn",
-			"actions": "Hành động",
+			"actions": "Thao tác nhanh",
 			"searchActions": "Tìm hành động...",
 			"noActionsFound": "Không tìm thấy hành động nào.",
-			"changeStatus": "Đổi trạng thái"
+			"changeStatus": "Đổi trạng thái",
+			"selectionHint": "{{modifier}} + nhấp để chọn nhiều tác vụ",
+			"selectVisible": "Chọn mục đang hiển thị",
+			"clearSelection": "Bỏ chọn",
+			"rangeHint": "Shift + nhấp để chọn một phạm vi"
 		},
 		"editor": {
 			"table": {
@@ -2784,6 +2908,41 @@
 		},
 		"board": {
 			"reorderFailed": "Could not move task. Please try again."
+		},
+		"advancedEdit": {
+			"visibleFields": "Trường",
+			"title": "Chỉnh sửa tác vụ",
+			"limit": "Chọn không quá 500 nhiệm vụ.",
+			"loadError": "Không thể tải nhiệm vụ dự án.",
+			"loading": "Đang tải tác vụ…",
+			"count": "{{count}} nhiệm vụ đã chọn · {{changed}} đã thay đổi",
+			"count_other": "{{count}} nhiệm vụ đã chọn · {{changed}} đã thay đổi",
+			"unassigned": "Chưa được chỉ định",
+			"invalid": "Kiểm tra tiêu đề, ngày tháng và các trường bắt buộc cho nhiệm vụ {{task}}.",
+			"error": "Không thể lưu thay đổi.",
+			"uncertain": "Kết quả không chắc chắn. Hãy thử lại để giải quyết thao tác này.",
+			"uncertainClose": "Kết quả không chắc chắn. Việc đóng sẽ làm mất phím thử lại và có thể lặp lại thao tác. Đóng?",
+			"discard": "Hủy các thay đổi chưa được lưu?",
+			"retry": "Thử lại",
+			"save": "Lưu thay đổi",
+			"parentWarning": "Việc thay đổi người chịu trách nhiệm về nhiệm vụ chính cũng thay đổi người chịu trách nhiệm về nhiệm vụ con của nó. Một nhiệm vụ con kế thừa người chịu trách nhiệm về nhiệm vụ chính của nó.",
+			"task": "Nhiệm vụ",
+			"applyFirst": "Áp dụng giá trị của hàng đầu tiên cho tất cả tác vụ",
+			"reset": "Cài lại",
+			"fields": {
+				"title": "Mô tả",
+				"description": "Trạng thái",
+				"status": "Ưu tiên",
+				"priority": "Sự ưu tiên",
+				"userId": "Người phụ trách",
+				"startDate": "Ngày bắt đầu",
+				"dueDate": "Ngày đến hạn",
+				"labels": "Nhãn",
+				"customFields": "Trường tùy chỉnh"
+			},
+			"clear": "Xóa",
+			"labelUnavailable": "Nhãn đã thay đổi không còn nữa. Đóng và tải lại các nhiệm vụ.",
+			"success_other": "Cập nhật {{count}} nhiệm vụ"
 		}
 	},
 	"invitations": {

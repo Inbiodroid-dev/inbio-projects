@@ -667,6 +667,10 @@ export default function TaskDetailsContent({
             projectId={projectId}
             workspaceId={workspaceId}
             parentStatus={task.status}
+            parentTitle={task.title}
+            parentNumber={task.number}
+            assigneeId={task.userId}
+            parentCollaborators={task.collaborators}
           />
         )}
       </div>

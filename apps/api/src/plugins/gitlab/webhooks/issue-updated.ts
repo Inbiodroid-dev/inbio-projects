@@ -1,3 +1,4 @@
+import { scopeLabelCopies } from "../../../label/scope-label-copies";
 import { resumeLabelChanges } from "../../sync/resume-label-changes";
 import { acceptsIssue, readSyncRules } from "../../sync/rules";
 import { handleGitlabIssueOpened } from "./issue-opened";
@@ -113,7 +114,7 @@ async function syncGitlabLabelsToTask(
   if (labelsToInsert.length > 0) {
     await db
       .insert(labelTable)
-      .values(labelsToInsert)
+      .values(await scopeLabelCopies(db, labelsToInsert))
       .onConflictDoNothing({
         target: [labelTable.taskId, labelTable.name],
       });

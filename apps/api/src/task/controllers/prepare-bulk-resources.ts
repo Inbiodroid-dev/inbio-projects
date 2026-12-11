@@ -17,13 +17,22 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Tasks = ReturnType<typeof prepareBulkTasks>;
 type Label = Pick<
   typeof labelTable.$inferSelect,
-  "id" | "name" | "color" | "workspaceId" | "taskId" | "deletionStartedAt"
+  | "id"
+  | "name"
+  | "color"
+  | "workspaceId"
+  | "projectId"
+  | "taskId"
+  | "deletionStartedAt"
 >;
 type Asset = Pick<
   typeof assetTable.$inferSelect,
   "id" | "projectId" | "createdBy" | "surface" | "taskId"
 >;
-type Parent = Pick<typeof taskTable.$inferSelect, "id" | "projectId">;
+type Parent = Pick<
+  typeof taskTable.$inferSelect,
+  "id" | "projectId" | "userId"
+>;
 
 export function selectBulkDraftAssets(tasks: Tasks): Map<string, string[]> {
   const ownerById = new Map<string, string>();
@@ -47,6 +56,7 @@ export function validateBulkLabels(
   ids: string[],
   labels: Label[],
   workspaceId: string,
+  projectId: string,
 ): Map<string, Label> {
   const byId = new Map(labels.map((label) => [label.id, label]));
   for (const id of ids) {
@@ -54,6 +64,10 @@ export function validateBulkLabels(
     if (!label || label.workspaceId !== workspaceId || label.taskId !== null)
       throw new HTTPException(400, {
         message: `Label ${id} is unavailable in this workspace`,
+      });
+    if (label.projectId && label.projectId !== projectId)
+      throw new HTTPException(400, {
+        message: `Label ${id} belongs to another project`,
       });
     if (label.deletionStartedAt)
       throw new HTTPException(409, { message: `Label ${id} is being deleted` });
@@ -148,7 +162,12 @@ export async function prepareBulkResources<
         .orderBy(asc(labelTable.id))
         .for("share")),
     );
-  const labelsById = validateBulkLabels(labelIds, labels, workspaceId);
+  const labelsById = validateBulkLabels(
+    labelIds,
+    labels,
+    workspaceId,
+    projectId,
+  );
   const assets: Asset[] = [];
   for (const chunk of chunks(assetIds))
     assets.push(
@@ -164,7 +183,11 @@ export async function prepareBulkResources<
   for (const chunk of chunks(parentIds))
     parents.push(
       ...(await tx
-        .select({ id: taskTable.id, projectId: taskTable.projectId })
+        .select({
+          id: taskTable.id,
+          projectId: taskTable.projectId,
+          userId: taskTable.userId,
+        })
         .from(taskTable)
         .where(
           and(inArray(taskTable.id, chunk), eq(taskTable.projectId, projectId)),

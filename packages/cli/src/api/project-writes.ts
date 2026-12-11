@@ -68,6 +68,7 @@ export const createProject = Effect.fnUntraced(function* (body: {
   readonly name: string;
   readonly slug: string;
   readonly icon: string;
+  readonly leadId: string;
 }) {
   const api = yield* KaneoApi;
   return yield* api.request("POST", "/api/project", ProjectRecord, { body });

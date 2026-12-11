@@ -107,7 +107,25 @@
 				"fieldsStepTitle": "Customize your tasks",
 				"fieldsStepDescription": "Add the fields every task in this project will have, like an estimate, a level or a planned month. You can change them later in the project settings.",
 				"fieldsStepSkip": "Skip for now",
-				"fieldsStepDone": "Done"
+				"fieldsStepDone": "Done",
+				"leadLabel": "Project lead",
+				"leadPlaceholder": "Select the lead",
+				"labelsStepTitle": "Add project labels",
+				"labelsStepDescription": "Create labels only this project will use, like Backend or Design. You can add, rename or remove them later in the label settings.",
+				"labelsStepName": "Label name",
+				"labelsStepAdd": "Add",
+				"labelsStepEmpty": "No project labels yet.",
+				"labelsStepAddError": "Failed to add label",
+				"labelsStepSkip": "Skip for now",
+				"labelsStepDone": "Done",
+				"labelsStepExisting_one": "{{count}} workspace label already exists",
+				"labelsStepExisting_other": "{{count}} workspace labels already exist",
+				"labelsStepClash": "A workspace label already uses this name, so every project can use it.",
+				"tasksStepTitle": "Add initial tasks",
+				"tasksStepDescription": "The project is ready. Add tasks now or open the board and add them later.",
+				"tasksStepSkip": "Open board",
+				"tasksStepStart": "Add tasks",
+				"refreshError": "The project was created, but the project list could not be refreshed. Try again."
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",
@@ -165,8 +183,130 @@
 					"terracotta": "Terracotta",
 					"rose": "Rose",
 					"crimson": "Crimson"
-				}
+				},
+				"assignNeededHint": "Choose who is responsible to create the task",
+				"discardTitle_one": "Discard task?",
+				"discardTitle_other": "Discard tasks?",
+				"discardDescription_one": "Your unsaved task details will be lost.",
+				"discardDescription_other": "Your unsaved task details will be lost.",
+				"discardButton_one": "Discard task",
+				"discardButton_other": "Discard tasks"
 			}
+		},
+		"bulkCreate": {
+			"heading": "Bulk create",
+			"descriptionHelp": "Create independent tasks in this project. Validate the batch before confirming.",
+			"title": "Task title",
+			"titleRow": "Task {{number}} title",
+			"duplicateRow": "Duplicate task {{number}}",
+			"removeRow": "Remove task {{number}}",
+			"status": "Status",
+			"priority": "Priority",
+			"assignee": "Assignee",
+			"select": "Select",
+			"details": "More fields",
+			"description": "Description",
+			"startDate": "Start date",
+			"dueDate": "Due date",
+			"collaborators": "Collaborators",
+			"labels": "Labels",
+			"applyAll": "Apply these values to all rows",
+			"add": "Add task",
+			"count": "{{count}} / 500 tasks",
+			"required": "Each task needs a title, status, assignee, valid dates and required custom fields.",
+			"validated": "{{count}} tasks validated. Confirm to create them.",
+			"validate": "Validate",
+			"confirm": "Create tasks",
+			"retry": "Retry creation",
+			"error": "Something went wrong.",
+			"uncertain": "The outcome is uncertain. Retry with the same request to avoid duplicates.",
+			"created": "Created {{count}} tasks.",
+			"done": "Done",
+			"discard": "Discard the tasks you entered?",
+			"loadError": "Could not load project data. Close and try again.",
+			"loading": "Loading project data…"
+		},
+		"batchTask": {
+			"add": "Add task",
+			"untitled": "Untitled task",
+			"missingAssignee": "No assignee",
+			"missing": "Required fields missing",
+			"duplicate": "Duplicate",
+			"attachmentDuplicate": "Tasks with temporary attachments cannot be duplicated safely.",
+			"required": "Check the required fields in task {{number}}.",
+			"create": "Create {{count}} tasks",
+			"created": "Created {{count}} tasks",
+			"validated": "Tasks validated. Changes require another validation.",
+			"uncertainClose": "The outcome is uncertain. Closing loses the retry key and could lead to duplicate tasks.",
+			"row": "Task {{number}}",
+			"count": "{{count}} / 500 tasks",
+			"count_one": "{{count}} / 500 task",
+			"count_other": "{{count}} / 500 tasks"
+		},
+		"subtaskBatch": {
+			"title": "New subtask",
+			"add": "Add subtask",
+			"create": "Create subtask",
+			"createMany": "Create {{count}} subtasks",
+			"count_one": "{{count}} / 500 subtask",
+			"count_other": "{{count}} / 500 subtasks",
+			"untitled": "Untitled subtask",
+			"attachmentDuplicate": "A subtask with temporary attachments cannot be duplicated safely.",
+			"required": "Check the required fields in subtask {{number}}.",
+			"created_one": "Created {{count}} subtask",
+			"created_other": "Created {{count}} subtasks",
+			"validated_one": "Subtask validated. Changes require another validation.",
+			"validated_other": "Subtasks validated. Changes require another validation.",
+			"uncertainClose_one": "The outcome is uncertain. Closing loses the retry key and could lead to a duplicate subtask.",
+			"uncertainClose_other": "The outcome is uncertain. Closing loses the retry key and could lead to duplicate subtasks.",
+			"row": "Subtask {{number}}",
+			"description": "Create a new subtask by providing a title, description, and other details.",
+			"titlePlaceholder": "Subtask title",
+			"descriptionPlaceholder": "Add a description for the subtask...",
+			"prepareError": "Failed to prepare subtask",
+			"success": "Subtask created successfully",
+			"createError": "Failed to create subtask",
+			"assignHint": "Choose who is responsible to create the subtask",
+			"discardTitle_one": "Discard subtask?",
+			"discardTitle_other": "Discard subtasks?",
+			"discardDescription_one": "Your unsaved subtask details will be lost.",
+			"discardDescription_other": "Your unsaved subtasks details will be lost.",
+			"discardButton_one": "Discard subtask",
+			"discardButton_other": "Discard subtasks",
+			"duplicate": "Duplicate subtask",
+			"remove": "Remove subtask"
+		},
+		"parentTaskBatch": {
+			"count_one": "{{count}} / 500 parent task",
+			"count_other": "{{count}} / 500 parent tasks",
+			"untitled": "Untitled parent task",
+			"attachmentDuplicate": "A parent task with temporary attachments cannot be duplicated safely.",
+			"required": "Check the required fields in parent task {{number}}.",
+			"created_one": "Created {{count}} parent task",
+			"created_other": "Created {{count}} parent tasks",
+			"validated_one": "Parent task validated. Changes require another validation.",
+			"validated_other": "Parent tasks validated. Changes require another validation.",
+			"uncertainClose_one": "The outcome is uncertain. Closing loses the retry key and could lead to a duplicate parent task.",
+			"uncertainClose_other": "The outcome is uncertain. Closing loses the retry key and could lead to duplicate parent tasks.",
+			"row": "Parent task {{number}}",
+			"description": "Create a new parent task by providing a title, description, and other details.",
+			"titlePlaceholder": "Parent task title",
+			"descriptionPlaceholder": "Add a description for the parent task...",
+			"prepareError": "Failed to prepare parent task",
+			"success": "Parent task created successfully",
+			"createError": "Failed to create parent task",
+			"assignHint": "Choose who is responsible to create the parent task",
+			"discardTitle_one": "Discard parent task?",
+			"discardTitle_other": "Discard parent tasks?",
+			"discardDescription_one": "Your unsaved parent task details will be lost.",
+			"discardDescription_other": "Your unsaved parent tasks details will be lost.",
+			"discardButton_one": "Discard parent task",
+			"discardButton_other": "Discard parent tasks",
+			"add": "Add parent task",
+			"create": "Create parent task",
+			"createMany": "Create {{count}} parent tasks",
+			"duplicate": "Duplicate parent task",
+			"remove": "Remove parent task"
 		}
 	},
 	"auth": {
@@ -1193,7 +1333,16 @@
 			"deleteError": "Failed to delete label",
 			"nameRequired": "Label name is required",
 			"deletionPending": "Deletion pending",
-			"resumeDeletion": "Resume deletion"
+			"resumeDeletion": "Resume deletion",
+			"workspaceSection": "Workspace labels",
+			"workspaceSectionDescription": "Shared by every project in the workspace. If a project label has the same name, the workspace label wins.",
+			"projectSection": "{{name}} labels",
+			"projectSectionDescription": "Only available in this project. Owners and admins manage them.",
+			"moveToWorkspace": "Move to workspace",
+			"moveConfirmTitle": "Move \"{{name}}\" to the workspace?",
+			"moveConfirmDescription": "Every project will be able to use it. Labels with the same name in other projects are merged into it, and their tasks keep the label.",
+			"moveSuccess": "Label moved to the workspace",
+			"moveError": "Failed to move label"
 		},
 		"projectGeneral": {
 			"pageTitle": "Project Settings",
@@ -1252,7 +1401,13 @@
 			"moveModalConfirm": "Move Project",
 			"toastMoved": "Project moved successfully",
 			"toastMovedWithUnassigned": "Project moved successfully. {{taskCount}} task(s) were unassigned.",
-			"toastMoveError": "Failed to move project"
+			"toastMoveError": "Failed to move project",
+			"leadLabel": "Project lead",
+			"leadHint": "The person accountable for this project.",
+			"leadReadOnlyHint": "Only the workspace owner or the current lead can change this.",
+			"leadUnassigned": "No lead",
+			"leadUpdated": "Project lead updated",
+			"leadUpdateError": "Failed to update the project lead"
 		},
 		"projectIntegrations": {
 			"pageTitle": "Project Integrations",
@@ -1419,6 +1574,8 @@
 				"importError": "Failed to import issues",
 				"commentOnEnabled": "Inbioprojects will comment with a task link on new issues",
 				"commentOnDisabled": "Task link comments on new issues are turned off",
+				"defaultAssigneeSaved": "Default assignee updated",
+				"defaultAssigneeCleared": "New issues will go to the project lead",
 				"settingsUpdateError": "Failed to update GitHub integration"
 			},
 			"connectionStatus": "Connection Status",
@@ -1430,6 +1587,10 @@
 			"repositoryHint": "Connected GitHub repository",
 			"commentTaskLinkTitle": "Comment Inbioprojects link on new issues",
 			"commentTaskLinkHint": "When enabled, Inbioprojects posts a comment on each new GitHub issue with a link to the task.",
+			"defaultAssigneeTitle": "Default assignee for issues",
+			"defaultAssigneeHint": "Who owns tasks created from GitHub issues. Without one, the project lead owns them. Subtasks always take their parent's assignee.",
+			"defaultAssigneePlaceholder": "Project lead",
+			"defaultAssigneeClear": "Use the project lead",
 			"appStatusTitle": "GitHub App Status",
 			"appStatusHint": "Installation and permissions status",
 			"statusProperlyConfigured": "Properly configured",
@@ -1918,6 +2079,26 @@
 				"title": "Password change isn't available",
 				"description": "Your account signs in with a different method, so there is no password to change."
 			},
+			"emailVerification": {
+				"title": "Email verification",
+				"subtitle": "Verify your email to be able to sign in with GitHub.",
+				"verifiedTitle": "Your email is verified",
+				"verifiedDescription": "{{email}} is verified. You can sign in with GitHub using this account.",
+				"unverifiedTitle": "Your email isn't verified yet",
+				"unverifiedDescription": "Verify {{email}} to sign in with GitHub. You can keep signing in with your password either way.",
+				"noEmailDelivery": "Email delivery isn't configured on this instance, so a verification code can't be sent. Ask your administrator.",
+				"sendCode": "Send verification code",
+				"sending": "Sending...",
+				"codeSent": "Verification code sent. Check your email.",
+				"sendError": "Failed to send the verification code.",
+				"codeLabel": "Verification code",
+				"codePlaceholder": "6-digit code",
+				"verify": "Verify email",
+				"verifying": "Verifying...",
+				"resend": "Send a new code",
+				"verified": "Email verified. You can now sign in with GitHub.",
+				"verifyError": "That code is invalid or has expired."
+			},
 			"validation": {
 				"currentRequired": "Enter your current password.",
 				"tooShort": "New password must be at least 8 characters.",
@@ -2225,6 +2406,15 @@
 				"title": "Time tracking started",
 				"contentWithTask": "Time tracking started on task: {{taskTitle}}",
 				"contentWithoutTask": "Time tracking started on a task"
+			},
+			"task_collaborator_added": {
+				"title": "Added as a collaborator",
+				"content": "You were added as a collaborator on: {{taskTitle}}",
+				"contentMany": "You were added as a collaborator on {{taskCount}} tasks"
+			},
+			"project_lead_assigned": {
+				"title": "You are now a project lead",
+				"content": "You are now the lead of {{projectName}}"
 			}
 		},
 		"inbox": {
@@ -2361,7 +2551,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}"
-		}
+		},
+		"collaboratorAdded": "added {{name}} as a collaborator",
+		"collaboratorRemoved": "removed {{name}} as a collaborator",
+		"collaboratorJoined": "joined as a collaborator",
+		"collaboratorLeft": "stopped being a collaborator"
 	},
 	"tasks": {
 		"checklistProgress": "{{completed}} of {{total}} checklist items completed",
@@ -2572,7 +2766,10 @@
 			"taskBranchCopied": "Copied branch name",
 			"start": "Start",
 			"startDate": "Start date",
-			"noDate": "No date"
+			"noDate": "No date",
+			"collaborators": "Collaborators",
+			"collaboratorsCount_one": "{{count}} collaborator",
+			"collaboratorsCount_other": "{{count}} collaborators"
 		},
 		"move": {
 			"title": "Move task",
@@ -2588,7 +2785,8 @@
 		"popover": {
 			"assignee": {
 				"unassigned": "Unassigned",
-				"updateError": "Failed to update task assignee"
+				"updateError": "Failed to update task assignee",
+				"inheritedFromParent": "Assigned to the parent task's assignee"
 			},
 			"status": {
 				"updateError": "Failed to update task status"
@@ -2626,7 +2824,15 @@
 					"terracotta": "Terracotta",
 					"rose": "Rose",
 					"crimson": "Crimson"
-				}
+				},
+				"projectLabels": "Project labels",
+				"workspaceLabels": "Workspace labels",
+				"projectLabelsNamed": "{{name}} labels"
+			},
+			"collaborators": {
+				"updateError": "Failed to update the collaborators of this task",
+				"empty": "No other members available",
+				"emptyForSubtask": "Only the parent task's collaborators can help with a subtask. Add them to the parent first."
 			}
 		},
 		"backlog": {
@@ -2652,7 +2858,8 @@
 				"label": "Label: {{name}}",
 				"dueThisWeek": "Due this week",
 				"dueNextWeek": "Due next week",
-				"noDueDate": "No due date"
+				"noDueDate": "No due date",
+				"collaborator": "Collaborator: {{name}}"
 			}
 		},
 		"sort": {
@@ -2689,12 +2896,15 @@
 				"priority": "Priority",
 				"assignee": "Assignee",
 				"dueDate": "Due date",
-				"labels": "Labels"
+				"labels": "Labels",
+				"collaborator": "Collaborator"
 			},
 			"operators": {
 				"isAnyOf": "is any of",
 				"includeAnyOf": "include any of"
-			}
+			},
+			"allCollaborators": "All collaborators",
+			"myCollaborations": "Tasks I collaborate on"
 		},
 		"calendar": {
 			"pageTitle": "{{name}} – Calendar",
@@ -2819,10 +3029,14 @@
 			"addLabelError": "Failed to add label",
 			"setDueDate": "Set Due Date",
 			"updateDueDateError": "Failed to update due date",
-			"actions": "Actions",
+			"actions": "Quick actions",
 			"searchActions": "Search actions...",
 			"noActionsFound": "No actions found.",
-			"changeStatus": "Change Status"
+			"changeStatus": "Change Status",
+			"selectionHint": "{{modifier}} + click to select multiple tasks",
+			"selectVisible": "Select visible",
+			"clearSelection": "Clear selection",
+			"rangeHint": "Shift + click to select a range"
 		},
 		"editor": {
 			"table": {
@@ -2857,6 +3071,51 @@
 			"parentTask": {
 				"open": "Open parent task: {{title}}"
 			}
+		},
+		"projectLead": {
+			"label": "Project lead",
+			"none": "No lead",
+			"open": "Open project settings"
+		},
+		"collaborators": {
+			"listLabel_one": "{{count}} collaborator: {{names}}",
+			"listLabel_other": "{{count}} collaborators: {{names}}",
+			"label": "Collaborator"
+		},
+		"advancedEdit": {
+			"visibleFields": "Fields",
+			"title": "Edit tasks",
+			"limit": "Select no more than 500 tasks.",
+			"loadError": "Could not load the project tasks.",
+			"loading": "Loading tasks…",
+			"count": "{{count}} selected tasks · {{changed}} changed",
+			"unassigned": "Unassigned",
+			"invalid": "Check the title, dates and required fields for task {{task}}.",
+			"error": "Could not save changes.",
+			"success_one": "Updated {{count}} task",
+			"success_other": "Updated {{count}} tasks",
+			"uncertain": "The outcome is uncertain. Retry to resolve this operation.",
+			"uncertainClose": "The outcome is uncertain. Closing loses the retry key and may repeat the operation. Close?",
+			"discard": "Discard unsaved changes?",
+			"retry": "Retry",
+			"save": "Save changes",
+			"parentWarning": "Reassigning a parent task also reassigns its subtasks. A subtask inherits its assignee from its parent.",
+			"task": "Task",
+			"applyFirst": "Apply first to all",
+			"reset": "Reset",
+			"fields": {
+				"title": "Title",
+				"description": "Description",
+				"status": "Status",
+				"priority": "Priority",
+				"userId": "Assignee",
+				"startDate": "Start date",
+				"dueDate": "Due date",
+				"labels": "Labels",
+				"customFields": "Custom fields"
+			},
+			"clear": "Clear",
+			"labelUnavailable": "A changed label is no longer available. Close and reload the tasks."
 		}
 	},
 	"invitations": {
@@ -3004,7 +3263,43 @@
 				"dueDate": "Due date",
 				"project": "Project"
 			},
-			"truncated": "Showing the first {{shown}} of {{total}} tasks."
+			"truncated": "Showing the first {{shown}} of {{total}} tasks.",
+			"role": {
+				"label": "Show tasks where I am",
+				"assignee": "Assignee",
+				"collaborator": "Collaborator"
+			},
+			"emptyCollaboratorDescription": "Tasks where you collaborate across this workspace show up here."
+		},
+		"ownershipGaps": {
+			"title": "Every task and project now needs a lead",
+			"description": "From now on, every task and every project must have someone responsible. You can set them yourself in the interface, or ask your trusted AI agent to do it using the app's MCP.",
+			"goToProjects": "Go to projects",
+			"dismiss": "Got it",
+			"projectsLabel_one": "project without a lead",
+			"projectsLabel_other": "projects without a lead",
+			"tasksLabel_one": "open task without an assignee",
+			"tasksLabel_other": "open tasks without an assignee"
+		},
+		"subtaskAssigneeNotice": {
+			"title": "Subtasks now follow their parent's assignee",
+			"description": "From now on, a subtask always has the same assignee as its parent task. Subtasks that already existed were updated to match.",
+			"assigneeTitle": "One person is accountable",
+			"assigneeBody": "Changing the assignee of a parent task changes it on all of its subtasks. A subtask's assignee cannot be changed on its own.",
+			"helpersTitle": "Helpers are collaborators",
+			"helpersBody": "Whoever works on a subtask goes in as a collaborator. People who held a subtask before are now its collaborators.",
+			"dismiss": "Got it"
+		},
+		"labelScopeNotice": {
+			"title": "Labels now belong to a project or the workspace",
+			"description": "Each project can have its own labels. You will see both kinds when you label a task.",
+			"projectTitle": "Project labels",
+			"projectBody": "Only that project can use them. Owners and admins create, edit and delete them.",
+			"workspaceTitle": "Workspace labels",
+			"workspaceBody": "Shared by every project. A name that exists in the workspace cannot be reused as a project label, so the workspace label wins.",
+			"namesTitle": "Names are not corrected for you",
+			"namesBody": "\"Backend\" and \"bckend\" are different labels. Pick an existing one when you can, and ask an admin to merge duplicates by moving a project label to the workspace.",
+			"dismiss": "Got it"
 		}
 	},
 	"team": {

@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   customType,
   foreignKey,
   index,
@@ -338,8 +339,15 @@ export const projectTable = pgTable(
     backgroundObjectKey: text("background_object_key"),
     backgroundMimeType: text("background_mime_type"),
     backgroundVersion: text("background_version"),
+    // The person accountable for the project. Nullable only so deleting an
+    // account does not fail; the API always sets one and never clears it.
+    leadId: text("lead_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
   },
   (table) => [
+    index("project_lead_id_idx").on(table.leadId),
     index("project_background_object_key_idx")
       .on(table.backgroundObjectKey)
       .where(sql`${table.backgroundObjectKey} is not null`),
@@ -533,6 +541,32 @@ export const taskTable = pgTable(
     index("task_assigneeId_idx").on(table.userId),
     index("task_columnId_idx").on(table.columnId),
     unique("task_project_number_unique").on(table.projectId, table.number),
+  ],
+);
+
+export const taskCollaboratorTable = pgTable(
+  "task_collaborator",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("task_collaborator_task_user_unique").on(table.taskId, table.userId),
+    index("task_collaborator_user_id_idx").on(table.userId),
   ],
 );
 
@@ -753,17 +787,32 @@ export const labelTable = pgTable(
       onDelete: "cascade",
       onUpdate: "cascade",
     }),
+    // null means the label belongs to the whole workspace.
+    projectId: text("project_id").references(() => projectTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
   },
   (table) => [
     index("label_task_id_idx").on(table.taskId),
+    index("label_project_id_idx").on(table.projectId),
+    check(
+      "label_project_requires_workspace",
+      sql`${table.projectId} is null or ${table.workspaceId} is not null`,
+    ),
     index("label_workspace_id_idx").on(table.workspaceId),
     index("label_workspace_cascade_idx")
       .on(table.workspaceId, table.name, table.createdAt, table.id)
       .where(sql`${table.taskId} is not null`),
     unique("label_task_name_unique").on(table.taskId, table.name),
+    // Case-sensitive on purpose: existing workspaces may already hold names that
+    // differ only by case. Case-insensitive uniqueness is enforced by the service.
     uniqueIndex("label_workspace_name_unique")
       .on(table.workspaceId, table.name)
-      .where(sql`${table.taskId} is null`),
+      .where(sql`${table.taskId} is null and ${table.projectId} is null`),
+    uniqueIndex("label_project_name_unique")
+      .on(table.projectId, sql`lower(${table.name})`)
+      .where(sql`${table.taskId} is null and ${table.projectId} is not null`),
   ],
 );
 

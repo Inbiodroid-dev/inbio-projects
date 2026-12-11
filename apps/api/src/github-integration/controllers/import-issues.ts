@@ -1,5 +1,7 @@
+import { resolveIssueAssigneeId } from "../../project/resolve-issue-assignee-id";
 import { acceptsIssue, readSyncRules } from "../../plugins/sync/rules";
 import { canSyncTask } from "../../plugins/sync/eligibility";
+import { scopeLabelCopies } from "../../label/scope-label-copies";
 import { importIssueLabels } from "../../plugins/sync/issue-labels";
 import { parseLinkMetadata } from "../../plugins/github/utils/parse-link-metadata";
 import { createId } from "@paralleldrive/cuid2";
@@ -562,7 +564,8 @@ async function importIssue(
     .insert(taskTable)
     .values({
       projectId,
-      userId: null,
+      userId: await resolveIssueAssigneeId(projectId, integrationId, tx),
+      isParentTask: true,
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
       ...(await resolveImportedStatus(tx, projectId, status)),
@@ -604,12 +607,16 @@ async function importLabels(
     });
     await tx
       .insert(labelTable)
-      .values({
-        name: label.name,
-        color: root?.color || `#${label.color}`,
-        taskId,
-        workspaceId,
-      })
+      .values(
+        await scopeLabelCopies(tx, [
+          {
+            name: label.name,
+            color: root?.color || `#${label.color}`,
+            taskId,
+            workspaceId,
+          },
+        ]),
+      )
       .onConflictDoNothing({ target: [labelTable.taskId, labelTable.name] });
   }
 }

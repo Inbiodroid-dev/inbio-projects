@@ -101,7 +101,25 @@
 				"fieldsStepTitle": "Personaliza tus tareas",
 				"fieldsStepDescription": "Agrega los campos que tendrá cada tarea de este proyecto, como una estimación, un nivel o un mes planeado. Puedes cambiarlos después en los ajustes del proyecto.",
 				"fieldsStepSkip": "Omitir por ahora",
-				"fieldsStepDone": "Listo"
+				"fieldsStepDone": "Listo",
+				"leadLabel": "Responsable del proyecto",
+				"leadPlaceholder": "Selecciona al responsable",
+				"labelsStepTitle": "Agrega etiquetas al proyecto",
+				"labelsStepDescription": "Crea etiquetas que solo usará este proyecto, como Backend o Diseño. Puedes agregarlas, renombrarlas o quitarlas después en los ajustes de etiquetas.",
+				"labelsStepName": "Nombre de la etiqueta",
+				"labelsStepAdd": "Agregar",
+				"labelsStepEmpty": "Aún no hay etiquetas del proyecto.",
+				"labelsStepAddError": "No se pudo agregar la etiqueta",
+				"labelsStepSkip": "Omitir por ahora",
+				"labelsStepDone": "Listo",
+				"labelsStepExisting_one": "Ya existe {{count}} etiqueta del workspace",
+				"labelsStepExisting_other": "Ya existen {{count}} etiquetas del workspace",
+				"labelsStepClash": "Una etiqueta del workspace ya usa este nombre, así que todos los proyectos pueden usarla.",
+				"tasksStepTitle": "Añadir tareas iniciales",
+				"tasksStepDescription": "El proyecto está listo. Añade tareas ahora o abre el tablero y añádelas después.",
+				"tasksStepSkip": "Abrir tablero",
+				"tasksStepStart": "Añadir tareas",
+				"refreshError": "El proyecto se creó, pero no se pudo actualizar la lista de proyectos. Inténtalo de nuevo."
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "KANEO",
@@ -158,7 +176,18 @@
 					"rose": "Rosa",
 					"crimson": "Carmesí"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"assignNeededHint": "Elige un responsable para crear la tarea",
+				"titleParent": "Nueva tarea padre",
+				"discardTitle_one": "¿Descartar tarea?",
+				"discardTitle_other": "¿Descartar tareas?",
+				"discardDescription_one": "Los detalles de la tarea que no hayas guardado se perderán.",
+				"discardDescription_other": "Los detalles de las tareas que no hayas guardado se perderán.",
+				"discardButton_one": "Descartar tarea",
+				"discardButton_other": "Descartar tareas",
+				"discardTitle_many": "¿Descartar tareas?",
+				"discardDescription_many": "Los detalles de las tareas que no hayas guardado se perderán.",
+				"discardButton_many": "Descartar tareas"
 			}
 		},
 		"boolean": {
@@ -166,6 +195,136 @@
 			"notSet": "Not Set",
 			"true": "True",
 			"undefined": "Undefined"
+		},
+		"bulkCreate": {
+			"heading": "Crear en lote",
+			"descriptionHelp": "Crea tareas independientes en este proyecto. Valida el lote antes de confirmarlo.",
+			"title": "Título de la tarea",
+			"titleRow": "Título de la tarea {{number}}",
+			"duplicateRow": "Duplicar tarea {{number}}",
+			"removeRow": "Eliminar tarea {{number}}",
+			"status": "Estado",
+			"priority": "Prioridad",
+			"assignee": "Responsable",
+			"select": "Seleccionar",
+			"details": "Más campos",
+			"description": "Descripción",
+			"startDate": "Fecha de inicio",
+			"dueDate": "Fecha de vencimiento",
+			"collaborators": "Colaboradores",
+			"labels": "Etiquetas",
+			"applyAll": "Aplicar estos valores a todas las filas",
+			"add": "Añadir tarea",
+			"count": "{{count}} / 500 tareas",
+			"required": "Cada tarea necesita título y responsable obligatorios.",
+			"validated": "{{count}} tareas validadas. Confirma para crearlas.",
+			"validate": "Validar",
+			"confirm": "Crear tareas",
+			"retry": "Reintentar creación",
+			"error": "Ocurrió un error.",
+			"uncertain": "El resultado es incierto. Reintenta con la misma solicitud para evitar duplicados.",
+			"created": "Se crearon {{count}} tareas.",
+			"done": "Listo",
+			"discard": "¿Descartar las tareas capturadas?",
+			"loadError": "No se pudieron cargar los datos del proyecto. Cierra y vuelve a intentarlo.",
+			"loading": "Cargando datos del proyecto…"
+		},
+		"batchTask": {
+			"add": "Añadir tarea",
+			"untitled": "Tarea sin título",
+			"missingAssignee": "Sin responsable",
+			"missing": "Faltan campos obligatorios",
+			"duplicate": "Duplicar",
+			"attachmentDuplicate": "No se puede duplicar con seguridad una tarea con adjuntos temporales.",
+			"required": "Revisa los campos obligatorios de la tarea {{number}}.",
+			"create": "Crear {{count}} tareas",
+			"created": "Se crearon {{count}} tareas",
+			"validated": "Tareas validadas. Los cambios requieren otra validación.",
+			"uncertainClose": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podrían duplicarse las tareas.",
+			"row": "Tarea {{number}}",
+			"count": "{{count}} / 500 tareas",
+			"count_one": "{{count}} / 500 tarea",
+			"count_other": "{{count}} / 500 tareas",
+			"count_many": "{{count}} / 500 tareas"
+		},
+		"subtaskBatch": {
+			"title": "Nueva subtarea",
+			"add": "Añadir subtarea",
+			"create": "Crear subtarea",
+			"createMany": "Crear {{count}} subtareas",
+			"count_one": "{{count}} / 500 subtarea",
+			"count_other": "{{count}} / 500 subtareas",
+			"untitled": "Subtarea sin título",
+			"attachmentDuplicate": "No se puede duplicar con seguridad una subtarea con adjuntos temporales.",
+			"required": "Revisa los campos obligatorios de la subtarea {{number}}.",
+			"created_one": "Se creó {{count}} subtarea",
+			"created_other": "Se crearon {{count}} subtareas",
+			"validated_one": "Subtarea validada. Los cambios requieren otra validación.",
+			"validated_other": "Subtareas validadas. Los cambios requieren otra validación.",
+			"uncertainClose_one": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podría duplicarse la subtarea.",
+			"uncertainClose_other": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podrían duplicarse las subtareas.",
+			"row": "Subtarea {{number}}",
+			"description": "Crear una nueva subtarea con título, descripción y otra información.",
+			"titlePlaceholder": "Título de la subtarea",
+			"descriptionPlaceholder": "Añade una descripción para la subtarea...",
+			"prepareError": "Error al preparar la subtarea",
+			"success": "Subtarea creada satisfactoriamente",
+			"createError": "Error al crear la subtarea",
+			"assignHint": "Elige un responsable para crear la subtarea",
+			"discardTitle_one": "¿Descartar subtarea?",
+			"discardTitle_other": "¿Descartar subtareas?",
+			"discardDescription_one": "Los detalles de la subtarea que no hayas guardado se perderán.",
+			"discardDescription_other": "Los detalles de las subtareas que no hayas guardado se perderán.",
+			"discardButton_one": "Descartar subtarea",
+			"discardButton_other": "Descartar subtareas",
+			"duplicate": "Duplicar subtarea",
+			"remove": "Eliminar subtarea",
+			"count_many": "{{count}} / 500 subtareas",
+			"created_many": "Se crearon {{count}} subtareas",
+			"validated_many": "Subtareas validadas. Los cambios requieren otra validación.",
+			"uncertainClose_many": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podrían duplicarse las subtareas.",
+			"discardTitle_many": "¿Descartar subtareas?",
+			"discardDescription_many": "Los detalles de las subtareas que no hayas guardado se perderán.",
+			"discardButton_many": "Descartar subtareas"
+		},
+		"parentTaskBatch": {
+			"count_one": "{{count}} / 500 tarea padre",
+			"count_other": "{{count}} / 500 tareas padre",
+			"untitled": "Tarea padre sin título",
+			"attachmentDuplicate": "No se puede duplicar con seguridad una tarea padre con adjuntos temporales.",
+			"required": "Revisa los campos obligatorios de la tarea padre {{number}}.",
+			"created_one": "Se creó {{count}} tarea padre",
+			"created_other": "Se crearon {{count}} tareas padre",
+			"validated_one": "Tarea padre validada. Los cambios requieren otra validación.",
+			"validated_other": "Tareas padre validadas. Los cambios requieren otra validación.",
+			"uncertainClose_one": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podría duplicarse la tarea padre.",
+			"uncertainClose_other": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podrían duplicarse las tareas padre.",
+			"row": "Tarea padre {{number}}",
+			"description": "Crear una nueva tarea padre con título, descripción y otra información.",
+			"titlePlaceholder": "Título de la tarea padre",
+			"descriptionPlaceholder": "Añade una descripción para la tarea padre...",
+			"prepareError": "Error al preparar la tarea padre",
+			"success": "Tarea padre creada satisfactoriamente",
+			"createError": "Error al crear la tarea padre",
+			"assignHint": "Elige un responsable para crear la tarea padre",
+			"discardTitle_one": "¿Descartar tarea padre?",
+			"discardTitle_other": "¿Descartar tareas padre?",
+			"discardDescription_one": "Los detalles de la tarea padre que no hayas guardado se perderán.",
+			"discardDescription_other": "Los detalles de las tareas padre que no hayas guardado se perderán.",
+			"discardButton_one": "Descartar tarea padre",
+			"discardButton_other": "Descartar tareas padre",
+			"add": "Añadir tarea padre",
+			"create": "Crear tarea padre",
+			"createMany": "Crear {{count}} tareas padre",
+			"duplicate": "Duplicar tarea padre",
+			"remove": "Eliminar tarea padre",
+			"count_many": "{{count}} / 500 tareas padre",
+			"created_many": "Se crearon {{count}} tareas padre",
+			"validated_many": "Tareas padre validadas. Los cambios requieren otra validación.",
+			"uncertainClose_many": "El resultado es incierto. Al cerrar se perderá la clave de reintento y podrían duplicarse las tareas padre.",
+			"discardTitle_many": "¿Descartar tareas padre?",
+			"discardDescription_many": "Los detalles de las tareas padre que no hayas guardado se perderán.",
+			"discardButton_many": "Descartar tareas padre"
 		}
 	},
 	"auth": {
@@ -685,7 +844,13 @@
 			"toastMoved": "Proyecto movido correctamente",
 			"toastMovedWithUnassigned": "Proyecto movido correctamente. {{taskCount}} tarea(s) quedaron sin asignar.",
 			"toastMoveError": "No se pudo mover el proyecto",
-			"moveTargetsError": "No se pudo comprobar a qué espacios de trabajo puedes mover este proyecto. Vuelve a cargar la página para intentarlo de nuevo."
+			"moveTargetsError": "No se pudo comprobar a qué espacios de trabajo puedes mover este proyecto. Vuelve a cargar la página para intentarlo de nuevo.",
+			"leadLabel": "Responsable del proyecto",
+			"leadHint": "La persona a cargo de este proyecto.",
+			"leadReadOnlyHint": "Solo el propietario del espacio de trabajo o el responsable actual pueden cambiarlo.",
+			"leadUnassigned": "Sin responsable",
+			"leadUpdated": "Responsable del proyecto actualizado",
+			"leadUpdateError": "Error al actualizar el responsable del proyecto"
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integraciones del Proyecto",
@@ -795,6 +960,8 @@
 				"importError": "Error al importar issues",
 				"commentOnEnabled": "Inbioprojects añadirá un comentario con un enlace a la tarea en los nuevos issues",
 				"commentOnDisabled": "Los comentarios con enlaces a tareas en nuevos issues están desactivados",
+				"defaultAssigneeSaved": "Responsable por defecto actualizado",
+				"defaultAssigneeCleared": "Los nuevos issues irán al líder del proyecto",
 				"settingsUpdateError": "Error al actualizar la integración de GitHub"
 			},
 			"connectionStatus": "Estado de la conexión",
@@ -806,6 +973,10 @@
 			"repositoryHint": "Repositorio de GitHub conectado",
 			"commentTaskLinkTitle": "Comenta Inbioprojects link en issues nuevos",
 			"commentTaskLinkHint": "Si está activado, Inbioprojects añade un comentario en cada nuevo issue de GitHub vinculado con la tarea.",
+			"defaultAssigneeTitle": "Responsable por defecto de los issues",
+			"defaultAssigneeHint": "Quién es responsable de las tareas creadas desde issues de GitHub. Sin uno, lo es el líder del proyecto. Las subtareas siempre toman el responsable de su padre.",
+			"defaultAssigneePlaceholder": "Líder del proyecto",
+			"defaultAssigneeClear": "Usar el líder del proyecto",
 			"appStatusTitle": "Estado de la App de GitHub",
 			"appStatusHint": "Estado de instalación y permisos",
 			"statusProperlyConfigured": "Correctamente configurado",
@@ -1372,7 +1543,16 @@
 			"deleteError": "Error al eliminar etiqueta",
 			"nameRequired": "El nombre de la etiqueta es obligatorio",
 			"deletionPending": "Deletion pending",
-			"resumeDeletion": "Resume deletion"
+			"resumeDeletion": "Resume deletion",
+			"workspaceSection": "Etiquetas del workspace",
+			"workspaceSectionDescription": "Compartidas por todos los proyectos del workspace. Si una etiqueta de proyecto tiene el mismo nombre, gana la del workspace.",
+			"projectSection": "Etiquetas de {{name}}",
+			"projectSectionDescription": "Solo disponibles en este proyecto. Las gestionan los owners y admins.",
+			"moveToWorkspace": "Mover al workspace",
+			"moveConfirmTitle": "¿Mover \"{{name}}\" al workspace?",
+			"moveConfirmDescription": "Todos los proyectos podrán usarla. Las etiquetas con el mismo nombre en otros proyectos se fusionan con ella y sus tareas conservan la etiqueta.",
+			"moveSuccess": "Etiqueta movida al workspace",
+			"moveError": "No se pudo mover la etiqueta"
 		},
 		"giteaIntegration": {
 			"validation": {
@@ -1694,6 +1874,26 @@
 			"title": "Security",
 			"updateError": "Failed to update password.",
 			"updateSuccess": "Password updated.",
+			"emailVerification": {
+				"title": "Verificación de correo",
+				"subtitle": "Verifica tu correo para poder iniciar sesión con GitHub.",
+				"verifiedTitle": "Tu correo está verificado",
+				"verifiedDescription": "{{email}} está verificado. Puedes iniciar sesión con GitHub usando esta cuenta.",
+				"unverifiedTitle": "Tu correo aún no está verificado",
+				"unverifiedDescription": "Verifica {{email}} para iniciar sesión con GitHub. De cualquier forma puedes seguir entrando con tu contraseña.",
+				"noEmailDelivery": "Esta instancia no tiene configurado el envío de correos, así que no se puede enviar un código. Consulta a tu administrador.",
+				"sendCode": "Enviar código de verificación",
+				"sending": "Enviando...",
+				"codeSent": "Código de verificación enviado. Revisa tu correo.",
+				"sendError": "No se pudo enviar el código de verificación.",
+				"codeLabel": "Código de verificación",
+				"codePlaceholder": "Código de 6 dígitos",
+				"verify": "Verificar correo",
+				"verifying": "Verificando...",
+				"resend": "Enviar un código nuevo",
+				"verified": "Correo verificado. Ya puedes iniciar sesión con GitHub.",
+				"verifyError": "El código no es válido o ya expiró."
+			},
 			"validation": {
 				"confirmRequired": "Confirm your new password.",
 				"currentRequired": "Enter your current password.",
@@ -2227,6 +2427,15 @@
 			"task_overdue": {
 				"title": "Tarea vencida",
 				"content": "{{taskTitle}} ha superado su fecha de vencimiento"
+			},
+			"task_collaborator_added": {
+				"title": "Te añadieron como colaborador",
+				"content": "Te añadieron como colaborador en: {{taskTitle}}",
+				"contentMany": "Te añadieron como colaborador en {{taskCount}} tareas"
+			},
+			"project_lead_assigned": {
+				"title": "Ahora eres responsable de un proyecto",
+				"content": "Ahora eres el responsable de {{projectName}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -2375,7 +2584,11 @@
 			"importedBy": "Imported by {{name}}",
 			"commentedOnForge": "comentado en {{forge}}"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"collaboratorAdded": "añadido a {{name}} como colaborador",
+		"collaboratorRemoved": "quitado a {{name}} como colaborador",
+		"collaboratorJoined": "se unió como colaborador",
+		"collaboratorLeft": "dejó de ser colaborador"
 	},
 	"tasks": {
 		"title": "Tareas",
@@ -2585,12 +2798,16 @@
 			"taskBranchCopied": "Nombre de la rama copiado",
 			"start": "Comenzar",
 			"startDate": "Fecha de inicio",
-			"noDate": "Sin fecha"
+			"noDate": "Sin fecha",
+			"collaborators": "Colaboradores",
+			"collaboratorsCount_one": "{{count}} colaborador",
+			"collaboratorsCount_other": "{{count}} colaboradores"
 		},
 		"popover": {
 			"assignee": {
 				"unassigned": "No asignada",
-				"updateError": "Error al actualizar el asignado a esta tarea"
+				"updateError": "Error al actualizar el asignado a esta tarea",
+				"inheritedFromParent": "El responsable es el de la tarea padre"
 			},
 			"status": {
 				"updateError": "Error al actualizar el estado de esta tarea"
@@ -2628,7 +2845,15 @@
 					"terracotta": "Terracota",
 					"rose": "Rosa",
 					"crimson": "Carmesí"
-				}
+				},
+				"projectLabels": "Etiquetas del proyecto",
+				"workspaceLabels": "Etiquetas del workspace",
+				"projectLabelsNamed": "Etiquetas de {{name}}"
+			},
+			"collaborators": {
+				"updateError": "Error al actualizar los colaboradores de esta tarea",
+				"empty": "No hay más miembros disponibles",
+				"emptyForSubtask": "Solo los colaboradores de la tarea padre pueden ayudar en una subtarea. Añádelos primero a la tarea padre."
 			}
 		},
 		"backlog": {
@@ -2654,7 +2879,8 @@
 				"label": "Etiqueta: {{name}}",
 				"dueThisWeek": "Para esta semana",
 				"dueNextWeek": "Para la semana que viene",
-				"noDueDate": "Sin fecha de vencimiento"
+				"noDueDate": "Sin fecha de vencimiento",
+				"collaborator": "Colaborador: {{name}}"
 			}
 		},
 		"sort": {
@@ -2685,7 +2911,8 @@
 				"priority": "Prioridad",
 				"assignee": "Asignado",
 				"dueDate": "Fecha de vencimiento",
-				"labels": "Etiquetas"
+				"labels": "Etiquetas",
+				"collaborator": "Colaborador"
 			},
 			"operators": {
 				"isAnyOf": "es alguno de",
@@ -2694,7 +2921,9 @@
 			"all": "All",
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"allCollaborators": "Todos los colaboradores",
+			"myCollaborations": "Tareas en las que colaboro"
 		},
 		"gantt": {
 			"pageTitle": "{{name}} – Gantt",
@@ -2807,10 +3036,14 @@
 			"addLabelError": "Error al añadir etiqueta",
 			"setDueDate": "Modificar fecha de vencimiento",
 			"updateDueDateError": "Error al actualizar fecha de vencimiento",
-			"actions": "Actiones",
+			"actions": "Acciones rápidas",
 			"searchActions": "Buscar acciones...",
 			"noActionsFound": "No se han encontrado acciones.",
-			"changeStatus": "Cambiar estado"
+			"changeStatus": "Cambiar estado",
+			"selectionHint": "{{modifier}} + clic para seleccionar varias tareas",
+			"selectVisible": "Seleccionar visibles",
+			"clearSelection": "Deseleccionar todas",
+			"rangeHint": "Shift + clic para seleccionar un rango"
 		},
 		"move": {
 			"title": "Mover tarea",
@@ -2858,6 +3091,52 @@
 		},
 		"board": {
 			"reorderFailed": "Could not move task. Please try again."
+		},
+		"projectLead": {
+			"label": "Responsable del proyecto",
+			"none": "Sin responsable",
+			"open": "Abrir ajustes del proyecto"
+		},
+		"collaborators": {
+			"listLabel_one": "{{count}} colaborador: {{names}}",
+			"listLabel_other": "{{count}} colaboradores: {{names}}",
+			"label": "Colaborador"
+		},
+		"advancedEdit": {
+			"visibleFields": "Campos",
+			"title": "Editar tareas",
+			"limit": "Selecciona como máximo 500 tareas.",
+			"loadError": "No se pudieron cargar las tareas del proyecto.",
+			"loading": "Cargando tareas…",
+			"count": "{{count}} tareas seleccionadas · {{changed}} modificadas",
+			"unassigned": "Sin responsable",
+			"invalid": "Revisa el título, las fechas y los campos obligatorios de la tarea {{task}}.",
+			"error": "No se pudieron guardar los cambios.",
+			"success_one": "Se actualizó {{count}} tarea",
+			"success_other": "Se actualizaron {{count}} tareas",
+			"uncertain": "El resultado es incierto. Reintenta para resolver la operación.",
+			"uncertainClose": "El resultado es incierto. Si cierras, perderás la clave de reintento y podrías repetir la operación. ¿Cerrar?",
+			"discard": "¿Descartar los cambios pendientes?",
+			"retry": "Reintentar",
+			"save": "Guardar cambios",
+			"parentWarning": "Cambiar el responsable de una tarea padre también reasigna sus subtareas. El responsable de una subtarea se hereda del padre.",
+			"task": "Tarea",
+			"applyFirst": "Aplicar primer valor a todas",
+			"reset": "Restablecer",
+			"fields": {
+				"title": "Título",
+				"description": "Descripción",
+				"status": "Estado",
+				"priority": "Prioridad",
+				"userId": "Responsable",
+				"startDate": "Inicio",
+				"dueDate": "Vencimiento",
+				"labels": "Etiquetas",
+				"customFields": "Campos personalizados"
+			},
+			"clear": "Borrar",
+			"labelUnavailable": "Una etiqueta modificada ya no está disponible. Cierra y vuelve a cargar las tareas.",
+			"success_many": "Se actualizaron {{count}} tareas"
 		}
 	},
 	"invitations": {
@@ -2997,7 +3276,13 @@
 				"project": "Project"
 			},
 			"pageTitle": "My tasks",
-			"truncated": "Showing the first {{shown}} of {{total}} tasks."
+			"truncated": "Showing the first {{shown}} of {{total}} tasks.",
+			"role": {
+				"label": "Mostrar tareas donde soy",
+				"assignee": "Responsable",
+				"collaborator": "Colaborador"
+			},
+			"emptyCollaboratorDescription": "Las tareas en las que colaboras en este espacio de trabajo aparecen aquí."
 		},
 		"myWork": {
 			"due": {
@@ -3010,6 +3295,36 @@
 			},
 			"empty": "Nothing assigned to you",
 			"loadError": "Your tasks couldn't be loaded."
+		},
+		"ownershipGaps": {
+			"title": "Ahora cada tarea y proyecto necesita un responsable",
+			"description": "A partir de ahora, cada tarea y cada proyecto debe tener a alguien responsable. Puedes asignarlos tú mismo desde la interfaz o, si prefieres, pedirle a tu agente de confianza que lo haga usando el MCP de la aplicación.",
+			"goToProjects": "Ir a los proyectos",
+			"dismiss": "Entendido",
+			"projectsLabel_one": "proyecto sin responsable",
+			"projectsLabel_other": "proyectos sin responsable",
+			"tasksLabel_one": "tarea abierta sin responsable",
+			"tasksLabel_other": "tareas abiertas sin responsable"
+		},
+		"subtaskAssigneeNotice": {
+			"title": "Las subtareas ahora siguen al responsable de su tarea padre",
+			"description": "A partir de ahora, una subtarea siempre tiene el mismo responsable que su tarea padre. Las subtareas que ya existían se actualizaron para coincidir.",
+			"assigneeTitle": "Una sola persona responde",
+			"assigneeBody": "Al cambiar el responsable de una tarea padre, cambia en todas sus subtareas. El responsable de una subtarea no se puede cambiar por separado.",
+			"helpersTitle": "Los ayudantes son colaboradores",
+			"helpersBody": "Quien trabaje en una subtarea entra como colaborador. Quienes tenían una subtarea antes ahora son sus colaboradores.",
+			"dismiss": "Entendido"
+		},
+		"labelScopeNotice": {
+			"title": "Las etiquetas ahora son de un proyecto o del workspace",
+			"description": "Cada proyecto puede tener sus propias etiquetas. Verás ambos tipos al etiquetar una tarea.",
+			"projectTitle": "Etiquetas del proyecto",
+			"projectBody": "Solo ese proyecto puede usarlas. Los owners y admins las crean, editan y eliminan.",
+			"workspaceTitle": "Etiquetas del workspace",
+			"workspaceBody": "Compartidas por todos los proyectos. Un nombre que ya existe en el workspace no puede usarse como etiqueta de proyecto: gana la del workspace.",
+			"namesTitle": "Los nombres no se corrigen solos",
+			"namesBody": "\"Backend\" y \"bckend\" son etiquetas distintas. Elige una existente cuando puedas y pide a un admin que fusione duplicados moviendo una etiqueta de proyecto al workspace.",
+			"dismiss": "Entendido"
 		}
 	},
 	"team": {

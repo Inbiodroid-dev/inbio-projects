@@ -1,3 +1,4 @@
+import { scopeLabelCopies } from "../../../label/scope-label-copies";
 import { resumeLabelChanges } from "../../sync/resume-label-changes";
 import { acceptsIssue, readSyncRules } from "../../sync/rules";
 import { handleGiteaIssueOpened } from "./issue-opened";
@@ -112,7 +113,7 @@ async function syncGiteaLabelsToTask(
   if (labelsToInsert.length > 0) {
     await db
       .insert(labelTable)
-      .values(labelsToInsert)
+      .values(await scopeLabelCopies(db, labelsToInsert))
       .onConflictDoNothing({
         target: [labelTable.taskId, labelTable.name],
       });
@@ -308,12 +309,16 @@ export async function handleGiteaIssueLabeled(
                   : "#6B7280";
                 await db
                   .insert(labelTable)
-                  .values({
-                    name: addedLabel.name,
-                    color,
-                    taskId: task.id,
-                    workspaceId: task.project.workspaceId,
-                  })
+                  .values(
+                    await scopeLabelCopies(db, [
+                      {
+                        name: addedLabel.name,
+                        color,
+                        taskId: task.id,
+                        workspaceId: task.project.workspaceId,
+                      },
+                    ]),
+                  )
                   .onConflictDoNothing({
                     target: [labelTable.taskId, labelTable.name],
                   });

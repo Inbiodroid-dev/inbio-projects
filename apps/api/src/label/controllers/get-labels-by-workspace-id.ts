@@ -1,31 +1,45 @@
-import { and, eq, exists, isNull, or } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
 import db from "../../database";
-import { labelTable, taskTable } from "../../database/schema";
+import { labelTable } from "../../database/schema";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
 
-function getLabelsByWorkspaceId(workspaceId: string, userId: string) {
-  return db
+export type LabelScope = "workspace" | "project";
+
+// Only catalog labels: copies on tasks travel with the tasks themselves.
+async function getLabelsByWorkspaceId(
+  workspaceId: string,
+  userId: string,
+  scope?: LabelScope,
+) {
+  const labels = await db
     .select()
     .from(labelTable)
     .where(
       and(
         eq(labelTable.workspaceId, workspaceId),
-        or(
-          isNull(labelTable.taskId),
-          exists(
-            db
-              .select({ id: taskTable.id })
-              .from(taskTable)
-              .where(
-                and(
-                  eq(taskTable.id, labelTable.taskId),
-                  projectAccessCondition(userId, taskTable.projectId),
-                ),
+        isNull(labelTable.taskId),
+        scope === "workspace"
+          ? isNull(labelTable.projectId)
+          : scope === "project"
+            ? and(
+                isNotNull(labelTable.projectId),
+                projectAccessCondition(userId, labelTable.projectId),
+              )
+            : or(
+                isNull(labelTable.projectId),
+                projectAccessCondition(userId, labelTable.projectId),
               ),
-          ),
-        ),
       ),
     );
+  const projects: Record<string, typeof labels> = {};
+  for (const label of labels) {
+    if (!label.projectId) continue;
+    (projects[label.projectId] ??= []).push(label);
+  }
+  return {
+    workspace: labels.filter((label) => label.projectId === null),
+    projects,
+  };
 }
 
 export default getLabelsByWorkspaceId;

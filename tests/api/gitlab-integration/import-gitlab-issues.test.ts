@@ -14,7 +14,11 @@ vi.mock("../../../apps/api/src/database", () => ({
   default: {
     select: () => ({
       from: () => ({
-        where: () => ({ for: async () => [{ id: "link-1" }] }),
+        // Awaited directly for label scoping, locked with .for() for the link.
+        where: () =>
+          Object.assign(Promise.resolve([]), {
+            for: async () => [{ id: "link-1" }],
+          }),
       }),
     }),
     query: {
@@ -104,9 +108,9 @@ describe("importGitlabIssues labels on an already linked task", () => {
     await importGitlabIssues("project-1");
 
     expect(mocks.deleteLabels).not.toHaveBeenCalled();
-    expect(mocks.insertValues).toHaveBeenCalledWith(
+    expect(mocks.insertValues).toHaveBeenCalledWith([
       expect.objectContaining({ name: "bug", taskId: "task-1" }),
-    );
+    ]);
     expect(mocks.insertValues).not.toHaveBeenCalledWith(
       expect.objectContaining({ name: "priority:high" }),
     );

@@ -21,7 +21,7 @@ import {
   getCalendarFeedUrl,
   revokeCalendarFeed,
 } from "@/fetchers/calendar-feed";
-import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
+import useGetLabelsByProject from "@/hooks/queries/label/use-get-labels-by-project";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 
@@ -29,10 +29,9 @@ type LabelOption = { value: string; label: string };
 
 export function CalendarFeedSettings({ projectId }: { projectId: string }) {
   const { t } = useTranslation();
-  const { workspace, canShareProjects, isCheckingPermissions } =
-    useWorkspacePermission();
+  const { canShareProjects, isCheckingPermissions } = useWorkspacePermission();
   const canShare = canShareProjects();
-  const labelsQuery = useGetLabelsByWorkspace(workspace?.id ?? "");
+  const labelsQuery = useGetLabelsByProject(projectId);
   const labels = labelsQuery.data ?? [];
   // Labels have separate IDs for the workspace definition and each task copy.
   const byName = new Map<string, (typeof labels)[number]>();
@@ -61,9 +60,7 @@ export function CalendarFeedSettings({ projectId }: { projectId: string }) {
       ),
     onSuccess: async () => {
       setSelected([]);
-      await queryClient.invalidateQueries({
-        queryKey: ["labels", workspace?.id],
-      });
+      await queryClient.invalidateQueries({ queryKey: ["labels"] });
       await queryClient.invalidateQueries({ queryKey });
       toast.success(t("settings:calendarFeeds.created"));
     },

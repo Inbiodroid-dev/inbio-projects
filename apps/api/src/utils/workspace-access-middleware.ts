@@ -202,6 +202,7 @@ async function lookupScope(
       const [label] = await db
         .select({
           workspaceId: schema.labelTable.workspaceId,
+          ownProjectId: schema.labelTable.projectId,
           taskId: schema.labelTable.taskId,
           taskWorkspaceId: schema.projectTable.workspaceId,
           taskProjectId: schema.projectTable.id,
@@ -222,7 +223,7 @@ async function lookupScope(
       if (labelOutsideTaskWorkspace || !label?.workspaceId) return null;
       return {
         workspaceId: label.workspaceId,
-        projectId: label.taskProjectId ?? null,
+        projectId: label.ownProjectId ?? label.taskProjectId ?? null,
       };
     }
 

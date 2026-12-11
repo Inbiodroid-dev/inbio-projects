@@ -7,6 +7,10 @@ import {
   type MyTasksGroupBy,
   MyTasksGroupByToggle,
 } from "@/components/my-tasks/my-tasks-group-by";
+import {
+  type MyTasksRole,
+  MyTasksRoleToggle,
+} from "@/components/my-tasks/my-tasks-role-filter";
 import { MyTasksList } from "@/components/my-tasks/my-tasks-list";
 import PageTitle from "@/components/page-title";
 import {
@@ -28,11 +32,12 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { t } = useTranslation();
   const { workspaceId } = Route.useParams();
+  const [role, setRole] = useState<MyTasksRole>("assignee");
   const {
     data: assigned,
     isLoading,
     isError,
-  } = useGetAssignedTasks(workspaceId);
+  } = useGetAssignedTasks(workspaceId, false, role);
   const [groupBy, setGroupBy] = useState<MyTasksGroupBy>("dueDate");
 
   return (
@@ -41,9 +46,14 @@ function RouteComponent() {
       <WorkspaceLayout
         title={t("workspace:myTasks.pageTitle")}
         headerActions={
-          assigned?.tasks.length ? (
-            <MyTasksGroupByToggle value={groupBy} onChange={setGroupBy} />
-          ) : null
+          // The role toggle stays visible even when the chosen role has no
+          // tasks, so the user can always switch back.
+          <div className="flex items-center gap-3">
+            <MyTasksRoleToggle value={role} onChange={setRole} />
+            {assigned?.tasks.length ? (
+              <MyTasksGroupByToggle value={groupBy} onChange={setGroupBy} />
+            ) : null}
+          </div>
         }
       >
         <div className="h-full overflow-y-auto">
@@ -73,7 +83,9 @@ function RouteComponent() {
                 </EmptyMedia>
                 <EmptyTitle>{t("workspace:myWork.empty")}</EmptyTitle>
                 <EmptyDescription>
-                  {t("workspace:myTasks.emptyDescription")}
+                  {role === "collaborator"
+                    ? t("workspace:myTasks.emptyCollaboratorDescription")
+                    : t("workspace:myTasks.emptyDescription")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>

@@ -65,7 +65,7 @@ vi.mock(
   "@/hooks/queries/custom-field/use-get-custom-field-filter-values",
   () => ({ default: () => ({ data: [] }) }),
 );
-vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
+vi.mock("@/hooks/queries/label/use-get-labels-by-project", () => ({
   default: () => ({ data: [] }),
 }));
 vi.mock(

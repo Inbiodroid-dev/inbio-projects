@@ -98,6 +98,12 @@ vi.mock(
   }),
 );
 
+// The task falls back to the project lead when nobody was chosen.
+vi.mock(
+  "../../../../../apps/api/src/project/resolve-issue-assignee-id",
+  () => ({ resolveIssueAssigneeId: async () => "lead-1" }),
+);
+
 vi.mock(
   "../../../../../apps/api/src/task/controllers/claim-task-numbers",
   () => ({
@@ -193,6 +199,7 @@ describe("handleIssueOpened", () => {
 
     expect(mocks.insertedValues).toHaveLength(1);
     expect(mocks.insertedValues[0].priority).toBe("high");
+    expect(mocks.insertedValues[0].userId).toBe("lead-1");
   });
 });
 

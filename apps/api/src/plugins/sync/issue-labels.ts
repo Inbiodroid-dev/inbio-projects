@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import db from "../../database";
 import { labelTable } from "../../database/schema";
+import { scopeLabelCopies } from "../../label/scope-label-copies";
 import type { IntegrationDatabase } from "../github/services/integration-task-scope";
 import { getLabelsForIssue } from "../github/utils/format";
 import { issueLabelNames } from "./rules";
@@ -59,15 +60,18 @@ export async function importIssueLabels(
   await database
     .insert(labelTable)
     .values(
-      [...new Set(names)].map((name) => ({
-        name,
-        color:
-          existing.find((label) => label.name === name)?.color ??
-          providerColors.get(name) ??
-          "#6B7280",
-        taskId,
-        workspaceId,
-      })),
+      await scopeLabelCopies(
+        database,
+        [...new Set(names)].map((name) => ({
+          name,
+          color:
+            existing.find((label) => label.name === name)?.color ??
+            providerColors.get(name) ??
+            "#6B7280",
+          taskId,
+          workspaceId,
+        })),
+      ),
     )
     .onConflictDoNothing({ target: [labelTable.taskId, labelTable.name] });
 }

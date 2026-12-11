@@ -96,7 +96,7 @@ describe("API integration: label detach/attach", () => {
     mockAuthenticatedSession(member.user);
     const { app } = createApp();
 
-    const createResponse = await app.request("/api/label", {
+    const createResponse = await app.request("/api/label/workspace", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({

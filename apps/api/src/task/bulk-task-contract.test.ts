@@ -163,7 +163,6 @@ describe("Bulk patch contract", () => {
   it("accepts null for nullable fields", () => {
     expect(
       parsePatch({
-        userId: null,
         startDate: null,
         dueDate: null,
       }).success,
@@ -171,6 +170,8 @@ describe("Bulk patch contract", () => {
   });
 
   it("rejects null for non-nullable fields", () => {
+    // A task always has an assignee, so it can be changed but never cleared.
+    expect(parsePatch({ userId: null }).success).toBe(false);
     expect(parsePatch({ title: null }).success).toBe(false);
     expect(parsePatch({ status: null }).success).toBe(false);
     expect(parsePatch({ priority: null }).success).toBe(false);

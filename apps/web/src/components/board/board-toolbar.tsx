@@ -2,6 +2,8 @@ import { Filter, PanelsTopLeft, Rows3, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import SortControl from "@/components/common/sort-control";
+import SelectionHint from "@/components/bulk-selection/selection-hint";
+import SelectionControls from "@/components/bulk-selection/selection-controls";
 import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -169,7 +171,25 @@ export default function BoardToolbar({
   const selectedStatusIds = filters.status ?? [];
   const selectedPriorityIds = filters.priority ?? [];
   const selectedAssigneeIds = filters.assignee ?? [];
+  const selectedCollaboratorIds = filters.collaborator ?? [];
   const assigneeMembers = availableAssignees?.members ?? [];
+  // How many tasks each person collaborates on, among the tasks on the board.
+  const collaboratorCounts = new Map<string, number>();
+  for (const column of project?.columns ?? []) {
+    for (const task of column.tasks) {
+      for (const collaborator of task.collaborators ?? []) {
+        collaboratorCounts.set(
+          collaborator.id,
+          (collaboratorCounts.get(collaborator.id) ?? 0) + 1,
+        );
+      }
+    }
+  }
+  const collaboratorMembers = assigneeMembers.filter(
+    (member) =>
+      (collaboratorCounts.get(member.userId) ?? 0) > 0 ||
+      (filters.collaborator ?? []).includes(member.userId),
+  );
   const selectedDueDateFilters = filters.dueDate ?? [];
   const { background } = useBackgroundStore();
 
@@ -255,6 +275,19 @@ export default function BoardToolbar({
       : [...selectedAssigneeIds, userId];
     updateFilter("assignee", next.length > 0 ? next : null);
   };
+
+  const toggleCollaboratorFilter = (userId: string) => {
+    const exists = selectedCollaboratorIds.includes(userId);
+    const next = exists
+      ? selectedCollaboratorIds.filter((id) => id !== userId)
+      : [...selectedCollaboratorIds, userId];
+    updateFilter("collaborator", next.length > 0 ? next : null);
+  };
+
+  const getCollaboratorDisplayName = (userId: string) =>
+    userId === "__me__"
+      ? t("tasks:boardFilters.myCollaborations")
+      : getAssigneeDisplayName(userId);
 
   const toggleDueDateFilter = (dueDate: string) => {
     const exists = selectedDueDateFilters.includes(dueDate);
@@ -484,6 +517,77 @@ export default function BoardToolbar({
                               </AvatarFallback>
                             </Avatar>
                             <span>{member.user?.name}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="h-8 rounded-md text-sm">
+                    {t("tasks:boardFilters.subjects.collaborator")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-64">
+                    <div className="grid grid-cols-1 gap-1 p-1">
+                      <button
+                        className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-left text-xs ${
+                          selectedCollaboratorIds.length === 0
+                            ? "bg-accent text-accent-foreground"
+                            : "text-foreground/90 hover:bg-accent/60 hover:text-foreground"
+                        }`}
+                        onClick={() => updateFilter("collaborator", null)}
+                        type="button"
+                      >
+                        <CheckSlot
+                          checked={selectedCollaboratorIds.length === 0}
+                        />
+                        {t("tasks:boardFilters.allCollaborators")}
+                      </button>
+                      <button
+                        className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-left text-xs text-foreground/90 hover:bg-accent/60 hover:text-foreground"
+                        onClick={() => toggleCollaboratorFilter("__me__")}
+                        type="button"
+                      >
+                        <CheckSlot
+                          checked={selectedCollaboratorIds.includes("__me__")}
+                        />
+                        {t("tasks:boardFilters.myCollaborations")}
+                      </button>
+                      {collaboratorMembers.map((member) => (
+                        <button
+                          key={member.userId}
+                          className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-left text-xs ${
+                            selectedCollaboratorIds.includes(member.userId)
+                              ? "bg-accent text-accent-foreground"
+                              : "text-foreground/90 hover:bg-accent/60 hover:text-foreground"
+                          }`}
+                          onClick={() =>
+                            toggleCollaboratorFilter(member.userId)
+                          }
+                          type="button"
+                        >
+                          <CheckSlot
+                            checked={selectedCollaboratorIds.includes(
+                              member.userId,
+                            )}
+                          />
+                          <span className="inline-flex min-w-0 flex-1 items-center gap-2">
+                            <Avatar className="h-5 w-5">
+                              <AvatarImage
+                                src={member.user?.image ?? ""}
+                                alt={member.user?.name || ""}
+                              />
+                              <AvatarFallback className="border border-border/30 text-[10px] font-medium">
+                                {getInitials(member.user?.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="truncate">
+                              {member.user?.name}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-muted-foreground tabular-nums">
+                            {collaboratorCounts.get(member.userId) ?? 0}
                           </span>
                         </button>
                       ))}
@@ -726,6 +830,7 @@ export default function BoardToolbar({
             </DropdownMenu>
 
             <SortControl sort={sort} onSortChange={onSortChange} />
+            <SelectionHint />
 
             {selectedStatusIds.length > 0 && (
               <ActiveFilterChip
@@ -803,6 +908,31 @@ export default function BoardToolbar({
               />
             )}
 
+            {selectedCollaboratorIds.length > 0 && (
+              <ActiveFilterChip
+                subject={t("tasks:boardFilters.subjects.collaborator")}
+                operator={t("tasks:boardFilters.operators.isAnyOf")}
+                value={
+                  <span className="inline-flex items-center gap-1.5">
+                    <StackedIcons
+                      items={selectedCollaboratorIds.map((userId) => ({
+                        id: userId,
+                        node: getAssigneeAvatar(userId),
+                      }))}
+                    />
+                    <span>
+                      {selectedCollaboratorIds.length === 1
+                        ? getCollaboratorDisplayName(selectedCollaboratorIds[0])
+                        : t("tasks:boardFilters.selectedCount", {
+                            count: selectedCollaboratorIds.length,
+                          })}
+                    </span>
+                  </span>
+                }
+                onClear={() => updateFilter("collaborator", null)}
+              />
+            )}
+
             {selectedDueDateFilters.length > 0 && (
               <ActiveFilterChip
                 subject={t("tasks:boardFilters.subjects.dueDate")}
@@ -863,7 +993,8 @@ export default function BoardToolbar({
               })}
           </div>
 
-          <div className="inline-flex items-center gap-1">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
+            <SelectionControls />
             <button
               type="button"
               className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors ${

@@ -32,4 +32,15 @@ describe("OtpEmail", () => {
     expect(html).toContain("確認コード");
     expect(html).toContain("Kaneo セキュリティメール");
   });
+
+  it("explains email verification instead of signing in when asked", async () => {
+    const html = await render(
+      createElement(OtpEmail, {
+        otp: "123456",
+        purpose: "verify-email",
+      }),
+    );
+    expect(html).toContain("verify your email address");
+    expect(html).not.toContain("finish signing in");
+  });
 });

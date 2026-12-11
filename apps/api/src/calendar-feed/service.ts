@@ -49,6 +49,7 @@ export async function createCalendarFeed(
         id: labelTable.id,
         name: labelTable.name,
         color: labelTable.color,
+        projectId: labelTable.projectId,
       })
       .from(labelTable)
       .where(
@@ -56,6 +57,8 @@ export async function createCalendarFeed(
           eq(labelTable.workspaceId, workspaceId),
           inArray(labelTable.id, ids),
           isNull(labelTable.deletionStartedAt),
+          // Workspace labels and this project's own labels only.
+          or(isNull(labelTable.projectId), eq(labelTable.projectId, projectId)),
         ),
       );
     if (labels.length !== ids.length) {
@@ -68,11 +71,15 @@ export async function createCalendarFeed(
     const definitions = [
       ...new Map(labels.map((label) => [label.name, label])).values(),
     ].sort((a, b) => a.name.localeCompare(b.name));
-    if (canCreateLabels && definitions.length) {
+    // Project labels already are definitions; only workspace names are created.
+    const workspaceDefinitions = definitions.filter(
+      (label) => label.projectId === null,
+    );
+    if (canCreateLabels && workspaceDefinitions.length) {
       await tx
         .insert(labelTable)
         .values(
-          definitions.map(({ name, color }) => ({
+          workspaceDefinitions.map(({ name, color }) => ({
             name,
             color,
             workspaceId,
@@ -81,7 +88,7 @@ export async function createCalendarFeed(
         )
         .onConflictDoNothing({
           target: [labelTable.workspaceId, labelTable.name],
-          where: isNull(labelTable.taskId),
+          where: and(isNull(labelTable.taskId), isNull(labelTable.projectId)),
         });
     }
     const roots = await tx
@@ -96,6 +103,7 @@ export async function createCalendarFeed(
           ),
           isNull(labelTable.taskId),
           isNull(labelTable.deletionStartedAt),
+          or(isNull(labelTable.projectId), eq(labelTable.projectId, projectId)),
         ),
       )
       .orderBy(asc(labelTable.name));

@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, notInArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, notInArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import createActivities from "../../activity/controllers/create-activities";
 import db from "../../database";
@@ -8,12 +8,22 @@ import {
   externalLinkTable,
   integrationTable,
   projectTable,
+  taskCollaboratorTable,
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
+import { getProjectLeadId } from "../../project/get-project-lead-id";
+import { reassignmentActivities } from "../reassignment-activities";
+import {
+  cascadeAssigneeToSubtasks,
+  getParentOfSubtask,
+  publishSubtaskReassignment,
+  type ReassignedSubtask,
+} from "../subtask-assignment";
 import { claimTaskNumber } from "./claim-task-numbers";
+import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { nextTaskPosition } from "./next-task-position";
 
 function isSameProjectMove(
@@ -119,6 +129,7 @@ async function moveTask({
     destinationStatus,
   );
 
+  let reassignedSubtasks: ReassignedSubtask[] = [];
   const movedTask = await db.transaction(async (tx) => {
     for (const projectId of [sourceProject.id, destinationProjectId].sort()) {
       const [project] = await tx
@@ -179,24 +190,76 @@ async function moveTask({
         )
       ).has(assigneeId)
     ) {
-      const [unassignedTask] = await tx
+      // A subtask keeps its parent's assignee, so it cannot be handed to
+      // someone else just because it is moving.
+      if (await getParentOfSubtask(tx, taskId)) {
+        throw new HTTPException(409, {
+          message:
+            "This subtask's assignee cannot access the destination project; move its parent or change the parent's assignee first",
+        });
+      }
+      // The assignee cannot reach the destination project, so the task goes to
+      // that project's lead; only a project without one leaves it unassigned.
+      const leadId = await getProjectLeadId(destinationProjectId, tx);
+      const [reassignedTask] = await tx
         .update(taskTable)
-        .set({ userId: null })
+        .set({ userId: leadId })
         .where(eq(taskTable.id, taskId))
         .returning();
-      movedTask = unassignedTask ?? { ...updatedTask, userId: null };
+      movedTask = reassignedTask ?? { ...updatedTask, userId: leadId };
+      if (leadId) await removeAssigneeFromCollaborators(tx, [taskId], leadId);
+      // Its subtasks follow the new assignee.
+      if (leadId)
+        reassignedSubtasks = await cascadeAssigneeToSubtasks(tx, {
+          parentIds: [taskId],
+          assigneeId: leadId,
+          actorId: currentUserId,
+        });
       await createActivities(
-        [
-          {
-            taskId,
-            type: "unassigned",
-            userId: currentUserId,
-            content: null,
-            eventData: {},
-          },
-        ],
+        await reassignmentActivities(
+          tx,
+          [{ taskId, newAssigneeId: leadId }],
+          currentUserId,
+        ),
         tx,
       );
+    }
+
+    // Collaborators who cannot open the destination project stop collaborating,
+    // the same way an assignee who cannot is replaced.
+    const collaboratorIds = (
+      await tx
+        .select({ userId: taskCollaboratorTable.userId })
+        .from(taskCollaboratorTable)
+        .where(eq(taskCollaboratorTable.taskId, taskId))
+    ).map((row) => row.userId);
+    if (collaboratorIds.length > 0) {
+      const keep = await filterUsersWithProjectAccess(
+        collaboratorIds,
+        destinationProjectId,
+        tx,
+      );
+      const leaving = collaboratorIds.filter((userId) => !keep.has(userId));
+      if (leaving.length > 0) {
+        await tx
+          .delete(taskCollaboratorTable)
+          .where(
+            and(
+              eq(taskCollaboratorTable.taskId, taskId),
+              inArray(taskCollaboratorTable.userId, leaving),
+            ),
+          );
+        await createActivities(
+          leaving.map((collaboratorId) => ({
+            taskId,
+            type: "collaborator_removed",
+            userId: currentUserId,
+            content: null,
+            eventData: { collaboratorId },
+          })),
+          tx,
+        );
+      }
     }
 
     await tx
@@ -222,6 +285,8 @@ async function moveTask({
 
     return movedTask;
   });
+
+  await publishSubtaskReassignment(reassignedSubtasks, currentUserId);
 
   await publishEvent("task.moved", {
     taskId,

@@ -117,11 +117,11 @@ For headless or sandboxed environments where opening a browser is impractical, s
 
 - Session: `whoami`, `list_workspaces`, `list_workspace_members`, `list_notifications`
 - Search: `search`
-- Projects: `list_projects`, `get_project`, `create_project`, `update_project`, `list_project_columns`
-- Tasks: `list_tasks`, `get_task`, `get_task_by_ticket_id`, `create_task`, `create_subtask`, `update_task`, `delete_task`, `move_task`, `list_task_activity`
+- Projects: `list_projects`, `get_project`, `create_project`, `update_project`, `update_project_lead`, `get_ownership_gaps`, `list_project_columns`
+- Tasks: `list_tasks`, `list_assigned_tasks`, `get_task`, `get_task_by_ticket_id`, `create_task`, `create_subtask`, `update_task`, `delete_task`, `move_task`, `add_task_collaborators`, `remove_task_collaborator`, `list_task_activity`
 - Time entries: `list_task_time_entries`, `get_time_entry`, `create_time_entry`, `update_time_entry`
 - Comments: `list_task_comments`, `create_task_comment`, `update_task_comment`, `delete_task_comment`
-- Labels: `list_workspace_labels`, `create_label`, `attach_label_to_task`, `detach_label_from_task`, `delete_label`
+- Labels: `list_workspace_labels`, `list_project_labels`, `create_label` (workspace), `create_project_label`, `update_label`, `move_project_label_to_workspace`, `attach_label_to_task`, `detach_label_from_task`, `delete_label`
 - Task relations: `create_task_relation`, `get_task_relations`, `delete_task_relation`
 - Custom fields: `list_custom_fields`, `create_custom_field`, `update_custom_field`, `delete_custom_field`, `get_task_custom_fields`, `set_task_custom_field`
 
@@ -152,6 +152,9 @@ parent and no subtasks of its own.
 - `update_task` accepts `isParentTask`, plus status, assignee (`userId`) and due date. A task cannot become a subtask by being updated.
 - `list_tasks` filters by `parentTaskId` and `isParentTask`; `get_task` returns `parentTask` and `subtasks`.
 - `delete_task` on a parent also deletes its subtasks.
+- Every task has an assignee. `create_task` requires `userId`, and `update_task` can change it but never clear it. A subtask always has its parent's assignee: `create_subtask` has no `userId`, and changing a parent's assignee changes its subtasks too.
+- Collaborators are the people helping next to the assignee. Pass `collaboratorIds` to `create_task` or `create_subtask`, use `add_task_collaborators` and `remove_task_collaborator` later, filter `list_tasks` with `collaboratorId`, and use `list_assigned_tasks` with `role` (`assignee` or `collaborator`) for the caller's own tasks. `get_task` returns the collaborators.
+- Every project has a lead. `create_project` requires `leadId`; `update_project_lead` changes it (only the workspace owner or the current lead can). `get_ownership_gaps` lists projects without a lead and the open tasks without an assignee, for work created before these rules.
 
 ## Releasing
 

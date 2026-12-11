@@ -89,6 +89,10 @@ export function planBulkPatch(
           throw new HTTPException(400, {
             message: `Label ${id} is unavailable in this workspace`,
           });
+        if (label.projectId && label.projectId !== before.projectId)
+          throw new HTTPException(400, {
+            message: `Label ${id} belongs to another project`,
+          });
         if (label.deletionStartedAt)
           throw new HTTPException(409, {
             message: `Label ${id} is being deleted`,

@@ -17,7 +17,6 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { AuthLayout } from "../../components/auth/layout";
-import { OtpSignInForm } from "../../components/auth/otp-sign-in-form";
 import { SignInForm } from "../../components/auth/sign-in-form";
 import { SignInFormSkeleton } from "../../components/auth/sign-in-form-skeleton";
 import { AuthToggle } from "../../components/auth/toggle";
@@ -513,23 +512,13 @@ function SignIn() {
               )}
             </>
           )}
-          {!config?.disableLoginForm &&
-            (config?.hasSmtp && !config?.disableEmailOtpSignIn ? (
-              <OtpSignInForm
-                turnstileToken={captchaConfigured ? turnstileToken : undefined}
-                onAttemptComplete={resetCaptcha}
-                invitationId={invitationId}
-                defaultEmail={defaultEmail}
-                redirect={getSafeRedirectPath()}
-                onSuccess={handleSignInSuccess}
-              />
-            ) : (
-              <SignInForm
-                canResetPassword={config?.hasSmtp}
-                defaultEmail={defaultEmail}
-                onSuccess={handleSignInSuccess}
-              />
-            ))}
+          {!config?.disableLoginForm && (
+            <SignInForm
+              canResetPassword={config?.hasSmtp}
+              defaultEmail={defaultEmail}
+              onSuccess={handleSignInSuccess}
+            />
+          )}
           {config?.disableRegistration ||
           config?.disablePasswordRegistration ? (
             <div className="text-center pt-4">

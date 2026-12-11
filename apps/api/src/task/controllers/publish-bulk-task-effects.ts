@@ -11,6 +11,7 @@ import {
   syncLabelToGitea,
   removeLabelFromGitea,
 } from "../../plugins/gitea/utils/sync-label-to-gitea";
+import { publishSubtaskReassignment } from "../subtask-assignment";
 import { publishTaskMutation } from "./task-mutation-effects";
 import type { prepareBulkCreateTransaction } from "./bulk-create-tasks";
 import type { prepareBulkPatchTransaction } from "./bulk-patch-tasks";
@@ -71,6 +72,18 @@ export async function publishBulkCreateEffects(events: CreateEvents) {
       type: "created",
       content: null,
     });
+  for (const collaborator of events.collaborators) {
+    const task = tasks.get(collaborator.taskId);
+    if (task)
+      await publishEvent("task.collaborator_added", {
+        taskId: task.id,
+        projectId: task.projectId,
+        userId: events.currentUserId,
+        title: task.title,
+        collaboratorId: collaborator.userId,
+        type: "collaborator_added",
+      });
+  }
   for (const relation of events.relations)
     await publishEvent("task-relation.created", {
       ...relation,
@@ -127,4 +140,8 @@ export async function publishBulkPatchEffects(events: PatchEvents) {
         false,
       );
   }
+  await publishSubtaskReassignment(
+    events.reassignedSubtasks,
+    events.currentUserId,
+  );
 }

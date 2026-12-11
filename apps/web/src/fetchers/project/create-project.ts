@@ -11,9 +11,10 @@ async function createProject({
   slug,
   workspaceId,
   icon,
+  leadId,
 }: CreateProjectRequest) {
   const response = await client.project.$post({
-    json: { name, slug, icon, workspaceId },
+    json: { name, slug, icon, workspaceId, leadId },
   });
 
   if (!response.ok) {

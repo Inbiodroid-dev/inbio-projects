@@ -53,6 +53,12 @@ async function createProject(page: Page) {
   await page
     .getByPlaceholder("Project name", { exact: true })
     .fill("Browser project");
+  // The lead is required and has no default, so pick one explicitly.
+  await page
+    .getByRole("combobox")
+    .filter({ hasText: "Select the lead" })
+    .click();
+  await page.getByRole("option").first().click();
   await page
     .getByRole("button", { name: "Create Project", exact: true })
     .click();

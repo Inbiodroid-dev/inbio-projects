@@ -35,6 +35,10 @@ export const assignedTasksQuery = z.object({
     description:
       "Return only the total, with an empty tasks array, without loading task rows or labels.",
   }),
+  role: z.enum(["assignee", "collaborator"]).optional().openapi({
+    description:
+      "Which tasks to return: those where the caller is the assignee (default) or a collaborator.",
+  }),
 });
 
 const priority = z.enum(VALID_PRIORITIES);
@@ -46,6 +50,9 @@ export const listTasksQuery = z.object({
   status: z.string().optional(),
   priority: z.string().optional(),
   assigneeId: z.string().optional(),
+  collaboratorId: z.string().optional().openapi({
+    description: "Only tasks where this user is a collaborator.",
+  }),
   // Number("abc") is NaN, which used to reach the limit/offset clause unchecked.
   page: pagingNumber(1, 1_000_000).optional(),
   relatedPage: pagingNumber(1, 1_000_000).optional(),
@@ -78,7 +85,7 @@ export const bulkUpdateBody = z.object({
   ]),
   value: z.string().nullable().optional().openapi({
     description:
-      "The new value for the chosen operation. Unused by `delete`; null clears an assignee or due date.",
+      "The new value for the chosen operation. Unused by `delete`; null clears a due date. `updateAssignee` needs a user id (a task cannot be left unassigned) and rejects subtasks, which take their parent's assignee.",
   }),
 });
 
@@ -89,7 +96,14 @@ export const createTaskBody = z.object({
   dueDate: z.string().optional(),
   priority,
   status: z.string().openapi({ description: "The target column's slug." }),
-  userId: z.string().optional().openapi({ description: "Assignee, if any." }),
+  userId: z.string().optional().openapi({
+    description:
+      "The assignee, who must be a workspace member with access to the project. Required, except for a subtask (`parentTaskId`), which takes its parent's assignee when omitted; the request fails if that is not possible.",
+  }),
+  collaboratorIds: z.array(z.string().min(1)).max(50).optional().openapi({
+    description:
+      "Workspace members to add as collaborators. The assignee cannot also be a collaborator. For a subtask (`parentTaskId`), only people who already collaborate on the parent task.",
+  }),
   draftAssetIds: z.array(z.string()).max(100).optional(),
   customFields: z
     .array(z.object({ fieldId: z.string(), value: z.string() }))
@@ -158,6 +172,22 @@ export const bulkCreateTasksBody = z
   })
   .strict();
 
+export const bulkCreateSubtasksBody = z
+  .object({
+    dryRun: z.boolean().default(false),
+    tasks: z
+      .array(
+        bulkCreateTaskItem.omit({
+          parent: true,
+          userId: true,
+          isParentTask: true,
+        }),
+      )
+      .min(1)
+      .max(MAX_BULK_TASKS),
+  })
+  .strict();
+
 const bulkLabelChanges = z
   .strictObject({
     add: z.array(z.string().trim().min(1)).min(1).optional(),
@@ -193,7 +223,8 @@ export const bulkTaskChanges = z
     description: z.string().optional(),
     status: z.string().min(1).optional(),
     priority: priority.optional(),
-    userId: z.string().trim().min(1).nullable().optional(),
+    // A task always has an assignee: it can be changed but never cleared.
+    userId: z.string().trim().min(1).optional(),
     startDate: z.string().trim().min(1).nullable().optional(),
     dueDate: z.string().trim().min(1).nullable().optional(),
     customFields: z
@@ -276,6 +307,10 @@ export const importTasksBody = z.object({
       startDate: z.string().nullable().optional(),
       dueDate: z.string().nullable().optional(),
       userId: z.string().nullable().optional(),
+      collaboratorIds: z.array(z.string()).optional().openapi({
+        description:
+          "Collaborator user ids. Ones that cannot be assigned in the project, or that match the assignee, are skipped with a warning.",
+      }),
     }),
   ),
 });
@@ -283,7 +318,20 @@ export const importTasksBody = z.object({
 export const updateStatusBody = z.object({ status: z.string() });
 export const updatePriorityBody = z.object({ priority });
 export const updateAssigneeBody = z.object({
-  userId: z.string().nullable().openapi({ description: "Null unassigns." }),
+  userId: z.string().min(1).openapi({
+    description:
+      "The new assignee. A task always has one, so it cannot be cleared.",
+  }),
+});
+export const addCollaboratorsBody = z.object({
+  userIds: z.array(z.string().min(1)).min(1).max(50).openapi({
+    description:
+      "Workspace members to add as collaborators. Already-added members are ignored.",
+  }),
+});
+export const collaboratorParam = z.object({
+  id: z.string(),
+  userId: z.string(),
 });
 export const updateDueDateBody = z.object({ dueDate: z.string().optional() });
 export const updateTitleBody = z.object({ title: z.string() });

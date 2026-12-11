@@ -7,22 +7,30 @@ import {
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import assignLabelToTask from "./controllers/assign-label-to-task";
-import createLabel from "./controllers/create-label";
+import createProjectLabel from "./controllers/create-project-label";
+import createWorkspaceLabel from "./controllers/create-workspace-label";
 import deleteLabel from "./controllers/delete-label";
 import getLabel from "./controllers/get-label";
+import getLabelsByProjectId from "./controllers/get-labels-by-project-id";
 import getLabelsByTaskId from "./controllers/get-labels-by-task-id";
 import getLabelsByWorkspaceId from "./controllers/get-labels-by-workspace-id";
+import moveProjectLabelToWorkspace from "./controllers/move-project-label-to-workspace";
 import unassignLabelFromTask from "./controllers/unassign-label-from-task";
 import updateLabel from "./controllers/update-label";
+import { requireLabelPermission } from "./require-label-permission";
 import {
-  labelListSchema,
-  labelSchema,
   pendingLabelDeletionSchema,
+  labelSchema,
+  scopedLabelsSchema,
+  workspaceLabelsSchema,
 } from "./response";
 import {
   attachLabelBody,
-  createLabelBody,
+  createProjectLabelBody,
+  createWorkspaceLabelBody,
   labelParam,
+  labelScopeQuery,
+  projectIdParam,
   taskIdParam,
   updateLabelBody,
   workspaceIdParam,
@@ -34,11 +42,12 @@ const getTaskLabelsRoute = createRoute({
   path: "/task/{taskId}",
   tags: ["Labels"],
   summary: "Get task labels",
-  description: "Get all labels assigned to a specific task",
+  description:
+    "Get the labels assigned to a task, split into the labels owned by its project and the labels shared by the workspace.",
   middleware: [workspaceAccess.fromTaskId()] as const,
   request: { params: taskIdParam },
   responses: {
-    200: jsonResponse("List of labels for the task", labelListSchema),
+    200: jsonResponse("Labels of the task by scope", scopedLabelsSchema),
     403: errorResponse("No access to the project"),
     404: errorResponse("Task not found"),
   },
@@ -50,22 +59,44 @@ const getWorkspaceLabelsRoute = createRoute({
   path: "/workspace/{workspaceId}",
   tags: ["Labels"],
   summary: "Get workspace labels",
-  description: "Get all labels for a specific workspace",
+  description:
+    "Get the label catalog of a workspace: the workspace's own labels and the labels of every project the caller can open. Use scope to return only one of them.",
   middleware: [workspaceAccess.fromParam()] as const,
-  request: { params: workspaceIdParam },
+  request: { params: workspaceIdParam, query: labelScopeQuery },
   responses: {
-    200: jsonResponse("List of labels in the workspace", labelListSchema),
+    200: jsonResponse(
+      "Workspace labels and project labels keyed by project",
+      workspaceLabelsSchema,
+    ),
     404: errorResponse("Workspace not found"),
   },
 });
 
-const createLabelRoute = createRoute({
-  method: "post",
-  operationId: "createLabel",
-  path: "/",
+const getProjectLabelsRoute = createRoute({
+  method: "get",
+  operationId: "getProjectLabels",
+  path: "/project/{projectId}",
   tags: ["Labels"],
-  summary: "Create label",
-  description: "Create a new label in a workspace",
+  summary: "Get project labels",
+  description:
+    "Get the labels a project can use: its own labels and the labels shared by its workspace.",
+  middleware: [workspaceAccess.fromProject("projectId")] as const,
+  request: { params: projectIdParam },
+  responses: {
+    200: jsonResponse("Labels of the project by scope", scopedLabelsSchema),
+    403: errorResponse("No access to the project"),
+    404: errorResponse("Project not found"),
+  },
+});
+
+const createWorkspaceLabelRoute = createRoute({
+  method: "post",
+  operationId: "createWorkspaceLabel",
+  path: "/workspace",
+  tags: ["Labels"],
+  summary: "Create workspace label",
+  description:
+    "Create a label shared by every project of a workspace. Creating a name that already exists returns the existing label. If projects already have a label with that name the request fails with LABEL_NAME_CONFLICT and lists them, so one can be moved to the workspace instead.",
   middleware: [
     workspaceAccess.fromBody(),
     requireWorkspacePermission({ label: ["create"] }),
@@ -73,7 +104,7 @@ const createLabelRoute = createRoute({
   request: {
     body: {
       required: true,
-      content: { "application/json": { schema: createLabelBody } },
+      content: { "application/json": { schema: createWorkspaceLabelBody } },
     },
   },
   responses: {
@@ -81,7 +112,41 @@ const createLabelRoute = createRoute({
     400: errorResponse("Invalid body, or workspace ID could not be determined"),
     403: errorResponse("Missing label:create permission"),
     404: errorResponse("Workspace or task not found"),
-    409: errorResponse("The workspace label is being deleted"),
+    409: errorResponse(
+      "The label is being deleted, or projects already use this name",
+    ),
+  },
+});
+
+const createProjectLabelRoute = createRoute({
+  method: "post",
+  operationId: "createProjectLabel",
+  path: "/project/{projectId}",
+  tags: ["Labels"],
+  summary: "Create project label",
+  description:
+    "Create a label that belongs to one project. Requires permission to update the project. Creating a name the project already has returns the existing label. A workspace label with the same name wins: the request fails with LABEL_NAME_CONFLICT.",
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ project: ["update"] }),
+  ] as const,
+  request: {
+    params: projectIdParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: createProjectLabelBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("Label created successfully", labelSchema),
+    400: errorResponse("Invalid body, or the task is not in the project"),
+    403: errorResponse(
+      "No access to the project, or missing project:update permission",
+    ),
+    404: errorResponse("Project or task not found"),
+    409: errorResponse(
+      "The label is being deleted, or a workspace label uses this name",
+    ),
   },
 });
 
@@ -107,7 +172,8 @@ const attachLabelToTaskRoute = createRoute({
   path: "/{id}/task",
   tags: ["Labels"],
   summary: "Attach label to task",
-  description: "Attach an existing label to a task",
+  description:
+    "Attach an existing label to a task. A project label can only be attached to tasks of its project.",
   middleware: [
     workspaceAccess.fromLabel(),
     requireWorkspacePermission({ label: ["update"] }),
@@ -121,7 +187,9 @@ const attachLabelToTaskRoute = createRoute({
   },
   responses: {
     200: jsonResponse("Label attached to task successfully", labelSchema),
-    400: errorResponse("Label and task belong to different workspaces"),
+    400: errorResponse(
+      "Label and task belong to different workspaces, or a project label and a task of another project",
+    ),
     403: errorResponse(
       "No access to the project, or missing label:update permission",
     ),
@@ -158,10 +226,11 @@ const updateLabelRoute = createRoute({
   path: "/{id}",
   tags: ["Labels"],
   summary: "Update label",
-  description: "Update an existing label",
+  description:
+    "Rename or recolor a label. Workspace labels need label:update; project labels need permission to update the project. A name already used in the same scope, or across scopes, fails with LABEL_NAME_CONFLICT.",
   middleware: [
     workspaceAccess.fromLabel(),
-    requireWorkspacePermission({ label: ["update"] }),
+    requireLabelPermission("update"),
   ] as const,
   request: {
     params: labelParam,
@@ -172,12 +241,34 @@ const updateLabelRoute = createRoute({
   },
   responses: {
     200: jsonResponse("Label updated successfully", labelSchema),
-    409: errorResponse("The workspace label is being deleted"),
+    409: errorResponse("The label is being deleted, or its new name is taken"),
     400: errorResponse("Invalid body"),
     403: errorResponse(
       "No access to the project, or missing label:update permission",
     ),
     404: errorResponse("Label not found"),
+  },
+});
+
+const moveProjectLabelToWorkspaceRoute = createRoute({
+  method: "post",
+  operationId: "moveProjectLabelToWorkspace",
+  path: "/{id}/move-to-workspace",
+  tags: ["Labels"],
+  summary: "Move project label to workspace",
+  description:
+    "Turn a project label into a workspace label. Labels with the same name in other projects are merged into it and their tasks keep the label. If the workspace already has a label with that name, it wins and the project labels are merged into it. Requires permission to update projects and to create labels.",
+  middleware: [
+    workspaceAccess.fromLabel(),
+    requireWorkspacePermission({ project: ["update"], label: ["create"] }),
+  ] as const,
+  request: { params: labelParam },
+  responses: {
+    200: jsonResponse("The workspace label", labelSchema),
+    400: errorResponse("Only project labels can be moved"),
+    403: errorResponse("No access to the project, or missing permissions"),
+    404: errorResponse("Label not found"),
+    409: errorResponse("A label with this name is being deleted"),
   },
 });
 
@@ -191,7 +282,7 @@ const deleteLabelRoute = createRoute({
     "Delete a label by ID. Large workspace cascades remove at most 25 task copies per request. Repeat DELETE with the same ID after HTTP 202 until HTTP 200 completes the operation. The persisted start boundary allows safe resumption after a disconnect. HTTP 429 asks the caller to retry later.",
   middleware: [
     workspaceAccess.fromLabel(),
-    requireWorkspacePermission({ label: ["delete"] }),
+    requireLabelPermission("delete"),
   ] as const,
   request: { params: labelParam },
   responses: {
@@ -215,16 +306,33 @@ const label = apiRouter()
   })
   .openapi(getWorkspaceLabelsRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");
+    const { scope } = c.req.valid("query");
     return c.json(
-      await getLabelsByWorkspaceId(workspaceId, c.get("userId")),
+      await getLabelsByWorkspaceId(workspaceId, c.get("userId"), scope),
       200,
     );
   })
-  .openapi(createLabelRoute, async (c) => {
+  .openapi(getProjectLabelsRoute, async (c) => {
+    const { projectId } = c.req.valid("param");
+    return c.json(
+      await getLabelsByProjectId(c.get("workspaceId"), projectId),
+      200,
+    );
+  })
+  .openapi(createWorkspaceLabelRoute, async (c) => {
     const { name, color, workspaceId, taskId } = c.req.valid("json");
     const userId = c.get("userId");
     return c.json(
-      await createLabel(name, color, taskId, workspaceId, userId),
+      await createWorkspaceLabel(name, color, taskId, workspaceId, userId),
+      200,
+    );
+  })
+  .openapi(createProjectLabelRoute, async (c) => {
+    const { projectId } = c.req.valid("param");
+    const { name, color, taskId } = c.req.valid("json");
+    const userId = c.get("userId");
+    return c.json(
+      await createProjectLabel(projectId, name, color, taskId, userId),
       200,
     );
   })
@@ -247,6 +355,10 @@ const label = apiRouter()
     const { id } = c.req.valid("param");
     const { name, color } = c.req.valid("json");
     return c.json(await updateLabel(id, name, color), 200);
+  })
+  .openapi(moveProjectLabelToWorkspaceRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    return c.json(await moveProjectLabelToWorkspace(id), 200);
   })
   .openapi(deleteLabelRoute, async (c) => {
     const { id } = c.req.valid("param");

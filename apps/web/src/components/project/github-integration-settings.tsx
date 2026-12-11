@@ -16,6 +16,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
 import { GithubIcon } from "@/components/icons/github-icon";
+import { ProjectLeadSelect } from "@/components/project/project-lead-select";
 import { RepositoryBrowserModal } from "@/components/project/repository-browser-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,8 @@ import {
 import useImportGithubIssues from "@/hooks/mutations/github-integration/use-import-github-issues";
 import { useUpdateGithubIntegration } from "@/hooks/mutations/github-integration/use-update-github-integration";
 import useGetGithubIntegration from "@/hooks/queries/github-integration/use-get-github-integration";
+import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
@@ -115,6 +118,36 @@ export function GitHubIntegrationSettings({
     useImportGithubIssues();
   const { mutateAsync: updateGithubSettings, isPending: isUpdatingSettings } =
     useUpdateGithubIntegration();
+
+  const { data: workspace } = useActiveWorkspace();
+  const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
+    workspace?.id ?? "",
+  );
+  const assigneeOptions = React.useMemo(
+    () =>
+      (workspaceUsers?.members ?? []).map((member) => ({
+        id: member.userId,
+        name: member.user?.name ?? "",
+        image: member.user?.image ?? null,
+      })),
+    [workspaceUsers?.members],
+  );
+  const saveDefaultAssignee = async (defaultAssigneeId: string | null) => {
+    try {
+      await updateGithubSettings({ projectId, json: { defaultAssigneeId } });
+      toast.success(
+        defaultAssigneeId
+          ? t("settings:githubIntegration.toast.defaultAssigneeSaved")
+          : t("settings:githubIntegration.toast.defaultAssigneeCleared"),
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t("settings:githubIntegration.toast.settingsUpdateError"),
+      );
+    }
+  };
 
   const [verificationResult, setVerificationResult] =
     React.useState<VerifyGithubInstallationResponse | null>(null);
@@ -437,6 +470,40 @@ export function GitHubIntegrationSettings({
                 }}
                 disabled={isUpdatingSettings}
               />
+            </div>
+
+            <div className="space-y-2">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium">
+                  {t("settings:githubIntegration.defaultAssigneeTitle")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("settings:githubIntegration.defaultAssigneeHint")}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <ProjectLeadSelect
+                  options={assigneeOptions}
+                  value={integration.defaultAssigneeId ?? ""}
+                  onChange={(userId) => void saveDefaultAssignee(userId)}
+                  placeholder={t(
+                    "settings:githubIntegration.defaultAssigneePlaceholder",
+                  )}
+                  disabled={isUpdatingSettings}
+                  className="w-full sm:max-w-64"
+                />
+                {integration.defaultAssigneeId && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={isUpdatingSettings}
+                    onClick={() => void saveDefaultAssignee(null)}
+                  >
+                    {t("settings:githubIntegration.defaultAssigneeClear")}
+                  </Button>
+                )}
+              </div>
             </div>
           </>
         )}

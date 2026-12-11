@@ -80,6 +80,7 @@ import {
 } from "./utils/instance-bootstrap";
 import { isCloud } from "./utils/is-cloud";
 import { isDisposableEmail } from "./utils/is-disposable-email";
+import { assertOwnEmailVerification } from "./utils/email-verification-guard";
 import { isLocalSignInPath } from "./utils/is-local-sign-in-path";
 import { trackPasswordResetDelivery } from "./utils/password-reset-delivery";
 import {
@@ -348,29 +349,38 @@ export const auth = betterAuth({
         });
       },
     }),
-    ...(isEmailOtpSignInDisabled
-      ? []
-      : [
-          emailOTP({
-            expiresIn: OTP_EXPIRY_SECONDS,
-            disableSignUp: isPasswordRegistrationDisabled,
-            async sendVerificationOTP({ email, otp, type }) {
-              if (type === "sign-in") {
-                queueSignInEmail(async () => {
-                  if (!(await shouldDeliverSignInEmail(email))) {
-                    return;
-                  }
-                  const locale = await getUserLocale(email);
-                  const copy = getAuthEmailCopy(locale);
-                  await sendOtpEmail(email, copy.otpSubject, {
-                    otp,
-                    locale,
-                  });
-                });
-              }
-            },
-          }),
-        ]),
+    // Always registered: signed-in users verify their email with a code, which
+    // is what lets them later sign in with an OAuth provider. Signing in with
+    // a code is a separate thing, rejected in the hook below when disabled.
+    emailOTP({
+      expiresIn: OTP_EXPIRY_SECONDS,
+      disableSignUp: isPasswordRegistrationDisabled,
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type === "sign-in") {
+          queueSignInEmail(async () => {
+            if (!(await shouldDeliverSignInEmail(email))) {
+              return;
+            }
+            const locale = await getUserLocale(email);
+            const copy = getAuthEmailCopy(locale);
+            await sendOtpEmail(email, copy.otpSubject, {
+              otp,
+              locale,
+            });
+          });
+        }
+        if (type === "email-verification") {
+          // Only reachable for a signed-in user's own address (see the hook).
+          const locale = await getUserLocale(email);
+          const copy = getAuthEmailCopy(locale);
+          await sendOtpEmail(email, copy.otpSubject, {
+            otp,
+            locale,
+            purpose: "verify-email",
+          });
+        }
+      },
+    }),
     organization({
       // `ac` is created with a narrow `statement` shape (project/task/label/
       // workspace + the default org statements), which makes its inferred
@@ -781,6 +791,30 @@ export const auth = betterAuth({
           code: "LOCAL_SIGN_IN_DISABLED",
           message:
             "Local sign-in is disabled. Please use a configured social or OIDC sign-in method.",
+        });
+      }
+
+      if (
+        isEmailOtpSignInDisabled &&
+        (ctx.path === "/sign-in/email-otp" ||
+          (ctx.path === "/email-otp/send-verification-otp" &&
+            ctx.body?.type === "sign-in"))
+      ) {
+        throw new APIError("FORBIDDEN", {
+          code: "EMAIL_OTP_SIGN_IN_DISABLED",
+          message: "Signing in with an email code is disabled.",
+        });
+      }
+
+      if (ctx.path.startsWith("/email-otp/")) {
+        const session = await getSessionFromCtx(ctx, {
+          disableRefresh: true,
+        }).catch(() => null);
+        assertOwnEmailVerification({
+          path: ctx.path,
+          body: ctx.body,
+          sessionUser: session?.user ?? null,
+          emailDeliveryConfigured: isSmtpConfigured(),
         });
       }
 

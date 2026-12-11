@@ -97,7 +97,12 @@
 				"keyHint": "チケットIDに使用されます (例: {{example}}-123)",
 				"createButton": "プロジェクトを作成",
 				"successToast": "プロジェクトを作成しました",
-				"errorToast": "プロジェクトの作成に失敗しました"
+				"errorToast": "プロジェクトの作成に失敗しました",
+				"tasksStepTitle": "初期タスクの追加",
+				"tasksStepDescription": "プロジェクトの準備ができました。今すぐタスクを追加するか、ボードを開いて後で追加します。",
+				"tasksStepSkip": "オープンボード",
+				"tasksStepStart": "タスクの追加",
+				"refreshError": "プロジェクトは作成されましたが、プロジェクト リストを更新できませんでした。もう一度やり直してください。"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",
@@ -154,7 +159,12 @@
 					"rose": "ローズ",
 					"crimson": "クリムゾン"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"discardTitle_other": "タスクを破棄しますか?",
+				"discardDescription_other": "保存されていないタスクの詳細は失われます。",
+				"discardButton_other": "タスクを破棄する",
+				"titleParent": "新しい親タスク",
+				"assignNeededHint": "タスクの作成責任者を選択する"
 			}
 		},
 		"boolean": {
@@ -162,6 +172,113 @@
 			"notSet": "Not Set",
 			"true": "True",
 			"undefined": "Undefined"
+		},
+		"bulkCreate": {
+			"heading": "一括作成",
+			"descriptionHelp": "このプロジェクトに独立したタスクを作成します。確認する前にバッチを検証してください。",
+			"title": "タスクのタイトル",
+			"titleRow": "タスク {{number}} タイトル",
+			"duplicateRow": "重複タスク {{number}}",
+			"removeRow": "タスクの削除 {{number}}",
+			"status": "ステータス",
+			"priority": "優先",
+			"assignee": "担当者",
+			"select": "セレクト",
+			"details": "その他のフィールド",
+			"description": "説明",
+			"startDate": "開始日",
+			"dueDate": "期限",
+			"collaborators": "協力者",
+			"labels": "ラベル",
+			"applyAll": "これらの値をすべての行に適用します",
+			"add": "タスクの追加",
+			"count": "{{count}} / 500 タスク",
+			"count_other": "{{count}} / 500 タスク",
+			"required": "各タスクには、タイトル、ステータス、担当者、有効な日付、および必須のカスタム フィールドが必要です。",
+			"validated": "{{count}} タスクが検証されました。作成することを確認します。",
+			"validated_other": "{{count}} 個のタスクが検証されました。作成することを確認します。",
+			"validate": "検証",
+			"confirm": "タスクの作成",
+			"retry": "作成を再試行します",
+			"error": "問題が発生しました。",
+			"uncertain": "結果は不確実です。重複を避けるために、同じリクエストで再試行してください。",
+			"created": "{{count}} タスクを作成しました。",
+			"created_other": "{{count}} 個のタスクが作成されました。",
+			"done": "完了",
+			"discard": "入力したタスクを破棄しますか?",
+			"loadError": "プロジェクト データをロードできませんでした。閉じて、もう一度試してください。",
+			"loading": "プロジェクト データをロード中…"
+		},
+		"batchTask": {
+			"add": "タスクの追加",
+			"untitled": "無題のタスク",
+			"missingAssignee": "譲受人なし",
+			"missing": "必須フィールドがありません",
+			"duplicate": "複製",
+			"attachmentDuplicate": "一時的な添付ファイルを持つタスクは安全に複製できません。",
+			"required": "タスク {{number}} の必須フィールドを確認してください。",
+			"create": "{{count}} タスクの作成",
+			"create_other": "タスクを {{count}} 件作成します",
+			"created": "{{count}} タスクを作成しました",
+			"created_other": "{{count}} 件のタスクを作成しました",
+			"validated": "タスクが検証されました。変更には別の検証が必要です。",
+			"uncertainClose": "結果は不確実です。閉じると再試行キーが失われ、タスクが重複する可能性があります。",
+			"row": "タスク {{number}}",
+			"count": "{{count}} / 500 タスク",
+			"count_other": "{{count}} / 500 タスク"
+		},
+		"subtaskBatch": {
+			"title": "新しいサブタスク",
+			"add": "サブタスクの追加",
+			"create": "サブタスクの作成",
+			"createMany": "{{count}} サブタスクの作成",
+			"createMany_other": "{{count}} 個のサブタスクを作成",
+			"untitled": "無題のサブタスク",
+			"attachmentDuplicate": "一時的な添付ファイルを含むサブタスクを安全に複製することはできません。",
+			"required": "サブタスク {{number}} の必須フィールドを確認してください。",
+			"row": "サブタスク {{number}}",
+			"description": "タイトル、説明、その他の詳細を入力して、新しいサブタスクを作成します。",
+			"titlePlaceholder": "サブタスクのタイトル",
+			"descriptionPlaceholder": "サブタスクの説明を追加します...",
+			"prepareError": "サブタスクの準備に失敗しました",
+			"success": "サブタスクが正常に作成されました",
+			"createError": "サブタスクの作成に失敗しました",
+			"assignHint": "サブタスクの作成責任者を選択してください",
+			"duplicate": "このサブタスクを複製します",
+			"remove": "サブタスクの削除",
+			"count_other": "{{count}} / 500 サブタスク",
+			"created_other": "{{count}} 個のサブタスクが作成されました",
+			"validated_other": "サブタスクが検証されました。変更には別の検証が必要です。",
+			"uncertainClose_other": "結果は不確実です。閉じると再試行キーが失われ、サブタスクが重複する可能性があります。",
+			"discardTitle_other": "サブタスクを破棄しますか?",
+			"discardDescription_other": "未保存のサブタスクの詳細は失われます。",
+			"discardButton_other": "サブタスクを破棄"
+		},
+		"parentTaskBatch": {
+			"untitled": "無題の親タスク",
+			"attachmentDuplicate": "一時的な添付ファイルを持つ親タスクを安全に複製できません。",
+			"required": "親タスク {{number}} の必須フィールドを確認してください。",
+			"row": "親タスク {{number}}",
+			"description": "タイトル、説明、その他の詳細を入力して、新しい親タスクを作成します。",
+			"titlePlaceholder": "親タスクのタイトル",
+			"descriptionPlaceholder": "親タスクの説明を追加します...",
+			"prepareError": "親タスクの準備に失敗しました",
+			"success": "親タスクが正常に作成されました",
+			"createError": "親タスクの作成に失敗しました",
+			"assignHint": "親タスクの作成責任者を選択します",
+			"add": "親タスクの追加",
+			"create": "親タスクの作成",
+			"createMany": "{{count}} 親タスクの作成",
+			"createMany_other": "親タスクを {{count}} 個作成します",
+			"duplicate": "この親タスクを複製します",
+			"remove": "親タスクの削除",
+			"count_other": "{{count}} / 500 親タスク",
+			"created_other": "{{count}} 個の親タスクが作成されました",
+			"validated_other": "親タスクが検証されました。変更には別の検証が必要です。",
+			"uncertainClose_other": "結果は不確実です。閉じると再試行キーが失われ、親タスクが重複する可能性があります。",
+			"discardTitle_other": "親タスクを破棄しますか?",
+			"discardDescription_other": "保存されていない親タスクの詳細は失われます。",
+			"discardButton_other": "親タスクを破棄する"
 		}
 	},
 	"auth": {
@@ -2568,6 +2685,9 @@
 					"rose": "ローズ",
 					"crimson": "クリムゾン"
 				}
+			},
+			"collaborators": {
+				"emptyForSubtask": "親タスクの共同作業者のみがサブタスクを支援できます。まずそれらを親に追加します。"
 			}
 		},
 		"backlog": {
@@ -2752,10 +2872,14 @@
 			"addLabelError": "ラベルの追加に失敗しました",
 			"setDueDate": "期限を設定",
 			"updateDueDateError": "期限の更新に失敗しました",
-			"actions": "操作",
+			"actions": "クイックアクション",
 			"searchActions": "操作を検索...",
 			"noActionsFound": "操作が見つかりません。",
-			"changeStatus": "ステータスを変更"
+			"changeStatus": "ステータスを変更",
+			"selectionHint": "{{modifier}} + クリックで複数のタスクを選択",
+			"selectVisible": "表示中をすべて選択",
+			"clearSelection": "選択を解除",
+			"rangeHint": "Shift + クリックで範囲を選択"
 		},
 		"editor": {
 			"table": {
@@ -2784,6 +2908,41 @@
 		},
 		"board": {
 			"reorderFailed": "Could not move task. Please try again."
+		},
+		"advancedEdit": {
+			"visibleFields": "フィールド",
+			"title": "タスクを編集",
+			"limit": "選択できるタスクは 500 個までです。",
+			"loadError": "プロジェクト タスクをロードできませんでした。",
+			"loading": "タスクを読み込み中…",
+			"count": "{{count}} 選択されたタスク · {{changed}} が変更されました",
+			"count_other": "{{count}} 個の選択されたタスク · {{changed}} が変更されました",
+			"unassigned": "未割り当て",
+			"invalid": "タスク {{task}} のタイトル、日付、および必須フィールドを確認してください。",
+			"error": "変更を保存できませんでした。",
+			"uncertain": "結果は不確実です。この操作の解決を再試行してください。",
+			"uncertainClose": "結果は不確実です。閉じると再試行キーが失われ、操作が繰り返される可能性があります。近い？",
+			"discard": "未保存の変更を破棄しますか?",
+			"retry": "再試行",
+			"save": "変更を保存",
+			"parentWarning": "親タスクの責任者を変更すると、そのサブタスクの責任者も変更されます。サブタスクは、親タスクの責任者を継承します。",
+			"task": "タスク",
+			"applyFirst": "最初の行の値をすべてのタスクに適用します",
+			"reset": "リセット",
+			"fields": {
+				"title": "タイトル",
+				"description": "説明",
+				"status": "ステータス",
+				"priority": "優先",
+				"userId": "担当者",
+				"startDate": "開始日",
+				"dueDate": "期限",
+				"labels": "ラベル",
+				"customFields": "カスタムフィールド"
+			},
+			"clear": "クリア",
+			"labelUnavailable": "変更されたラベルは使用できなくなりました。タスクを閉じて再ロードします。",
+			"success_other": "{{count}} 件のタスクを更新しました"
 		}
 	},
 	"invitations": {

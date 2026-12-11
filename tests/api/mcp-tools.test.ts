@@ -120,7 +120,7 @@ describe("MCP tool catalog", () => {
     expect(lastRequest().body).toEqual({ title: "Checklist (copy)" });
   });
 
-  it("assigns and unassigns a task", async () => {
+  it("assigns a task but never clears its assignee", async () => {
     await call("update_task", { taskId: "t1", userId: "u1" });
     expect(lastRequest()).toMatchObject({
       url: "http://api.test/api/task/assignee/t1",
@@ -128,9 +128,10 @@ describe("MCP tool catalog", () => {
       body: { userId: "u1" },
     });
 
-    apiFetch.mockResolvedValueOnce(Response.json({ userId: "u1" }));
-    await call("update_task", { taskId: "t1", userId: null });
-    expect(lastRequest().body).toEqual({ userId: null });
+    apiFetch.mockClear();
+    const result = await call("update_task", { taskId: "t1", userId: null });
+    expect(result.isError).toBe(true);
+    expect(apiFetch).not.toHaveBeenCalled();
   });
 
   it("rejects an empty assignee id rather than sending it", async () => {
