@@ -2905,7 +2905,7 @@
 			"addLabelError": "Неуспешно додавање на етикета",
 			"setDueDate": "Постави краен рок",
 			"updateDueDateError": "Неуспешно ажурирање на краен рок",
-			"actions": "Акции",
+			"actions": "Брзи дејства",
 			"searchActions": "Пребарај акции...",
 			"noActionsFound": "Не се пронајдени акции.",
 			"changeStatus": "Промени статус",
@@ -2951,7 +2951,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Напредно уредување",
+			"visibleFields": "Полиња",
+			"title": "Уреди задачи",
 			"limit": "Изберете не повеќе од 500 задачи.",
 			"loadError": "Не може да се вчитаат проектните задачи.",
 			"loading": "Вчитување задачи…",

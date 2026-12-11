@@ -2864,7 +2864,7 @@
 			"addLabelError": "Gagal menambahkan label",
 			"setDueDate": "Atur Tenggat",
 			"updateDueDateError": "Gagal memperbarui tenggat",
-			"actions": "Aksi",
+			"actions": "Tindakan cepat",
 			"searchActions": "Cari aksi...",
 			"noActionsFound": "Tidak ada aksi ditemukan.",
 			"changeStatus": "Ubah Status",
@@ -2910,7 +2910,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Pengeditan lanjutan",
+			"visibleFields": "Bidang",
+			"title": "Edit tugas",
 			"limit": "Pilih tidak lebih dari 500 tugas.",
 			"loadError": "Tidak dapat memuat tugas proyek.",
 			"loading": "Memuat tugas…",

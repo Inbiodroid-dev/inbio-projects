@@ -100,15 +100,45 @@ describe("advanced edit", () => {
     fireEvent.click(screen.getAllByText("tasks:advancedEdit.reset")[1]);
     expect(second).toHaveValue("Task 2");
   });
-  it("retains changes in a hidden column and stops on dry-run failure", async () => {
+  it("selects several fields without closing the menu and retains hidden edits", async () => {
     mock.mutate.mockRejectedValueOnce(new Error("validation failed"));
     setup();
     fireEvent.change(
       screen.getByLabelText("tasks:advancedEdit.fields.title 1"),
       { target: { value: "Edited" } },
     );
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: "tasks:advancedEdit.fields.title" }),
+    const trigger = screen.getByRole("button", {
+      name: /tasks:advancedEdit.visibleFields/,
+    });
+    expect(trigger).toHaveTextContent("· 5");
+    fireEvent.click(trigger);
+    expect(await screen.findAllByRole("menuitemcheckbox")).toHaveLength(9);
+    const title = screen.getByRole("menuitemcheckbox", {
+      name: /tasks:advancedEdit.fields.title/,
+    });
+    const description = screen.getByRole("menuitemcheckbox", {
+      name: /tasks:advancedEdit.fields.description/,
+    });
+    fireEvent.click(title);
+    expect(title).toHaveAttribute("aria-checked", "false");
+    expect(
+      screen.queryByLabelText("tasks:advancedEdit.fields.title 1"),
+    ).toBeNull();
+    fireEvent.click(description);
+    expect(description).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByLabelText("tasks:advancedEdit.fields.description 1"),
+    ).toBeInTheDocument();
+    expect(trigger).toHaveTextContent("· 5");
+    fireEvent.click(title);
+    expect(
+      screen.getByLabelText("tasks:advancedEdit.fields.title 1"),
+    ).toHaveValue("Edited");
+    expect(trigger).toHaveTextContent("· 6");
+    fireEvent.click(title);
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
     );
     fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -118,12 +148,6 @@ describe("advanced edit", () => {
     expect(mock.mutate.mock.calls[0][0].body.tasks).toEqual([
       { taskId: "one", changes: { title: "Edited" } },
     ]);
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: "tasks:advancedEdit.fields.title" }),
-    );
-    expect(
-      screen.getByLabelText("tasks:advancedEdit.fields.title 1"),
-    ).toHaveValue("Edited");
   });
   it("maps validation issues to the changed task rather than its table index", async () => {
     mock.mutate.mockRejectedValueOnce(

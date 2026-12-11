@@ -2987,7 +2987,7 @@
 			"addLabelError": "Не вдалося додати мітку",
 			"setDueDate": "Встановити дату завершення",
 			"updateDueDateError": "Не вдалося оновити дату завершення",
-			"actions": "Дії",
+			"actions": "Швидкі дії",
 			"searchActions": "Пошук дій...",
 			"noActionsFound": "Дій не знайдено.",
 			"changeStatus": "Змінити статус",
@@ -3033,12 +3033,13 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
+			"visibleFields": "Поля",
 			"count_one": "{{count}} вибрано завдання · {{changed}} змінено",
 			"limit": "Виберіть не більше 500 завдань.",
 			"count_few": "{{count}} вибрані завдання · {{changed}} змінено",
 			"count": "{{count}} вибрані завдання · {{changed}} змінено",
 			"loadError": "Не вдалося завантажити завдання проекту.",
-			"title": "Розширене редагування",
+			"title": "Редагувати завдання",
 			"loading": "Завантаження завдань…",
 			"count_other": "{{count}} вибрані завдання · {{changed}} змінено",
 			"fields": {

@@ -2946,7 +2946,7 @@
 			"addLabelError": "Falha ao adicionar etiqueta",
 			"setDueDate": "Definir data de vencimento",
 			"updateDueDateError": "Falha ao atualizar data de vencimento",
-			"actions": "Ações",
+			"actions": "Ações rápidas",
 			"searchActions": "Buscar ações...",
 			"noActionsFound": "Nenhuma ação encontrada.",
 			"changeStatus": "Mudar status",
@@ -2992,7 +2992,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Edição avançada",
+			"visibleFields": "Campos",
+			"title": "Editar tarefas",
 			"limit": "Selecione no máximo 500 tarefas.",
 			"loadError": "Não foi possível carregar as tarefas do projeto.",
 			"loading": "Carregando tarefas…",

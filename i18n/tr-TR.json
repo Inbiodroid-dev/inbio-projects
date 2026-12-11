@@ -2905,7 +2905,7 @@
 			"addLabelError": "Etiket eklenemedi",
 			"setDueDate": "Bitiş Tarihi Belirle",
 			"updateDueDateError": "Bitiş tarihi güncellenemedi",
-			"actions": "İşlemler",
+			"actions": "Hızlı işlemler",
 			"searchActions": "İşlem ara...",
 			"noActionsFound": "İşlem bulunamadı.",
 			"changeStatus": "Durumu Değiştir",
@@ -2951,7 +2951,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Gelişmiş düzenleme",
+			"visibleFields": "Alanlar",
+			"title": "Görevleri düzenle",
 			"limit": "500'den fazla görev seçmeyin.",
 			"loadError": "Proje görevleri yüklenemedi.",
 			"loading": "Görevler yükleniyor…",

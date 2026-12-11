@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +35,7 @@ export default function AdvancedEditDialog({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const sessionId = useId();
+  const closeRequest = useRef<(() => void) | null>(null);
   const { data: workspace } = useActiveWorkspace();
   const { canUpdateTasks, canAssignTasks, canUpdateLabels } =
     useWorkspacePermission();
@@ -80,7 +81,15 @@ export default function AdvancedEditDialog({
     (source) => source.task.projectId !== projectId,
   );
   return (
-    <Dialog open onOpenChange={() => {}}>
+    <Dialog
+      open
+      onOpenChange={(open, details) => {
+        if (!open && details.reason === "escape-key") {
+          if (closeRequest.current) closeRequest.current();
+          else onClose();
+        }
+      }}
+    >
       <DialogContent
         className="max-w-[95vw] w-[90rem] max-h-[90vh] flex flex-col overflow-hidden"
         showCloseButton={false}
@@ -102,6 +111,7 @@ export default function AdvancedEditDialog({
         ) : (
           <AdvancedEditForm
             projectId={projectId}
+            closeRequest={closeRequest}
             onClose={onClose}
             onSuccess={onSuccess}
             initialDrafts={sources.map((source) =>

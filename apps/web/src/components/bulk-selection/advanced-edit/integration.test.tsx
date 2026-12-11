@@ -97,6 +97,101 @@ beforeEach(() => {
   }));
 });
 describe("advanced edit integration", () => {
+  it("closes clean editor on Escape, and closes its field menu first", async () => {
+    const onClose = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AdvancedEditDialog
+          projectId="project"
+          taskIds={["one", "two"]}
+          onClose={onClose}
+          onSuccess={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    await screen.findByLabelText("tasks:advancedEdit.fields.title 1");
+    fireEvent.click(
+      screen.getByRole("button", { name: /tasks:advancedEdit.visibleFields/ }),
+    );
+    const menu = await screen.findByRole("menu");
+    fireEvent.keyDown(menu, { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+    );
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+  it("uses the discard confirmation when Escape closes an edited editor", async () => {
+    const onClose = vi.fn();
+    const confirm = vi
+      .spyOn(window, "confirm")
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AdvancedEditDialog
+          projectId="project"
+          taskIds={["one", "two"]}
+          onClose={onClose}
+          onSuccess={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    const input = await screen.findByLabelText(
+      "tasks:advancedEdit.fields.title 1",
+    );
+    fireEvent.change(input, { target: { value: "Changed" } });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(confirm).toHaveBeenCalledWith("tasks:advancedEdit.discard");
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    confirm.mockRestore();
+  });
+  it("blocks Escape while saving and preserves the uncertain retry", async () => {
+    let rejectExecution!: (error: Error) => void;
+    mocks.patch
+      .mockReset()
+      .mockResolvedValueOnce({ dryRun: true })
+      .mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            rejectExecution = reject;
+          }),
+      );
+    const onClose = vi.fn();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AdvancedEditDialog
+          projectId="project"
+          taskIds={["one", "two"]}
+          onClose={onClose}
+          onSuccess={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    const input = await screen.findByLabelText(
+      "tasks:advancedEdit.fields.title 1",
+    );
+    fireEvent.change(input, { target: { value: "Changed" } });
+    fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
+    await waitFor(() => expect(mocks.patch).toHaveBeenCalledTimes(2));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(confirm).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    rejectExecution(new Error("network"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("network");
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(confirm).toHaveBeenCalledWith("tasks:advancedEdit.uncertainClose");
+    expect(onClose).not.toHaveBeenCalled();
+    mocks.patch.mockResolvedValueOnce({ dryRun: false, updatedCount: 1 });
+    fireEvent.click(screen.getByText("tasks:advancedEdit.retry"));
+    await waitFor(() => expect(mocks.patch).toHaveBeenCalledTimes(3));
+    expect(mocks.patch.mock.calls[2][0]).toEqual(mocks.patch.mock.calls[1][0]);
+    confirm.mockRestore();
+  });
   it("blocks selections over 500 without loading task details", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>

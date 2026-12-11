@@ -2877,7 +2877,7 @@
 			"addLabelError": "添加标签失败",
 			"setDueDate": "设置截止日期",
 			"updateDueDateError": "更新截止日期失败",
-			"actions": "操作",
+			"actions": "快捷操作",
 			"searchActions": "搜索操作…",
 			"noActionsFound": "未找到操作。",
 			"changeStatus": "更改状态",
@@ -2910,7 +2910,8 @@
 			"reorderFailed": "无法移动任务，请重试。"
 		},
 		"advancedEdit": {
-			"title": "高级编辑",
+			"visibleFields": "字段",
+			"title": "编辑任务",
 			"limit": "选择不超过 500 个任务。",
 			"loadError": "无法加载项目任务。",
 			"loading": "加载任务...",

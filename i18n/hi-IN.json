@@ -2905,7 +2905,7 @@
 			"addLabelError": "लेबल जोड़ने में विफल",
 			"setDueDate": "नियत तारीख सेट करें",
 			"updateDueDateError": "नियत तारीख अपडेट करने में विफल",
-			"actions": "कार्रवाइयाँ",
+			"actions": "त्वरित कार्रवाइयाँ",
 			"searchActions": "कार्रवाइयाँ खोजें...",
 			"noActionsFound": "कोई कार्रवाई नहीं मिली।",
 			"changeStatus": "स्थिति बदलें",
@@ -2951,7 +2951,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "उन्नत संपादन",
+			"visibleFields": "फ़ील्ड",
+			"title": "कार्य संपादित करें",
 			"limit": "500 से अधिक कार्यों का चयन न करें.",
 			"loadError": "प्रोजेक्ट कार्य लोड नहीं हो सका।",
 			"loading": "कार्य लोड हो रहे हैं…",

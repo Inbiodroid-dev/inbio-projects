@@ -2877,7 +2877,7 @@
 			"addLabelError": "新增標籤失敗",
 			"setDueDate": "設定截止日期",
 			"updateDueDateError": "更新截止日期失敗",
-			"actions": "操作",
+			"actions": "快速操作",
 			"searchActions": "搜尋操作…",
 			"noActionsFound": "找不到操作。",
 			"changeStatus": "變更狀態",
@@ -2910,7 +2910,8 @@
 			"reorderFailed": "無法移動任務，請再試一次。"
 		},
 		"advancedEdit": {
-			"title": "資深編輯",
+			"visibleFields": "欄位",
+			"title": "編輯任務",
 			"limit": "選擇不超過 500 個任務。",
 			"loadError": "無法載入專案任務。",
 			"loading": "載入任務...",

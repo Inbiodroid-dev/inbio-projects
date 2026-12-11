@@ -2894,7 +2894,7 @@
 		},
 		"boardSearchPlaceholder": "Szukaj zadań...",
 		"bulk": {
-			"actions": "Akcje",
+			"actions": "Szybkie działania",
 			"addLabel": "Dodaj etykietę",
 			"addLabelError": "Nie udało się dodać etykiety",
 			"addLabelSuccess": "Dodano etykietę do zadań: {{count}}",
@@ -3308,7 +3308,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Edycja zaawansowana",
+			"visibleFields": "Pola",
+			"title": "Edytuj zadania",
 			"limit": "Wybierz nie więcej niż 500 zadań.",
 			"loadError": "Nie można załadować zadań projektu.",
 			"loading": "Ładowanie zadań…",

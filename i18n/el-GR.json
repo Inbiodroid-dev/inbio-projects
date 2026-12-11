@@ -2905,7 +2905,7 @@
 			"addLabelError": "Αποτυχία προσθήκης ετικέτας",
 			"setDueDate": "Ορισμός ημερομηνίας λήξης",
 			"updateDueDateError": "Αποτυχία ενημέρωσης ημερομηνίας λήξης",
-			"actions": "Ενέργειες",
+			"actions": "Γρήγορες ενέργειες",
 			"searchActions": "Αναζήτηση ενεργειών...",
 			"noActionsFound": "Δεν βρέθηκαν ενέργειες.",
 			"changeStatus": "Αλλαγή κατάστασης",
@@ -2951,7 +2951,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Σύνθετη επεξεργασία",
+			"visibleFields": "Πεδία",
+			"title": "Επεξεργασία εργασιών",
 			"limit": "Επιλέξτε όχι περισσότερες από 500 εργασίες.",
 			"loadError": "Δεν ήταν δυνατή η φόρτωση των εργασιών του έργου.",
 			"loading": "Φόρτωση εργασιών…",

@@ -1,8 +1,15 @@
-import { useRef, useState } from "react";
+import { type RefObject, useImperativeHandle, useRef, useState } from "react";
+import { ChevronDown, Columns3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import CustomFieldInput from "@/components/task/subtask-custom-fields/custom-field-input";
 import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/menu";
 import { Input } from "@/components/ui/input";
 import {
   DialogDescription,
@@ -28,6 +35,7 @@ import {
 
 type Execution = Extract<BulkPatchTasksRequest, { idempotencyKey: string }>;
 type Props = {
+  closeRequest?: RefObject<(() => void) | null>;
   projectId: string;
   initialDrafts: Draft[];
   columns: Awaited<ReturnType<typeof getColumns>>;
@@ -55,6 +63,7 @@ const priorities = ["no-priority", "low", "medium", "high", "urgent"] as const;
 
 export default function AdvancedEditForm({
   projectId,
+  closeRequest,
   initialDrafts,
   columns,
   fields: definitions,
@@ -113,6 +122,8 @@ export default function AdvancedEditForm({
       return;
     onClose();
   }
+  useImperativeHandle(closeRequest, () => requestClose);
+
   async function save() {
     if (busyRef.current || (!changedCount && !uncertain)) return;
     const unresolvedLabels = drafts.some((draft) =>
@@ -368,23 +379,35 @@ export default function AdvancedEditForm({
           })}
         </DialogDescription>
       </DialogHeader>
-      <div className="px-6 pb-2 flex max-h-20 shrink-0 flex-wrap gap-3 overflow-y-auto text-sm">
-        {fields.map((field) => (
-          <label key={field} className="flex items-center gap-1">
-            <input
-              type="checkbox"
-              checked={visible.includes(field)}
-              onChange={(event) =>
-                setVisible(
-                  event.target.checked
-                    ? [...visible, field]
-                    : visible.filter((item) => item !== field),
-                )
-              }
-            />
-            {fieldLabel(field)}
-          </label>
-        ))}
+      <div className="px-6 pb-2 shrink-0">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm">
+              <Columns3 className="size-4" />
+              {t("tasks:advancedEdit.visibleFields")} · {visible.length}
+              <ChevronDown className="size-4 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-52">
+            {fields.map((field) => (
+              <DropdownMenuCheckboxItem
+                key={field}
+                checked={visible.includes(field)}
+                closeOnClick={false}
+                onCheckedChange={(checked) =>
+                  setVisible((current) =>
+                    checked
+                      ? [...current, field]
+                      : current.filter((item) => item !== field),
+                  )
+                }
+                className="grid-cols-[1fr_1rem] gap-4 pe-2 [&>span.col-start-1]:col-start-2 [&>span.col-start-1]:row-start-1 [&>span.col-start-2]:col-start-1 [&>span.col-start-2]:row-start-1"
+              >
+                {fieldLabel(field)}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       <div className="px-6 pb-2 shrink-0 text-xs text-muted-foreground">
         {t("tasks:advancedEdit.parentWarning")}
@@ -393,7 +416,7 @@ export default function AdvancedEditForm({
         <table className="w-full text-sm border-collapse">
           <thead className="sticky top-0 z-10 bg-popover">
             <tr>
-              <th scope="col" className="p-2 text-left min-w-40">
+              <th scope="col" className="min-w-40 p-2 text-left align-middle">
                 {t("tasks:advancedEdit.task")}
               </th>
               {fields
@@ -402,7 +425,7 @@ export default function AdvancedEditForm({
                   <th
                     scope="col"
                     key={field}
-                    className="p-2 text-left min-w-40"
+                    className="min-w-40 p-2 text-left align-middle"
                   >
                     {fieldLabel(field)}{" "}
                     <Button

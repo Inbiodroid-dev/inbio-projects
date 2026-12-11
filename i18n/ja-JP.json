@@ -2872,7 +2872,7 @@
 			"addLabelError": "ラベルの追加に失敗しました",
 			"setDueDate": "期限を設定",
 			"updateDueDateError": "期限の更新に失敗しました",
-			"actions": "操作",
+			"actions": "クイックアクション",
 			"searchActions": "操作を検索...",
 			"noActionsFound": "操作が見つかりません。",
 			"changeStatus": "ステータスを変更",
@@ -2910,7 +2910,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "高度な編集",
+			"visibleFields": "フィールド",
+			"title": "タスクを編集",
 			"limit": "選択できるタスクは 500 個までです。",
 			"loadError": "プロジェクト タスクをロードできませんでした。",
 			"loading": "タスクを読み込み中…",

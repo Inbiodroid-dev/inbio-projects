@@ -3034,7 +3034,7 @@
 			"addLabelError": "Не удалось добавить метку",
 			"setDueDate": "Установить срок",
 			"updateDueDateError": "Не удалось обновить срок выполнения",
-			"actions": "Действия",
+			"actions": "Быстрые действия",
 			"searchActions": "Поиск действий...",
 			"noActionsFound": "Действия не найдены.",
 			"changeStatus": "Изменить статус",
@@ -3089,7 +3089,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Расширенное редактирование",
+			"visibleFields": "Поля",
+			"title": "Редактировать задачи",
 			"limit": "Выберите не более 500 задач.",
 			"loadError": "Не удалось загрузить задачи проекта.",
 			"loading": "Загрузка задач…",

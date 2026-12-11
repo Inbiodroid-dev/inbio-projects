@@ -2913,7 +2913,7 @@
 			"addLabelError": "Etiket əlavə etmək alınmadı",
 			"setDueDate": "Son tarix təyin et",
 			"updateDueDateError": "Son tarixi yeniləmək alınmadı",
-			"actions": "Əməliyyatlar",
+			"actions": "Sürətli əməliyyatlar",
 			"searchActions": "Əməliyyatları axtar...",
 			"noActionsFound": "Əməliyyat tapılmadı.",
 			"changeStatus": "Vəziyyəti dəyiş",
@@ -2951,7 +2951,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Qabaqcıl redaktə",
+			"visibleFields": "Sahələr",
+			"title": "Tapşırıqları redaktə et",
 			"limit": "500-dən çox olmayan tapşırıq seçin.",
 			"loadError": "Layihə tapşırıqlarını yükləmək mümkün olmadı.",
 			"loading": "Tapşırıqlar yüklənir...",

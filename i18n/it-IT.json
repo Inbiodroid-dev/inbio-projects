@@ -2946,7 +2946,7 @@
 			"addLabelError": "Aggiunta etichetta fallita",
 			"setDueDate": "Imposta Scadenza",
 			"updateDueDateError": "Aggiornamento data scadenza fallito",
-			"actions": "Azioni",
+			"actions": "Azioni rapide",
 			"searchActions": "Cerca azioni...",
 			"noActionsFound": "Nessuna azione trovata.",
 			"changeStatus": "Cambia Stato",
@@ -2992,7 +2992,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Modifica avanzata",
+			"visibleFields": "Campi",
+			"title": "Modifica attività",
 			"limit": "Selezionare non più di 500 attività.",
 			"loadError": "Impossibile caricare le attività del progetto.",
 			"loading": "Caricamento attività…",

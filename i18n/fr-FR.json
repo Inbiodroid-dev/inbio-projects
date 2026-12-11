@@ -2946,7 +2946,7 @@
 			"addLabelError": "Échec de l'ajout du label",
 			"setDueDate": "Définir la date d'échéance",
 			"updateDueDateError": "Échec de la mise à jour de la date d'échéance",
-			"actions": "Actions",
+			"actions": "Actions rapides",
 			"searchActions": "Rechercher des actions...",
 			"noActionsFound": "Aucune action trouvée.",
 			"changeStatus": "Changer le statut",
@@ -2992,7 +2992,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Modification avancée",
+			"visibleFields": "Champs",
+			"title": "Modifier les tâches",
 			"limit": "Ne sélectionnez pas plus de 500 tâches.",
 			"loadError": "Impossible de charger les tâches du projet.",
 			"loading": "Chargement des tâches…",

@@ -2905,7 +2905,7 @@
 			"addLabelError": "Label konnte nicht hinzugefügt werden",
 			"setDueDate": "Fälligkeitsdatum festlegen",
 			"updateDueDateError": "Fälligkeitsdatum konnte nicht aktualisiert werden",
-			"actions": "Aktionen",
+			"actions": "Schnellaktionen",
 			"searchActions": "Aktionen suchen...",
 			"noActionsFound": "Keine Aktionen gefunden.",
 			"changeStatus": "Status ändern",
@@ -2951,7 +2951,8 @@
 			"reorderFailed": "Die Reihenfolge konnte nicht gespeichert werden."
 		},
 		"advancedEdit": {
-			"title": "Erweiterte Bearbeitung",
+			"visibleFields": "Felder",
+			"title": "Aufgaben bearbeiten",
 			"limit": "Wählen Sie nicht mehr als 500 Aufgaben aus.",
 			"loadError": "Die Projektaufgaben konnten nicht geladen werden.",
 			"loading": "Aufgaben werden geladen…",

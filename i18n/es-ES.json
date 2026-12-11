@@ -3036,7 +3036,7 @@
 			"addLabelError": "Error al añadir etiqueta",
 			"setDueDate": "Modificar fecha de vencimiento",
 			"updateDueDateError": "Error al actualizar fecha de vencimiento",
-			"actions": "Actiones",
+			"actions": "Acciones rápidas",
 			"searchActions": "Buscar acciones...",
 			"noActionsFound": "No se han encontrado acciones.",
 			"changeStatus": "Cambiar estado",
@@ -3103,7 +3103,8 @@
 			"label": "Colaborador"
 		},
 		"advancedEdit": {
-			"title": "Edición avanzada",
+			"visibleFields": "Campos",
+			"title": "Editar tareas",
 			"limit": "Selecciona como máximo 500 tareas.",
 			"loadError": "No se pudieron cargar las tareas del proyecto.",
 			"loading": "Cargando tareas…",

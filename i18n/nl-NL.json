@@ -2894,7 +2894,7 @@
 			"addLabelError": "Toevoegen label mislukt",
 			"setDueDate": "Einddatum instellen",
 			"updateDueDateError": "Bijwerken einddatum mislukt",
-			"actions": "Acties",
+			"actions": "Snelle acties",
 			"searchActions": "Acties zoeken...",
 			"noActionsFound": "Geen acties gevonden.",
 			"changeStatus": "Status wijzigen",
@@ -2951,7 +2951,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "Geavanceerde bewerking",
+			"visibleFields": "Velden",
+			"title": "Taken bewerken",
 			"limit": "Selecteer niet meer dan 500 taken.",
 			"loadError": "Kan de projecttaken niet laden.",
 			"loading": "Taken laden...",

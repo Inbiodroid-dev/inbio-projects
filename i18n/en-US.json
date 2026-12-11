@@ -3029,7 +3029,7 @@
 			"addLabelError": "Failed to add label",
 			"setDueDate": "Set Due Date",
 			"updateDueDateError": "Failed to update due date",
-			"actions": "Actions",
+			"actions": "Quick actions",
 			"searchActions": "Search actions...",
 			"noActionsFound": "No actions found.",
 			"changeStatus": "Change Status",
@@ -3083,7 +3083,8 @@
 			"label": "Collaborator"
 		},
 		"advancedEdit": {
-			"title": "Advanced edit",
+			"visibleFields": "Fields",
+			"title": "Edit tasks",
 			"limit": "Select no more than 500 tasks.",
 			"loadError": "Could not load the project tasks.",
 			"loading": "Loading tasks…",

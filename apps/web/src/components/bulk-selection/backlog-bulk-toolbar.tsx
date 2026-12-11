@@ -4,6 +4,7 @@ import {
   CalendarIcon,
   ChevronDown,
   Menu,
+  Pencil,
   Trash2,
   X,
 } from "lucide-react";
@@ -38,11 +39,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/menu";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
 import useGetLabelsByProject from "@/hooks/queries/label/use-get-labels-by-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
@@ -131,7 +127,7 @@ function BacklogBulkToolbar() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (advancedOpen) return;
+      if (advancedOpen || isActionsOpen) return;
       const target = e.target as HTMLElement | null;
       const isTypingContext = Boolean(
         target?.closest(
@@ -146,6 +142,12 @@ function BacklogBulkToolbar() {
       }
 
       if (e.key === "Escape") {
+        if (
+          document.querySelector(
+            '[role="dialog"]:not([data-ending-style]), [role="alertdialog"]:not([data-ending-style]), [role="menu"]:not([data-ending-style]), [role="listbox"]:not([data-ending-style]), [data-slot="popover-popup"]:not([data-ending-style])',
+          )
+        )
+          return;
         e.preventDefault();
         clearSelection();
       }
@@ -153,7 +155,7 @@ function BacklogBulkToolbar() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selectAll, clearSelection, advancedOpen]);
+  }, [selectAll, clearSelection, advancedOpen, isActionsOpen]);
 
   const handleMoveToBoard = useCallback(
     async (status: string) => {
@@ -259,6 +261,7 @@ function BacklogBulkToolbar() {
         toast.success(t("tasks:bulk.updateSuccess", { count: selectedCount }));
         clearSelection();
         setIsDatePickerOpen(false);
+        setIsActionsOpen(false);
       } catch (_error) {
         toast.error(t("tasks:bulk.updateDueDateError"));
       }
@@ -273,6 +276,18 @@ function BacklogBulkToolbar() {
         value: "actions",
         label: t("tasks:bulk.actions"),
         items: [
+          ...(canEdit
+            ? [
+                {
+                  value: "bulk-due-date",
+                  label: t("tasks:bulk.setDueDate"),
+                  icon: (
+                    <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                  ),
+                  onRun: () => setIsDatePickerOpen(true),
+                },
+              ]
+            : []),
           ...(canDelete
             ? [
                 {
@@ -410,39 +425,6 @@ function BacklogBulkToolbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </ToolbarGroup>
-
-            <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
-            <ToolbarGroup>
-              <Popover
-                open={isDatePickerOpen}
-                onOpenChange={setIsDatePickerOpen}
-              >
-                <PopoverTrigger asChild>
-                  <Button size="sm" variant="ghost">
-                    <CalendarIcon className="size-4" />
-                    {t("tasks:bulk.setDueDate")}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0" align="center">
-                  <Calendar
-                    mode="single"
-                    onSelect={handleBulkDueDate}
-                    className="w-full bg-popover"
-                  />
-                  <div className="p-0 border-t border-border">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground rounded-none"
-                      onClick={() => handleBulkDueDate(undefined)}
-                    >
-                      <X className="h-4 w-4" />
-                      {t("tasks:dueDate.clear")}
-                    </Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </ToolbarGroup>
           </>
         )}
 
@@ -452,9 +434,10 @@ function BacklogBulkToolbar() {
             <ToolbarGroup>
               <Button
                 size="sm"
-                variant="ghost"
+                variant="secondary"
                 onClick={() => setAdvancedOpen(true)}
               >
+                <Pencil className="size-4" />
                 {t("tasks:advancedEdit.title")}
               </Button>
             </ToolbarGroup>
@@ -480,7 +463,12 @@ function BacklogBulkToolbar() {
         <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
 
         <ToolbarGroup>
-          <Button size="sm" variant="ghost" onClick={clearSelection}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={clearSelection}
+            aria-label={t("tasks:bulk.clearSelection")}
+          >
             <X className="size-4" />
           </Button>
         </ToolbarGroup>
@@ -498,39 +486,73 @@ function BacklogBulkToolbar() {
         />
       )}
 
-      <CommandDialog open={isActionsOpen} onOpenChange={setIsActionsOpen}>
+      <CommandDialog
+        open={isActionsOpen}
+        onOpenChange={(open) => {
+          setIsActionsOpen(open);
+          if (!open) setIsDatePickerOpen(false);
+        }}
+      >
         <CommandDialogPopup>
-          <Command items={groupedItems}>
-            <CommandInput placeholder={t("tasks:bulk.searchActions")} />
-            <CommandPanel>
-              <CommandEmpty>{t("tasks:bulk.noActionsFound")}</CommandEmpty>
-              <CommandList>
-                {(group: BacklogActionGroup, groupIndex: number) => (
-                  <Fragment key={group.value}>
-                    <CommandGroup items={group.items}>
-                      <CommandGroupLabel>{group.label}</CommandGroupLabel>
-                      <CommandCollection>
-                        {(item: BacklogActionItem) => (
-                          <CommandItem
-                            key={item.value}
-                            value={item.value}
-                            onClick={item.onRun}
-                            className="gap-1.5 px-3"
-                          >
-                            <span className="shrink-0">{item.icon}</span>
-                            <span className="flex-1 text-sm">{item.label}</span>
-                          </CommandItem>
-                        )}
-                      </CommandCollection>
-                    </CommandGroup>
-                    {groupIndex < groupedItems.length - 1 && (
-                      <CommandSeparator />
-                    )}
-                  </Fragment>
-                )}
-              </CommandList>
-            </CommandPanel>
-          </Command>
+          {isDatePickerOpen ? (
+            <div className="p-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setIsDatePickerOpen(false)}
+              >
+                {t("tasks:bulk.actions")}
+              </Button>
+              <Calendar
+                mode="single"
+                onSelect={handleBulkDueDate}
+                className="w-full bg-popover"
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full justify-start gap-2 text-muted-foreground"
+                onClick={() => handleBulkDueDate(undefined)}
+              >
+                <X className="h-4 w-4" />
+                {t("tasks:dueDate.clear")}
+              </Button>
+            </div>
+          ) : (
+            <Command items={groupedItems}>
+              <CommandInput placeholder={t("tasks:bulk.searchActions")} />
+              <CommandPanel>
+                <CommandEmpty>{t("tasks:bulk.noActionsFound")}</CommandEmpty>
+                <CommandList>
+                  {(group: BacklogActionGroup, groupIndex: number) => (
+                    <Fragment key={group.value}>
+                      <CommandGroup items={group.items}>
+                        <CommandGroupLabel>{group.label}</CommandGroupLabel>
+                        <CommandCollection>
+                          {(item: BacklogActionItem) => (
+                            <CommandItem
+                              key={item.value}
+                              value={item.value}
+                              onClick={item.onRun}
+                              className="gap-1.5 px-3"
+                            >
+                              <span className="shrink-0">{item.icon}</span>
+                              <span className="flex-1 text-sm">
+                                {item.label}
+                              </span>
+                            </CommandItem>
+                          )}
+                        </CommandCollection>
+                      </CommandGroup>
+                      {groupIndex < groupedItems.length - 1 && (
+                        <CommandSeparator />
+                      )}
+                    </Fragment>
+                  )}
+                </CommandList>
+              </CommandPanel>
+            </Command>
+          )}
         </CommandDialogPopup>
       </CommandDialog>
     </div>

@@ -2877,7 +2877,7 @@
 			"addLabelError": "라벨 추가에 실패했습니다",
 			"setDueDate": "마감일 설정",
 			"updateDueDateError": "마감일 업데이트에 실패했습니다",
-			"actions": "작업",
+			"actions": "빠른 작업",
 			"searchActions": "작업 검색...",
 			"noActionsFound": "작업을 찾을 수 없습니다.",
 			"changeStatus": "상태 변경",
@@ -2910,7 +2910,8 @@
 			"reorderFailed": "Could not move task. Please try again."
 		},
 		"advancedEdit": {
-			"title": "고급 편집",
+			"visibleFields": "필드",
+			"title": "작업 편집",
 			"limit": "500개 이하의 작업을 선택하세요.",
 			"loadError": "프로젝트 작업을 로드할 수 없습니다.",
 			"loading": "작업 로드 중…",
