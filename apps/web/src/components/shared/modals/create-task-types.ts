@@ -43,3 +43,12 @@ export type CustomFieldDefinition = {
   createdAt: string;
   updatedAt: string;
 };
+
+// A task that was just created, with what its subtasks inherit from it.
+export type CreatedTask = {
+  id: string;
+  number: number | null;
+  title: string;
+  assigneeId: string | null;
+  collaborators: { id: string; name: string; image: string | null }[];
+};

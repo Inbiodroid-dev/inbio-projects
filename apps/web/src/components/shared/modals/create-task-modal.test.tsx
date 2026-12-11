@@ -1090,6 +1090,32 @@ describe("initial project tasks", () => {
     expect(createBulkTasks).not.toHaveBeenCalled();
     expect(createProjectForSetup).toHaveBeenCalledTimes(1);
   });
+  it("offers subtasks for a created task and closes only when skipped", async () => {
+    const onClose = vi.fn();
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(<CreateTaskModal open onClose={onClose} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle("Parent work");
+    await chooseAssignee();
+    submit();
+    await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
+
+    expect(
+      await screen.findByText("common:subtaskBatch.title"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Parent work")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:modals.createProject.labelsStepSkip",
+      }),
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
   it("keeps an initial task draft after creation fails without recreating the project", async () => {
     createTask.mockRejectedValueOnce(new Error("task failed"));
     await startSetup();

@@ -14,7 +14,14 @@ import {
   UserIcon,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import TaskDescriptionEditor from "@/components/task/task-description-editor";
 import {
@@ -118,8 +125,10 @@ import {
   type BatchExecution,
   type TaskDraft,
 } from "./create-task-batch";
+import { CreateSubtasksStep } from "./create-subtasks-step";
 import { getInitialTaskColumn } from "./initial-task-column";
 import type {
+  CreatedTask,
   CustomFieldDefinition,
   Label,
   LabelColor,
@@ -205,9 +214,13 @@ const creationCopy = {
   },
 } as const;
 
-type CreateTaskModalProps = {
+export type CreateTaskModalProps = {
   open: boolean;
   onClose: () => void;
+  // Called instead of closing once the tasks exist, so the caller can go on.
+  onCreated?: (tasks: CreatedTask[]) => void;
+  // Shown between the header and the form.
+  topSlot?: ReactNode;
   // Replaces "Cancel" where leaving the modal is skipping a step, not aborting.
   cancelLabel?: string;
   status?: string;
@@ -246,6 +259,8 @@ function normalizeTask(
 function CreateTaskModalContent({
   open,
   onClose,
+  onCreated,
+  topSlot,
   cancelLabel,
   status,
   projectId,
@@ -576,7 +591,8 @@ function CreateTaskModalContent({
     title.trim() ||
     description.trim() ||
     priority !== "no-priority" ||
-    assigneeId ||
+    // A subtask starts with its parent's assignee, which is not an edit.
+    (!parent && assigneeId) ||
     collaboratorIds.length > 0 ||
     startDate ||
     dueDate ||
@@ -594,6 +610,25 @@ function CreateTaskModalContent({
       activeRef.current = false;
     };
   }, []);
+
+  const toCreatedTask = (
+    id: string,
+    number: number | null,
+    title: string,
+    assigneeId: string,
+    collaboratorIds: string[],
+  ): CreatedTask => ({
+    id,
+    number,
+    title,
+    assigneeId: assigneeId || null,
+    collaborators: collaboratorIds.flatMap((collaboratorId) => {
+      const person = assigneeOptions.find(
+        (option) => option.id === collaboratorId,
+      );
+      return person && person.id !== assigneeId ? [person] : [];
+    }),
+  });
 
   const handleClose = () => {
     activeRef.current = false;
@@ -786,7 +821,27 @@ function CreateTaskModalContent({
         setUncertain(null);
         didSubmitRef.current = true;
         toast.success(t(copy.created, { count: result.createdCount }));
-        closeAndReset();
+        const createdByClientId = new Map(
+          (result.tasks ?? []).map((created) => [created.clientId, created]),
+        );
+        const createdTasks = items.flatMap((draft) => {
+          const created = createdByClientId.get(draft.clientId);
+          return created
+            ? [
+                toCreatedTask(
+                  created.taskId,
+                  created.number,
+                  draft.title.trim(),
+                  draft.userId,
+                  draft.collaboratorIds,
+                ),
+              ]
+            : [];
+        });
+        if (onCreated && createdTasks.length > 0) {
+          activeRef.current = false;
+          onCreated(createdTasks);
+        } else closeAndReset();
       }
     } catch (error) {
       if (
@@ -908,7 +963,18 @@ function CreateTaskModalContent({
       syncTaskIntoProject(savedTask);
       toast.success(t(copy.success));
 
-      closeAndReset();
+      if (onCreated) {
+        activeRef.current = false;
+        onCreated([
+          toCreatedTask(
+            savedTask.id,
+            savedTask.number,
+            savedTask.title,
+            selectedUser?.id ?? "",
+            submittedCollaboratorIds,
+          ),
+        ]);
+      } else closeAndReset();
     } catch (error) {
       didSubmitRef.current = false;
       if (!activeRef.current) {
@@ -1351,6 +1417,7 @@ function CreateTaskModalContent({
           </DialogDescription>
         </DialogHeader>
 
+        {topSlot}
         <form
           onSubmit={handleSubmit}
           className="flex flex-col flex-1 min-h-0"
@@ -2225,6 +2292,7 @@ function CreateTaskModalContent({
 }
 
 function CreateTaskModal(props: CreateTaskModalProps) {
+  const [created, setCreated] = useState<CreatedTask[] | null>(null);
   const { data: workspace } = useActiveWorkspace();
   const location = useLocation();
   const routeWorkspaceId = useParams({
@@ -2241,6 +2309,20 @@ function CreateTaskModal(props: CreateTaskModalProps) {
 
   // Closing or navigating ends the whole editing session, including pending
   // upload drafts, instead of carrying confidential fields into a new context.
+  if (created) {
+    return (
+      <CreateSubtasksStep
+        tasks={created}
+        projectId={props.projectId}
+        Modal={CreateTaskModalContent}
+        onFinish={() => {
+          setCreated(null);
+          props.onClose();
+        }}
+      />
+    );
+  }
+
   return (
     <CreateTaskModalContent
       key={JSON.stringify([
@@ -2250,6 +2332,8 @@ function CreateTaskModal(props: CreateTaskModalProps) {
         props.parent?.id,
       ])}
       {...props}
+      // A new task (not a subtask) leads on to offering subtasks for it.
+      onCreated={props.parent ? undefined : setCreated}
     />
   );
 }
