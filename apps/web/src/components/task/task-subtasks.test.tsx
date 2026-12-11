@@ -30,8 +30,15 @@ const mocks = vi.hoisted(() => ({
   updateStatus: vi.fn(),
   navigate: vi.fn(),
   toastError: vi.fn(),
+  modal: vi.fn(),
 }));
 
+vi.mock("@/components/shared/modals/create-task-modal", () => ({
+  default: (props: unknown) => {
+    mocks.modal(props);
+    return <div data-testid="subtask-modal" />;
+  },
+}));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mocks.navigate,
 }));
@@ -104,113 +111,58 @@ afterEach(() => {
 });
 
 describe("TaskSubtasks", () => {
-  it("offers only the parent's collaborators and creates the subtask with the chosen one", async () => {
-    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
-    mocks.createRelation.mockResolvedValue({});
-
+  it("opens the unified modal with parent context and the planned status", () => {
     render(
       <TaskSubtasks
         taskId="parent-1"
         projectId="project-1"
         workspaceId="workspace-1"
         parentStatus="planned"
-        assigneeId="assignee"
-        parentCollaborators={[{ id: "user-2", name: "Sam", image: null }]}
+        parentTitle="Parent"
+        parentNumber={7}
+        assigneeId="owner"
+        parentCollaborators={[{ id: "helper", name: "Sam", image: null }]}
       />,
     );
-
     fireEvent.click(
       screen.getByRole("button", {
         name: "tasks:subtasks.addAction tasks:subtasks.title",
       }),
     );
-    fireEvent.change(
-      screen.getByPlaceholderText("tasks:subtasks.inputPlaceholder"),
-      { target: { value: "Write the copy" } },
-    );
-    fireEvent.click(screen.getByText("tasks:properties.collaborators"));
-    // Only the parent's collaborators are offered, never the assignee.
-    expect(await screen.findByText("Sam")).toBeTruthy();
-    expect(screen.queryByText("Ada")).toBeNull();
-    fireEvent.click(await screen.findByText("Sam"));
-    fireEvent.click(
-      screen.getByRole("button", { name: "tasks:subtasks.addAction" }),
-    );
-
-    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
-    expect(mocks.createTask).toHaveBeenCalledWith(
-      expect.objectContaining({ collaboratorIds: ["user-2"] }),
-    );
-  });
-
-  it("creates a subtask as planned when its parent is planned", async () => {
-    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
-    mocks.createRelation.mockResolvedValue({});
-
-    render(
-      <TaskSubtasks
-        taskId="parent-1"
-        projectId="project-1"
-        workspaceId="workspace-1"
-        parentStatus="planned"
-      />,
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "tasks:subtasks.addAction tasks:subtasks.title",
+    expect(screen.getByTestId("subtask-modal")).toBeTruthy();
+    expect(mocks.modal).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        projectId: "project-1",
+        status: "planned",
+        parent: {
+          id: "parent-1",
+          title: "Parent",
+          number: 7,
+          assigneeId: "owner",
+          collaborators: [{ id: "helper", name: "Sam", image: null }],
+        },
       }),
     );
-    fireEvent.change(
-      screen.getByPlaceholderText("tasks:subtasks.inputPlaceholder"),
-      {
-        target: { value: "Design login form" },
-      },
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "tasks:subtasks.addAction" }),
-    );
-
-    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
-    expect(mocks.createTask).toHaveBeenCalledWith(
-      expect.objectContaining({ status: "planned" }),
-    );
+    expect(mocks.createTask).not.toHaveBeenCalled();
   });
-
-  it("uses the project's first active column for an active parent", async () => {
-    mocks.createTask.mockResolvedValue({ id: "subtask-2" });
-    mocks.createRelation.mockResolvedValue({});
-
+  it("uses the first active column for active parents", () => {
     render(
       <TaskSubtasks
-        taskId="parent-2"
+        taskId="parent"
         projectId="project-1"
         workspaceId="workspace-1"
         parentStatus="in-progress"
       />,
     );
-
     fireEvent.click(
       screen.getByRole("button", {
         name: "tasks:subtasks.addAction tasks:subtasks.title",
       }),
     );
-    fireEvent.change(
-      screen.getByPlaceholderText("tasks:subtasks.inputPlaceholder"),
-      {
-        target: { value: "Implement login form" },
-      },
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "tasks:subtasks.addAction" }),
-    );
-
-    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
-    expect(mocks.createTask).toHaveBeenCalledWith(
+    expect(mocks.modal).toHaveBeenLastCalledWith(
       expect.objectContaining({ status: "to-do" }),
     );
   });
-
   it("blocks active-parent creation until project columns are available", () => {
     mocks.getColumns.mockReturnValue({ data: [], isLoading: true });
 
@@ -249,6 +201,38 @@ describe("TaskSubtasks", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("waits for hierarchy data before allowing creation", () => {
+    mocks.getRelations.mockReturnValue({ data: undefined });
+    render(
+      <TaskSubtasks
+        taskId="parent"
+        projectId="project-1"
+        workspaceId="workspace-1"
+        parentStatus="planned"
+      />,
+    );
+    expect(
+      screen.getByRole("button", {
+        name: "tasks:subtasks.addAction tasks:subtasks.title",
+      }),
+    ).toBeDisabled();
+  });
+  it("hides creation without task-update permission", () => {
+    mocks.canUpdateTasks.mockReturnValue(false);
+    render(
+      <TaskSubtasks
+        taskId="parent"
+        projectId="project-1"
+        workspaceId="workspace-1"
+        parentStatus="planned"
+      />,
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: "tasks:subtasks.addAction tasks:subtasks.title",
+      }),
+    ).toBeNull();
+  });
   it("hides subtask creation when the task already has a parent", () => {
     mocks.getRelations.mockReturnValue({
       data: [
@@ -393,157 +377,6 @@ describe("cross-project subtask progress", () => {
           taskId: "child",
         },
       }),
-    );
-  });
-});
-
-describe("creating a subtask with custom fields", () => {
-  const fields = [
-    {
-      id: "rigor",
-      projectId: "project-1",
-      name: "Rigor",
-      type: "text",
-      required: true,
-      defaultValue: "standard",
-      options: null,
-    },
-    {
-      id: "estimate",
-      projectId: "project-1",
-      name: "Estimate",
-      type: "number",
-      required: false,
-      defaultValue: null,
-      options: null,
-    },
-  ];
-
-  function openAddForm() {
-    render(
-      <TaskSubtasks
-        taskId="parent-1"
-        projectId="project-1"
-        workspaceId="workspace-1"
-        parentStatus="in-progress"
-      />,
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "tasks:subtasks.addAction tasks:subtasks.title",
-      }),
-    );
-    fireEvent.change(
-      screen.getByPlaceholderText("tasks:subtasks.inputPlaceholder"),
-      { target: { value: "Write the report" } },
-    );
-  }
-
-  const add = () =>
-    fireEvent.click(
-      screen.getByRole("button", { name: "tasks:subtasks.addAction" }),
-    );
-  const toggleFields = () =>
-    fireEvent.click(
-      screen.getByRole("button", { name: "tasks:subtasks.customFields" }),
-    );
-
-  it("creates the task under its parent in a single request", async () => {
-    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
-    openAddForm();
-
-    add();
-
-    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
-    expect(mocks.createTask).toHaveBeenCalledWith(
-      expect.objectContaining({ parentTaskId: "parent-1", status: "to-do" }),
-    );
-    expect(mocks.createRelation).not.toHaveBeenCalled();
-  });
-
-  it("offers no custom fields button when the project has none", () => {
-    openAddForm();
-
-    expect(
-      screen.queryByRole("button", { name: "tasks:subtasks.customFields" }),
-    ).toBeNull();
-  });
-
-  it("sends defaults and edited values together with the subtask", async () => {
-    mocks.customFields.mockReturnValue(fields);
-    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
-    openAddForm();
-
-    toggleFields();
-    fireEvent.change(screen.getByLabelText("Estimate"), {
-      target: { value: "3" },
-    });
-    add();
-
-    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
-    expect(mocks.createTask).toHaveBeenCalledWith(
-      expect.objectContaining({
-        parentTaskId: "parent-1",
-        customFields: [
-          { fieldId: "rigor", value: "standard" },
-          { fieldId: "estimate", value: "3" },
-        ],
-      }),
-    );
-  });
-
-  it("does not create the subtask while a required field is empty", () => {
-    mocks.customFields.mockReturnValue(fields);
-    openAddForm();
-
-    toggleFields();
-    fireEvent.change(screen.getByLabelText(/^Rigor/), {
-      target: { value: "" },
-    });
-    add();
-
-    expect(mocks.createTask).not.toHaveBeenCalled();
-    expect(screen.getByText("tasks:subtasks.fieldsRequired")).toBeTruthy();
-  });
-
-  it("starts the next subtask from the defaults again", async () => {
-    mocks.customFields.mockReturnValue(fields);
-    mocks.createTask.mockResolvedValue({ id: "subtask-1" });
-    openAddForm();
-    toggleFields();
-    fireEvent.change(screen.getByLabelText("Estimate"), {
-      target: { value: "3" },
-    });
-    add();
-    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(1));
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "tasks:subtasks.addAction tasks:subtasks.title",
-      }),
-    );
-    fireEvent.change(
-      screen.getByPlaceholderText("tasks:subtasks.inputPlaceholder"),
-      { target: { value: "Second" } },
-    );
-    add();
-
-    await waitFor(() => expect(mocks.createTask).toHaveBeenCalledTimes(2));
-    expect(mocks.createTask.mock.calls[1]?.[0].customFields).toEqual([
-      { fieldId: "rigor", value: "standard" },
-    ]);
-  });
-
-  it("reports a failed creation", async () => {
-    mocks.createTask.mockRejectedValue(new Error("nope"));
-    openAddForm();
-
-    add();
-
-    await waitFor(() =>
-      expect(mocks.toastError).toHaveBeenCalledWith(
-        "tasks:subtasks.createError",
-      ),
     );
   });
 });

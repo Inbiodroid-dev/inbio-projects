@@ -97,7 +97,12 @@
 				"keyHint": "用于工单 ID（例如 {{example}}-123）",
 				"createButton": "创建项目",
 				"successToast": "项目创建成功",
-				"errorToast": "项目创建失败"
+				"errorToast": "项目创建失败",
+				"tasksStepTitle": "添加初始任务",
+				"tasksStepDescription": "项目已准备就绪。立即添加任务或打开看板并稍后添加。",
+				"tasksStepSkip": "开板",
+				"tasksStepStart": "添加任务",
+				"refreshError": "项目已创建，但无法刷新项目列表。再试一次。"
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "INBIOPROJECTS",
@@ -154,7 +159,12 @@
 					"rose": "玫红",
 					"crimson": "深红"
 				},
-				"statusLoadError": "项目状态加载失败。"
+				"statusLoadError": "项目状态加载失败。",
+				"discardTitle_other": "放弃任务？",
+				"discardDescription_other": "您未保存的任务详细信息将会丢失。",
+				"discardButton_other": "放弃任务",
+				"assignNeededHint": "选择谁负责创建任务",
+				"titleParent": "新家长任务"
 			}
 		},
 		"boolean": {
@@ -162,6 +172,113 @@
 			"notSet": "未设置",
 			"true": "是",
 			"undefined": "未定义"
+		},
+		"bulkCreate": {
+			"heading": "批量创建",
+			"descriptionHelp": "在此项目中创建独立任务。确认前先验证批次。",
+			"title": "任务标题",
+			"titleRow": "任务 {{number}} 标题",
+			"duplicateRow": "重复任务 {{number}}",
+			"removeRow": "删除任务 {{number}}",
+			"status": "状态",
+			"priority": "优先",
+			"assignee": "负责人",
+			"select": "选择",
+			"details": "更多领域",
+			"description": "说明",
+			"startDate": "开始日期",
+			"dueDate": "到期日",
+			"collaborators": "合作者",
+			"labels": "标签",
+			"applyAll": "将这些值应用于所有行",
+			"add": "添加任务",
+			"count": "{{count}} / 500 个任务",
+			"count_other": "{{count}} / 500 任务",
+			"required": "每项任务都需要标题、状态、受让人、有效日期和必填自定义字段。",
+			"validated": "{{count}} 任务已验证。确认创建它们。",
+			"validated_other": "{{count}} 个任务已验证。确认创建它们。",
+			"validate": "验证",
+			"confirm": "创建任务",
+			"retry": "重试创建",
+			"error": "出了点问题。",
+			"uncertain": "结果不确定。使用相同的请求重试以避免重复。",
+			"created": "创建了 {{count}} 任务。",
+			"created_other": "创建了 {{count}} 个任务。",
+			"done": "完成",
+			"discard": "放弃您输入的任务？",
+			"loadError": "无法加载项目数据。关闭并重试。",
+			"loading": "正在加载项目数据..."
+		},
+		"batchTask": {
+			"add": "添加任务",
+			"untitled": "无标题任务",
+			"missingAssignee": "无受让人",
+			"missing": "缺少必填字段",
+			"duplicate": "复制",
+			"attachmentDuplicate": "无法安全地复制带有临时附件的任务。",
+			"required": "检查任务 {{number}} 中的必填字段。",
+			"create": "创建 {{count}} 任务",
+			"create_other": "创建 {{count}} 个任务",
+			"created": "创建了 {{count}} 任务",
+			"created_other": "创建了 {{count}} 个任务",
+			"validated": "任务已验证。更改需要再次验证。",
+			"uncertainClose": "结果不确定。关闭会丢失重试密钥并可能导致重复任务。",
+			"row": "任务 {{number}}",
+			"count": "{{count}} / 500 个任务",
+			"count_other": "{{count}} / 500 任务"
+		},
+		"subtaskBatch": {
+			"title": "新子任务",
+			"add": "添加子任务",
+			"create": "创建子任务",
+			"createMany": "创建 {{count}} 子任务",
+			"createMany_other": "创建 {{count}} 个子任务",
+			"untitled": "无标题子任务",
+			"attachmentDuplicate": "无法安全地复制带有临时附件的子任务。",
+			"required": "检查子任务 {{number}} 中的必填字段。",
+			"row": "子任务 {{number}}",
+			"description": "通过提供标题、描述和其他详细信息来创建新的子任务。",
+			"titlePlaceholder": "子任务标题",
+			"descriptionPlaceholder": "添加子任务的描述...",
+			"prepareError": "无法准备子任务",
+			"success": "子任务创建成功",
+			"createError": "创建子任务失败",
+			"assignHint": "选择谁负责创建子任务",
+			"duplicate": "复制此子任务",
+			"remove": "删除子任务",
+			"count_other": "{{count}} / 500 个子任务",
+			"created_other": "创建了 {{count}} 个子任务",
+			"validated_other": "子任务已验证。更改需要再次验证。",
+			"uncertainClose_other": "结果不确定。关闭会丢失重试密钥，并可能导致重复的子任务。",
+			"discardTitle_other": "放弃子任务？",
+			"discardDescription_other": "您未保存的子任务详细信息将会丢失。",
+			"discardButton_other": "放弃子任务"
+		},
+		"parentTaskBatch": {
+			"untitled": "无标题父任务",
+			"attachmentDuplicate": "无法安全地复制带有临时附件的父任务。",
+			"required": "检查父任务 {{number}} 中的必填字段。",
+			"row": "父任务 {{number}}",
+			"description": "通过提供标题、描述和其他详细信息来创建新的父任务。",
+			"titlePlaceholder": "父任务标题",
+			"descriptionPlaceholder": "添加父任务的描述...",
+			"prepareError": "无法准备父任务",
+			"success": "父任务创建成功",
+			"createError": "创建父任务失败",
+			"assignHint": "选择谁负责创建父任务",
+			"add": "添加父任务",
+			"create": "创建父任务",
+			"createMany": "创建 {{count}} 父任务",
+			"createMany_other": "创建 {{count}} 个父任务",
+			"duplicate": "复制此父任务",
+			"remove": "删除父任务",
+			"count_other": "{{count}} / 500 父任务",
+			"created_other": "创建了 {{count}} 个父任务",
+			"validated_other": "父任务已验证。更改需要再次验证。",
+			"uncertainClose_other": "结果不确定。关闭会丢失重试密钥，并可能导致重复的父任务。",
+			"discardTitle_other": "放弃父任务？",
+			"discardDescription_other": "您未保存的父任务详细信息将会丢失。",
+			"discardButton_other": "放弃父任务"
 		}
 	},
 	"auth": {
@@ -2545,6 +2662,9 @@
 					"rose": "玫红",
 					"crimson": "深红"
 				}
+			},
+			"collaborators": {
+				"emptyForSubtask": "只有父任务的协作者可以帮助完成子任务。首先将它们添加到父级。"
 			}
 		},
 		"backlog": {
@@ -2734,10 +2854,14 @@
 			"addLabelError": "添加标签失败",
 			"setDueDate": "设置截止日期",
 			"updateDueDateError": "更新截止日期失败",
-			"actions": "操作",
+			"actions": "快捷操作",
 			"searchActions": "搜索操作…",
 			"noActionsFound": "未找到操作。",
-			"changeStatus": "更改状态"
+			"changeStatus": "更改状态",
+			"selectionHint": "按住 {{modifier}} 并点击以选择多个任务",
+			"selectVisible": "选择可见任务",
+			"clearSelection": "取消选择",
+			"rangeHint": "按住 Shift 并点击以选择范围"
 		},
 		"editor": {
 			"table": {
@@ -2761,6 +2885,41 @@
 		},
 		"board": {
 			"reorderFailed": "无法移动任务，请重试。"
+		},
+		"advancedEdit": {
+			"visibleFields": "字段",
+			"title": "编辑任务",
+			"limit": "选择不超过 500 个任务。",
+			"loadError": "无法加载项目任务。",
+			"loading": "加载任务...",
+			"count": "{{count}} 选定的任务 · {{changed}} 已更改",
+			"count_other": "{{count}} 个选定的任务 · {{changed}} 已更改",
+			"unassigned": "未分配",
+			"invalid": "检查任务 {{task}} 的标题、日期和必填字段。",
+			"error": "无法保存更改。",
+			"uncertain": "结果不确定。重试解决此操作。",
+			"uncertainClose": "结果不确定。关闭会失去重试键，可能会重复操作。关闭？",
+			"discard": "放弃未保存的更改吗？",
+			"retry": "重试",
+			"save": "保存更改",
+			"parentWarning": "更改负责父任务的人员也会更改负责其子任务的人员。子任务继承负责其父任务的人员。",
+			"task": "任务",
+			"applyFirst": "将第一行的值应用于所有任务",
+			"reset": "重置",
+			"fields": {
+				"title": "标题",
+				"description": "说明",
+				"status": "状态",
+				"priority": "优先",
+				"userId": "负责人",
+				"startDate": "开始日期",
+				"dueDate": "到期日",
+				"labels": "标签",
+				"customFields": "自定义字段"
+			},
+			"clear": "清除",
+			"labelUnavailable": "更改后的标签不再可用。关闭并重新加载任务。",
+			"success_other": "更新了 {{count}} 个任务"
 		}
 	},
 	"invitations": {

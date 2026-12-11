@@ -72,6 +72,18 @@ export async function publishBulkCreateEffects(events: CreateEvents) {
       type: "created",
       content: null,
     });
+  for (const collaborator of events.collaborators) {
+    const task = tasks.get(collaborator.taskId);
+    if (task)
+      await publishEvent("task.collaborator_added", {
+        taskId: task.id,
+        projectId: task.projectId,
+        userId: events.currentUserId,
+        title: task.title,
+        collaboratorId: collaborator.userId,
+        type: "collaborator_added",
+      });
+  }
   for (const relation of events.relations)
     await publishEvent("task-relation.created", {
       ...relation,

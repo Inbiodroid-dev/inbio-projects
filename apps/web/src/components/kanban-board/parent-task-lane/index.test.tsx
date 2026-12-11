@@ -8,6 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type Task from "@/types/task";
 import type { ParentTaskGroup } from "../task-groups";
+import useBulkSelectionStore from "@/store/bulk-selection";
 import { ParentTaskLane } from ".";
 
 const m = vi.hoisted(() => ({
@@ -82,7 +83,10 @@ const statuses = [
   { slug: "done", name: "Done", isFinal: true },
 ];
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
+});
 
 describe("ParentTaskLane", () => {
   it("selects a parent without opening its detail", () => {
@@ -103,6 +107,30 @@ describe("ParentTaskLane", () => {
     expect(onSelect).toHaveBeenCalledWith(parent.id);
   });
 
+  it("supports bulk selection on parent cards without changing the parent filter", () => {
+    const onSelect = vi.fn();
+    useBulkSelectionStore.getState().setAvailableTasks([parent.id, "child"]);
+    render(
+      <ParentTaskLane
+        groups={[group]}
+        workspaceId="workspace-1"
+        projectId="project-1"
+        statuses={statuses}
+        selectedParentId={null}
+        onSelect={onSelect}
+      />,
+    );
+    const card = screen.getByRole("button", { name: /Create the API/ });
+    fireEvent.click(card, { ctrlKey: true });
+    expect(
+      useBulkSelectionStore.getState().selectedTaskIds.has(parent.id),
+    ).toBe(true);
+    expect(card).toHaveAccessibleDescription("tasks:bulk.selectedCount");
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.click(card, { metaKey: true });
+    expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(0);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
   it("clears the selection when the selected parent is clicked again", () => {
     const onSelect = vi.fn();
     render(

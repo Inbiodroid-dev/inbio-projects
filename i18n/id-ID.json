@@ -97,7 +97,12 @@
 				"keyHint": "Digunakan untuk ID tiket (contoh, {{example}}-123)",
 				"createButton": "Buat Proyek",
 				"successToast": "Proyek berhasil dibuat",
-				"errorToast": "Gagal membuat proyek"
+				"errorToast": "Gagal membuat proyek",
+				"tasksStepTitle": "Tambahkan tugas awal",
+				"tasksStepDescription": "Proyek sudah siap. Tambahkan tugas sekarang atau buka papan dan tambahkan nanti.",
+				"tasksStepSkip": "Papan terbuka",
+				"tasksStepStart": "Tambahkan tugas",
+				"refreshError": "Proyek telah dibuat, namun daftar proyek tidak dapat disegarkan. Coba lagi."
 			},
 			"createWorkspace": {
 				"breadcrumbInbioprojects": "KANEO",
@@ -154,7 +159,12 @@
 					"rose": "Merah Mawar",
 					"crimson": "Merah Tua"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"discardTitle_other": "Buang tugas?",
+				"discardDescription_other": "Detail tugas Anda yang belum disimpan akan hilang.",
+				"discardButton_other": "Buang tugas",
+				"titleParent": "Tugas Orang Tua Baru",
+				"assignNeededHint": "Pilih siapa yang bertanggung jawab untuk membuat tugas"
 			}
 		},
 		"boolean": {
@@ -162,6 +172,113 @@
 			"notSet": "Not Set",
 			"true": "True",
 			"undefined": "Undefined"
+		},
+		"bulkCreate": {
+			"heading": "Pembuatan massal",
+			"descriptionHelp": "Buat tugas independen dalam proyek ini. Validasi batch sebelum mengonfirmasi.",
+			"title": "Judul tugas",
+			"titleRow": "{{number}}",
+			"duplicateRow": "Tugas duplikat {{number}}",
+			"removeRow": "Hapus tugas {{number}}",
+			"status": "Prioritas",
+			"priority": "Penerima Tugas",
+			"assignee": "Penanggung jawab",
+			"select": "Pilih",
+			"details": "Lebih banyak bidang",
+			"description": "Keterangan",
+			"startDate": "Tanggal mulai",
+			"dueDate": "Tenggat waktu",
+			"collaborators": "Label",
+			"labels": "Label",
+			"applyAll": "Terapkan nilai ini ke semua baris",
+			"add": "Tambahkan tugas",
+			"count": "{{count}} / 500 tugas",
+			"count_other": "{{count}}/500 tugas",
+			"required": "Setiap tugas memerlukan judul, status, penerima tugas, tanggal valid, dan bidang khusus yang diperlukan.",
+			"validated": "{{count}} divalidasi. Konfirmasikan untuk membuatnya.",
+			"validated_other": "{{count}} tugas divalidasi. Konfirmasikan untuk membuatnya.",
+			"validate": "Mengesahkan",
+			"confirm": "Membuat tugas",
+			"retry": "Coba lagi pembuatannya",
+			"error": "Ada yang tidak beres.",
+			"uncertain": "Hasilnya tidak pasti. Coba lagi dengan permintaan yang sama untuk menghindari duplikat.",
+			"created": "Membuat tugas {{count}}.",
+			"created_other": "Membuat {{count}} tugas.",
+			"done": "Selesai",
+			"discard": "Buang tugas yang Anda masukkan?",
+			"loadError": "Tidak dapat memuat data proyek. Tutup dan coba lagi.",
+			"loading": "Memuat data proyek…"
+		},
+		"batchTask": {
+			"add": "Tambahkan tugas",
+			"untitled": "Tugas tanpa judul",
+			"missingAssignee": "Tidak ada penerima tugas",
+			"missing": "Bidang yang wajib diisi tidak ada",
+			"duplicate": "Duplikat",
+			"attachmentDuplicate": "Tugas dengan lampiran sementara tidak dapat diduplikasi dengan aman.",
+			"required": "Periksa bidang yang wajib diisi dalam tugas {{number}}.",
+			"create": "Membuat tugas {{count}}",
+			"create_other": "Buat {{count}} tugas",
+			"created": "Membuat tugas {{count}}",
+			"created_other": "Membuat {{count}} tugas",
+			"validated": "divalidasi. Perubahan memerlukan validasi lain.",
+			"uncertainClose": "Hasilnya tidak pasti. Menutup akan menghilangkan kunci coba lagi dan dapat menyebabkan tugas duplikat.",
+			"row": "Tugas {{number}}",
+			"count": "{{count}} / 500 tugas",
+			"count_other": "{{count}}/500 tugas"
+		},
+		"subtaskBatch": {
+			"title": "Subtugas baru",
+			"add": "Tambahkan subtugas",
+			"create": "Membuat subtugas",
+			"createMany": "Buat subtugas {{count}}",
+			"createMany_other": "Buat {{count}} subtugas",
+			"untitled": "Subtugas tanpa judul",
+			"attachmentDuplicate": "Subtugas dengan lampiran sementara tidak dapat diduplikasi dengan aman.",
+			"required": "Periksa kolom yang wajib diisi di subtugas {{number}}.",
+			"row": "Subtugas {{number}}",
+			"description": "Buat subtugas baru dengan memberikan judul, deskripsi, dan detail lainnya.",
+			"titlePlaceholder": "Judul subtugas",
+			"descriptionPlaceholder": "Tambahkan deskripsi untuk subtugas...",
+			"prepareError": "Gagal menyiapkan subtugas",
+			"success": "berhasil dibuat",
+			"createError": "Gagal membuat subtugas",
+			"assignHint": "Pilih siapa yang bertanggung jawab untuk membuat subtugas",
+			"duplicate": "Gandakan subtugas ini",
+			"remove": "Hapus subtugas",
+			"count_other": "{{count}}/500 subtugas",
+			"created_other": "Membuat {{count}} subtugas",
+			"validated_other": "divalidasi. Perubahan memerlukan validasi lain.",
+			"uncertainClose_other": "Hasilnya tidak pasti. Menutup akan menghilangkan kunci coba lagi dan dapat menyebabkan duplikat subtugas.",
+			"discardTitle_other": "Buang subtugas?",
+			"discardDescription_other": "Detail subtugas Anda yang belum disimpan akan hilang.",
+			"discardButton_other": "Buang subtugas"
+		},
+		"parentTaskBatch": {
+			"untitled": "Tugas induk tanpa judul",
+			"attachmentDuplicate": "Tugas induk dengan lampiran sementara tidak dapat diduplikasi dengan aman.",
+			"required": "Periksa bidang yang wajib diisi dalam tugas induk {{number}}.",
+			"row": "Tugas orang tua {{number}}",
+			"description": "Buat tugas induk baru dengan memberikan judul, deskripsi, dan detail lainnya.",
+			"titlePlaceholder": "Judul tugas orang tua",
+			"descriptionPlaceholder": "Tambahkan deskripsi untuk tugas induk...",
+			"prepareError": "Gagal menyiapkan tugas orang tua",
+			"success": "Tugas orang tua berhasil dibuat",
+			"createError": "Gagal membuat tugas induk",
+			"assignHint": "Pilih siapa yang bertanggung jawab untuk membuat tugas induk",
+			"add": "Tambahkan tugas orang tua",
+			"create": "Buat tugas orang tua",
+			"createMany": "Membuat tugas induk {{count}}",
+			"createMany_other": "Buat {{count}} tugas orang tua",
+			"duplicate": "Gandakan tugas orang tua ini",
+			"remove": "Hapus tugas induk",
+			"count_other": "{{count}}/500 tugas orang tua",
+			"created_other": "Membuat {{count}} tugas induk",
+			"validated_other": "Tugas orang tua divalidasi. Perubahan memerlukan validasi lain.",
+			"uncertainClose_other": "Hasilnya tidak pasti. Menutup akan menghilangkan kunci coba lagi dan dapat menyebabkan duplikat tugas induk.",
+			"discardTitle_other": "Buang tugas orang tua?",
+			"discardDescription_other": "Detail tugas orang tua Anda yang belum disimpan akan hilang.",
+			"discardButton_other": "Buang tugas induk"
 		}
 	},
 	"auth": {
@@ -2545,6 +2662,9 @@
 					"rose": "Rose",
 					"crimson": "Crimson"
 				}
+			},
+			"collaborators": {
+				"emptyForSubtask": "Hanya kolaborator tugas induk yang dapat membantu mengerjakan subtugas. Tambahkan mereka ke induknya terlebih dahulu."
 			}
 		},
 		"backlog": {
@@ -2721,10 +2841,14 @@
 			"addLabelError": "Gagal menambahkan label",
 			"setDueDate": "Atur Tenggat",
 			"updateDueDateError": "Gagal memperbarui tenggat",
-			"actions": "Aksi",
+			"actions": "Tindakan cepat",
 			"searchActions": "Cari aksi...",
 			"noActionsFound": "Tidak ada aksi ditemukan.",
-			"changeStatus": "Ubah Status"
+			"changeStatus": "Ubah Status",
+			"selectionHint": "{{modifier}} + klik untuk memilih beberapa tugas",
+			"selectVisible": "Pilih yang terlihat",
+			"clearSelection": "Hapus pilihan",
+			"rangeHint": "Shift + klik untuk memilih rentang"
 		},
 		"editor": {
 			"table": {
@@ -2761,6 +2885,41 @@
 		},
 		"board": {
 			"reorderFailed": "Could not move task. Please try again."
+		},
+		"advancedEdit": {
+			"visibleFields": "Bidang",
+			"title": "Edit tugas",
+			"limit": "Pilih tidak lebih dari 500 tugas.",
+			"loadError": "Tidak dapat memuat tugas proyek.",
+			"loading": "Memuat tugas…",
+			"count": "{{count}} tugas yang dipilih · {{changed}} diubah",
+			"count_other": "{{count}} tugas yang dipilih · {{changed}} diubah",
+			"unassigned": "Belum Ditugaskan",
+			"invalid": "Periksa judul, tanggal dan kolom yang wajib diisi untuk tugas {{task}}.",
+			"error": "Tidak dapat menyimpan perubahan.",
+			"uncertain": "Hasilnya tidak pasti. Coba lagi untuk menyelesaikan operasi ini.",
+			"uncertainClose": "Hasilnya tidak pasti. Menutup kehilangan kunci coba lagi dan mungkin mengulangi operasi. Menutup?",
+			"discard": "Buang perubahan yang belum disimpan?",
+			"retry": "Coba lagi",
+			"save": "Simpan perubahan",
+			"parentWarning": "Mengubah siapa yang bertanggung jawab atas tugas induk juga mengubah siapa yang bertanggung jawab atas subtugasnya. Sebuah subtugas mewarisi orang yang bertanggung jawab atas tugas induknya.",
+			"task": "Tugas",
+			"applyFirst": "Terapkan nilai baris pertama ke semua tugas",
+			"reset": "Mengatur ulang",
+			"fields": {
+				"title": "Deskripsi",
+				"description": "Status",
+				"status": "Prioritas",
+				"priority": "Prioritas",
+				"userId": "Penanggung jawab",
+				"startDate": "Tanggal mulai",
+				"dueDate": "Tenggat waktu",
+				"labels": "Label",
+				"customFields": "Bidang khusus"
+			},
+			"clear": "Hapus",
+			"labelUnavailable": "Label yang diubah tidak lagi tersedia. Tutup dan muat ulang tugas.",
+			"success_other": "Memperbarui {{count}} tugas"
 		}
 	},
 	"invitations": {

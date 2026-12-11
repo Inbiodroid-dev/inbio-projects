@@ -157,14 +157,17 @@ function KanbanBoard({
 
   useEffect(() => {
     if (project?.columns) {
-      const allTaskIds = project.columns.flatMap((column) =>
-        column.tasks
-          .filter((task) => !isParentTask(task))
-          .map((task) => task.id),
-      );
+      const allTaskIds = [
+        ...taskGroups.map((group) => group.parent.id),
+        ...project.columns.flatMap((column) =>
+          column.tasks
+            .filter((task) => !isParentTask(task))
+            .map((task) => task.id),
+        ),
+      ];
       setAvailableTasks(allTaskIds);
     }
-  }, [project, setAvailableTasks]);
+  }, [project, taskGroups, setAvailableTasks]);
 
   useEffect(() => {
     clearFocus();

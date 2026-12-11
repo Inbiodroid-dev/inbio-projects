@@ -179,6 +179,22 @@ export const bulkCreateTasksBody = z
   })
   .strict();
 
+export const bulkCreateSubtasksBody = z
+  .object({
+    dryRun: z.boolean().default(false),
+    tasks: z
+      .array(
+        bulkCreateTaskItem.omit({
+          parent: true,
+          userId: true,
+          isParentTask: true,
+        }),
+      )
+      .min(1)
+      .max(MAX_BULK_TASKS),
+  })
+  .strict();
+
 const bulkLabelChanges = z
   .strictObject({
     add: z.array(z.string().trim().min(1)).min(1).optional(),

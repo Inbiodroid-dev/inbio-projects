@@ -10,7 +10,7 @@ export type BulkIdempotencyScope = {
   workspaceId: string;
   projectId: string;
   userId: string;
-  operation: "bulk-create" | "bulk-update";
+  operation: "bulk-create" | "bulk-update" | `bulk-subtasks:${string}`;
   key?: string;
 };
 

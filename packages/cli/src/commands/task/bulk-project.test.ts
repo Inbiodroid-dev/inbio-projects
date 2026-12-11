@@ -64,6 +64,29 @@ describe("project bulk commands", () => {
         priority: "low",
         description: "",
       },
+      {
+        clientId: "child-a",
+        title: "child a",
+        status: "to-do",
+        priority: "low",
+        description: "",
+        parent: { clientId: "a" },
+      },
+      {
+        clientId: "child-b",
+        title: "child b",
+        status: "to-do",
+        priority: "low",
+        description: "",
+        parent: { clientId: "b" },
+      },
+      {
+        clientId: "b",
+        title: "second parent",
+        status: "to-do",
+        priority: "low",
+        description: "",
+      },
     ];
     const result = await execute(
       JSON.stringify({ tasks }),

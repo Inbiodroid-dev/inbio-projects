@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import SortControl from "@/components/common/sort-control";
 import { ParentFilterChip } from "./parent-filter-chip";
+import SelectionHint from "@/components/bulk-selection/selection-hint";
+import SelectionControls from "@/components/bulk-selection/selection-controls";
 import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -836,6 +838,7 @@ export default function BoardToolbar({
             </DropdownMenu>
 
             <SortControl sort={sort} onSortChange={onSortChange} />
+            <SelectionHint />
 
             {parentFilter && (
               <ParentFilterChip
@@ -1005,7 +1008,8 @@ export default function BoardToolbar({
               })}
           </div>
 
-          <div className="inline-flex items-center gap-1">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
+            <SelectionControls />
             <button
               type="button"
               className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors ${
