@@ -98,10 +98,6 @@
 				"createButton": "Créer le projet",
 				"successToast": "Projet créé avec succès",
 				"errorToast": "Échec de la création du projet",
-				"tasksStepTitle": "Ajouter des tâches initiales",
-				"tasksStepDescription": "Le projet est prêt. Ajoutez des tâches maintenant ou ouvrez le tableau et ajoutez-les plus tard.",
-				"tasksStepSkip": "Carte ouverte",
-				"tasksStepStart": "Ajouter des tâches",
 				"refreshError": "Le projet a été créé, mais la liste des projets n'a pas pu être actualisée. Essayer à nouveau."
 			},
 			"createWorkspace": {

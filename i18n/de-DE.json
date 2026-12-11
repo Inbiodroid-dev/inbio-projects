@@ -98,10 +98,6 @@
 				"createButton": "Projekt erstellen",
 				"successToast": "Projekt erfolgreich erstellt",
 				"errorToast": "Projekt konnte nicht erstellt werden",
-				"tasksStepTitle": "Erste Aufgaben hinzufügen",
-				"tasksStepDescription": "Das Projekt ist fertig. Fügen Sie jetzt Aufgaben hinzu oder öffnen Sie das Board und fügen Sie sie später hinzu.",
-				"tasksStepSkip": "Offenes Brett",
-				"tasksStepStart": "Aufgaben hinzufügen",
 				"refreshError": "Das Projekt wurde erstellt, aber die Projektliste konnte nicht aktualisiert werden. Versuchen Sie es erneut."
 			},
 			"createWorkspace": {

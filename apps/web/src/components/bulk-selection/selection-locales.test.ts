@@ -45,10 +45,6 @@ const source: Record<string, string> = Object.assign(
   ...roots.map((root) => flatten(leaf(reference, root), root)),
 );
 for (const key of [
-  "common.modals.createProject.tasksStepTitle",
-  "common.modals.createProject.tasksStepDescription",
-  "common.modals.createProject.tasksStepSkip",
-  "common.modals.createProject.tasksStepStart",
   "common.modals.createProject.refreshError",
   "tasks.bulk.selectionHint",
   "tasks.bulk.rangeHint",

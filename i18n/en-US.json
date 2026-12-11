@@ -121,10 +121,6 @@
 				"labelsStepExisting_one": "{{count}} workspace label already exists",
 				"labelsStepExisting_other": "{{count}} workspace labels already exist",
 				"labelsStepClash": "A workspace label already uses this name, so every project can use it.",
-				"tasksStepTitle": "Add initial tasks",
-				"tasksStepDescription": "The project is ready. Add tasks now or open the board and add them later.",
-				"tasksStepSkip": "Open board",
-				"tasksStepStart": "Add tasks",
 				"refreshError": "The project was created, but the project list could not be refreshed. Try again."
 			},
 			"createWorkspace": {

@@ -98,10 +98,6 @@
 				"createButton": "プロジェクトを作成",
 				"successToast": "プロジェクトを作成しました",
 				"errorToast": "プロジェクトの作成に失敗しました",
-				"tasksStepTitle": "初期タスクの追加",
-				"tasksStepDescription": "プロジェクトの準備ができました。今すぐタスクを追加するか、ボードを開いて後で追加します。",
-				"tasksStepSkip": "オープンボード",
-				"tasksStepStart": "タスクの追加",
 				"refreshError": "プロジェクトは作成されましたが、プロジェクト リストを更新できませんでした。もう一度やり直してください。"
 			},
 			"createWorkspace": {

@@ -1073,9 +1073,6 @@ describe("initial project tasks", () => {
     );
     fireEvent.click(await screen.findByText("next-project-fields"));
     fireEvent.click(screen.getByText("next-project-labels"));
-    fireEvent.click(
-      screen.getByText("common:modals.createProject.tasksStepStart"),
-    );
     await screen.findByPlaceholderText(
       "common:modals.createTask.taskTitlePlaceholder",
     );

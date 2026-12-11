@@ -98,10 +98,6 @@
 				"createButton": "프로젝트 만들기",
 				"successToast": "프로젝트가 생성되었습니다",
 				"errorToast": "프로젝트 생성에 실패했습니다",
-				"tasksStepTitle": "초기 작업 추가",
-				"tasksStepDescription": "프로젝트가 준비되었습니다. 지금 작업을 추가하거나 보드를 열고 나중에 추가하세요.",
-				"tasksStepSkip": "오픈보드",
-				"tasksStepStart": "작업 추가",
 				"refreshError": "프로젝트가 생성되었으나 프로젝트 목록을 새로고침할 수 없습니다. 다시 시도해 보세요."
 			},
 			"createWorkspace": {

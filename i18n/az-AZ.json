@@ -98,10 +98,6 @@
 				"createButton": "Layihə yarat",
 				"successToast": "Layihə uğurla yaradıldı",
 				"errorToast": "Layihəni yaratmaq alınmadı",
-				"tasksStepTitle": "İlkin tapşırıqları əlavə edin",
-				"tasksStepDescription": "Layihə hazırdır. Tapşırıqları indi əlavə edin və ya lövhəni açın və sonra əlavə edin.",
-				"tasksStepSkip": "Açıq lövhə",
-				"tasksStepStart": "Tapşırıqlar əlavə edin",
 				"refreshError": "Layihə yaradıldı, lakin layihə siyahısını yeniləmək mümkün olmadı. Yenidən cəhd edin."
 			},
 			"createWorkspace": {

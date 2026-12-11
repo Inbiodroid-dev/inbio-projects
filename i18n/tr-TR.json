@@ -98,10 +98,6 @@
 				"createButton": "Proje Oluştur",
 				"successToast": "Proje başarıyla oluşturuldu",
 				"errorToast": "Proje oluşturulamadı",
-				"tasksStepTitle": "Başlangıç görevlerini ekle",
-				"tasksStepDescription": "Proje hazır. Şimdi görevleri ekleyin veya panoyu açıp daha sonra ekleyin.",
-				"tasksStepSkip": "Açık tahta",
-				"tasksStepStart": "Görev ekle",
 				"refreshError": "Proje oluşturuldu ancak proje listesi yenilenemedi. Tekrar deneyin."
 			},
 			"createWorkspace": {

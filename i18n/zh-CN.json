@@ -98,10 +98,6 @@
 				"createButton": "创建项目",
 				"successToast": "项目创建成功",
 				"errorToast": "项目创建失败",
-				"tasksStepTitle": "添加初始任务",
-				"tasksStepDescription": "项目已准备就绪。立即添加任务或打开看板并稍后添加。",
-				"tasksStepSkip": "开板",
-				"tasksStepStart": "添加任务",
 				"refreshError": "项目已创建，但无法刷新项目列表。再试一次。"
 			},
 			"createWorkspace": {

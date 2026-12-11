@@ -43,14 +43,16 @@ vi.mock("./create-task-modal", () => ({
   default: ({
     projectId,
     onClose,
+    cancelLabel,
   }: {
     projectId: string;
     onClose: () => void;
+    cancelLabel?: string;
   }) => (
     <div data-testid="initial-tasks">
       {projectId}
       <button type="button" onClick={onClose}>
-        finish-tasks
+        {cancelLabel}
       </button>
     </div>
   ),
@@ -192,12 +194,10 @@ describe("CreateProjectModal", () => {
       }),
     );
 
-    expect(
-      await screen.findByText("common:modals.createProject.tasksStepTitle"),
-    ).toBeTruthy();
+    expect(await screen.findByTestId("initial-tasks")).toBeTruthy();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "common:modals.createProject.tasksStepSkip",
+        name: "common:modals.createProject.labelsStepSkip",
       }),
     );
     expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
@@ -270,12 +270,10 @@ describe("CreateProjectModal", () => {
         name: "common:modals.createProject.labelsStepDone",
       }),
     );
-    expect(
-      await screen.findByText("common:modals.createProject.tasksStepTitle"),
-    ).toBeTruthy();
+    expect(await screen.findByTestId("initial-tasks")).toBeTruthy();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "common:modals.createProject.tasksStepSkip",
+        name: "common:modals.createProject.labelsStepSkip",
       }),
     );
     expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
@@ -302,24 +300,21 @@ describe("CreateProjectModal", () => {
       }),
     );
     expect(mocks.createProject).toHaveBeenCalledTimes(1);
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "common:modals.createProject.tasksStepStart",
-      }),
-    );
-    expect(screen.getByTestId("initial-tasks")).toHaveTextContent(
+    expect(await screen.findByTestId("initial-tasks")).toHaveTextContent(
       "new-project",
     );
     expect(mocks.createProject).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByText("finish-tasks"));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:modals.createProject.labelsStepSkip",
+      }),
+    );
     expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
   });
   it("offers initial tasks without project update permission when task creation is allowed", async () => {
     mocks.canUpdateProjects.mockReturnValue(false);
     await createProject();
-    expect(
-      await screen.findByText("common:modals.createProject.tasksStepTitle"),
-    ).toBeTruthy();
+    expect(await screen.findByTestId("initial-tasks")).toBeTruthy();
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
   it("does not submit project creation twice while it is pending", async () => {

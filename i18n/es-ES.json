@@ -115,10 +115,6 @@
 				"labelsStepExisting_one": "Ya existe {{count}} etiqueta del workspace",
 				"labelsStepExisting_other": "Ya existen {{count}} etiquetas del workspace",
 				"labelsStepClash": "Una etiqueta del workspace ya usa este nombre, así que todos los proyectos pueden usarla.",
-				"tasksStepTitle": "Añadir tareas iniciales",
-				"tasksStepDescription": "El proyecto está listo. Añade tareas ahora o abre el tablero y añádelas después.",
-				"tasksStepSkip": "Abrir tablero",
-				"tasksStepStart": "Añadir tareas",
 				"refreshError": "El proyecto se creó, pero no se pudo actualizar la lista de proyectos. Inténtalo de nuevo."
 			},
 			"createWorkspace": {

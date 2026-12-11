@@ -34,7 +34,6 @@ import generateProjectSlug from "@/lib/generate-project-id";
 import { toast } from "@/lib/toast";
 import CreateProjectFieldsStep from "./create-project-fields-step";
 import CreateProjectLabelsStep from "./create-project-labels-step";
-import CreateProjectTasksStep from "./create-project-tasks-step";
 import CreateTaskModal from "./create-task-modal";
 
 type CreateProjectModalProps = {
@@ -55,7 +54,6 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   const [setupStep, setSetupStep] = useState<"fields" | "labels" | "tasks">(
     "fields",
   );
-  const [taskModalOpen, setTaskModalOpen] = useState(false);
   const creatingRef = useRef(false);
   const [creating, setCreating] = useState(false);
   const queryClient = useQueryClient();
@@ -97,10 +95,12 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
       params: { workspaceId: workspace?.id ?? "", projectId },
     });
 
+  // The last step is the task form itself, shown in its own dialog.
+  const tasksStep = createdProjectId !== null && setupStep === "tasks";
+
   const handleClose = () => {
     // The project already exists, so leaving the setup step still opens it.
     if (createdProjectId) goToBoard(createdProjectId);
-    setTaskModalOpen(false);
     setCreatedProjectId(null);
     setSetupStep("fields");
     setName("");
@@ -161,10 +161,9 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   return (
     <>
       <Dialog
-        open={open && !taskModalOpen}
+        open={open && !tasksStep}
         onOpenChange={(nextOpen) => {
-          if (!nextOpen && !taskModalOpen && !creatingRef.current)
-            handleClose();
+          if (!nextOpen && !creatingRef.current) handleClose();
         }}
       >
         <DialogContent
@@ -184,12 +183,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
                   canCreateTasks() ? setSetupStep("tasks") : handleClose()
                 }
               />
-            ) : (
-              <CreateProjectTasksStep
-                onStart={() => setTaskModalOpen(true)}
-                onSkip={handleClose}
-              />
-            )
+            ) : null
           ) : (
             <>
               <DialogHeader className="px-3 pt-4 pb-1 gap-1.5">
@@ -352,11 +346,12 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
           )}
         </DialogContent>
       </Dialog>
-      {open && createdProjectId && taskModalOpen && (
+      {open && tasksStep && createdProjectId && (
         <CreateTaskModal
           open
           projectId={createdProjectId}
           onClose={handleClose}
+          cancelLabel={t("common:modals.createProject.labelsStepSkip")}
         />
       )}
     </>

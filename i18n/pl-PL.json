@@ -98,10 +98,6 @@
 				"createButton": "Utwórz projekt",
 				"successToast": "Projekt został utworzony",
 				"errorToast": "Nie udało się utworzyć projektu",
-				"tasksStepTitle": "Dodaj zadania początkowe",
-				"tasksStepDescription": "Projekt jest gotowy. Dodaj zadania teraz lub otwórz tablicę i dodaj je później.",
-				"tasksStepSkip": "Płyta otwarta",
-				"tasksStepStart": "Dodaj zadania",
 				"refreshError": "Projekt został utworzony, ale nie można było odświeżyć listy projektów. Spróbuj ponownie."
 			},
 			"createWorkspace": {

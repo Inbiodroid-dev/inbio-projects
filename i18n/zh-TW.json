@@ -98,10 +98,6 @@
 				"createButton": "建立專案",
 				"successToast": "專案已建立",
 				"errorToast": "無法建立專案",
-				"tasksStepTitle": "新增初始任務",
-				"tasksStepDescription": "專案已準備就緒。立即新增任務或開啟看板並稍後新增。",
-				"tasksStepSkip": "開板",
-				"tasksStepStart": "新增任務",
 				"refreshError": "項目已創建，但無法刷新項目清單。再試一次。"
 			},
 			"createWorkspace": {

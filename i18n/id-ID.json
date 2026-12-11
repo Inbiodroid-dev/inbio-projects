@@ -98,10 +98,6 @@
 				"createButton": "Buat Proyek",
 				"successToast": "Proyek berhasil dibuat",
 				"errorToast": "Gagal membuat proyek",
-				"tasksStepTitle": "Tambahkan tugas awal",
-				"tasksStepDescription": "Proyek sudah siap. Tambahkan tugas sekarang atau buka papan dan tambahkan nanti.",
-				"tasksStepSkip": "Papan terbuka",
-				"tasksStepStart": "Tambahkan tugas",
 				"refreshError": "Proyek telah dibuat, namun daftar proyek tidak dapat disegarkan. Coba lagi."
 			},
 			"createWorkspace": {

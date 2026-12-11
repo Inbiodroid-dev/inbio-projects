@@ -98,10 +98,6 @@
 				"createButton": "Tạo dự án",
 				"successToast": "Tạo dự án thành công",
 				"errorToast": "Không thể tạo dự án",
-				"tasksStepTitle": "Thêm nhiệm vụ ban đầu",
-				"tasksStepDescription": "Dự án đã sẵn sàng. Thêm nhiệm vụ ngay bây giờ hoặc mở bảng và thêm chúng sau.",
-				"tasksStepSkip": "Bảng mở",
-				"tasksStepStart": "Thêm nhiệm vụ",
 				"refreshError": "Dự án đã được tạo nhưng không thể làm mới danh sách dự án. Hãy thử lại."
 			},
 			"createWorkspace": {

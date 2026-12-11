@@ -208,6 +208,8 @@ const creationCopy = {
 type CreateTaskModalProps = {
   open: boolean;
   onClose: () => void;
+  // Replaces "Cancel" where leaving the modal is skipping a step, not aborting.
+  cancelLabel?: string;
   status?: string;
   projectId?: string;
   isParentTask?: boolean;
@@ -244,6 +246,7 @@ function normalizeTask(
 function CreateTaskModalContent({
   open,
   onClose,
+  cancelLabel,
   status,
   projectId,
   isParentTask,
@@ -2129,7 +2132,7 @@ function CreateTaskModalContent({
               size="sm"
               className="border-border text-foreground hover:bg-accent"
             >
-              {t("common:actions.cancel")}
+              {cancelLabel ?? t("common:actions.cancel")}
             </Button>
             <span title={assigneeBlocksCreate ? t(copy.assignHint) : undefined}>
               <Button

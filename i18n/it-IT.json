@@ -98,10 +98,6 @@
 				"createButton": "Crea Progetto",
 				"successToast": "Progetto creato con successo",
 				"errorToast": "Creazione progetto fallita",
-				"tasksStepTitle": "Aggiungi attività iniziali",
-				"tasksStepDescription": "Il progetto è pronto. Aggiungi attività adesso o apri la bacheca e aggiungile in un secondo momento.",
-				"tasksStepSkip": "Scheda aperta",
-				"tasksStepStart": "Aggiungere attività",
 				"refreshError": "Il progetto è stato creato, ma non è stato possibile aggiornare l'elenco dei progetti. Riprova."
 			},
 			"createWorkspace": {

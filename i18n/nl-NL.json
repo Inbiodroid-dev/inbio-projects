@@ -98,10 +98,6 @@
 				"createButton": "Project aanmaken",
 				"successToast": "Project succesvol aangemaakt",
 				"errorToast": "Aanmaken van project mislukt",
-				"tasksStepTitle": "Initiële taken toevoegen",
-				"tasksStepDescription": "Het project is klaar. Voeg nu taken toe of open het bord en voeg ze later toe.",
-				"tasksStepSkip": "Open bord",
-				"tasksStepStart": "Taken toevoegen",
 				"refreshError": "Het project is aangemaakt, maar de projectenlijst kan niet worden vernieuwd. Probeer het opnieuw."
 			},
 			"createWorkspace": {
