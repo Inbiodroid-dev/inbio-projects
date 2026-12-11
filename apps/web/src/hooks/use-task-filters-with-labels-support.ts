@@ -2,11 +2,14 @@ import { addWeeks, endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isParentTask } from "@/components/kanban-board/task-groups";
 import { useUserPreferencesStore } from "@/store/user-preferences";
+import { hasSelectedLabel } from "@/lib/label-filter";
 import { getFilterStatus } from "@/lib/parent-status";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import useGetCachedCustomFieldValues from "./queries/custom-field/use-get-all-custom-field-values-by-project";
 import { type BoardFilters, DUE_DATE_FILTER_VALUES } from "./use-task-filters";
+
+const NO_LABELS: ReadonlyArray<{ id: string; name: string }> = [];
 
 const DEFAULT_FILTERS: BoardFilters = {
   status: null,
@@ -71,6 +74,7 @@ export function useTaskFiltersWithLabelsSupport(
   textQuery?: string,
   descriptionMatches?: ReadonlySet<string>,
   currentUserId?: string,
+  labelCatalog: ReadonlyArray<{ id: string; name: string }> = NO_LABELS,
 ) {
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const storageKey = projectId ? `kaneo:board-filters:${projectId}` : null;
@@ -217,17 +221,12 @@ export function useTaskFiltersWithLabelsSupport(
         }
 
         // Label filtering
-        if (filters.labels && filters.labels.length > 0) {
-          const taskLabelIds = (task.labels ?? []).map((label) => label.id);
-
-          // Check if task has at least one of the selected labels
-          const hasMatchingLabel = filters.labels.some((labelId) =>
-            taskLabelIds.includes(labelId),
-          );
-
-          if (!hasMatchingLabel) {
-            return false;
-          }
+        if (
+          filters.labels &&
+          filters.labels.length > 0 &&
+          !hasSelectedLabel(task.labels ?? [], filters.labels, labelCatalog)
+        ) {
+          return false;
         }
 
         if (
@@ -271,6 +270,7 @@ export function useTaskFiltersWithLabelsSupport(
       getValuesForTask,
       descriptionMatches,
       currentUserId,
+      labelCatalog,
     ],
   );
 

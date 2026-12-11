@@ -218,6 +218,7 @@ function RouteComponent() {
     boardSearchQuery,
     descriptionSearch.ids,
     user?.id,
+    workspaceLabels,
   );
 
   const selectedParent = useMemo(

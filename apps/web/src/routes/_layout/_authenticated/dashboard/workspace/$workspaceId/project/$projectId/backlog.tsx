@@ -44,6 +44,7 @@ import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { DUE_DATE_FILTER_VALUES } from "@/hooks/use-task-filters";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityLabel } from "@/lib/i18n/domain";
+import { hasSelectedLabel } from "@/lib/label-filter";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
 import type { SortConfig } from "@/lib/sort-tasks";
@@ -287,11 +288,13 @@ function RouteComponent() {
         }
 
         if (filters.labels.length > 0) {
-          const taskLabelIds = (task.labels ?? []).map((label) => label.id);
-          const hasMatchingLabel = filters.labels.some((filterLabelId) =>
-            taskLabelIds.includes(filterLabelId),
-          );
-          if (!hasMatchingLabel) {
+          if (
+            !hasSelectedLabel(
+              task.labels ?? [],
+              filters.labels,
+              workspaceLabels,
+            )
+          ) {
             return false;
           }
         }
@@ -323,7 +326,7 @@ function RouteComponent() {
       plannedTasks: filterTasks(project.plannedTasks || []),
       archivedTasks: filterTasks(project.archivedTasks || []),
     };
-  }, [project, filters, getValuesForTask]);
+  }, [project, filters, getValuesForTask, workspaceLabels]);
 
   const uniqueLabels = workspaceLabels.reduce(
     (
