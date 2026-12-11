@@ -5700,6 +5700,102 @@
 								}
 							},
 							"required": ["both", "incoming", "outgoing", "off"]
+						},
+						"branchBuilder": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"prefixLabel": {
+									"type": "string"
+								},
+								"prefixNone": {
+									"type": "string"
+								},
+								"prefixCustom": {
+									"type": "string"
+								},
+								"prefixCustomPlaceholder": {
+									"type": "string"
+								},
+								"blocksLabel": {
+									"type": "string"
+								},
+								"blockSlug": {
+									"type": "string"
+								},
+								"blockNumber": {
+									"type": "string"
+								},
+								"blockNumberLocked": {
+									"type": "string"
+								},
+								"blockTitle": {
+									"type": "string"
+								},
+								"separatorLabel": {
+									"type": "string"
+								},
+								"separatorDash": {
+									"type": "string"
+								},
+								"separatorUnderscore": {
+									"type": "string"
+								},
+								"recognizeTitle": {
+									"type": "string"
+								},
+								"recognizeHint": {
+									"type": "string"
+								},
+								"anyPrefix": {
+									"type": "string"
+								},
+								"anyPrefixNeedsSlug": {
+									"type": "string"
+								},
+								"examplesLabel": {
+									"type": "string"
+								},
+								"exampleLinks": {
+									"type": "string"
+								},
+								"exampleIgnored": {
+									"type": "string"
+								},
+								"advancedShow": {
+									"type": "string"
+								},
+								"advancedHide": {
+									"type": "string"
+								},
+								"advancedOnly": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"prefixLabel",
+								"prefixNone",
+								"prefixCustom",
+								"prefixCustomPlaceholder",
+								"blocksLabel",
+								"blockSlug",
+								"blockNumber",
+								"blockNumberLocked",
+								"blockTitle",
+								"separatorLabel",
+								"separatorDash",
+								"separatorUnderscore",
+								"recognizeTitle",
+								"recognizeHint",
+								"anyPrefix",
+								"anyPrefixNeedsSlug",
+								"examplesLabel",
+								"exampleLinks",
+								"exampleIgnored",
+								"advancedShow",
+								"advancedHide",
+								"advancedOnly"
+							]
 						}
 					},
 					"required": [
@@ -5752,7 +5848,8 @@
 						"targetBranchHint",
 						"targetBranchPlaceholder",
 						"targetBranchSave",
-						"pullRequestDirection"
+						"pullRequestDirection",
+						"branchBuilder"
 					]
 				},
 				"giteaIntegration": {

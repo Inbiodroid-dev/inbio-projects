@@ -116,6 +116,14 @@ import { toast } from "@/lib/toast";
 
 import { GitHubIntegrationSettings } from "./github-integration-settings";
 
+function openAdvancedBranchSettings() {
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "settings:githubIntegration.branchBuilder.advancedShow",
+    }),
+  );
+}
+
 function show() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -321,6 +329,7 @@ describe("per-repository settings", () => {
     expect(
       await screen.findByText("sync-rules:integration-1"),
     ).toBeInTheDocument();
+    openAdvancedBranchSettings();
     fireEvent.change(
       screen.getByLabelText("settings:githubIntegration.branchTemplateTitle"),
       { target: { value: "feat/{slug}-{number}-{title}" } },
@@ -349,8 +358,55 @@ describe("per-repository settings", () => {
     );
   });
 
+  it("builds the template and expression from blocks", async () => {
+    m.update.mockResolvedValue({});
+    show();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "settings:githubIntegration.branchBuilder.blockTitle",
+      }),
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "fix/" }));
+    expect(
+      screen.getByText("settings:githubIntegration.branchExample"),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "settings:githubIntegration.saveBranchSettings",
+      }),
+    );
+    await waitFor(() =>
+      expect(m.update).toHaveBeenCalledWith({
+        projectId: "project",
+        integrationId: "integration-1",
+        json: {
+          branchPattern: "{slug}-{number}-{title}",
+          customBranchRegex: "^(?:|fix/)cp-(\\d+)(?:\\D.*)?$",
+        },
+      }),
+    );
+  });
+
+  it("opens a hand-written expression in advanced mode", async () => {
+    m.integration.current = {
+      ...m.integration.current,
+      customBranchRegex: "^feat/cp-(\\d+)",
+    };
+    show();
+    expect(
+      await screen.findByText(
+        "settings:githubIntegration.branchBuilder.advancedOnly",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("settings:githubIntegration.branchRegexTitle"),
+    ).toHaveValue("^feat/cp-(\\d+)");
+  });
+
   it("rejects a template without the task number", async () => {
     show();
+    await screen.findByText("sync-rules:integration-1");
+    openAdvancedBranchSettings();
     fireEvent.change(
       await screen.findByLabelText(
         "settings:githubIntegration.branchTemplateTitle",
