@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { produce } from "immer";
 import {
@@ -83,7 +82,6 @@ function RouteComponent() {
 
   const { data: users } = useGetActiveWorkspaceUsers(workspaceId);
   const { data: workspaceLabels = [] } = useGetLabelsByProject(projectId);
-  const queryClient = useQueryClient();
 
   const { data: rawCustomFields = [] } = useGetCustomFieldsByProject(projectId);
   const { data: filterValuesData = [] } =
@@ -220,17 +218,6 @@ function RouteComponent() {
     return member?.user?.name || t("common:people.unknown");
   };
 
-  const getTaskLabels = useCallback(
-    (taskId: string) => {
-      const queryKey = ["labels", taskId];
-      const cachedData = queryClient.getQueryData(queryKey) as
-        | Array<{ id: string; name: string; color: string }>
-        | undefined;
-      return cachedData || [];
-    },
-    [queryClient],
-  );
-
   const filteredProject = useMemo(() => {
     if (!project) return null;
 
@@ -300,8 +287,7 @@ function RouteComponent() {
         }
 
         if (filters.labels.length > 0) {
-          const taskLabels = getTaskLabels(task.id);
-          const taskLabelIds = taskLabels.map((label) => label.id);
+          const taskLabelIds = (task.labels ?? []).map((label) => label.id);
           const hasMatchingLabel = filters.labels.some((filterLabelId) =>
             taskLabelIds.includes(filterLabelId),
           );
@@ -337,7 +323,7 @@ function RouteComponent() {
       plannedTasks: filterTasks(project.plannedTasks || []),
       archivedTasks: filterTasks(project.archivedTasks || []),
     };
-  }, [project, filters, getTaskLabels, getValuesForTask]);
+  }, [project, filters, getValuesForTask]);
 
   const uniqueLabels = workspaceLabels.reduce(
     (
