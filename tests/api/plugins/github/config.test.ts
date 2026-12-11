@@ -18,11 +18,6 @@ describe("github config", () => {
       installationId: 42,
       branchPattern: "{slug}-{number}",
       commentTaskLinkOnGitHubIssue: true,
-      statusTransitions: {
-        onBranchPush: "in-progress",
-        onPROpen: "in-review",
-        onPRMerge: "done",
-      },
     });
   });
 

@@ -1756,6 +1756,7 @@
 			"events": {
 				"branch_push": "Wypchnięcie gałęzi",
 				"issue_closed": "Zamknięto zgłoszenie",
+				"issue_reopened": "Ponownie otwarto zgłoszenie",
 				"issue_opened": "Otwarto zgłoszenie",
 				"pr_merged": "Scalono pull request",
 				"pr_closed": "Zamknięto pull request bez scalenia",
@@ -1767,8 +1768,10 @@
 			"githubHint": "Gdy wystąpi zdarzenie GitHub, przenieś powiązane zadanie do kolumny.",
 			"loading": "Ładowanie...",
 			"selectColumnPlaceholder": "Wybierz kolumnę...",
+			"noRule": "Brak automatyzacji",
 			"toastError": "Nie udało się zaktualizować reguły",
 			"toastUpdated": "Zaktualizowano regułę obiegu pracy",
+			"toastCleared": "Usunięto automatyzację dla tego zdarzenia",
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."
 		},

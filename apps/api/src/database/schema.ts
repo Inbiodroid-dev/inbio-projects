@@ -473,6 +473,11 @@ export const workflowRuleTable = pgTable(
   (table) => [
     index("workflow_rule_projectId_idx").on(table.projectId),
     index("workflow_rule_columnId_idx").on(table.columnId),
+    uniqueIndex("workflow_rule_project_integration_event_unique").on(
+      table.projectId,
+      table.integrationType,
+      table.eventType,
+    ),
   ],
 );
 

@@ -21,6 +21,7 @@ import {
 } from "../../apps/api/src/plugins/github/utils/sync-echo";
 import { resetTestDatabase } from "./helpers/database";
 import {
+  saveWorkflowRule,
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
@@ -2020,7 +2021,7 @@ it.each(["github", "gitea"])(
         isFinal: true,
       })
       .returning();
-    await db.insert(schema.workflowRuleTable).values({
+    await saveWorkflowRule({
       projectId: task.projectId,
       integrationType: provider,
       eventType: "issue_closed",

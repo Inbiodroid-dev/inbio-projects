@@ -15,7 +15,7 @@ import {
   repoOwnerLogin,
 } from "../services/integration-lookup";
 import { extractTaskNumberFromBranchGitea } from "../utils/branch-matcher";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import { baseUrlFromRepositoryHtmlUrl } from "../utils/webhook-repo";
 
 type PushPayload = {
@@ -160,17 +160,17 @@ export async function handleGiteaPush(
           database,
         );
 
-        const targetStatus = await resolveTargetStatus(
+        const targetStatus = await resolveWorkflowStatus(
           integration.projectId,
+          "gitea",
           "branch_push",
-          config.statusTransitions?.onBranchPush || "in-progress",
           database,
         );
 
         const canMove =
           branchLink.created || !(await isTaskInFinalState(task, database));
 
-        if (task.status !== targetStatus && canMove) {
+        if (targetStatus && task.status !== targetStatus && canMove) {
           const statusResult = await updateTaskStatus(
             task.id,
             targetStatus,

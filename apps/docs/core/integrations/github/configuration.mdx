@@ -159,15 +159,19 @@ These rules apply to new associations from webhooks and imports. Existing PR ass
 
 ### Status Transition Configuration
 
-Customize when tasks automatically change status:
+Each event moves the linked task to the column its workflow rule names. New projects start with these rules:
 
-| Event | Default Status | Customizable |
-|-------|---------------|--------------|
-| Branch Push | `in-progress` | ✅ |
-| PR Opened | `in-review` | ✅ |
-| PR Merged | `done` | ✅ |
+| Event | Column |
+|-------|--------|
+| Branch Push | In Progress |
+| PR Opened | In Review |
+| PR Merged | Done |
+| PR Closed Without Merge | In Progress |
+| Issue Opened | To Do |
+| Issue Closed | Done |
+| Issue Reopened | To Do |
 
-Configure these in your project's GitHub integration settings to match your workflow.
+Change them in **Workflow → Automation Rules**. Choose **No automation** for an event to stop it moving tasks. A rule whose column is deleted is removed with it. A new issue still becomes a task when issue opened has no rule: it lands in the column named by its `status:` label, or in the first column.
 
 <Warning>
 A completed task moves again only when new work starts on it: the first push to a branch that is not yet linked to the task, or a pull request that is not yet linked to it. More pushes to a linked branch, or reopening a pull request, leave a completed task where it is.

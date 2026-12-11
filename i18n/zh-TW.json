@@ -1465,7 +1465,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "發生 Gitea Webhook 事件時，將連結的任務移到指定欄位。",
 			"selectColumnPlaceholder": "選擇欄位...",
+			"noRule": "不自動化",
 			"toastUpdated": "工作流程規則已更新",
+			"toastCleared": "已移除此事件的自動化",
 			"toastError": "無法更新規則",
 			"events": {
 				"branch_push": "分支推送",
@@ -1473,7 +1475,8 @@
 				"pr_merged": "PR 已合併",
 				"pr_closed": "PR 未合併即關閉",
 				"issue_opened": "Issue 已開啟",
-				"issue_closed": "Issue 已關閉"
+				"issue_closed": "Issue 已關閉",
+				"issue_reopened": "Issue 重新開啟"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "發生 GitLab Webhook 事件時，將連結的任務移到指定欄位。"

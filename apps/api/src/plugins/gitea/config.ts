@@ -16,6 +16,7 @@ export const giteaConfigSchema = v.object({
   branchPattern: v.optional(v.string()),
   customBranchRegex: v.optional(v.string()),
   commentTaskLinkOnGiteaIssue: v.optional(v.boolean()),
+  // Legacy: only migrations read it. Workflow rules decide where tasks move.
   statusTransitions: v.optional(
     v.object({
       onBranchPush: v.optional(v.string()),
@@ -50,11 +51,6 @@ export async function validateGiteaConfig(
 export const defaultGiteaConfig: Partial<GiteaConfig> = {
   branchPattern: "{slug}-{number}",
   commentTaskLinkOnGiteaIssue: true,
-  statusTransitions: {
-    onBranchPush: "in-progress",
-    onPROpen: "in-review",
-    onPRMerge: "done",
-  },
 };
 
 export function normalizeGiteaBaseUrl(url: string): string {

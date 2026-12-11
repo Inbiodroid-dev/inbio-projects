@@ -1086,7 +1086,9 @@
 			"githubHeading": "GitHub",
 			"githubHint": "Cuando ocurre un evento de GitHub, mueve las tareas vinculadas a una columna.",
 			"selectColumnPlaceholder": "Selecciona una columna...",
+			"noRule": "Sin automatización",
 			"toastUpdated": "Regla del flujo de trabajo actualizada",
+			"toastCleared": "Se quitó la automatización de este evento",
 			"toastError": "Error al actualizar regla",
 			"events": {
 				"branch_push": "Push a una rama",
@@ -1094,7 +1096,8 @@
 				"pr_merged": "PR mergeada",
 				"pr_closed": "PR cerrada sin mergear",
 				"issue_opened": "Issue abierto",
-				"issue_closed": "Issue cerrado"
+				"issue_closed": "Issue cerrado",
+				"issue_reopened": "Issue reabierto"
 			},
 			"giteaHeading": "Gitea",
 			"giteaHint": "Cuando ocurre un evento de webhook de Gitea, mueve la tarea vinculada a una columna.",

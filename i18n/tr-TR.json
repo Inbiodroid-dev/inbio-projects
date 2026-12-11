@@ -1195,7 +1195,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Bir Gitea webhook olayı gerçekleştiğinde, bağlı talebi bir sütuna taşıyın.",
 			"selectColumnPlaceholder": "Sütun seç...",
+			"noRule": "Otomasyon yok",
 			"toastUpdated": "İş akışı kuralı güncellendi",
+			"toastCleared": "Bu olay için otomasyon kaldırıldı",
 			"toastError": "Kural güncellenemedi",
 			"events": {
 				"branch_push": "Dal Push",
@@ -1203,7 +1205,8 @@
 				"pr_merged": "PR Birleştirildi",
 				"pr_closed": "PR Birleştirilmeden Kapatıldı",
 				"issue_opened": "Sorun Açıldı",
-				"issue_closed": "Sorun Kapatıldı"
+				"issue_closed": "Sorun Kapatıldı",
+				"issue_reopened": "Sorun Yeniden Açıldı"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

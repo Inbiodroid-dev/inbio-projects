@@ -17,6 +17,7 @@ export const gitlabConfigSchema = v.object({
   branchPattern: v.optional(v.string()),
   customBranchRegex: v.optional(v.string()),
   commentTaskLinkOnGitlabIssue: v.optional(v.boolean()),
+  // Legacy: only migrations read it. Workflow rules decide where tasks move.
   statusTransitions: v.optional(
     v.object({
       onBranchPush: v.optional(v.string()),
@@ -55,11 +56,6 @@ export const GITLAB_CLOUD_URL = "https://gitlab.com";
 export const defaultGitlabConfig: Partial<GitlabConfig> = {
   branchPattern: "{slug}-{number}",
   commentTaskLinkOnGitlabIssue: true,
-  statusTransitions: {
-    onBranchPush: "in-progress",
-    onPROpen: "in-review",
-    onPRMerge: "done",
-  },
 };
 
 export function normalizeGitlabBaseUrl(url: string): string {

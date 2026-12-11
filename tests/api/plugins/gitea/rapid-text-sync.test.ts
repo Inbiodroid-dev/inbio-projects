@@ -213,13 +213,16 @@ vi.mock(
     updateTaskStatus: m.status,
   }),
 );
-vi.mock("../../../../apps/api/src/plugins/gitea/utils/resolve-column", () => ({
-  resolveTargetStatus: async (
-    _project: string,
-    _event: string,
-    fallback: string,
-  ) => fallback,
-}));
+vi.mock(
+  "../../../../apps/api/src/workflow-rule/resolve-workflow-status",
+  () => ({
+    resolveWorkflowStatus: async (
+      _project: string,
+      _integration: string,
+      event: string,
+    ) => (event === "issue_closed" ? "done" : "to-do"),
+  }),
+);
 it("ignores an older close echo after a newer outbound reopen", async () => {
   const { handleGiteaIssueClosed } =
     await import("../../../../apps/api/src/plugins/gitea/webhooks/issue-closed");

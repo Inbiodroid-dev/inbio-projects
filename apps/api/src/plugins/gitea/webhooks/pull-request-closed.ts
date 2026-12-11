@@ -8,12 +8,11 @@ import {
   findTaskById,
   updateTaskStatus,
 } from "../../github/services/task-service";
-import type { GiteaConfig } from "../config";
 import {
   findAllIntegrationsByGiteaRepo,
   repoOwnerLogin,
 } from "../services/integration-lookup";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import { baseUrlFromRepositoryHtmlUrl } from "../utils/webhook-repo";
 
 type PRClosedPayload = {
@@ -54,8 +53,6 @@ export async function handleGiteaPullRequestClosed(
   );
 
   for (const integration of integrations) {
-    const config = JSON.parse(integration.config) as GiteaConfig;
-
     const externalLink = await db.query.externalLinkTable.findFirst({
       where: and(
         eq(externalLinkTable.integrationId, integration.id),
@@ -117,33 +114,35 @@ export async function handleGiteaPullRequestClosed(
           });
 
           if (!hasOpenPRs) {
-            const targetStatus = await resolveTargetStatus(
+            const targetStatus = await resolveWorkflowStatus(
               integration.projectId,
+              "gitea",
               "pr_merged",
-              config.statusTransitions?.onPRMerge || "done",
               database,
             );
-            const statusResult = await updateTaskStatus(
-              task.id,
-              targetStatus,
-              database,
-            );
-            if (
-              statusResult.applied &&
-              statusResult.before.status !== statusResult.after.status
-            ) {
-              afterCommit(() =>
-                publishEvent("task.status_changed", {
-                  taskId: statusResult.after.id,
-                  projectId: statusResult.after.projectId,
-                  userId: null,
-                  oldStatus: statusResult.before.status,
-                  newStatus: statusResult.after.status,
-                  title: statusResult.after.title,
-                  assigneeId: statusResult.after.userId,
-                  type: "status_changed",
-                }),
+            if (targetStatus) {
+              const statusResult = await updateTaskStatus(
+                task.id,
+                targetStatus,
+                database,
               );
+              if (
+                statusResult.applied &&
+                statusResult.before.status !== statusResult.after.status
+              ) {
+                afterCommit(() =>
+                  publishEvent("task.status_changed", {
+                    taskId: statusResult.after.id,
+                    projectId: statusResult.after.projectId,
+                    userId: null,
+                    oldStatus: statusResult.before.status,
+                    newStatus: statusResult.after.status,
+                    title: statusResult.after.title,
+                    assigneeId: statusResult.after.userId,
+                    type: "status_changed",
+                  }),
+                );
+              }
             }
           }
         }

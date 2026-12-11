@@ -19,7 +19,7 @@ import type { GitlabConfig } from "../config";
 import { findAllIntegrationsByGitlabProject } from "../services/integration-lookup";
 import { resolveMergeRequestTask } from "../services/resolve-merge-request-task";
 import type { GitlabWebhookProject, GitlabWebhookUser } from "../utils/payload";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import { baseUrlFromProjectWebUrl } from "../utils/webhook-project";
 
 type MergeRequestOpenedPayload = {
@@ -174,10 +174,10 @@ export async function handleGitlabMergeRequestOpened(
       }
 
       // On reopen the link already exists, but the task still has to move.
-      const targetStatus = await resolveTargetStatus(
+      const targetStatus = await resolveWorkflowStatus(
         integration.projectId,
+        "gitlab",
         "pr_opened",
-        config.statusTransitions?.onPROpen || "in-review",
         database,
       );
 
@@ -191,7 +191,7 @@ export async function handleGitlabMergeRequestOpened(
         wasDraft ||
         !(await isTaskInFinalState(currentTask, database));
 
-      if (currentTask.status !== targetStatus && canMove) {
+      if (targetStatus && currentTask.status !== targetStatus && canMove) {
         const statusResult = await updateTaskStatus(
           task.id,
           targetStatus,

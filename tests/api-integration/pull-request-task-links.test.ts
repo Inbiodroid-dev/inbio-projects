@@ -15,6 +15,7 @@ import { handlePush } from "../../apps/api/src/plugins/github/webhooks/push";
 import { handleGiteaPush } from "../../apps/api/src/plugins/gitea/webhooks/push";
 import { resetTestDatabase } from "./helpers/database";
 import {
+  saveWorkflowRule,
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
@@ -699,6 +700,40 @@ describe("github pull request task status", () => {
     });
   });
 
+  describe("without a saved workflow rule", () => {
+    const removeRule = (eventType: string) =>
+      db
+        .delete(schema.workflowRuleTable)
+        .where(
+          and(
+            eq(schema.workflowRuleTable.projectId, fixture.project.id),
+            eq(schema.workflowRuleTable.integrationType, "github"),
+            eq(schema.workflowRuleTable.eventType, eventType),
+          ),
+        );
+
+    it("leaves the task when no rule targets an opened PR", async () => {
+      await removeRule("pr_opened");
+      await open(109);
+      expect(await status()).toBe("to-do");
+    });
+
+    it("leaves the task in review when no rule targets a merged PR", async () => {
+      await removeRule("pr_merged");
+      await open(109);
+      await close(109, { merged: true });
+      expect(await status()).toBe("in-review");
+    });
+
+    it("leaves the task when the rule's column was deleted", async () => {
+      await db
+        .delete(schema.columnTable)
+        .where(eq(schema.columnTable.id, fixture.columns.inReview.id));
+      await open(109);
+      expect(await status()).toBe("to-do");
+    });
+  });
+
   describe("closed without merging", () => {
     it("moves the task back to progress when its only PR closes", async () => {
       await open(109);
@@ -715,7 +750,7 @@ describe("github pull request task status", () => {
     });
 
     it("uses the project's pr_closed workflow rule", async () => {
-      await db.insert(schema.workflowRuleTable).values({
+      await saveWorkflowRule({
         projectId: fixture.project.id,
         integrationType: "github",
         eventType: "pr_closed",

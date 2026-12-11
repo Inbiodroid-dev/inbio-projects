@@ -1194,7 +1194,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Saat event webhook Gitea terjadi, pindahkan tugas tertaut ke kolom.",
 			"selectColumnPlaceholder": "Pilih kolom...",
+			"noRule": "Tanpa otomatisasi",
 			"toastUpdated": "Aturan alur kerja diperbarui",
+			"toastCleared": "Otomatisasi untuk peristiwa ini dihapus",
 			"toastError": "Gagal memperbarui aturan",
 			"events": {
 				"branch_push": "Push Branch",
@@ -1202,7 +1204,8 @@
 				"pr_merged": "PR Digabung",
 				"pr_closed": "PR Ditutup Tanpa Digabung",
 				"issue_opened": "Issue Dibuka",
-				"issue_closed": "Issue Ditutup"
+				"issue_closed": "Issue Ditutup",
+				"issue_reopened": "Issue Dibuka Kembali"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

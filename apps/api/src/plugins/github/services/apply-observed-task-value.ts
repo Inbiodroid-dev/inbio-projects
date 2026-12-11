@@ -2,8 +2,7 @@ import type { IntegrationDatabase } from "./integration-task-scope";
 import type { IssueField } from "../utils/deferred-issue-edit";
 import { publishEvent } from "../../../events";
 import { taskTable } from "../../../database/schema";
-import { resolveTargetStatus as resolveGiteaStatus } from "../../gitea/utils/resolve-column";
-import { resolveTargetStatus as resolveGithubStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import {
   hasNewerObservedEdit,
   inboundStamp,
@@ -106,28 +105,28 @@ export async function writeInboundTaskField(
   value: string,
 ) {
   if (field === "state") {
-    const resolveStatus =
-      integration.type === "gitea" ? resolveGiteaStatus : resolveGithubStatus;
-    const status = await resolveStatus(
+    const targetStatus = await resolveWorkflowStatus(
       integration.projectId,
+      integration.type,
       value === "closed" ? "issue_closed" : "issue_reopened",
-      value === "closed" ? "done" : "to-do",
       tx,
     );
-    const result = await updateTaskStatus(link.taskId, status, tx);
-    if (result.applied && result.before.status !== result.after.status)
-      afterCommit(() =>
-        publishEvent("task.status_changed", {
-          taskId: result.after.id,
-          projectId: result.after.projectId,
-          userId: null,
-          oldStatus: result.before.status,
-          newStatus: result.after.status,
-          title: result.after.title,
-          assigneeId: result.after.userId,
-          type: "status_changed",
-        }),
-      );
+    if (targetStatus) {
+      const result = await updateTaskStatus(link.taskId, targetStatus, tx);
+      if (result.applied && result.before.status !== result.after.status)
+        afterCommit(() =>
+          publishEvent("task.status_changed", {
+            taskId: result.after.id,
+            projectId: result.after.projectId,
+            userId: null,
+            oldStatus: result.before.status,
+            newStatus: result.after.status,
+            title: result.after.title,
+            assigneeId: result.after.userId,
+            type: "status_changed",
+          }),
+        );
+    }
   } else {
     await tx
       .update(taskTable)

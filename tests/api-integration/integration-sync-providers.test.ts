@@ -39,6 +39,7 @@ import { updateExternalLink } from "../../apps/api/src/plugins/github/services/l
 import deleteLabel from "../../apps/api/src/label/controllers/delete-label";
 import { resetTestDatabase } from "./helpers/database";
 import {
+  saveWorkflowRule,
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
@@ -1139,7 +1140,7 @@ describe.each(["github", "gitea", "gitlab"] as const)(
             isFinal: state === "closed",
           })
           .returning();
-        await db.insert(schema.workflowRuleTable).values({
+        await saveWorkflowRule({
           projectId: f.project.id,
           integrationType: type,
           eventType: state === "closed" ? "issue_closed" : "issue_reopened",

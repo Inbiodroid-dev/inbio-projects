@@ -12,7 +12,7 @@ import {
   parseIssueUpdatedAtMs,
 } from "../utils/outbound-echo";
 import type { GitlabWebhookProject } from "../utils/payload";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import { baseUrlFromProjectWebUrl } from "../utils/webhook-project";
 
 type IssueReopenedPayload = {
@@ -109,31 +109,37 @@ export async function handleGitlabIssueReopened(
           }
         }
 
-        const targetStatus = await resolveTargetStatus(
+        const targetStatus = await resolveWorkflowStatus(
           task.projectId,
+          "gitlab",
           "issue_reopened",
-          "to-do",
           db,
         );
 
-        const statusResult = await updateTaskStatus(task.id, targetStatus, db);
-        if (
-          statusResult.applied &&
-          statusResult.before.status !== statusResult.after.status
-        ) {
-          afterCommit(() =>
-            publishEvent("task.status_changed", {
-              sourceIntegrationId: integration.id,
-              taskId: statusResult.after.id,
-              projectId: statusResult.after.projectId,
-              userId: null,
-              oldStatus: statusResult.before.status,
-              newStatus: statusResult.after.status,
-              title: statusResult.after.title,
-              assigneeId: statusResult.after.userId,
-              type: "status_changed",
-            }),
+        if (targetStatus) {
+          const statusResult = await updateTaskStatus(
+            task.id,
+            targetStatus,
+            db,
           );
+          if (
+            statusResult.applied &&
+            statusResult.before.status !== statusResult.after.status
+          ) {
+            afterCommit(() =>
+              publishEvent("task.status_changed", {
+                sourceIntegrationId: integration.id,
+                taskId: statusResult.after.id,
+                projectId: statusResult.after.projectId,
+                userId: null,
+                oldStatus: statusResult.before.status,
+                newStatus: statusResult.after.status,
+                title: statusResult.after.title,
+                assigneeId: statusResult.after.userId,
+                type: "status_changed",
+              }),
+            );
+          }
         }
 
         await updateExternalLink(

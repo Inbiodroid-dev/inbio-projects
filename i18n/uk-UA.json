@@ -1197,7 +1197,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Коли відбувається подія вебхука Gitea, переміщувати пов'язане завдання до колонки.",
 			"selectColumnPlaceholder": "Обрати колонку...",
+			"noRule": "Без автоматизації",
 			"toastUpdated": "Правило робочого процесу оновлено",
+			"toastCleared": "Автоматизацію для цієї події видалено",
 			"toastError": "Не вдалося оновити правило",
 			"events": {
 				"branch_push": "Push гілки",
@@ -1205,7 +1207,8 @@
 				"pr_merged": "PR змерджено",
 				"pr_closed": "PR закрито без злиття",
 				"issue_opened": "Issue відкрито",
-				"issue_closed": "Issue закрито"
+				"issue_closed": "Issue закрито",
+				"issue_reopened": "Issue знову відкрито"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

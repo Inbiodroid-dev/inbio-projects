@@ -1430,7 +1430,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "जब Gitea वेबहुक इवेंट होता है, तो लिंक किए गए कार्य को कॉलम में ले जाएँ।",
 			"selectColumnPlaceholder": "कॉलम चुनें...",
+			"noRule": "कोई स्वचालन नहीं",
 			"toastUpdated": "वर्कफ़्लो नियम अपडेट किया गया",
+			"toastCleared": "इस इवेंट के लिए स्वचालन हटाया गया",
 			"toastError": "नियम अपडेट करने में विफल",
 			"events": {
 				"branch_push": "Branch Push",
@@ -1438,7 +1440,8 @@
 				"pr_merged": "PR मर्ज किया",
 				"pr_closed": "PR बिना मर्ज किए बंद",
 				"issue_opened": "Issue खुला",
-				"issue_closed": "Issue बंद"
+				"issue_closed": "Issue बंद",
+				"issue_reopened": "Issue फिर से खुला"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

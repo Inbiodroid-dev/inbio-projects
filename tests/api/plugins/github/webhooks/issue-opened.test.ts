@@ -112,9 +112,9 @@ vi.mock(
 );
 
 vi.mock(
-  "../../../../../apps/api/src/plugins/github/utils/resolve-column",
+  "../../../../../apps/api/src/workflow-rule/resolve-workflow-status",
   () => ({
-    resolveTargetStatus: (...args: unknown[]) =>
+    resolveWorkflowStatus: (...args: unknown[]) =>
       mocks.mockResolveTargetStatus(...args),
   }),
 );
@@ -200,6 +200,40 @@ describe("handleIssueOpened", () => {
     expect(mocks.insertedValues).toHaveLength(1);
     expect(mocks.insertedValues[0].priority).toBe("high");
     expect(mocks.insertedValues[0].userId).toBe("lead-1");
+  });
+
+  it("puts the task in its status label column when no rule is saved", async () => {
+    mocks.mockResolveTargetStatus.mockResolvedValue(null);
+    mocks.mockColumnFindFirst.mockImplementation(async () => ({
+      id: "column-progress",
+      slug: "in-progress",
+      isFinal: false,
+    }));
+
+    await handleIssueOpened(issueOpenedPayload(["status:in-progress"]));
+
+    expect(mocks.insertedValues[0]).toMatchObject({
+      status: "in-progress",
+      columnId: "column-progress",
+    });
+  });
+
+  it("puts the task in the first column when no rule or label applies", async () => {
+    mocks.mockResolveTargetStatus.mockResolvedValue(null);
+    mocks.mockColumnFindFirst
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({
+        id: "column-backlog",
+        slug: "backlog",
+        isFinal: false,
+      });
+
+    await handleIssueOpened(issueOpenedPayload(["type:bug"]));
+
+    expect(mocks.insertedValues[0]).toMatchObject({
+      status: "backlog",
+      columnId: "column-backlog",
+    });
   });
 });
 

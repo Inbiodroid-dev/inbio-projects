@@ -1,4 +1,5 @@
 import db from "../../../database";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import type { PluginContext, TaskStatusChangedEvent } from "../../types";
 import { type GitHubConfig, hasVerifiedGitHubBinding } from "../config";
 import { findExternalLinksByTask } from "../services/link-manager";
@@ -8,7 +9,6 @@ import {
   getVerifiedInstallationOctokit,
 } from "../utils/github-app";
 import { parseLinkMetadata } from "../utils/parse-link-metadata";
-import { resolveTargetStatus } from "../utils/resolve-column";
 import { targetsConfiguredBranch } from "../utils/target-branch";
 
 type PullRequestMetadata = { state: string; draft: boolean; base: string };
@@ -28,12 +28,14 @@ export async function handleTaskEnteredReview(
   const config = context.config as GitHubConfig;
   if (!hasVerifiedGitHubBinding(config) || !getGithubApp()) return;
 
-  const review = await resolveTargetStatus(
+  // The review column is the one the project's "PR opened" rule targets.
+  const review = await resolveWorkflowStatus(
     event.projectId,
+    "github",
     "pr_opened",
-    config.statusTransitions?.onPROpen || "in-review",
   );
-  if (event.newStatus !== review || event.oldStatus === review) return;
+  if (!review || event.newStatus !== review || event.oldStatus === review)
+    return;
 
   const { repositoryOwner: owner, repositoryName: repo } = config;
   const links = (await findExternalLinksByTask(event.taskId)).filter(

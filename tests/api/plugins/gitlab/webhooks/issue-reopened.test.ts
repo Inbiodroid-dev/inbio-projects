@@ -31,9 +31,9 @@ vi.mock(
 );
 
 vi.mock(
-  "../../../../../apps/api/src/plugins/gitlab/utils/resolve-column",
+  "../../../../../apps/api/src/workflow-rule/resolve-workflow-status",
   () => ({
-    resolveTargetStatus: async () => "to-do",
+    resolveWorkflowStatus: async () => "to-do",
   }),
 );
 

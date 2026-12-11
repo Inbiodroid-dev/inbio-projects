@@ -23,7 +23,7 @@ import {
 import { formatTaskDescriptionFromIssue } from "../utils/format";
 import { getGithubApp } from "../utils/github-app";
 import { addLabelsToIssue } from "../utils/labels";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 
 type IssueOpenedPayload = {
   action: string;
@@ -98,12 +98,15 @@ export async function handleIssueOpened(
         tx,
       );
       if (existingLink) return null;
-      const targetStatus = await resolveTargetStatus(
-        projectId,
-        closed ? "issue_closed" : "issue_opened",
-        closed ? "done" : status || "to-do",
-        tx,
-      );
+      // Without a saved rule the task is still created: where its status label
+      // says, or else in the project's first column.
+      const targetStatus =
+        (await resolveWorkflowStatus(
+          projectId,
+          "github",
+          closed ? "issue_closed" : "issue_opened",
+          tx,
+        )) ?? (closed ? "done" : status || "to-do");
       let targetColumn = await tx.query.columnTable.findFirst({
         where: and(
           eq(columnTable.projectId, projectId),
@@ -118,6 +121,10 @@ export async function handleIssueOpened(
           ),
           orderBy: (column, { asc }) => [asc(column.position)],
         });
+      targetColumn ??= await tx.query.columnTable.findFirst({
+        where: eq(columnTable.projectId, projectId),
+        orderBy: (column, { asc }) => [asc(column.position)],
+      });
       const number = await claimTaskNumber(projectId, tx);
       const [task] = await tx
         .insert(taskTable)
@@ -127,7 +134,7 @@ export async function handleIssueOpened(
           isParentTask: true,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
-          status: closed ? (targetColumn?.slug ?? "done") : targetStatus,
+          status: targetColumn?.slug ?? targetStatus,
           columnId: targetColumn?.id ?? null,
           priority: priority ?? "low",
           number,

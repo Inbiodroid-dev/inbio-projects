@@ -91,9 +91,9 @@ vi.mock(
 );
 
 vi.mock(
-  "../../../../../apps/api/src/plugins/gitea/utils/resolve-column",
+  "../../../../../apps/api/src/workflow-rule/resolve-workflow-status",
   () => ({
-    resolveTargetStatus: (...args: unknown[]) =>
+    resolveWorkflowStatus: (...args: unknown[]) =>
       mocks.resolveTargetStatus(...args),
   }),
 );

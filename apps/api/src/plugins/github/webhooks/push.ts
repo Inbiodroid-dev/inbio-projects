@@ -12,7 +12,7 @@ import {
   updateTaskStatus,
 } from "../services/task-service";
 import { extractTaskNumberFromBranch } from "../utils/branch-matcher";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 
 type PushPayload = {
   after?: string;
@@ -145,10 +145,10 @@ export async function handlePush(payload: PushPayload) {
           database,
         );
 
-        const targetStatus = await resolveTargetStatus(
+        const targetStatus = await resolveWorkflowStatus(
           integration.projectId,
+          "github",
           "branch_push",
-          config.statusTransitions?.onBranchPush || "in-progress",
           database,
         );
         console.log(
@@ -158,7 +158,7 @@ export async function handlePush(payload: PushPayload) {
         const canMove =
           branchLink.created || !(await isTaskInFinalState(task, database));
 
-        if (task.status !== targetStatus && canMove) {
+        if (targetStatus && task.status !== targetStatus && canMove) {
           console.log(
             `[Push] Updating task ${task.id} status from ${task.status} to ${targetStatus}`,
           );

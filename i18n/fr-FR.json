@@ -1196,7 +1196,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Lorsqu'un événement Gitea se produit, déplacez la tâche liée vers une colonne.",
 			"selectColumnPlaceholder": "Sélectionner une colonne...",
+			"noRule": "Aucune automatisation",
 			"toastUpdated": "Règle de workflow mise à jour",
+			"toastCleared": "Automatisation supprimée pour cet événement",
 			"toastError": "Échec de la mise à jour de la règle",
 			"events": {
 				"branch_push": "Push de branche",
@@ -1204,7 +1206,8 @@
 				"pr_merged": "PR Fusionné",
 				"pr_closed": "PR Fermé Sans Fusion",
 				"issue_opened": "Problème Ouvert",
-				"issue_closed": "Problème Fermé"
+				"issue_closed": "Problème Fermé",
+				"issue_reopened": "Problème Rouvert"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "Lorsqu'un événement de webhook GitLab survient, déplacez la tâche associée vers une colonne."

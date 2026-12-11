@@ -13,6 +13,7 @@ import { resetTestDatabase } from "./helpers/database";
 import {
   createProjectFixture,
   createWorkspaceMember,
+  saveWorkflowRule,
 } from "./helpers/fixtures";
 
 vi.mock("../../apps/api/src/events", () => ({
@@ -61,10 +62,17 @@ it.each(cases)(
   "$provider $action webhook respects task ownership ($race, $syncScope issue sync)",
   async ({ provider, action, race, sameStatus, syncScope }) => {
     const { user, workspace } = await createWorkspaceMember();
-    const { project } = await createProjectFixture({
+    const { project, columns } = await createProjectFixture({
       workspaceId: workspace.id,
       slug: "KAN",
     });
+    for (const integrationType of ["github", "gitea", "gitlab"])
+      await saveWorkflowRule({
+        projectId: project.id,
+        integrationType,
+        eventType: "pr_opened",
+        columnId: columns.inProgress.id,
+      });
     const { project: destination } = await createProjectFixture({
       workspaceId: workspace.id,
     });
@@ -114,7 +122,6 @@ it.each(cases)(
                 },
               }
             : {}),
-          statusTransitions: { onPROpen: "in-progress", onPRMerge: "done" },
         }),
       })
       .returning();

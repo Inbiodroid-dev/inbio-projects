@@ -33,7 +33,7 @@ import type {
   GitlabWebhookUser,
 } from "../utils/payload";
 import { labelTitles } from "../utils/payload";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import { withSyncedNoteId } from "../utils/synced-notes";
 import { baseUrlFromProjectWebUrl } from "../utils/webhook-project";
 
@@ -119,12 +119,15 @@ export async function handleGitlabIssueOpened(
         await findExternalLink(integration.id, "issue", String(issue.iid), tx)
       )
         return null;
-      const resolvedStatus = await resolveTargetStatus(
-        projectId,
-        closed ? "issue_closed" : "issue_opened",
-        closed ? "done" : status || "to-do",
-        tx,
-      );
+      // Without a saved rule the task is still created: where its status label
+      // says, or else in the project's first column.
+      const resolvedStatus =
+        (await resolveWorkflowStatus(
+          projectId,
+          "gitlab",
+          closed ? "issue_closed" : "issue_opened",
+          tx,
+        )) ?? (closed ? "done" : status || "to-do");
       let targetColumn = await tx.query.columnTable.findFirst({
         where: and(
           eq(columnTable.projectId, projectId),
@@ -139,6 +142,10 @@ export async function handleGitlabIssueOpened(
           ),
           orderBy: (column, { asc }) => [asc(column.position)],
         });
+      targetColumn ??= await tx.query.columnTable.findFirst({
+        where: eq(columnTable.projectId, projectId),
+        orderBy: (column, { asc }) => [asc(column.position)],
+      });
       const nextTaskNumber = await claimTaskNumber(projectId, tx);
       const [task] = await tx
         .insert(taskTable)
@@ -148,7 +155,7 @@ export async function handleGitlabIssueOpened(
           isParentTask: true,
           title: issue.title,
           description: taskDescriptionFromIssue(issue.description),
-          status: closed ? (targetColumn?.slug ?? "done") : resolvedStatus,
+          status: targetColumn?.slug ?? resolvedStatus,
           columnId: targetColumn?.id ?? null,
           priority: priority ?? "low",
           number: nextTaskNumber,

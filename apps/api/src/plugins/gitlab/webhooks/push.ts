@@ -13,7 +13,7 @@ import type { GitlabConfig } from "../config";
 import { findAllIntegrationsByGitlabProject } from "../services/integration-lookup";
 import { extractTaskNumberFromBranchGitlab } from "../utils/branch-matcher";
 import type { GitlabWebhookProject } from "../utils/payload";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import { baseUrlFromProjectWebUrl } from "../utils/webhook-project";
 
 type PushPayload = {
@@ -148,17 +148,17 @@ export async function handleGitlabPush(
           database,
         );
 
-        const targetStatus = await resolveTargetStatus(
+        const targetStatus = await resolveWorkflowStatus(
           integration.projectId,
+          "gitlab",
           "branch_push",
-          config.statusTransitions?.onBranchPush || "in-progress",
           database,
         );
 
         const canMove =
           branchLink.created || !(await isTaskInFinalState(task, database));
 
-        if (task.status !== targetStatus && canMove) {
+        if (targetStatus && task.status !== targetStatus && canMove) {
           const statusResult = await updateTaskStatus(
             task.id,
             targetStatus,

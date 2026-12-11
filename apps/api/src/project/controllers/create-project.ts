@@ -9,6 +9,7 @@ import {
 } from "../../utils/assert-assignable-user";
 import { grantProjectToRestrictedMember } from "../../project-access/grant-project-to-restricted-member";
 import { findProjectKeyConflict, projectKeyTakenMessage } from "../project-key";
+import { seedDefaultWorkflowRules } from "../../workflow-rule/default-workflow-rules";
 
 export const DEFAULT_PROJECT_COLUMNS = [
   { name: "To Do", slug: "to-do", position: 0, isFinal: false },
@@ -66,15 +67,19 @@ async function createProject(
       .returning();
 
     if (createdProject) {
-      for (const col of DEFAULT_PROJECT_COLUMNS) {
-        await tx.insert(columnTable).values({
-          projectId: createdProject.id,
-          name: col.name,
-          slug: col.slug,
-          position: col.position,
-          isFinal: col.isFinal,
-        });
-      }
+      const columns = await tx
+        .insert(columnTable)
+        .values(
+          DEFAULT_PROJECT_COLUMNS.map((col) => ({
+            projectId: createdProject.id,
+            name: col.name,
+            slug: col.slug,
+            position: col.position,
+            isFinal: col.isFinal,
+          })),
+        )
+        .returning({ id: columnTable.id, slug: columnTable.slug });
+      await seedDefaultWorkflowRules(tx, createdProject.id, columns);
 
       await grantProjectToRestrictedMember(tx, {
         workspaceId,

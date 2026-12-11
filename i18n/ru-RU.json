@@ -1205,7 +1205,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Когда происходит событие вебхука Gitea, перемещать связанную задачу в колонку.",
 			"selectColumnPlaceholder": "Выберите колонку...",
+			"noRule": "Без автоматизации",
 			"toastUpdated": "Правило рабочего процесса обновлено",
+			"toastCleared": "Автоматизация для этого события удалена",
 			"toastError": "Не удалось обновить правило",
 			"events": {
 				"branch_push": "Push ветки",
@@ -1213,7 +1215,8 @@
 				"pr_merged": "PR влит",
 				"pr_closed": "PR закрыт без слияния",
 				"issue_opened": "Issue открыт",
-				"issue_closed": "Issue закрыт"
+				"issue_closed": "Issue закрыт",
+				"issue_reopened": "Issue переоткрыт"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "Когда происходит событие вебхука GitLab, перевести связанную задачу в колонку."

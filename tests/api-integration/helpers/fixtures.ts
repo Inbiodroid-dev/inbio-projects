@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import db, { schema } from "../../../apps/api/src/database";
 import { DEFAULT_PROJECT_COLUMNS } from "../../../apps/api/src/project/controllers/create-project";
+import { seedDefaultWorkflowRules } from "../../../apps/api/src/workflow-rule/default-workflow-rules";
 
 export type SeededMemberContext = {
   user: typeof schema.userTable.$inferSelect;
@@ -67,11 +68,14 @@ export async function createProjectFixture({
   name = "Integration Project",
   icon = "Folder",
   slug = `project-${randomUUID()}`,
+  withWorkflowRules = true,
 }: {
   workspaceId: string;
   name?: string;
   icon?: string;
   slug?: string;
+  /** False reproduces a project saved before workflow rules were seeded. */
+  withWorkflowRules?: boolean;
 }) {
   const [project] = await db
     .insert(schema.projectTable)
@@ -101,6 +105,9 @@ export async function createProjectFixture({
     }
   }
 
+  if (withWorkflowRules)
+    await seedDefaultWorkflowRules(db, project.id, insertedColumns);
+
   const columnsBySlug = new Map(
     insertedColumns.map((column) => [column.slug, column]),
   );
@@ -123,4 +130,24 @@ export async function createProjectFixture({
       done,
     },
   };
+}
+
+/** Saves the column a project's rule sends an integration event to. */
+export async function saveWorkflowRule(rule: {
+  projectId: string;
+  integrationType: string;
+  eventType: string;
+  columnId: string;
+}) {
+  await db
+    .insert(schema.workflowRuleTable)
+    .values(rule)
+    .onConflictDoUpdate({
+      target: [
+        schema.workflowRuleTable.projectId,
+        schema.workflowRuleTable.integrationType,
+        schema.workflowRuleTable.eventType,
+      ],
+      set: { columnId: rule.columnId },
+    });
 }

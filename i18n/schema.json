@@ -7571,7 +7571,13 @@
 						"selectColumnPlaceholder": {
 							"type": "string"
 						},
+						"noRule": {
+							"type": "string"
+						},
 						"toastUpdated": {
+							"type": "string"
+						},
+						"toastCleared": {
 							"type": "string"
 						},
 						"toastError": {
@@ -7598,6 +7604,9 @@
 								},
 								"issue_closed": {
 									"type": "string"
+								},
+								"issue_reopened": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -7606,7 +7615,8 @@
 								"pr_merged",
 								"pr_closed",
 								"issue_opened",
-								"issue_closed"
+								"issue_closed",
+								"issue_reopened"
 							]
 						}
 					},
@@ -7622,7 +7632,9 @@
 						"selectColumnPlaceholder",
 						"toastUpdated",
 						"toastError",
-						"events"
+						"events",
+						"noRule",
+						"toastCleared"
 					]
 				},
 				"externalLinks": {

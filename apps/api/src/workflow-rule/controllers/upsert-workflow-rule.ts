@@ -27,47 +27,25 @@ async function upsertWorkflowRule({
     });
   }
 
-  const existing = await db.query.workflowRuleTable.findFirst({
-    where: and(
-      eq(workflowRuleTable.projectId, projectId),
-      eq(workflowRuleTable.integrationType, integrationType),
-      eq(workflowRuleTable.eventType, eventType),
-    ),
-  });
-
-  if (existing) {
-    const [updated] = await db
-      .update(workflowRuleTable)
-      .set({ columnId })
-      .where(eq(workflowRuleTable.id, existing.id))
-      .returning();
-
-    if (!updated) {
-      throw new HTTPException(500, {
-        message: "Failed to update workflow rule",
-      });
-    }
-
-    return updated;
-  }
-
-  const [created] = await db
+  // One rule per project, integration and event: saving again moves it.
+  const [saved] = await db
     .insert(workflowRuleTable)
-    .values({
-      projectId,
-      integrationType,
-      eventType,
-      columnId,
+    .values({ projectId, integrationType, eventType, columnId })
+    .onConflictDoUpdate({
+      target: [
+        workflowRuleTable.projectId,
+        workflowRuleTable.integrationType,
+        workflowRuleTable.eventType,
+      ],
+      set: { columnId, updatedAt: new Date() },
     })
     .returning();
 
-  if (!created) {
-    throw new HTTPException(500, {
-      message: "Failed to create workflow rule",
-    });
+  if (!saved) {
+    throw new HTTPException(500, { message: "Failed to save workflow rule" });
   }
 
-  return created;
+  return saved;
 }
 
 export default upsertWorkflowRule;

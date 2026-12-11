@@ -9,9 +9,7 @@ import {
   type SyncStamp,
 } from "../../plugins/github/utils/sync-echo";
 import { formatIssueBody } from "../../plugins/github/utils/format";
-import { resolveTargetStatus as resolveGithubStatus } from "../../plugins/github/utils/resolve-column";
-import { resolveTargetStatus as resolveGiteaStatus } from "../../plugins/gitea/utils/resolve-column";
-import { resolveTargetStatus as resolveGitlabStatus } from "../../plugins/gitlab/utils/resolve-column";
+import { resolveWorkflowStatus } from "../../workflow-rule/resolve-workflow-status";
 import {
   recordTaskMutation,
   type TaskBefore,
@@ -44,18 +42,15 @@ export async function applySyncResume(
         throw new HTTPException(409, {
           message: "A matching open or completed column is required",
         });
-      const resolveStatus =
-        provider === "gitea"
-          ? resolveGiteaStatus
-          : provider === "gitlab"
-            ? resolveGitlabStatus
-            : resolveGithubStatus;
-      const slug = await resolveStatus(
-        task.projectId,
-        review.remote.state === "closed" ? "issue_closed" : "issue_reopened",
-        fallback.slug,
-        tx,
-      );
+      // Resuming adopts the provider's state, so a matching column is required
+      // even when the project saved no rule for the event.
+      const slug =
+        (await resolveWorkflowStatus(
+          task.projectId,
+          provider,
+          review.remote.state === "closed" ? "issue_closed" : "issue_reopened",
+          tx,
+        )) ?? fallback.slug;
       const target = columns.find((column) => column.slug === slug)!;
       status = { status: target.slug, columnId: target.id };
     }

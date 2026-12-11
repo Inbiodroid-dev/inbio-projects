@@ -1428,7 +1428,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Khi một sự kiện webhook Gitea xảy ra, di chuyển công việc liên kết đến một cột.",
 			"selectColumnPlaceholder": "Chọn cột...",
+			"noRule": "Không tự động hóa",
 			"toastUpdated": "Đã cập nhật quy tắc quy trình làm việc",
+			"toastCleared": "Đã xóa tự động hóa cho sự kiện này",
 			"toastError": "Không thể cập nhật quy tắc",
 			"events": {
 				"branch_push": "Push nhánh",
@@ -1436,7 +1438,8 @@
 				"pr_merged": "Gộp PR",
 				"pr_closed": "Đóng PR không gộp",
 				"issue_opened": "Mở issue",
-				"issue_closed": "Đóng issue"
+				"issue_closed": "Đóng issue",
+				"issue_reopened": "Mở lại issue"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

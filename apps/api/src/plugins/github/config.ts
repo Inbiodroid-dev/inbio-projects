@@ -33,6 +33,7 @@ export const githubConfigSchema = v.object({
   pullRequestDirection: v.optional(v.picklist(pullRequestDirections)),
   targetBranch: v.optional(v.string()),
   defaultAssigneeId: v.optional(v.string()),
+  // Legacy: only migrations read it. Workflow rules decide where tasks move.
   statusTransitions: v.optional(
     v.object({
       onBranchPush: v.optional(v.string()),
@@ -68,12 +69,6 @@ export async function validateGitHubConfig(
 export const defaultGitHubConfig: Partial<GitHubConfig> = {
   branchPattern: "{slug}-{number}",
   commentTaskLinkOnGitHubIssue: true,
-  statusTransitions: {
-    onBranchPush: "in-progress",
-    onPROpen: "in-review",
-    onPRMerge: "done",
-    onPRClose: "in-progress",
-  },
 };
 
 export function getDefaultConfig(

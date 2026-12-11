@@ -35,9 +35,12 @@ vi.mock(
     updateExternalLink: m.update,
   }),
 );
-vi.mock("../../../../apps/api/src/plugins/github/utils/resolve-column", () => ({
-  resolveTargetStatus: async () => "to-do",
-}));
+vi.mock(
+  "../../../../apps/api/src/workflow-rule/resolve-workflow-status",
+  () => ({
+    resolveWorkflowStatus: async () => "to-do",
+  }),
+);
 const payload = {
   action: "reopened",
   installation: { id: 10 },

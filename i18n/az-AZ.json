@@ -1468,7 +1468,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Gitea Webhook-unun hadisəsi baş verdikdə əlaqəli tapşırığı sütuna köçür.",
 			"selectColumnPlaceholder": "Sütun seç...",
+			"noRule": "Avtomatlaşdırma yoxdur",
 			"toastUpdated": "İş axını qaydası yeniləndi",
+			"toastCleared": "Bu hadisə üçün avtomatlaşdırma silindi",
 			"toastError": "Qaydanı yeniləmək alınmadı",
 			"events": {
 				"branch_push": "Budaq göndərildi",
@@ -1476,7 +1478,8 @@
 				"pr_merged": "Birləşdirmə sorğusu birləşdirildi",
 				"pr_closed": "Birləşdirmə sorğusu birləşdirilmədən bağlandı",
 				"issue_opened": "Məsələ açıldı",
-				"issue_closed": "Məsələ bağlandı"
+				"issue_closed": "Məsələ bağlandı",
+				"issue_reopened": "Məsələ yenidən açıldı"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

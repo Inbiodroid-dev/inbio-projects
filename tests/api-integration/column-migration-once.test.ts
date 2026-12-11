@@ -13,6 +13,7 @@ it("preserves a rule deleted before the completion marker existed", async () => 
   const { workspace } = await createWorkspaceMember();
   const { project, columns } = await createProjectFixture({
     workspaceId: workspace.id,
+    withWorkflowRules: false,
   });
   await db.insert(schema.integrationTable).values({
     projectId: project.id,
@@ -45,7 +46,10 @@ it("preserves a rule deleted before the completion marker existed", async () => 
 
 it("preserves missing user-managed default rules on an already migrated project", async () => {
   const { workspace } = await createWorkspaceMember();
-  const { project } = await createProjectFixture({ workspaceId: workspace.id });
+  const { project } = await createProjectFixture({
+    workspaceId: workspace.id,
+    withWorkflowRules: false,
+  });
   await db.insert(schema.integrationTable).values({
     projectId: project.id,
     type: "gitea",
@@ -58,7 +62,10 @@ it("preserves missing user-managed default rules on an already migrated project"
 
 it("skips malformed legacy configuration without blocking startup", async () => {
   const { workspace } = await createWorkspaceMember();
-  const { project } = await createProjectFixture({ workspaceId: workspace.id });
+  const { project } = await createProjectFixture({
+    workspaceId: workspace.id,
+    withWorkflowRules: false,
+  });
   const [integration] = await db
     .insert(schema.integrationTable)
     .values({
@@ -89,7 +96,10 @@ it("skips malformed legacy configuration without blocking startup", async () => 
 
 it("migrates disabled legacy integrations and does not restore later deletions", async () => {
   const { workspace } = await createWorkspaceMember();
-  const { project } = await createProjectFixture({ workspaceId: workspace.id });
+  const { project } = await createProjectFixture({
+    workspaceId: workspace.id,
+    withWorkflowRules: false,
+  });
   await db
     .delete(schema.columnTable)
     .where(eq(schema.columnTable.projectId, project.id));
@@ -111,7 +121,10 @@ it("migrates disabled legacy integrations and does not restore later deletions",
 
 it("resumes malformed legacy integrations after repair without remigrating completed projects", async () => {
   const { workspace } = await createWorkspaceMember();
-  const { project } = await createProjectFixture({ workspaceId: workspace.id });
+  const { project } = await createProjectFixture({
+    workspaceId: workspace.id,
+    withWorkflowRules: false,
+  });
   await db
     .delete(schema.columnTable)
     .where(eq(schema.columnTable.projectId, project.id));
@@ -146,6 +159,7 @@ it.each(["invalid", null, [], { onPROpen: 1 }])(
     const { workspace } = await createWorkspaceMember();
     const { project } = await createProjectFixture({
       workspaceId: workspace.id,
+      withWorkflowRules: false,
     });
     const [integration] = await db
       .insert(schema.integrationTable)
@@ -178,7 +192,10 @@ it.each(["invalid", null, [], { onPROpen: 1 }])(
 
 it("migrates recognized transitions while ignoring unrelated legacy flags", async () => {
   const { workspace } = await createWorkspaceMember();
-  const { project } = await createProjectFixture({ workspaceId: workspace.id });
+  const { project } = await createProjectFixture({
+    workspaceId: workspace.id,
+    withWorkflowRules: false,
+  });
   await db
     .delete(schema.columnTable)
     .where(eq(schema.columnTable.projectId, project.id));

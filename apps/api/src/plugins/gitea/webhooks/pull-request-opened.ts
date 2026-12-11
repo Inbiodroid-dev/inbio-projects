@@ -11,7 +11,7 @@ import {
   findAllIntegrationsByGiteaRepo,
   repoOwnerLogin,
 } from "../services/integration-lookup";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import { baseUrlFromRepositoryHtmlUrl } from "../utils/webhook-repo";
 
 type PROpenedPayload = {
@@ -142,14 +142,14 @@ export async function handleGiteaPullRequestOpened(
         }),
       );
 
-      const targetStatus = await resolveTargetStatus(
+      const targetStatus = await resolveWorkflowStatus(
         integration.projectId,
+        "gitea",
         "pr_opened",
-        config.statusTransitions?.onPROpen || "in-review",
         database,
       );
 
-      if (currentTask.status !== targetStatus) {
+      if (targetStatus && currentTask.status !== targetStatus) {
         const statusResult = await updateTaskStatus(
           task.id,
           targetStatus,

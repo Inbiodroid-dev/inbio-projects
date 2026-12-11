@@ -1193,7 +1193,9 @@
 			"githubHeading": "GitHub",
 			"githubHint": "Кога ќе се случи GitHub настан, премести ја поврзаната задача во колона.",
 			"selectColumnPlaceholder": "Избери колона...",
+			"noRule": "Без автоматизација",
 			"toastUpdated": "Правилото за работен тек е ажурирано",
+			"toastCleared": "Автоматизацијата за овој настан е отстранета",
 			"toastError": "Неуспешно ажурирање на правило",
 			"events": {
 				"branch_push": "Push на гранка",
@@ -1201,7 +1203,8 @@
 				"pr_merged": "PR спoен",
 				"pr_closed": "PR затворен без спојување",
 				"issue_opened": "Issue отворен",
-				"issue_closed": "Issue затворен"
+				"issue_closed": "Issue затворен",
+				"issue_reopened": "Issue повторно отворен"
 			},
 			"giteaHeading": "Gitea",
 			"giteaHint": "Кога ќе се случи Gitea webhook настан, премести ја поврзаната задача во колона.",

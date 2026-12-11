@@ -663,7 +663,7 @@ Deletes a custom field and its values on every task.
 
 ## Workflow rules
 
-Workflow rules move tasks to a column when GitHub, GitLab or Gitea events arrive. The integrations are `github`, `gitlab` and `gitea`. The events are `branch_push`, `pr_opened`, `pr_merged`, `pr_closed`, `issue_opened`, `issue_closed` and `issue_reopened`. `pr_closed` fires when a pull request is closed without merging, and only GitHub sends it.
+Workflow rules move tasks to a column when GitHub, GitLab or Gitea events arrive. New projects start with a rule for every event, and an event without a rule does not move tasks. The integrations are `github`, `gitlab` and `gitea`. The events are `branch_push`, `pr_opened`, `pr_merged`, `pr_closed`, `issue_opened`, `issue_closed` and `issue_reopened`. `pr_closed` fires when a pull request is closed without merging, and only GitHub sends it.
 
 ### `kaneo workflow list`
 
@@ -691,7 +691,7 @@ kaneo workflow set github pr_merged done -p KAN
 kaneo workflow delete [<rule>] [<event>] [-p <project>] [--yes]
 ```
 
-Deletes a rule. Pass the integration and the event, an event alone, or a rule ID.
+Deletes a rule, so its event stops moving tasks. Pass the integration and the event, an event alone, or a rule ID.
 
 ## Workspaces
 

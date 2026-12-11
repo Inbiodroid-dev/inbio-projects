@@ -967,7 +967,9 @@
 			"githubHeading": "GitHub",
 			"githubHint": "Wanneer een GitHub-gebeurtenis plaatsvindt, verplaats de taak naar een kolom.",
 			"selectColumnPlaceholder": "Selecteer kolom...",
+			"noRule": "Geen automatisering",
 			"toastUpdated": "Workflow-regel bijgewerkt",
+			"toastCleared": "Automatisering voor deze gebeurtenis verwijderd",
 			"toastError": "Bijwerken regel mislukt",
 			"events": {
 				"branch_push": "Branch Push",
@@ -975,7 +977,8 @@
 				"pr_merged": "PR Samengevoegd",
 				"pr_closed": "PR gesloten zonder samenvoegen",
 				"issue_opened": "Issue Geopend",
-				"issue_closed": "Issue Gesloten"
+				"issue_closed": "Issue Gesloten",
+				"issue_reopened": "Issue Heropend"
 			},
 			"giteaHeading": "Gitea",
 			"giteaHint": "Wanneer een Gitea-webhookgebeurtenis plaatsvindt, verplaats de gekoppelde taak naar een kolom.",

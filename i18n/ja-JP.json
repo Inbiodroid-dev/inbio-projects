@@ -1428,7 +1428,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Gitea の Webhook イベントが発生したときに、リンクされたタスクをカラムに移動します。",
 			"selectColumnPlaceholder": "カラムを選択...",
+			"noRule": "自動化なし",
 			"toastUpdated": "ワークフロールールを更新しました",
+			"toastCleared": "このイベントの自動化を削除しました",
 			"toastError": "ルールの更新に失敗しました",
 			"events": {
 				"branch_push": "ブランチのプッシュ",
@@ -1436,7 +1438,8 @@
 				"pr_merged": "PR マージ",
 				"pr_closed": "PR がマージされずにクローズ",
 				"issue_opened": "Issue オープン",
-				"issue_closed": "Issue クローズ"
+				"issue_closed": "Issue クローズ",
+				"issue_reopened": "Issue 再オープン"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

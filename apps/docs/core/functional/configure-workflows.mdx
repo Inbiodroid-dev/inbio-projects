@@ -24,10 +24,10 @@ Use **Custom Fields** on the same page when tasks need another piece of structur
 
 ## Move tasks automatically
 
-Under **Automation Rules**, choose a target column for each GitHub or Gitea event you want to use. For example, a branch push can move work to **In Progress**, and a merged pull request can move it to **Done**.
+Under **Automation Rules**, each GitHub, Gitea or GitLab event shows the column it moves linked tasks to. New projects start with a rule for every event: for example, a branch push moves work to **In Progress**, and a merged pull request moves it to **Done**. Choose **No automation** for an event you do not want to use; that event then leaves tasks where they are.
 
 Connect the repository first through [Integrations](/core/integrations/index). Test one event with a task whose branch name matches the integration's pattern, then confirm the task moves to the expected column.
 
-To change a mapping, select another column. Disconnect the repository integration if you want to stop using that connection entirely.
+To change a mapping, select another column. Deleting a column also removes the rules that target it. Disconnect the repository integration if you want to stop using that connection entirely.
 
 Return to [Board and List](/core/functional/plan-and-execute-tasks) to work with the updated columns.

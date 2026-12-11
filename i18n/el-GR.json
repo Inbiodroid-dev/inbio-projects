@@ -1193,7 +1193,9 @@
 			"githubHeading": "GitHub",
 			"githubHint": "Όταν συμβαίνει ένα γεγονός στο GitHub, μετακινήστε τη συνδεδεμένη εργασία σε μια στήλη.",
 			"selectColumnPlaceholder": "Επιλέξτε στήλη...",
+			"noRule": "Χωρίς αυτοματοποίηση",
 			"toastUpdated": "Ο κανόνας ροής εργασίας ενημερώθηκε",
+			"toastCleared": "Η αυτοματοποίηση για αυτό το συμβάν αφαιρέθηκε",
 			"toastError": "Αποτυχία ενημέρωσης κανόνα",
 			"events": {
 				"branch_push": "Push κλάδου",
@@ -1201,7 +1203,8 @@
 				"pr_merged": "Συγχώνευση PR",
 				"pr_closed": "Κλείσιμο PR χωρίς συγχώνευση",
 				"issue_opened": "Άνοιγμα issue",
-				"issue_closed": "Κλείσιμο issue"
+				"issue_closed": "Κλείσιμο issue",
+				"issue_reopened": "Επανάνοιγμα issue"
 			},
 			"giteaHeading": "Gitea",
 			"giteaHint": "Όταν συμβαίνει ένα γεγονός webhook του Gitea, μετακινήστε τη συνδεδεμένη εργασία σε μια στήλη.",

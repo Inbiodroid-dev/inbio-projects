@@ -1194,7 +1194,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Gitea 웹훅 이벤트가 발생하면 연결된 작업을 컬럼으로 이동합니다.",
 			"selectColumnPlaceholder": "컬럼 선택...",
+			"noRule": "자동화 없음",
 			"toastUpdated": "워크플로 규칙이 업데이트되었습니다",
+			"toastCleared": "이 이벤트의 자동화를 제거했습니다",
 			"toastError": "규칙 업데이트에 실패했습니다",
 			"events": {
 				"branch_push": "브랜치 푸시",
@@ -1202,7 +1204,8 @@
 				"pr_merged": "PR 병합됨",
 				"pr_closed": "PR 병합 없이 닫힘",
 				"issue_opened": "이슈 열림",
-				"issue_closed": "이슈 닫힘"
+				"issue_closed": "이슈 닫힘",
+				"issue_reopened": "이슈 다시 열림"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

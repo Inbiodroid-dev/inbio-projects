@@ -1432,7 +1432,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "Quando um evento de webhook do Gitea ocorrer, mova a tarefa vinculada para uma coluna.",
 			"selectColumnPlaceholder": "Selecionar coluna...",
+			"noRule": "Sem automação",
 			"toastUpdated": "Regra de fluxo de trabalho atualizada",
+			"toastCleared": "Automação removida para este evento",
 			"toastError": "Falha ao atualizar regra",
 			"events": {
 				"branch_push": "Push na branch",
@@ -1440,7 +1442,8 @@
 				"pr_merged": "PR mesclado",
 				"pr_closed": "PR fechado sem mesclar",
 				"issue_opened": "Issue aberta",
-				"issue_closed": "Issue fechada"
+				"issue_closed": "Issue fechada",
+				"issue_reopened": "Issue reaberta"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "When a GitLab webhook event occurs, move the linked task to a column."

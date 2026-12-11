@@ -30,7 +30,7 @@ import {
 import { markKaneoComment } from "../utils/comment-origin";
 import { createGiteaClient } from "../utils/gitea-api";
 import { addLabelsToIssueGitea } from "../utils/labels";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import { baseUrlFromRepositoryHtmlUrl } from "../utils/webhook-repo";
 
 type IssueOpenedPayload = {
@@ -113,12 +113,15 @@ export async function handleGiteaIssueOpened(
         )
       )
         return null;
-      const resolvedStatus = await resolveTargetStatus(
-        projectId,
-        closed ? "issue_closed" : "issue_opened",
-        closed ? "done" : status || "to-do",
-        tx,
-      );
+      // Without a saved rule the task is still created: where its status label
+      // says, or else in the project's first column.
+      const resolvedStatus =
+        (await resolveWorkflowStatus(
+          projectId,
+          "gitea",
+          closed ? "issue_closed" : "issue_opened",
+          tx,
+        )) ?? (closed ? "done" : status || "to-do");
       let targetColumn = await tx.query.columnTable.findFirst({
         where: and(
           eq(columnTable.projectId, projectId),
@@ -133,6 +136,10 @@ export async function handleGiteaIssueOpened(
           ),
           orderBy: (column, { asc }) => [asc(column.position)],
         });
+      targetColumn ??= await tx.query.columnTable.findFirst({
+        where: eq(columnTable.projectId, projectId),
+        orderBy: (column, { asc }) => [asc(column.position)],
+      });
       const nextTaskNumber = await claimTaskNumber(projectId, tx);
       const [task] = await tx
         .insert(taskTable)
@@ -142,7 +149,7 @@ export async function handleGiteaIssueOpened(
           isParentTask: true,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
-          status: closed ? (targetColumn?.slug ?? "done") : resolvedStatus,
+          status: targetColumn?.slug ?? resolvedStatus,
           columnId: targetColumn?.id ?? null,
           priority: priority ?? "low",
           number: nextTaskNumber,

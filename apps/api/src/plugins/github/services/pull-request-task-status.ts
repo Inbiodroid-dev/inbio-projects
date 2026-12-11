@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { externalLinkTable } from "../../../database/schema";
 import { publishEvent } from "../../../events";
+import { resolveWorkflowStatus } from "../../../workflow-rule/resolve-workflow-status";
 import type { GitHubConfig } from "../config";
 import { parseLinkMetadata } from "../utils/parse-link-metadata";
-import { resolveTargetStatus } from "../utils/resolve-column";
 import { targetsConfiguredBranch } from "../utils/target-branch";
 import type { IntegrationDatabase } from "./integration-task-scope";
 import { updateTaskStatus } from "./task-service";
@@ -60,26 +60,17 @@ export async function otherPullRequests({
     .map((link) => link.metadata);
 }
 
-export function reviewStatus({ integration, config, database }: Scope) {
-  return resolveTargetStatus(
-    integration.projectId,
-    "pr_opened",
-    config.statusTransitions?.onPROpen || "in-review",
-    database,
-  );
-}
+const ruleStatus = (
+  { integration, database }: Scope,
+  eventType: "pr_opened" | "branch_push" | "pr_closed" | "pr_merged",
+) =>
+  resolveWorkflowStatus(integration.projectId, "github", eventType, database);
 
-function workStatus({ integration, config, database }: Scope) {
-  return resolveTargetStatus(
-    integration.projectId,
-    "branch_push",
-    config.statusTransitions?.onBranchPush || "in-progress",
-    database,
-  );
-}
+const reviewStatus = (scope: Scope) => ruleStatus(scope, "pr_opened");
 
-async function moveTask(scope: Scope, targetStatus: string) {
-  if (scope.task.status === targetStatus) return;
+// A null target means the project saved no rule for the event: leave the task.
+async function moveTask(scope: Scope, targetStatus: string | null) {
+  if (!targetStatus || scope.task.status === targetStatus) return;
   const result = await updateTaskStatus(
     scope.task.id,
     targetStatus,
@@ -108,7 +99,7 @@ export async function enterReview(scope: Scope) {
 /** A draft is open: the task is being worked on, unless another PR is ready. */
 export async function enterWork(scope: Scope) {
   if ((await otherPullRequests(scope)).some(asksForReview)) return;
-  await moveTask(scope, await workStatus(scope));
+  await moveTask(scope, await ruleStatus(scope, "branch_push"));
 }
 
 /**
@@ -124,29 +115,19 @@ export async function leaveReview(
   const others = await otherPullRequests(scope);
   if (others.some(asksForReview)) return;
   if (others.some((pr) => pr.merged === true)) return;
-  if (scope.task.status !== (await reviewStatus(scope))) return;
-  const targetStatus =
-    reason === "pr_closed"
-      ? await resolveTargetStatus(
-          scope.integration.projectId,
-          "pr_closed",
-          scope.config.statusTransitions?.onPRClose || "in-progress",
-          scope.database,
-        )
-      : await workStatus(scope);
-  await moveTask(scope, targetStatus);
+  const review = await reviewStatus(scope);
+  if (!review || scope.task.status !== review) return;
+  await moveTask(
+    scope,
+    await ruleStatus(
+      scope,
+      reason === "pr_closed" ? "pr_closed" : "branch_push",
+    ),
+  );
 }
 
 /** The pull request merged: done, once no other pull request is still open. */
 export async function completeWork(scope: Scope) {
   if ((await otherPullRequests(scope)).some(isOpen)) return;
-  await moveTask(
-    scope,
-    await resolveTargetStatus(
-      scope.integration.projectId,
-      "pr_merged",
-      scope.config.statusTransitions?.onPRMerge || "done",
-      scope.database,
-    ),
-  );
+  await moveTask(scope, await ruleStatus(scope, "pr_merged"));
 }

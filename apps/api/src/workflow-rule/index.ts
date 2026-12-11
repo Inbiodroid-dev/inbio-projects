@@ -23,7 +23,7 @@ const getWorkflowRulesRoute = createRoute({
   tags: ["Workflow Rules"],
   summary: "Get workflow rules",
   description:
-    "Get every workflow rule for a project. A rule moves a task to a column when an integration event fires.",
+    "Get every workflow rule for a project. A rule moves a task to a column when an integration event fires. New projects start with a rule for every supported event; an event without a rule does not move tasks.",
   middleware: [workspaceAccess.fromProject("projectId")] as const,
   request: { params: projectIdParam },
   responses: {
@@ -68,7 +68,8 @@ const deleteWorkflowRuleRoute = createRoute({
   path: "/{id}",
   tags: ["Workflow Rules"],
   summary: "Delete workflow rule",
-  description: "Delete a workflow rule. Returns the rule that was removed.",
+  description:
+    "Delete a workflow rule, so its event no longer moves tasks. Returns the rule that was removed.",
   middleware: [
     workspaceAccess.fromWorkflowRule("id"),
     requireWorkspacePermission({ project: ["update"] }),

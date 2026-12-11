@@ -1466,7 +1466,9 @@
 			"giteaHeading": "Gitea",
 			"giteaHint": "当 Gitea Webhook 事件发生时，将关联任务移动到指定列。",
 			"selectColumnPlaceholder": "选择列…",
+			"noRule": "不自动化",
 			"toastUpdated": "工作流规则已更新",
+			"toastCleared": "已移除此事件的自动化",
 			"toastError": "更新规则失败",
 			"events": {
 				"branch_push": "分支推送",
@@ -1474,7 +1476,8 @@
 				"pr_merged": "PR 已合并",
 				"pr_closed": "PR 未合并即关闭",
 				"issue_opened": "Issue 已开启",
-				"issue_closed": "Issue 已关闭"
+				"issue_closed": "Issue 已关闭",
+				"issue_reopened": "Issue 重新打开"
 			},
 			"gitlabHeading": "GitLab",
 			"gitlabHint": "GitLab Webhook 事件发生时，把关联的任务移动到指定列。"
