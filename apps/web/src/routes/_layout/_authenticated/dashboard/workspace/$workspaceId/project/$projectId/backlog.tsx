@@ -741,16 +741,23 @@ function RouteComponent() {
                         }
                         className="h-8 rounded-md text-sm"
                       >
-                        <Avatar className="h-6 w-6 mr-2">
-                          <AvatarImage
-                            src={member.user?.image ?? ""}
-                            alt={member.user?.name || ""}
-                          />
-                          <AvatarFallback className="text-xs font-medium border border-border/30">
-                            {getInitials(member.user?.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span>{member.user?.name}</span>
+                        <span className="flex min-w-0 items-center">
+                          <Avatar className="h-6 w-6 mr-2 shrink-0">
+                            <AvatarImage
+                              src={member.user?.image ?? ""}
+                              alt={member.user?.name || ""}
+                            />
+                            <AvatarFallback className="text-xs font-medium border border-border/30">
+                              {getInitials(member.user?.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span
+                            className="min-w-0 truncate"
+                            title={member.user?.name}
+                          >
+                            {member.user?.name}
+                          </span>
+                        </span>
                       </DropdownMenuCheckboxItem>
                     ))}
 
@@ -772,16 +779,23 @@ function RouteComponent() {
                         }
                         className="h-8 rounded-md text-sm"
                       >
-                        <Avatar className="h-6 w-6 mr-2">
-                          <AvatarImage
-                            src={member.user?.image ?? ""}
-                            alt={member.user?.name || ""}
-                          />
-                          <AvatarFallback className="text-xs font-medium border border-border/30">
-                            {getInitials(member.user?.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span>{member.user?.name}</span>
+                        <span className="flex min-w-0 items-center">
+                          <Avatar className="h-6 w-6 mr-2 shrink-0">
+                            <AvatarImage
+                              src={member.user?.image ?? ""}
+                              alt={member.user?.name || ""}
+                            />
+                            <AvatarFallback className="text-xs font-medium border border-border/30">
+                              {getInitials(member.user?.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span
+                            className="min-w-0 truncate"
+                            title={member.user?.name}
+                          >
+                            {member.user?.name}
+                          </span>
+                        </span>
                       </DropdownMenuCheckboxItem>
                     ))}
 

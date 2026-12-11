@@ -507,8 +507,8 @@ export default function BoardToolbar({
                               member.userId,
                             )}
                           />
-                          <span className="inline-flex items-center gap-2">
-                            <Avatar className="h-5 w-5">
+                          <span className="inline-flex min-w-0 flex-1 items-center gap-2">
+                            <Avatar className="h-5 w-5 shrink-0">
                               <AvatarImage
                                 src={member.user?.image ?? ""}
                                 alt={member.user?.name || ""}
@@ -517,7 +517,12 @@ export default function BoardToolbar({
                                 {getInitials(member.user?.name)}
                               </AvatarFallback>
                             </Avatar>
-                            <span>{member.user?.name}</span>
+                            <span
+                              className="truncate"
+                              title={member.user?.name ?? undefined}
+                            >
+                              {member.user?.name}
+                            </span>
                           </span>
                         </button>
                       ))}
