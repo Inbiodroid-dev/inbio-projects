@@ -1,6 +1,6 @@
 import { useLocation, useParams } from "@tanstack/react-router";
 import { produce } from "immer";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   CalendarIcon,
   Check,
@@ -1359,95 +1359,108 @@ function CreateTaskModalContent({
           <div className="flex-1 min-h-0 overflow-y-auto space-y-4 px-6">
             {drafts.length > 1 && (
               <div>
-                {allDrafts().map(
-                  (draft, index) =>
-                    index !== activeIndex && (
-                      <motion.div
-                        key={draft.clientId}
-                        layout={!reduceMotion}
-                        initial={reduceMotion ? false : { opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                        className="flex min-h-10 items-center gap-2 border-b border-border/70 text-sm"
-                      >
-                        <button
-                          type="button"
-                          className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 text-left"
-                          onClick={() => selectDraft(allDrafts(), index)}
-                          disabled={isSubmitting || !!uncertain}
-                        >
-                          <span>
-                            {index + 1}. {draft.title || t(copy.untitled)}
-                          </span>
-                          <span className="truncate text-xs text-muted-foreground">
-                            {assigneeOptions.find(
-                              (member) => member.id === draft.userId,
-                            )?.name ??
-                              t("common:batchTask.missingAssignee")}{" "}
-                            · {t(`tasks:priority.${draft.priority}`)}
-                            {draft.dueDate
-                              ? ` · ${formatDateMedium(draft.dueDate)}`
-                              : ""}
-                            {!draftIsValid(
-                              draft,
-                              assigneeOptions,
-                              customFields,
-                            ) || batchIssueRows.includes(index)
-                              ? ` · ${t("common:batchTask.missing")}`
-                              : ""}
-                            {!canDuplicateDraft(draft)
-                              ? ` · ${t(copy.attachmentDuplicate)}`
-                              : ""}
-                          </span>
-                        </button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          disabled={
-                            isSubmitting ||
-                            !!uncertain ||
-                            !canAddDraft(drafts.length) ||
-                            !canDuplicateDraft(draft)
+                <AnimatePresence initial={false}>
+                  {allDrafts().map(
+                    (draft, index) =>
+                      index !== activeIndex && (
+                        <motion.div
+                          key={draft.clientId}
+                          layout={!reduceMotion}
+                          initial={
+                            reduceMotion ? false : { opacity: 0, height: 0 }
                           }
-                          aria-label={t(copy.duplicate)}
-                          title={
-                            !canDuplicateDraft(draft)
-                              ? t(copy.attachmentDuplicate)
-                              : undefined
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={
+                            reduceMotion ? undefined : { opacity: 0, height: 0 }
                           }
-                          onClick={() => {
-                            const copy = duplicateDraft(draft);
-                            if (copy) {
-                              const items = allDrafts();
-                              items.splice(index + 1, 0, copy);
-                              selectDraft(items, index + 1);
-                            }
-                          }}
+                          transition={
+                            reduceMotion
+                              ? { duration: 0 }
+                              : { duration: 0.32, ease: [0.23, 1, 0.32, 1] }
+                          }
+                          className="overflow-hidden"
                         >
-                          <Copy className="size-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          disabled={isSubmitting || !!uncertain}
-                          aria-label={t(copy.remove)}
-                          onClick={() => {
-                            const items = allDrafts();
-                            items.splice(index, 1);
-                            const next =
-                              index < activeIndex
-                                ? activeIndex - 1
-                                : activeIndex;
-                            selectDraft(items, next);
-                          }}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </motion.div>
-                    ),
-                )}
+                          <div className="mb-2 flex min-h-11 items-center gap-2 rounded-lg border border-border bg-muted/40 pr-1 pl-3 text-sm transition-colors duration-150 hover:bg-muted/70">
+                            <button
+                              type="button"
+                              className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 text-left"
+                              onClick={() => selectDraft(allDrafts(), index)}
+                              disabled={isSubmitting || !!uncertain}
+                            >
+                              <span>
+                                {index + 1}. {draft.title || t(copy.untitled)}
+                              </span>
+                              <span className="truncate text-xs text-muted-foreground">
+                                {assigneeOptions.find(
+                                  (member) => member.id === draft.userId,
+                                )?.name ??
+                                  t("common:batchTask.missingAssignee")}{" "}
+                                · {t(`tasks:priority.${draft.priority}`)}
+                                {draft.dueDate
+                                  ? ` · ${formatDateMedium(draft.dueDate)}`
+                                  : ""}
+                                {!draftIsValid(
+                                  draft,
+                                  assigneeOptions,
+                                  customFields,
+                                ) || batchIssueRows.includes(index)
+                                  ? ` · ${t("common:batchTask.missing")}`
+                                  : ""}
+                                {!canDuplicateDraft(draft)
+                                  ? ` · ${t(copy.attachmentDuplicate)}`
+                                  : ""}
+                              </span>
+                            </button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              disabled={
+                                isSubmitting ||
+                                !!uncertain ||
+                                !canAddDraft(drafts.length) ||
+                                !canDuplicateDraft(draft)
+                              }
+                              aria-label={t(copy.duplicate)}
+                              title={
+                                !canDuplicateDraft(draft)
+                                  ? t(copy.attachmentDuplicate)
+                                  : undefined
+                              }
+                              onClick={() => {
+                                const copy = duplicateDraft(draft);
+                                if (copy) {
+                                  const items = allDrafts();
+                                  items.splice(index + 1, 0, copy);
+                                  selectDraft(items, index + 1);
+                                }
+                              }}
+                            >
+                              <Copy className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              disabled={isSubmitting || !!uncertain}
+                              aria-label={t(copy.remove)}
+                              onClick={() => {
+                                const items = allDrafts();
+                                items.splice(index, 1);
+                                const next =
+                                  index < activeIndex
+                                    ? activeIndex - 1
+                                    : activeIndex;
+                                selectDraft(items, next);
+                              }}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
+                          </div>
+                        </motion.div>
+                      ),
+                  )}
+                </AnimatePresence>
               </div>
             )}
             {drafts.length > 1 && !canDuplicateDraft(currentDraft()) && (
@@ -1529,8 +1542,21 @@ function CreateTaskModalContent({
               </div>
             )}
             <motion.div
+              key={drafts.length > 1 ? currentDraft().clientId : "single"}
               layout={!reduceMotion}
-              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              initial={
+                reduceMotion || drafts.length < 2 ? false : { opacity: 0, y: 8 }
+              }
+              animate={{ opacity: 1, y: 0 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.32, ease: [0.23, 1, 0.32, 1] }
+              }
+              className={cn(
+                drafts.length > 1 &&
+                  "rounded-xl border border-primary/40 bg-card p-4 shadow-sm",
+              )}
             >
               <fieldset
                 disabled={isSubmitting || !!uncertain}
