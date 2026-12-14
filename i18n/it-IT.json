@@ -122,7 +122,7 @@
 				"successCreated": "Attività creata con successo",
 				"subtasksPage": "Attività {{page}} di {{total}}",
 				"subtasksAdded": "Sottoattività aggiunte",
-				"subtasksComplete": "Completa",
+				"subtasksCreate": "Crea sottoattività",
 				"subtasksPagerLabel": "Attività create",
 				"successUpdated": "Attività aggiornata con successo",
 				"createError": "Creazione attività fallita",

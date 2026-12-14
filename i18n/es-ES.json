@@ -139,7 +139,7 @@
 				"successCreated": "Tarea creada satisfactoriamente",
 				"subtasksPage": "Tarea {{page}} de {{total}}",
 				"subtasksAdded": "Subtareas agregadas",
-				"subtasksComplete": "Completar",
+				"subtasksCreate": "Crear subtareas",
 				"subtasksPagerLabel": "Tareas que creaste",
 				"successUpdated": "Tarea actualizada satisfactoriamente",
 				"createError": "Error al crear la tarea",

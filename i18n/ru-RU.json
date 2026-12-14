@@ -122,7 +122,7 @@
 				"successCreated": "Задача успешно создана",
 				"subtasksPage": "Задача {{page}} из {{total}}",
 				"subtasksAdded": "Подзадачи добавлены",
-				"subtasksComplete": "Завершить",
+				"subtasksCreate": "Создать подзадачи",
 				"subtasksPagerLabel": "Созданные задачи",
 				"successUpdated": "Задача успешно обновлена",
 				"createError": "Не удалось создать задачу",

@@ -122,7 +122,7 @@
 				"successCreated": "Η εργασία δημιουργήθηκε με επιτυχία",
 				"subtasksPage": "Εργασία {{page}} από {{total}}",
 				"subtasksAdded": "Προστέθηκαν υποεργασίες",
-				"subtasksComplete": "Ολοκλήρωση",
+				"subtasksCreate": "Δημιουργία υποεργασιών",
 				"subtasksPagerLabel": "Εργασίες που δημιουργήσατε",
 				"successUpdated": "Η εργασία ενημερώθηκε με επιτυχία",
 				"createError": "Αποτυχία δημιουργίας εργασίας",

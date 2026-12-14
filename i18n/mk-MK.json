@@ -122,7 +122,7 @@
 				"successCreated": "Задачата е успешно креирана",
 				"subtasksPage": "Задача {{page}} од {{total}}",
 				"subtasksAdded": "Додадени се подзадачи",
-				"subtasksComplete": "Заврши",
+				"subtasksCreate": "Создај подзадачи",
 				"subtasksPagerLabel": "Создадени задачи",
 				"successUpdated": "Задачата е успешно ажурирана",
 				"createError": "Неуспешно креирање на задача",

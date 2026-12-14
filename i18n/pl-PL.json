@@ -122,7 +122,7 @@
 				"successCreated": "Zadanie zostało utworzone",
 				"subtasksPage": "Zadanie {{page}} z {{total}}",
 				"subtasksAdded": "Dodano podzadania",
-				"subtasksComplete": "Zakończ",
+				"subtasksCreate": "Utwórz podzadania",
 				"subtasksPagerLabel": "Utworzone zadania",
 				"successUpdated": "Zadanie zostało zaktualizowane",
 				"createError": "Nie udało się utworzyć zadania",

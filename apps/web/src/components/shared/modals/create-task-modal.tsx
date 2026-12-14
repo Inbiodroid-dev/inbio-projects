@@ -130,6 +130,7 @@ import { getInitialTaskColumn } from "./initial-task-column";
 import type {
   CreatedTask,
   CustomFieldDefinition,
+  DeferredSubmit,
   Label,
   LabelColor,
   PopoverStep,
@@ -221,6 +222,8 @@ export type CreateTaskModalProps = {
   onCreated?: (tasks: CreatedTask[]) => void;
   // Shown between the header and the form.
   topSlot?: ReactNode;
+  // Keeps the drafts with the caller and creates them elsewhere.
+  deferred?: DeferredSubmit;
   // Replaces "Cancel" where leaving the modal is skipping a step, not aborting.
   cancelLabel?: string;
   status?: string;
@@ -261,6 +264,7 @@ function CreateTaskModalContent({
   onClose,
   onCreated,
   topSlot,
+  deferred,
   cancelLabel,
   status,
   projectId,
@@ -579,6 +583,39 @@ function CreateTaskModalContent({
     labels,
     customFieldValues,
   ]);
+  // A deferred caller keeps the drafts between pages: load what it saved and
+  // report every change. The first report is skipped when there is something
+  // to load, so the empty form cannot overwrite it.
+  const deferredRef = useRef(deferred);
+  deferredRef.current = deferred;
+  const skipFirstReport = useRef(Boolean(deferred?.initialDrafts?.length));
+  useEffect(() => {
+    const saved = deferredRef.current?.initialDrafts;
+    if (!saved?.length) return;
+    setDrafts(saved);
+    setActiveIndex(0);
+    loadDraft(saved[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once
+  }, []);
+  useEffect(() => {
+    if (skipFirstReport.current) {
+      skipFirstReport.current = false;
+      return;
+    }
+    deferredRef.current?.onDraftsChange(allDrafts());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- allDrafts reads these
+  }, [
+    title,
+    description,
+    priority,
+    collaboratorIds,
+    startDate,
+    dueDate,
+    labels,
+    customFieldValues,
+    drafts,
+    activeIndex,
+  ]);
   const hasCustomFieldChanges = Object.entries(customFieldValues).some(
     ([fieldId, value]) => {
       const field = customFields.find((f) => f.id === fieldId);
@@ -593,6 +630,7 @@ function CreateTaskModalContent({
     priority !== "no-priority" ||
     // A subtask starts with its parent's assignee, which is not an edit.
     (!parent && assigneeId) ||
+    deferred?.canSubmit ||
     collaboratorIds.length > 0 ||
     startDate ||
     dueDate ||
@@ -619,6 +657,7 @@ function CreateTaskModalContent({
     collaboratorIds: string[],
   ): CreatedTask => ({
     id,
+    projectId: resolvedProjectId,
     number,
     title,
     assigneeId: assigneeId || null,
@@ -881,6 +920,10 @@ function CreateTaskModalContent({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (deferred) {
+      if (deferred.canSubmit && !deferred.submitting) deferred.onSubmit();
+      return;
+    }
     if (drafts.length > 1 || uncertain) {
       await runBatch(false);
       return;
@@ -1013,7 +1056,11 @@ function CreateTaskModalContent({
 
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
-        if (title.trim() && resolvedProjectId && workspace?.id) {
+        if (
+          (deferred ? deferred.canSubmit : title.trim()) &&
+          resolvedProjectId &&
+          workspace?.id
+        ) {
           const form = document.querySelector("form");
           if (form) {
             form.dispatchEvent(
@@ -1023,7 +1070,14 @@ function CreateTaskModalContent({
         }
       }
     },
-    [open, discardConfirmationOpen, title, resolvedProjectId, workspace?.id],
+    [
+      open,
+      discardConfirmationOpen,
+      title,
+      deferred,
+      resolvedProjectId,
+      workspace?.id,
+    ],
   );
 
   useEffect(() => {
@@ -1626,7 +1680,7 @@ function CreateTaskModalContent({
               )}
             >
               <fieldset
-                disabled={isSubmitting || !!uncertain}
+                disabled={isSubmitting || !!uncertain || deferred?.submitting}
                 className="space-y-6 motion-safe:transition-opacity motion-safe:duration-200"
               >
                 <Input
@@ -2157,7 +2211,12 @@ function CreateTaskModalContent({
                 {uncertain && ` ${t("common:bulkCreate.uncertain")}`}
               </p>
             )}
-            {batchValidated && !batchError && (
+            {deferred?.error && (
+              <p role="alert" className="text-sm text-destructive">
+                {deferred.error}
+              </p>
+            )}
+            {batchValidated && !batchError && !deferred && (
               <p role="status" className="text-sm">
                 {t(copy.validated, { count: drafts.length })}
               </p>
@@ -2205,7 +2264,7 @@ function CreateTaskModalContent({
                 <Plus className="size-3.5" />
                 {t(copy.add)}
               </Button>
-              {drafts.length > 1 && !uncertain && (
+              {drafts.length > 1 && !uncertain && !deferred && (
                 <Button
                   type="button"
                   variant="outline"
@@ -2231,24 +2290,34 @@ function CreateTaskModalContent({
               <Button
                 type="submit"
                 disabled={
-                  (drafts.length < 2 &&
-                    (!title.trim() || assigneeUnconfirmed || !selectedUser)) ||
-                  !resolvedProjectId ||
-                  isSubmitting ||
-                  awaitingColumns ||
-                  isPreparingDraft
+                  deferred
+                    ? !deferred.canSubmit ||
+                      deferred.submitting ||
+                      isPreparingDraft
+                    : (drafts.length < 2 &&
+                        (!title.trim() ||
+                          assigneeUnconfirmed ||
+                          !selectedUser)) ||
+                      !resolvedProjectId ||
+                      isSubmitting ||
+                      awaitingColumns ||
+                      isPreparingDraft
                 }
-                aria-busy={isPreparingDraft || isSubmitting}
+                aria-busy={
+                  isPreparingDraft || isSubmitting || deferred?.submitting
+                }
                 size="sm"
                 className="disabled:opacity-50"
               >
                 {isPreparingDraft
                   ? t("activity:comment.editor.uploadingFile")
-                  : uncertain
-                    ? t("common:bulkCreate.retry")
-                    : drafts.length > 1
-                      ? t(copy.createMany, { count: drafts.length })
-                      : t(copy.create)}
+                  : deferred
+                    ? deferred.submitLabel
+                    : uncertain
+                      ? t("common:bulkCreate.retry")
+                      : drafts.length > 1
+                        ? t(copy.createMany, { count: drafts.length })
+                        : t(copy.create)}
               </Button>
             </span>
           </DialogFooter>
@@ -2313,7 +2382,6 @@ function CreateTaskModal(props: CreateTaskModalProps) {
     return (
       <CreateSubtasksStep
         tasks={created}
-        projectId={props.projectId}
         Modal={CreateTaskModalContent}
         onFinish={() => {
           setCreated(null);

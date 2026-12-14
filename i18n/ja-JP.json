@@ -122,7 +122,7 @@
 				"successCreated": "タスクを作成しました",
 				"subtasksPage": "タスク {{page}} / {{total}}",
 				"subtasksAdded": "サブタスク追加済み",
-				"subtasksComplete": "完了",
+				"subtasksCreate": "サブタスクを作成",
 				"subtasksPagerLabel": "作成したタスク",
 				"successUpdated": "タスクを更新しました",
 				"createError": "タスクの作成に失敗しました",

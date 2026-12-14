@@ -122,7 +122,7 @@
 				"successCreated": "任务创建成功",
 				"subtasksPage": "任务 {{page}} / {{total}}",
 				"subtasksAdded": "已添加子任务",
-				"subtasksComplete": "完成",
+				"subtasksCreate": "创建子任务",
 				"subtasksPagerLabel": "已创建的任务",
 				"successUpdated": "任务更新成功",
 				"createError": "任务创建失败",

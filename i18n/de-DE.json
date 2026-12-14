@@ -122,7 +122,7 @@
 				"successCreated": "Aufgabe erfolgreich erstellt",
 				"subtasksPage": "Aufgabe {{page}} von {{total}}",
 				"subtasksAdded": "Unteraufgaben hinzugefügt",
-				"subtasksComplete": "Abschließen",
+				"subtasksCreate": "Unteraufgaben erstellen",
 				"subtasksPagerLabel": "Erstellte Aufgaben",
 				"successUpdated": "Aufgabe erfolgreich aktualisiert",
 				"createError": "Aufgabe konnte nicht erstellt werden",

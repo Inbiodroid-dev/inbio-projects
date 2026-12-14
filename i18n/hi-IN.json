@@ -122,7 +122,7 @@
 				"successCreated": "कार्य सफलतापूर्वक बनाया गया",
 				"subtasksPage": "कार्य {{page}} / {{total}}",
 				"subtasksAdded": "उप-कार्य जोड़े गए",
-				"subtasksComplete": "पूरा करें",
+				"subtasksCreate": "उप-कार्य बनाएँ",
 				"subtasksPagerLabel": "बनाए गए कार्य",
 				"successUpdated": "कार्य सफलतापूर्वक अपडेट किया गया",
 				"createError": "कार्य बनाने में विफल",

@@ -147,7 +147,7 @@
 				"successCreated": "Task created successfully",
 				"subtasksPage": "Task {{page}} of {{total}}",
 				"subtasksAdded": "Subtasks added",
-				"subtasksComplete": "Complete",
+				"subtasksCreate": "Create subtasks",
 				"subtasksPagerLabel": "Tasks you created",
 				"successUpdated": "Task updated successfully",
 				"createError": "Failed to create task",

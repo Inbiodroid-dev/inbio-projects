@@ -1116,6 +1116,68 @@ describe("initial project tasks", () => {
     );
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+  it("keeps each task's subtasks while paging and creates them all at the end", async () => {
+    createBulkTasks
+      .mockReset()
+      .mockImplementation(
+        async ({
+          body,
+        }: {
+          body: { dryRun: boolean; tasks: { clientId: string }[] };
+        }) =>
+          body.dryRun
+            ? { dryRun: true }
+            : {
+                dryRun: false,
+                createdCount: 2,
+                tasks: body.tasks.map((task, index) => ({
+                  clientId: task.clientId,
+                  taskId: `t${index + 1}`,
+                  number: index + 1,
+                })),
+              },
+      );
+    createBulkSubtasks.mockReset().mockResolvedValue({ dryRun: false });
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    const onClose = vi.fn();
+    render(<CreateTaskModal open onClose={onClose} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle("One");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("common:batchTask.add"));
+    enterTitle("Two");
+    await chooseAssignee();
+    submit();
+    await screen.findByText("common:subtaskBatch.title");
+
+    enterTitle("Child of one");
+    fireEvent.click(screen.getByTitle("Two"));
+    expect(screen.getByText(/#2 · Two/)).toBeInTheDocument();
+    expect(screen.getByTitle("One").getAttribute("aria-label")).toContain(
+      "subtasksAdded",
+    );
+    fireEvent.click(screen.getByTitle("One"));
+    expect(
+      screen.getByPlaceholderText(/subtaskBatch.titlePlaceholder/),
+    ).toHaveValue("Child of one");
+    expect(createBulkSubtasks).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:modals.createTask.subtasksCreate",
+      }),
+    );
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    const executed = createBulkSubtasks.mock.calls
+      .map(([call]) => call)
+      .filter((call) => !call.body.dryRun);
+    expect(executed).toHaveLength(1);
+    expect(executed[0].taskId).toBe("t1");
+    expect(executed[0].body.tasks[0].title).toBe("Child of one");
+  });
   it("keeps an initial task draft after creation fails without recreating the project", async () => {
     createTask.mockRejectedValueOnce(new Error("task failed"));
     await startSetup();

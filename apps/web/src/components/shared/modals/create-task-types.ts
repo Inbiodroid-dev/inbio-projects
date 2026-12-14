@@ -1,3 +1,5 @@
+import type { TaskDraft } from "./create-task-batch";
+
 export type Priority = "no-priority" | "low" | "medium" | "high" | "urgent";
 
 export type LabelColor =
@@ -47,8 +49,20 @@ export type CustomFieldDefinition = {
 // A task that was just created, with what its subtasks inherit from it.
 export type CreatedTask = {
   id: string;
+  projectId: string;
   number: number | null;
   title: string;
   assigneeId: string | null;
   collaborators: { id: string; name: string; image: string | null }[];
+};
+
+// Lets a caller hold the drafts and create them later, in one go.
+export type DeferredSubmit = {
+  initialDrafts?: TaskDraft[];
+  onDraftsChange: (drafts: TaskDraft[]) => void;
+  submitLabel: string;
+  canSubmit: boolean;
+  submitting: boolean;
+  error: string | null;
+  onSubmit: () => void;
 };

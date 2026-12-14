@@ -122,7 +122,7 @@
 				"successCreated": "Tugas berhasil dibuat",
 				"subtasksPage": "Tugas {{page}} dari {{total}}",
 				"subtasksAdded": "Subtugas ditambahkan",
-				"subtasksComplete": "Selesai",
+				"subtasksCreate": "Buat subtugas",
 				"subtasksPagerLabel": "Tugas yang dibuat",
 				"successUpdated": "Tugas berhasil diperbarui",
 				"createError": "Gagal membuat tugas",

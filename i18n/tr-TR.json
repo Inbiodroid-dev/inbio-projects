@@ -122,7 +122,7 @@
 				"successCreated": "Talep başarıyla oluşturuldu",
 				"subtasksPage": "Görev {{page}} / {{total}}",
 				"subtasksAdded": "Alt görevler eklendi",
-				"subtasksComplete": "Tamamla",
+				"subtasksCreate": "Alt görevleri oluştur",
 				"subtasksPagerLabel": "Oluşturduğunuz görevler",
 				"successUpdated": "Talep başarıyla güncellendi",
 				"createError": "Talep oluşturulamadı",

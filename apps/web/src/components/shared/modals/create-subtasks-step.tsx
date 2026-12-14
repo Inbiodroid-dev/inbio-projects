@@ -1,55 +1,126 @@
-import { type ComponentType, useState } from "react";
+import { type ComponentType, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CreatedTasksPager } from "./created-tasks-pager";
+import useBulkCreateSubtasks from "@/hooks/mutations/task/use-bulk-create-subtasks";
+import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
+import { toast } from "@/lib/toast";
 import type { CreateTaskModalProps } from "./create-task-modal";
+import { CreatedTasksPager } from "./created-tasks-pager";
+import type { TaskDraft } from "./create-task-batch";
 import type { CreatedTask } from "./create-task-types";
+import { getInitialTaskColumn } from "./initial-task-column";
+import {
+  filledDrafts,
+  SubtaskSubmitError,
+  submitSubtaskDrafts,
+} from "./submit-subtask-drafts";
 
 type CreateSubtasksStepProps = {
   tasks: CreatedTask[];
-  projectId: string | undefined;
   Modal: ComponentType<CreateTaskModalProps>;
   onFinish: () => void;
 };
 
-// Offers subtasks for tasks that were just created, one task per page.
+// Offers subtasks for tasks that were just created, one task per page. What is
+// written stays with each task while moving between pages, and nothing is
+// created until the single final button.
 export function CreateSubtasksStep({
   tasks,
-  projectId,
   Modal,
   onFinish,
 }: CreateSubtasksStepProps) {
   const { t } = useTranslation();
   const [current, setCurrent] = useState(0);
+  const draftsByTask = useRef(new Map<string, TaskDraft[]>());
+  const idempotencyKeys = useRef(
+    new Map<string, { signature: string; key: string }>(),
+  );
   const [withSubtasks, setWithSubtasks] = useState<ReadonlySet<string>>(
     new Set(),
   );
-  // Bumped after each batch so the form starts empty for more subtasks.
-  const [round, setRound] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { mutateAsync: createSubtasks } = useBulkCreateSubtasks();
+  const { refetch: refetchColumns } = useGetColumns(tasks[0].projectId);
   const task = tasks[current];
 
-  const handleCreated = () => {
-    const next = new Set(withSubtasks).add(task.id);
-    setWithSubtasks(next);
-    setRound((value) => value + 1);
-    const following = tasks.findIndex(
-      (candidate, index) => index > current && !next.has(candidate.id),
-    );
-    if (following !== -1) setCurrent(following);
+  const refreshMarks = () =>
+    setWithSubtasks((previous) => {
+      const next = new Set(
+        tasks
+          .filter(
+            (candidate) =>
+              filledDrafts(draftsByTask.current.get(candidate.id)).length > 0,
+          )
+          .map((candidate) => candidate.id),
+      );
+      const same =
+        next.size === previous.size &&
+        [...next].every((id) => previous.has(id));
+      return same ? previous : next;
+    });
+
+  const handleDraftsChange = (drafts: TaskDraft[]) => {
+    draftsByTask.current.set(task.id, drafts);
+    setError(null);
+    refreshMarks();
+  };
+
+  const handleSubmit = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const workflow = await refetchColumns();
+      if (workflow.isError || !workflow.data)
+        throw new Error(t("common:modals.createTask.statusLoadError"));
+      const created = await submitSubtaskDrafts({
+        projectId: task.projectId,
+        status: getInitialTaskColumn(workflow.data)?.slug ?? "planned",
+        tasks,
+        draftsByTask: draftsByTask.current,
+        createSubtasks,
+        idempotencyKeys: idempotencyKeys.current,
+        // Finished tasks must not be created again if a later one fails.
+        onTaskDone: (done) => {
+          draftsByTask.current.delete(done.id);
+        },
+      });
+      toast.success(t("common:subtaskBatch.created", { count: created }));
+      onFinish();
+    } catch (failure) {
+      if (failure instanceof SubtaskSubmitError) {
+        setCurrent(
+          tasks.findIndex((candidate) => candidate.id === failure.task.id),
+        );
+        setError(
+          `${failure.task.number != null ? `#${failure.task.number} · ` : ""}${failure.task.title}: ${failure.message}`,
+        );
+      } else {
+        setError(failure instanceof Error ? failure.message : String(failure));
+      }
+      refreshMarks();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <Modal
-      key={`${task.id}:${round}`}
+      key={task.id}
       open
-      projectId={projectId}
+      projectId={task.projectId}
       parent={task}
       onClose={onFinish}
-      onCreated={handleCreated}
-      cancelLabel={
-        withSubtasks.size > 0
-          ? t("common:modals.createTask.subtasksComplete")
-          : t("common:modals.createProject.labelsStepSkip")
-      }
+      cancelLabel={t("common:modals.createProject.labelsStepSkip")}
+      deferred={{
+        initialDrafts: draftsByTask.current.get(task.id),
+        onDraftsChange: handleDraftsChange,
+        submitLabel: t("common:modals.createTask.subtasksCreate"),
+        canSubmit: withSubtasks.size > 0,
+        submitting,
+        error,
+        onSubmit: () => void handleSubmit(),
+      }}
       topSlot={
         <CreatedTasksPager
           tasks={tasks}
