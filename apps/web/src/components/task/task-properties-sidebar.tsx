@@ -152,6 +152,16 @@ export default function TaskPropertiesSidebar({
     onCopyBranch: canCopyBranch ? handleCopyTaskBranch : undefined,
   });
 
+  const repositorySelect = task && githubRepositories.length > 0 && (
+    <TaskRepositorySelect
+      taskId={task.id}
+      projectId={projectId}
+      value={task.integrationId ?? null}
+      repositories={githubRepositories}
+      disabled={!canUpdateTasks()}
+    />
+  );
+
   return (
     <div className={className}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
@@ -243,15 +253,7 @@ export default function TaskPropertiesSidebar({
                   workspaceId={workspaceId}
                 />
               )}
-              {task && githubRepositories.length > 0 && (
-                <TaskRepositorySelect
-                  taskId={task.id}
-                  projectId={projectId}
-                  value={task.integrationId ?? null}
-                  repositories={githubRepositories}
-                  disabled={!canUpdateTasks()}
-                />
-              )}
+              {repositorySelect}
               {task && (
                 <TaskStartDatePopover task={task}>
                   <Button
@@ -409,6 +411,7 @@ export default function TaskPropertiesSidebar({
                     workspaceId={workspaceId}
                   />
                 )}
+                {repositorySelect}
                 {task && (
                   <TaskStartDatePopover task={task}>
                     <Button
@@ -566,6 +569,7 @@ export default function TaskPropertiesSidebar({
                     workspaceId={workspaceId}
                   />
                 )}
+                {repositorySelect}
                 {task && (
                   <TaskStartDatePopover task={task}>
                     <Button
