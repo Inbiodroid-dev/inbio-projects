@@ -149,7 +149,6 @@ const creationCopy = {
     attachmentDuplicate: "common:batchTask.attachmentDuplicate",
     required: "common:batchTask.required",
     created: "common:batchTask.created",
-    validated: "common:batchTask.validated",
     uncertainClose: "common:batchTask.uncertainClose",
     row: "common:batchTask.row",
     description: "common:modals.createTask.description",
@@ -174,7 +173,6 @@ const creationCopy = {
     attachmentDuplicate: "common:parentTaskBatch.attachmentDuplicate",
     required: "common:parentTaskBatch.required",
     created: "common:parentTaskBatch.created",
-    validated: "common:parentTaskBatch.validated",
     uncertainClose: "common:parentTaskBatch.uncertainClose",
     row: "common:parentTaskBatch.row",
     description: "common:parentTaskBatch.description",
@@ -199,7 +197,6 @@ const creationCopy = {
     attachmentDuplicate: "common:subtaskBatch.attachmentDuplicate",
     required: "common:subtaskBatch.required",
     created: "common:subtaskBatch.created",
-    validated: "common:subtaskBatch.validated",
     uncertainClose: "common:subtaskBatch.uncertainClose",
     row: "common:subtaskBatch.row",
     description: "common:subtaskBatch.description",
@@ -465,7 +462,6 @@ function CreateTaskModalContent({
   const [activeIndex, setActiveIndex] = useState(0);
   const [batchError, setBatchError] = useState<string | null>(null);
   const [batchIssueRows, setBatchIssueRows] = useState<number[]>([]);
-  const [batchValidated, setBatchValidated] = useState(false);
   const [uncertain, setUncertain] = useState<BatchExecution | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
 
@@ -562,14 +558,12 @@ function CreateTaskModalContent({
     setDrafts(items);
     setActiveIndex(index);
     loadDraft(items[index]);
-    setBatchValidated(false);
     setBatchError(null);
     setBatchIssueRows([]);
     requestAnimationFrame(() => titleRef.current?.focus());
   };
   const firstDraftId = useRef(crypto.randomUUID());
   useEffect(() => {
-    setBatchValidated(false);
     setBatchError(null);
     setBatchIssueRows([]);
   }, [
@@ -767,7 +761,7 @@ function CreateTaskModalContent({
     [resolvedProjectId, t, copy.prepareError],
   );
 
-  const runBatch = async (validateOnly: boolean) => {
+  const runBatch = async () => {
     if (
       submittingRef.current ||
       !canCreateTaskCapability ||
@@ -821,10 +815,6 @@ function CreateTaskModalContent({
             taskId: parent.id,
             body: { tasks, dryRun: true },
           });
-          if (validateOnly) {
-            setBatchValidated(true);
-            return;
-          }
           operation = {
             projectId: resolvedProjectId,
             taskId: parent.id,
@@ -839,17 +829,12 @@ function CreateTaskModalContent({
             projectId: resolvedProjectId,
             body: { tasks, dryRun: true },
           });
-          if (validateOnly) {
-            setBatchValidated(true);
-            return;
-          }
           operation = {
             projectId: resolvedProjectId,
             body: { tasks, dryRun: false },
             idempotencyKey: crypto.randomUUID(),
           };
         }
-        setBatchValidated(true);
         setUncertain(operation);
       }
       const result =
@@ -925,7 +910,7 @@ function CreateTaskModalContent({
       return;
     }
     if (drafts.length > 1 || uncertain) {
-      await runBatch(false);
+      await runBatch();
       return;
     }
     if (
@@ -1655,7 +1640,6 @@ function CreateTaskModalContent({
                           },
                     );
                     setDrafts(items);
-                    setBatchValidated(false);
                   }}
                 >
                   {t("common:bulkCreate.applyAll")}
@@ -2216,11 +2200,6 @@ function CreateTaskModalContent({
                 {deferred.error}
               </p>
             )}
-            {batchValidated && !batchError && !deferred && (
-              <p role="status" className="text-sm">
-                {t(copy.validated, { count: drafts.length })}
-              </p>
-            )}
           </div>
 
           {awaitingColumns && columnsError && (
@@ -2264,17 +2243,6 @@ function CreateTaskModalContent({
                 <Plus className="size-3.5" />
                 {t(copy.add)}
               </Button>
-              {drafts.length > 1 && !uncertain && !deferred && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isSubmitting || isPreparingDraft}
-                  onClick={() => void runBatch(true)}
-                >
-                  {t("common:bulkCreate.validate")}
-                </Button>
-              )}
             </div>
 
             <Button
