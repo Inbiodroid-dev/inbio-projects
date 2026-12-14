@@ -213,6 +213,60 @@ describe("registerTools", () => {
     });
   });
 
+  it("creates, lists and moves a backlog task using existing API routes", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ id: "task-1" }) };
+    registerTools(server as never, { client: client as never });
+
+    const create = tools.get("create_task")!;
+    const input = {
+      projectId: "project-1",
+      title: "Plan",
+      description: "",
+      priority: "low",
+      status: "planned",
+      userId: "user-1",
+      dueDate: "2026-12-30T00:00:00Z",
+    };
+    expect(create.config.inputSchema?.parse(input)).toBeDefined();
+    await create.handler(input);
+    await tools
+      .get("list_tasks")!
+      .handler({ projectId: "project-1", status: "planned" });
+    await tools
+      .get("update_task")!
+      .handler({ taskId: "task-1", status: "to-do" });
+    await tools
+      .get("update_task")!
+      .handler({ taskId: "task-1", status: "planned" });
+
+    expect(client.json).toHaveBeenNthCalledWith(1, "/api/task/project-1", {
+      method: "POST",
+      body: JSON.stringify({
+        title: "Plan",
+        description: "",
+        priority: "low",
+        status: "planned",
+        isParentTask: true,
+        dueDate: input.dueDate,
+        userId: "user-1",
+      }),
+    });
+    expect(client.json).toHaveBeenNthCalledWith(
+      2,
+      "/api/task/tasks/project-1?status=planned",
+      { method: "GET" },
+    );
+    expect(client.json).toHaveBeenNthCalledWith(3, "/api/task/status/task-1", {
+      method: "PUT",
+      body: JSON.stringify({ status: "to-do" }),
+    });
+    expect(client.json).toHaveBeenNthCalledWith(4, "/api/task/status/task-1", {
+      method: "PUT",
+      body: JSON.stringify({ status: "planned" }),
+    });
+  });
+
   it("gets one task by ticket ID with an optional workspace", async () => {
     const { server, tools } = createServerMock();
     const client = {

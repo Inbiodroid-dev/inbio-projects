@@ -115,12 +115,9 @@ Both the HTTP endpoint and stdio package expose the same tools:
 - Task relations: `create_task_relation`, `get_task_relations`, `delete_task_relation`
 - Custom fields: `list_custom_fields`, `create_custom_field`, `update_custom_field`, `delete_custom_field`, `get_task_custom_fields`, `set_task_custom_field`
 
-Use `get_task_by_ticket_id` with a key such as `KAN-12` to fetch one task directly. If the same key identifies multiple accessible tasks, pass `workspaceId` or `projectId` to select one.
+Use `list_project_columns` to find board column slugs. To create a backlog task, call `create_task` with `status: "planned"`; `list_tasks` with that status returns it in `data.plannedTasks`. Use `update_task` with a column slug to move it to the board, and with `status: "planned"` to return it to the backlog. Follow the pagination metadata to retrieve every task. Status changes preserve dates and require task update permission. A task with subtasks cannot change status directly: its status is derived from its subtasks.
 
-`list_project_columns` is worth calling first when setting a status: the column
-slugs it returns are exactly the values `create_task` and `update_task`
-accept as a status. Likewise `list_workspace_members` resolves the user IDs the assignee
-tools expect. Time entries have no delete endpoint on the API, so there is no
+Use `get_task_by_ticket_id` with a key such as `KAN-12` to fetch a task directly; pass `workspaceId` or `projectId` if the key is ambiguous. `list_workspace_members` resolves the user IDs the assignee tools expect. Time entries have no delete endpoint on the API, so there is no
 `delete_time_entry` tool.
 
 ## Custom fields

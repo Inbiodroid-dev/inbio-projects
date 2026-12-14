@@ -263,7 +263,7 @@ export function registerTools(
     "list_tasks",
     {
       description:
-        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts, parentTask and its collaborators; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
+        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. Set status to planned to list the backlog in data.plannedTasks. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts, parentTask and its collaborators; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
       inputSchema: listTasksSchema,
     },
     async (args) => {
@@ -372,7 +372,7 @@ export function registerTools(
     "create_task",
     {
       description:
-        "Create a task in a project. It is created as a parent task (shown in the board's parent lane). To create a subtask under an existing parent, use create_subtask instead.",
+        "Create a task in a project. Set status to planned to create it in the backlog, or use a column slug from list_project_columns to place it on the board. It defaults to a parent task. To create a subtask under an existing parent, use create_subtask instead.",
       inputSchema: z.object({
         projectId: nonEmptyString,
         title: nonEmptyString,
@@ -545,7 +545,7 @@ export function registerTools(
     "update_task",
     {
       description:
-        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (the assignee: it can be changed but never cleared, and a subtask's cannot be changed because it is its parent's; changing a parent's assignee changes its subtasks too), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
+        "Update any task fields in one call: title, description, priority, dates, position, status (use planned for the backlog or a project column slug for the board), userId (the assignee: it can be changed but never cleared, and a subtask's cannot be changed because it is its parent's; changing a parent's assignee changes its subtasks too), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Status changes preserve dates. A task with subtasks cannot change status directly; its status is derived from its subtasks. Use move_task to change project.",
       inputSchema: updateTaskSchema,
     },
     async (args) => {
@@ -1128,7 +1128,7 @@ export function registerTools(
     "list_project_columns",
     {
       description:
-        "List a project's columns. Their slugs are the values create_task and update_task accept as a status.",
+        "List a project's columns. Their slugs are accepted by create_task and update_task; planned is also accepted for the backlog.",
       inputSchema: z.object({ projectId: nonEmptyString }),
     },
     async (args) =>
