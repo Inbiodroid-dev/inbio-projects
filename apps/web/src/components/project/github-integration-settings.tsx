@@ -1,17 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { GithubIcon } from "@/components/icons/github-icon";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import getGitHubAppInfo from "@/fetchers/github-integration/get-app-info";
+import useGithubAppInfo from "@/hooks/queries/github-integration/use-github-app-info";
 import useListGithubIntegrations from "@/hooks/queries/github-integration/use-list-github-integrations";
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
-import { authClient } from "@/lib/auth-client";
-import { toast } from "@/lib/toast";
+import { GithubAccountLink } from "./github-integration/github-account-link";
 import { GithubConnectForm } from "./github-integration/github-connect-form";
 import { GithubRepositoryCard } from "./github-integration/github-repository-card";
 import { GithubSettingsSection } from "./github-integration/github-settings-section";
@@ -26,38 +22,11 @@ export function GitHubIntegrationSettings({
   const { t } = useTranslation();
   const { canCreateTasks, canUpdateTasks } = useWorkspacePermission();
   const hasImportPermission = canCreateTasks() && canUpdateTasks();
-  const { data: session } = authClient.useSession();
-  const { data: appInfo } = useQuery({
-    queryKey: ["github-app-info", session?.user.id],
-    queryFn: getGitHubAppInfo,
-    enabled: Boolean(session?.user.id),
-  });
+  const { data: appInfo } = useGithubAppInfo();
   useGithubLinkError();
-  const [isLinkingAccount, setIsLinkingAccount] = React.useState(false);
   const [repositoriesOpen, setRepositoriesOpen] = React.useState(true);
   // Undefined until toggled: open while the project has no repository.
   const [connectOpen, setConnectOpen] = React.useState<boolean>();
-  const linkAccount = async () => {
-    setIsLinkingAccount(true);
-    try {
-      const result = await authClient.linkSocial({
-        provider: "github",
-        callbackURL: window.location.href,
-        // Without it a failed link lands on the auth server's error page.
-        errorCallbackURL: window.location.href,
-      });
-      if (result.error) throw new Error(result.error.message);
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t("settings:githubIntegration.toast.updateError"),
-      );
-    } finally {
-      setIsLinkingAccount(false);
-    }
-  };
-
   const { data: repositories = [], isLoading } =
     useListGithubIntegrations(projectId);
   const { data: workspace } = useActiveWorkspace();
@@ -98,26 +67,7 @@ export function GitHubIntegrationSettings({
   return (
     <div className="space-y-6">
       {appInfo && !appInfo.accountConnected && (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-          <p className="text-sm">
-            {t("settings:githubIntegration.accountVerificationHint")}
-          </p>
-          {appInfo.accountLinkingAvailable ? (
-            <Button
-              type="button"
-              variant="outline"
-              loading={isLinkingAccount}
-              onClick={linkAccount}
-            >
-              <GithubIcon aria-hidden="true" />
-              {t("settings:githubIntegration.connect")} GitHub
-            </Button>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {t("settings:githubIntegration.enableGithubSignInHint")}
-            </p>
-          )}
-        </div>
+        <GithubAccountLink linkingAvailable={appInfo.accountLinkingAvailable} />
       )}
       {repositories.length > 0 && (
         <GithubSettingsSection

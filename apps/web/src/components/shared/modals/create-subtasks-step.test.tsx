@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
   createSubtasks: vi.fn(),
   refetch: vi.fn(),
   toast: vi.fn(),
+  repositories: [] as { id: string }[],
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -30,6 +31,10 @@ vi.mock("@/hooks/mutations/task/use-bulk-create-subtasks", () => ({
 vi.mock("@/hooks/queries/column/use-get-columns", () => ({
   useGetColumns: () => ({ refetch: m.refetch }),
 }));
+vi.mock(
+  "@/hooks/queries/github-integration/use-list-github-integrations",
+  () => ({ default: () => ({ data: m.repositories }) }),
+);
 vi.mock("@/lib/toast", () => ({ toast: { success: m.toast } }));
 
 const tasks: CreatedTask[] = ["a", "b", "c"].map((id, index) => ({
@@ -106,6 +111,7 @@ const create = () =>
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  m.repositories = [];
 });
 
 m.refetch.mockResolvedValue({
@@ -174,6 +180,24 @@ describe("CreateSubtasksStep", () => {
     expect(executed.map((call) => call.taskId)).toEqual(["a", "c"]);
     expect(executed[0].body.tasks[0].status).toBe("to-do");
   });
+
+  it.each([
+    { repositories: [{ id: "repo-1" }], expected: "repo-1" },
+    { repositories: [{ id: "repo-1" }, { id: "repo-2" }], expected: null },
+  ])(
+    "defaults subtasks to $expected among the project repositories",
+    async ({ repositories, expected }) => {
+      m.repositories = repositories;
+      const onFinish = setup();
+      fireEvent.click(screen.getByText("write"));
+      fireEvent.click(create());
+
+      await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+      expect(
+        m.createSubtasks.mock.calls[0]?.[0].body.tasks[0].integrationId,
+      ).toBe(expected);
+    },
+  );
 
   it("shows the failure on the task that caused it and keeps everything", async () => {
     m.createSubtasks.mockRejectedValueOnce(new Error("title too long"));

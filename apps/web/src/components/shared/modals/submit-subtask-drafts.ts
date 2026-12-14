@@ -1,6 +1,7 @@
 import type { BulkCreateSubtasksRequest } from "@/fetchers/task/bulk-create-subtasks";
 import { batchSubtask, type TaskDraft } from "./create-task-batch";
 import type { CreatedTask } from "./create-task-types";
+import { withDefaultRepository } from "./default-repository";
 
 type CreateSubtasks = (
   request: BulkCreateSubtasksRequest,
@@ -23,6 +24,8 @@ export function filledDrafts(drafts: TaskDraft[] | undefined): TaskDraft[] {
 type SubmitOptions = {
   projectId: string;
   status: string;
+  // For drafts whose repository was never picked.
+  defaultIntegrationId?: string | null;
   tasks: CreatedTask[];
   draftsByTask: ReadonlyMap<string, TaskDraft[]>;
   createSubtasks: CreateSubtasks;
@@ -36,6 +39,7 @@ type SubmitOptions = {
 export async function submitSubtaskDrafts({
   projectId,
   status,
+  defaultIntegrationId,
   tasks,
   draftsByTask,
   createSubtasks,
@@ -50,7 +54,7 @@ export async function submitSubtaskDrafts({
       tasks: drafts.map((draft) =>
         batchSubtask(
           {
-            ...draft,
+            ...withDefaultRepository(draft, defaultIntegrationId),
             userId: task.assigneeId ?? "",
             collaboratorIds: draft.collaboratorIds.filter((id) =>
               allowed.has(id),

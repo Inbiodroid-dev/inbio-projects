@@ -64,6 +64,15 @@ let projectColumns:
   | undefined;
 let storedProject: { id: string; columns: unknown[] } | null = null;
 let uploadAsset: ((file: File) => Promise<unknown>) | undefined;
+let repositories: {
+  id: string;
+  repositoryOwner: string;
+  repositoryName: string;
+}[] = [];
+vi.mock(
+  "@/hooks/queries/github-integration/use-list-github-integrations",
+  () => ({ default: () => ({ data: repositories }) }),
+);
 const stageUpload = vi.fn();
 vi.mock("@/lib/upload-draft-asset", () => ({
   uploadDraftAsset: (...args: unknown[]) => stageUpload(...args),
@@ -77,6 +86,7 @@ beforeEach(() => {
   ];
   storedProject = null;
   customFields = [];
+  repositories = [];
   columnsError = false;
   columnsFetching = false;
   refetchColumns.mockImplementation(async () => ({
@@ -189,6 +199,9 @@ vi.mock("./create-project-fields-step", () => ({
     </button>
   ),
 }));
+vi.mock("@/hooks/queries/github-integration/use-github-app-info", () => ({
+  default: () => ({ data: { appName: null } }),
+}));
 vi.mock("./create-project-labels-step", () => ({
   default: ({ onDone }: { onDone: () => void }) => (
     <button type="button" onClick={onDone}>
@@ -243,6 +256,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canCreateTasks: () => true,
     canUpdateTasks: () => true,
     canUpdateProjects: () => true,
+    canManageSettings: () => true,
     canCreateLabels: () => true,
     canManageProjectLabels: () => false,
   }),
@@ -1093,7 +1107,7 @@ describe("initial project tasks", () => {
     fireEvent.click(await screen.findByText("next-project-fields"));
     fireEvent.click(screen.getByText("next-project-labels"));
     await screen.findByPlaceholderText(
-      "common:modals.createTask.taskTitlePlaceholder",
+      "common:parentTaskBatch.titlePlaceholder",
     );
   }
   it("creates one initial task using the individual endpoint after project creation", async () => {
@@ -1205,9 +1219,7 @@ describe("initial project tasks", () => {
     submit();
     await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
     expect(
-      screen.getByPlaceholderText(
-        "common:modals.createTask.taskTitlePlaceholder",
-      ),
+      screen.getByPlaceholderText("common:parentTaskBatch.titlePlaceholder"),
     ).toHaveValue("Keep this");
     expect(createProjectForSetup).toHaveBeenCalledTimes(1);
     submit();
@@ -1223,7 +1235,7 @@ describe("initial project tasks", () => {
     await startSetup();
     enterTitle("One");
     await chooseAssignee();
-    fireEvent.click(screen.getByText("common:batchTask.add"));
+    fireEvent.click(screen.getByText("common:parentTaskBatch.add"));
     expect(createTask).not.toHaveBeenCalled();
     expect(createBulkTasks).not.toHaveBeenCalled();
     enterTitle("Two");
@@ -1231,9 +1243,7 @@ describe("initial project tasks", () => {
     submit();
     await screen.findByText(/network/);
     expect(
-      screen.getByPlaceholderText(
-        "common:modals.createTask.taskTitlePlaceholder",
-      ),
+      screen.getByPlaceholderText("common:parentTaskBatch.titlePlaceholder"),
     ).toHaveValue("Two");
     submit();
     await waitFor(() => expect(createBulkTasks).toHaveBeenCalledTimes(3));
@@ -1321,6 +1331,24 @@ describe("unified subtask creation", () => {
       }),
     );
     expect(createBulkSubtasks).not.toHaveBeenCalled();
+  });
+  const repository = (id: string) => ({
+    id,
+    repositoryOwner: "acme",
+    repositoryName: id,
+  });
+  it.each([
+    { connected: ["web"], expected: "web" },
+    { connected: ["web", "api"], expected: null },
+  ])("preselects $expected for a subtask", async ({ connected, expected }) => {
+    repositories = connected.map(repository);
+    openParent();
+    enterTitle("First child");
+    submit();
+    await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({ integrationId: expected }),
+    );
   });
   it("validates required fields and sends default fields with a single subtask", async () => {
     customFields = [
