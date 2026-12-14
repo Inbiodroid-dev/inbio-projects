@@ -21,6 +21,7 @@ export type TaskDraft = {
   labels: Label[];
   customFields: Record<string, string>;
   draftAssetIds: string[];
+  integrationId?: string | null;
 };
 export type BatchExecution =
   | Extract<BulkCreateTasksRequest, { idempotencyKey: string }>
@@ -76,6 +77,9 @@ export function batchTask(
     draftAssetIds: draft.draftAssetIds.filter((id) =>
       draft.description.includes(`/asset/${id}`),
     ),
+    ...(draft.integrationId !== undefined
+      ? { integrationId: draft.integrationId }
+      : {}),
   };
 }
 /** Subtask assignment and parent are resolved by the server from the route. */

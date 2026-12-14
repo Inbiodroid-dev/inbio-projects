@@ -19,7 +19,7 @@ type TaskActionsProps = {
   workspaceId: string;
   canMoveTask: boolean;
   onCopyLink: () => void;
-  onCopyBranch: () => void;
+  onCopyBranch?: () => void;
   deleteHandle: AlertDialogPrimitive.Handle<unknown>;
 };
 
@@ -62,31 +62,33 @@ export default function TaskActions({
             </span>
           </TooltipContent>
         </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={t("tasks:properties.copyTaskBranch")}
-              className="text-foreground"
-              onClick={onCopyBranch}
-            >
-              <GitBranch className="size-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <span className="flex items-center gap-2">
-              {t("tasks:properties.copyTaskBranch")}
-              <KbdSequence
-                keys={[
-                  ...copyModifiers,
-                  shortcuts.copyTask.branch.toUpperCase(),
-                ]}
-                separator=""
-              />
-            </span>
-          </TooltipContent>
-        </Tooltip>
+        {onCopyBranch && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={t("tasks:properties.copyTaskBranch")}
+                className="text-foreground"
+                onClick={onCopyBranch}
+              >
+                <GitBranch className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <span className="flex items-center gap-2">
+                {t("tasks:properties.copyTaskBranch")}
+                <KbdSequence
+                  keys={[
+                    ...copyModifiers,
+                    shortcuts.copyTask.branch.toUpperCase(),
+                  ]}
+                  separator=""
+                />
+              </span>
+            </TooltipContent>
+          </Tooltip>
+        )}
         {task && <TaskDeleteButton handle={deleteHandle} />}
       </TooltipProvider>
     </div>

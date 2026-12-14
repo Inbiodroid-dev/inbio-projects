@@ -95,10 +95,9 @@ export default function TaskPropertiesSidebar({
   const projectSlug = project?.slug;
   const taskNumber = task?.number;
   // The copied branch follows the template of the task's own repository.
-  const githubIntegration =
-    githubRepositories.find(
-      (repository) => repository.id === task?.integrationId,
-    ) ?? githubRepositories[0];
+  const githubIntegration = githubRepositories.find(
+    (repository) => repository.id === task?.integrationId,
+  );
   const branchPattern =
     githubIntegration?.branchPattern ||
     giteaIntegration?.branchPattern ||
@@ -131,7 +130,12 @@ export default function TaskPropertiesSidebar({
     toast.message(t("tasks:properties.taskLinkCopied"));
   };
 
+  const canCopyBranch = Boolean(
+    githubIntegration || giteaIntegration || gitlabIntegration,
+  );
+
   const handleCopyTaskBranch = () => {
+    if (!canCopyBranch) return;
     const branchName = generateBranchName(
       copiedBranchPattern,
       projectSlug,
@@ -145,7 +149,7 @@ export default function TaskPropertiesSidebar({
   useTaskCopyShortcuts({
     enabled: Boolean(task) && shortcutsEnabled,
     onCopyLink: handleCopyTaskLink,
-    onCopyBranch: handleCopyTaskBranch,
+    onCopyBranch: canCopyBranch ? handleCopyTaskBranch : undefined,
   });
 
   return (
@@ -160,7 +164,7 @@ export default function TaskPropertiesSidebar({
                 workspaceId={workspaceId}
                 canMoveTask={canMoveTask}
                 onCopyLink={handleCopyTaskLink}
-                onCopyBranch={handleCopyTaskBranch}
+                onCopyBranch={canCopyBranch ? handleCopyTaskBranch : undefined}
                 deleteHandle={deleteHandle}
               />
             </div>
@@ -324,7 +328,9 @@ export default function TaskPropertiesSidebar({
                   workspaceId={workspaceId}
                   canMoveTask={canMoveTask}
                   onCopyLink={handleCopyTaskLink}
-                  onCopyBranch={handleCopyTaskBranch}
+                  onCopyBranch={
+                    canCopyBranch ? handleCopyTaskBranch : undefined
+                  }
                   deleteHandle={deleteHandle}
                 />
               </div>
@@ -479,7 +485,9 @@ export default function TaskPropertiesSidebar({
                   workspaceId={workspaceId}
                   canMoveTask={canMoveTask}
                   onCopyLink={handleCopyTaskLink}
-                  onCopyBranch={handleCopyTaskBranch}
+                  onCopyBranch={
+                    canCopyBranch ? handleCopyTaskBranch : undefined
+                  }
                   deleteHandle={deleteHandle}
                 />
               </div>

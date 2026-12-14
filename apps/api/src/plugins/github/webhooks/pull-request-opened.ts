@@ -61,7 +61,8 @@ export async function handlePullRequestOpened(payload: PROpenedPayload) {
       repositoryUrl: `https://github.com/${repository.owner.login}/${repository.name}`,
       pullRequest: pull_request,
     });
-    if (task) candidates.push({ integration, config, task });
+    if (task && task.integrationId === integration.id)
+      candidates.push({ integration, config, task });
   }
 
   const candidate = candidates[0];
@@ -82,7 +83,11 @@ export async function handlePullRequestOpened(payload: PROpenedPayload) {
         pullRequest: pull_request,
         database,
       });
-      if (currentTask?.id !== task.id) return;
+      if (
+        currentTask?.id !== task.id ||
+        currentTask.integrationId !== integration.id
+      )
+        return;
       if (
         await findExternalLink(
           integration.id,

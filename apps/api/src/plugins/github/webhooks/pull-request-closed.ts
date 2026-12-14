@@ -67,7 +67,7 @@ export async function handlePullRequestClosed(payload: PRClosedPayload) {
       async (database, afterCommit, lockedLink) => {
         const task = await findTaskById(externalLink.taskId, database);
 
-        if (!task) {
+        if (!task || task.integrationId !== integration.id) {
           return;
         }
 

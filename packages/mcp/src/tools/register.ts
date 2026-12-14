@@ -459,7 +459,7 @@ export function registerTools(
           ),
         customFields: customFieldValuesSchema,
         integrationId: taskRepositorySchema.describe(
-          "The integration ID (see list_project_repositories) of the connected GitHub repository that receives this subtask's issue; null creates no issue. Defaults to the parent's repository.",
+          "The integration ID (see list_project_repositories) of the connected GitHub repository that receives this subtask's issue; null keeps it out of GitHub, so it gets no issue, branch links or pull requests. Defaults to the parent's repository.",
         ),
       }),
     },

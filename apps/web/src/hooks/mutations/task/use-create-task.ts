@@ -24,6 +24,7 @@ function useCreateTask() {
       draftAssetIds,
       isParentTask,
       parentTaskId,
+      integrationId,
     }: CreateTaskRequest) =>
       createTask(
         title,
@@ -39,6 +40,7 @@ function useCreateTask() {
         isParentTask,
         parentTaskId,
         collaboratorIds,
+        integrationId,
       ),
     onSuccess: (data, variables) => {
       invalidateMyWork(queryClient);

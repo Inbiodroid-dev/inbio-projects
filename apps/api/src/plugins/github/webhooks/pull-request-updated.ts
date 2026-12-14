@@ -54,7 +54,7 @@ export async function handlePullRequestUpdated(payload: PRUpdatedPayload) {
       integration,
       async (database, afterCommit, lockedLink) => {
         const task = await findTaskById(externalLink.taskId, database);
-        if (!task) return;
+        if (!task || task.integrationId !== integration.id) return;
 
         const existing = parseLinkMetadata(lockedLink.metadata, {
           externalLinkId: externalLink.id,

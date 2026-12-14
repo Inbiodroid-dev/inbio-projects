@@ -23,7 +23,9 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { GithubIcon } from "@/components/icons/github-icon";
 import TaskDescriptionEditor from "@/components/task/task-description-editor";
+import useListGithubIntegrations from "@/hooks/queries/github-integration/use-list-github-integrations";
 import {
   Accordion,
   AccordionContent,
@@ -136,6 +138,9 @@ import type {
   PopoverStep,
   Priority,
 } from "./create-task-types";
+
+const REPOSITORY_AUTO = "auto";
+const REPOSITORY_NONE = "none";
 
 const creationCopy = {
   task: {
@@ -352,6 +357,9 @@ function CreateTaskModalContent({
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [labels, setLabels] = useState<Label[]>([]);
+  const [integrationId, setIntegrationId] = useState<string | null | undefined>(
+    undefined,
+  );
   const [discardConfirmationOpen, setDiscardConfirmationOpen] = useState(false);
 
   const [labelsOpen, setLabelsOpen] = useState(false);
@@ -373,6 +381,8 @@ function CreateTaskModalContent({
     (candidate) => candidate.id === (explicitProjectId || selectedProjectId),
   );
   const resolvedProjectId = resolvedProject?.id ?? "";
+  const { data: githubRepositories = [] } =
+    useListGithubIntegrations(resolvedProjectId);
   const { data: workspaceLabels = [] } =
     useGetLabelsByProject(resolvedProjectId);
   // Owners and admins create the project's own labels; other members keep
@@ -527,6 +537,7 @@ function CreateTaskModalContent({
     labels,
     customFields: customFieldValues,
     draftAssetIds: stagedAssetsRef.current,
+    integrationId,
   });
   const allDrafts = () =>
     drafts.length
@@ -544,6 +555,7 @@ function CreateTaskModalContent({
     setDueDate(draft.dueDate);
     setLabels(draft.labels);
     setCustomFieldValues(draft.customFields);
+    setIntegrationId(draft.integrationId);
     stagedAssetsRef.current = draft.draftAssetIds;
     setEditorVersion((version) => version + 1);
   };
@@ -576,6 +588,7 @@ function CreateTaskModalContent({
     dueDate,
     labels,
     customFieldValues,
+    integrationId,
   ]);
   // A deferred caller keeps the drafts between pages: load what it saved and
   // report every change. The first report is skipped when there is something
@@ -607,6 +620,7 @@ function CreateTaskModalContent({
     dueDate,
     labels,
     customFieldValues,
+    integrationId,
     drafts,
     activeIndex,
   ]);
@@ -630,6 +644,7 @@ function CreateTaskModalContent({
     dueDate ||
     selectedProjectId ||
     labels.length > 0 ||
+    integrationId !== undefined ||
     stagedAssetsRef.current.length > 0 ||
     hasCustomFieldChanges ||
     drafts.length > 1 ||
@@ -955,6 +970,7 @@ function CreateTaskModalContent({
             description.includes(`/asset/${id}`),
           ),
           isParentTask,
+          integrationId: parent ? undefined : integrationId,
           customFields: Object.entries(customFieldValues)
             .filter(([_, value]) => value.trim() !== "")
             .map(([fieldId, value]) => ({
@@ -1027,6 +1043,36 @@ function CreateTaskModalContent({
   );
 
   const selectedPriority = priorityOptions.find((p) => p.value === priority);
+
+  const repositoryOptions = useMemo(
+    () => [
+      ...(githubRepositories.length === 1
+        ? [
+            {
+              value: REPOSITORY_AUTO,
+              label: t("common:modals.createTask.repositoryAuto"),
+            },
+          ]
+        : []),
+      {
+        value: REPOSITORY_NONE,
+        label: t("tasks:properties.repositoryNone"),
+      },
+      ...githubRepositories.map((repository) => ({
+        value: repository.id,
+        label: `${repository.repositoryOwner}/${repository.repositoryName}`,
+      })),
+    ],
+    [githubRepositories, t],
+  );
+  const repositoryValue =
+    integrationId === null ||
+    (integrationId === undefined && githubRepositories.length !== 1)
+      ? REPOSITORY_NONE
+      : (integrationId ?? REPOSITORY_AUTO);
+  const selectedRepository = repositoryOptions.find(
+    (option) => option.value === repositoryValue,
+  );
 
   const statusLabel = getStatusDisplayLabel(taskStatus, initialColumn?.name);
   useEffect(() => {
@@ -1813,6 +1859,7 @@ function CreateTaskModalContent({
                                   !submittingRef.current
                                 ) {
                                   setSelectedProjectId(workspaceProject.id);
+                                  setIntegrationId(undefined);
                                 }
                               }}
                             >
@@ -1836,6 +1883,50 @@ function CreateTaskModalContent({
                     )}
                     {statusLabel}
                   </div>
+
+                  {!parent && githubRepositories.length > 0 && (
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          className={cn(
+                            "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
+                            integrationId === null
+                              ? "text-muted-foreground"
+                              : "bg-accent/30 text-foreground",
+                          )}
+                        >
+                          <GithubIcon className="w-3.5 h-3.5" />
+                          <span>{selectedRepository?.label}</span>
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-56 p-1" align="start">
+                        <div className="space-y-1">
+                          {repositoryOptions.map((option) => (
+                            <button
+                              key={option.value}
+                              type="button"
+                              className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
+                              onClick={() =>
+                                setIntegrationId(
+                                  option.value === REPOSITORY_AUTO
+                                    ? undefined
+                                    : option.value === REPOSITORY_NONE
+                                      ? null
+                                      : option.value,
+                                )
+                              }
+                            >
+                              <span className="truncate">{option.label}</span>
+                              {repositoryValue === option.value && (
+                                <Check className="ml-auto h-4 w-4 shrink-0" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  )}
 
                   <Popover>
                     <PopoverTrigger asChild>
