@@ -199,6 +199,9 @@ vi.mock("./create-project-fields-step", () => ({
     </button>
   ),
 }));
+vi.mock("@/hooks/queries/github-integration/use-github-app-info", () => ({
+  default: () => ({ data: { appName: null } }),
+}));
 vi.mock("./create-project-labels-step", () => ({
   default: ({ onDone }: { onDone: () => void }) => (
     <button type="button" onClick={onDone}>
@@ -253,6 +256,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canCreateTasks: () => true,
     canUpdateTasks: () => true,
     canUpdateProjects: () => true,
+    canManageSettings: () => true,
     canCreateLabels: () => true,
     canManageProjectLabels: () => false,
   }),
@@ -1084,7 +1088,7 @@ describe("initial project tasks", () => {
     fireEvent.click(await screen.findByText("next-project-fields"));
     fireEvent.click(screen.getByText("next-project-labels"));
     await screen.findByPlaceholderText(
-      "common:modals.createTask.taskTitlePlaceholder",
+      "common:parentTaskBatch.titlePlaceholder",
     );
   }
   it("creates one initial task using the individual endpoint after project creation", async () => {
@@ -1196,9 +1200,7 @@ describe("initial project tasks", () => {
     submit();
     await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
     expect(
-      screen.getByPlaceholderText(
-        "common:modals.createTask.taskTitlePlaceholder",
-      ),
+      screen.getByPlaceholderText("common:parentTaskBatch.titlePlaceholder"),
     ).toHaveValue("Keep this");
     expect(createProjectForSetup).toHaveBeenCalledTimes(1);
     submit();
@@ -1214,7 +1216,7 @@ describe("initial project tasks", () => {
     await startSetup();
     enterTitle("One");
     await chooseAssignee();
-    fireEvent.click(screen.getByText("common:batchTask.add"));
+    fireEvent.click(screen.getByText("common:parentTaskBatch.add"));
     expect(createTask).not.toHaveBeenCalled();
     expect(createBulkTasks).not.toHaveBeenCalled();
     enterTitle("Two");
@@ -1222,9 +1224,7 @@ describe("initial project tasks", () => {
     submit();
     await screen.findByText(/network/);
     expect(
-      screen.getByPlaceholderText(
-        "common:modals.createTask.taskTitlePlaceholder",
-      ),
+      screen.getByPlaceholderText("common:parentTaskBatch.titlePlaceholder"),
     ).toHaveValue("Two");
     submit();
     await waitFor(() => expect(createBulkTasks).toHaveBeenCalledTimes(3));

@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/popover";
 import { ProjectLeadSelect } from "@/components/project/project-lead-select";
 import icons from "@/constants/project-icons";
+import useGithubAppInfo from "@/hooks/queries/github-integration/use-github-app-info";
 import useCreateProject from "@/hooks/mutations/project/use-create-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
@@ -34,6 +35,7 @@ import generateProjectSlug from "@/lib/generate-project-id";
 import { toast } from "@/lib/toast";
 import CreateProjectFieldsStep from "./create-project-fields-step";
 import CreateProjectLabelsStep from "./create-project-labels-step";
+import CreateProjectRepositoryStep from "./create-project-repository-step";
 import CreateTaskModal from "./create-task-modal";
 
 type CreateProjectModalProps = {
@@ -49,11 +51,11 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   const [iconPopoverOpen, setIconPopoverOpen] = useState(false);
   const [iconSearch, setIconSearch] = useState("");
   // Set once the project exists, which moves the dialog on to customizing it:
-  // first its custom fields, then its labels. Both can be skipped.
+  // its custom fields, labels and GitHub repository. All can be skipped.
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
-  const [setupStep, setSetupStep] = useState<"fields" | "labels" | "tasks">(
-    "fields",
-  );
+  const [setupStep, setSetupStep] = useState<
+    "fields" | "labels" | "repository" | "tasks"
+  >("fields");
   const creatingRef = useRef(false);
   const [creating, setCreating] = useState(false);
   const queryClient = useQueryClient();
@@ -86,8 +88,16 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     iconName.toLowerCase().includes(iconSearch.trim().toLowerCase()),
   );
   const navigate = useNavigate();
-  const { canUpdateProjects, canCreateTasks, isCheckingPermissions } =
-    useWorkspacePermission();
+  const {
+    canUpdateProjects,
+    canCreateTasks,
+    canManageSettings,
+    isCheckingPermissions,
+  } = useWorkspacePermission();
+  const { data: githubApp } = useGithubAppInfo({ enabled: open });
+  // Instances without a GitHub App have no repository to offer.
+  const offersRepository = () =>
+    canManageSettings() && Boolean(githubApp?.appName);
 
   const goToBoard = (projectId: string) =>
     navigate({
@@ -112,6 +122,9 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     onClose();
   };
 
+  const openTasksStep = () =>
+    canCreateTasks() ? setSetupStep("tasks") : handleClose();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
@@ -127,9 +140,15 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     try {
       const { id } = await mutateAsync();
       toast.success("Project created successfully");
-      if (canUpdateProjects() || canCreateTasks()) {
+      if (canUpdateProjects() || offersRepository() || canCreateTasks()) {
         setCreatedProjectId(id);
-        setSetupStep(canUpdateProjects() ? "fields" : "tasks");
+        setSetupStep(
+          canUpdateProjects()
+            ? "fields"
+            : offersRepository()
+              ? "repository"
+              : "tasks",
+        );
       } else {
         goToBoard(id);
         handleClose();
@@ -180,8 +199,15 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
               <CreateProjectLabelsStep
                 projectId={createdProjectId}
                 onDone={() =>
-                  canCreateTasks() ? setSetupStep("tasks") : handleClose()
+                  offersRepository()
+                    ? setSetupStep("repository")
+                    : openTasksStep()
                 }
+              />
+            ) : setupStep === "repository" ? (
+              <CreateProjectRepositoryStep
+                projectId={createdProjectId}
+                onDone={openTasksStep}
               />
             ) : null
           ) : (

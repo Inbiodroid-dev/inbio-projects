@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
   createProject: vi.fn(),
   canUpdateProjects: vi.fn(),
   canCreateTasks: vi.fn(),
+  canManageSettings: vi.fn(),
+  appName: vi.fn(),
   fields: vi.fn(),
   projectLabels: vi.fn(),
   createLabel: vi.fn(),
@@ -57,6 +59,22 @@ vi.mock("./create-task-modal", () => ({
     </div>
   ),
 }));
+vi.mock("@/hooks/queries/github-integration/use-github-app-info", () => ({
+  default: () => ({ data: { appName: mocks.appName() } }),
+}));
+vi.mock("./create-project-repository-step", () => ({
+  default: ({
+    projectId,
+    onDone,
+  }: {
+    projectId: string;
+    onDone: () => void;
+  }) => (
+    <button type="button" onClick={onDone}>
+      repository-step {projectId}
+    </button>
+  ),
+}));
 vi.mock("@/hooks/mutations/project/use-create-project", () => ({
   default: () => ({ mutateAsync: mocks.createProject }),
 }));
@@ -67,6 +85,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canUpdateProjects: mocks.canUpdateProjects,
     canCreateTasks: mocks.canCreateTasks,
+    canManageSettings: mocks.canManageSettings,
   }),
 }));
 vi.mock(
@@ -149,6 +168,8 @@ describe("CreateProjectModal", () => {
     mocks.createProject.mockResolvedValue({ id: "new-project" });
     mocks.canUpdateProjects.mockReturnValue(true);
     mocks.canCreateTasks.mockReturnValue(true);
+    mocks.canManageSettings.mockReturnValue(true);
+    mocks.appName.mockReturnValue(null);
     mocks.fields.mockReturnValue([]);
     mocks.projectLabels.mockReturnValue([]);
     mocks.createLabel.mockResolvedValue({ id: "label-1" });
@@ -277,6 +298,34 @@ describe("CreateProjectModal", () => {
       }),
     );
     expect(mocks.navigate).toHaveBeenCalledWith(BOARD);
+  });
+
+  async function skipToAfterLabels() {
+    await createProject();
+    await skipFieldsStep();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "common:modals.createProject.labelsStepSkip",
+      }),
+    );
+  }
+
+  it("offers to connect a repository before the first tasks", async () => {
+    mocks.appName.mockReturnValue("kaneo-app");
+    await skipToAfterLabels();
+
+    expect(screen.queryByTestId("initial-tasks")).toBeNull();
+    fireEvent.click(await screen.findByText("repository-step new-project"));
+    expect(await screen.findByTestId("initial-tasks")).toBeTruthy();
+  });
+
+  it("skips the repository step without permission to manage settings", async () => {
+    mocks.appName.mockReturnValue("kaneo-app");
+    mocks.canManageSettings.mockReturnValue(false);
+    await skipToAfterLabels();
+
+    expect(await screen.findByTestId("initial-tasks")).toBeTruthy();
+    expect(screen.queryByText(/repository-step/)).toBeNull();
   });
 
   it("skips the step for someone who cannot edit projects", async () => {
