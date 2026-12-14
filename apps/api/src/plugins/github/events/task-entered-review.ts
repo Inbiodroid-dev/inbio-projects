@@ -38,6 +38,8 @@ export async function handleTaskEnteredReview(
     return;
 
   const { repositoryOwner: owner, repositoryName: repo } = config;
+  const task = await findTaskById(event.taskId);
+  if (!task || task.integrationId !== context.integrationId) return;
   const links = (await findExternalLinksByTask(event.taskId)).filter(
     (link) => link.integrationId === context.integrationId,
   );
@@ -82,12 +84,11 @@ export async function handleTaskEnteredReview(
       .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0];
     if (!branch) return;
 
-    const task = await findTaskById(event.taskId);
     const project = await db.query.projectTable.findFirst({
       where: (project, { eq }) => eq(project.id, event.projectId),
       columns: { slug: true },
     });
-    if (!task || !project) return;
+    if (!project) return;
 
     const base =
       config.targetBranch?.trim() ||

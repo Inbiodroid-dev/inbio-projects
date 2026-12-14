@@ -11137,7 +11137,7 @@
                           ],
                           "minLength": 1,
                           "maxLength": 128,
-                          "description": "The connected GitHub repository (its integration ID) that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one."
+                          "description": "The connected GitHub repository (its integration ID) that receives this task's issue; null keeps the task out of GitHub, so it gets no issue, branch links or pull requests. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one."
                         },
                         "clientId": {
                           "type": "string",
@@ -11745,6 +11745,15 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "integrationId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "description": "The connected GitHub repository (its integration ID) that receives this task's issue; null keeps the task out of GitHub, so it gets no issue, branch links or pull requests. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one."
                         },
                         "clientId": {
                           "type": "string",
@@ -12472,7 +12481,7 @@
                     ],
                     "minLength": 1,
                     "maxLength": 128,
-                    "description": "The connected GitHub repository (its integration ID) that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one."
+                    "description": "The connected GitHub repository (its integration ID) that receives this task's issue; null keeps the task out of GitHub, so it gets no issue, branch links or pull requests. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one."
                   }
                 },
                 "required": [
@@ -13673,7 +13682,7 @@
                     ],
                     "minLength": 1,
                     "maxLength": 128,
-                    "description": "The connected GitHub repository (its integration ID) that receives the task's issue, or null for none."
+                    "description": "The connected GitHub repository (its integration ID) that receives the task's issue, or null to disconnect it: no issue, branch links or pull requests."
                   }
                 },
                 "required": [

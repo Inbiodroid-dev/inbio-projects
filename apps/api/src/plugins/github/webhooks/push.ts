@@ -114,6 +114,7 @@ export async function handlePush(payload: PushPayload) {
     );
 
     const taskId = task.id;
+    if (task.integrationId !== integration.id) continue;
     await withIntegrationTask(
       taskId,
       integration,

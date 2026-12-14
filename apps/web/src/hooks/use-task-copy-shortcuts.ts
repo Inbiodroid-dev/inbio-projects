@@ -5,7 +5,7 @@ import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 type TaskCopyShortcutsOptions = {
   enabled: boolean;
   onCopyLink: () => void;
-  onCopyBranch: () => void;
+  onCopyBranch?: () => void;
 };
 
 export function useTaskCopyShortcuts({
@@ -18,6 +18,7 @@ export function useTaskCopyShortcuts({
     handlers.current = { onCopyLink, onCopyBranch };
   });
 
+  const hasCopyBranch = Boolean(onCopyBranch);
   const copyShortcuts = useMemo(
     () =>
       enabled
@@ -25,13 +26,17 @@ export function useTaskCopyShortcuts({
             modifierShortcuts: {
               [shortcuts.copyTask.prefix]: {
                 [shortcuts.copyTask.link]: () => handlers.current.onCopyLink(),
-                [shortcuts.copyTask.branch]: () =>
-                  handlers.current.onCopyBranch(),
+                ...(hasCopyBranch
+                  ? {
+                      [shortcuts.copyTask.branch]: () =>
+                        handlers.current.onCopyBranch?.(),
+                    }
+                  : {}),
               },
             },
           }
         : {},
-    [enabled],
+    [enabled, hasCopyBranch],
   );
   useRegisterShortcuts(copyShortcuts);
 }

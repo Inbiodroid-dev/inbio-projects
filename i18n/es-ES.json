@@ -144,6 +144,7 @@
 				"successUpdated": "Tarea actualizada satisfactoriamente",
 				"createError": "Error al crear la tarea",
 				"priority": "Prioridad",
+				"repositoryAuto": "Automático (repositorio del proyecto)",
 				"statusFallback": "En progreso",
 				"startDate": "Fecha de inicio",
 				"dueDate": "Fecha de vencimiento",
@@ -2863,7 +2864,7 @@
 			"collaboratorsCount_one": "{{count}} colaborador",
 			"collaboratorsCount_other": "{{count}} colaboradores",
 			"repository": "Repositorio de GitHub",
-			"repositoryNone": "Sin issue",
+			"repositoryNone": "Sin issue ni PR",
 			"repositoryLocked": "La tarea ya tiene un issue de GitHub, así que su repositorio no se puede cambiar",
 			"repositoryChanged": "Repositorio actualizado",
 			"repositoryChangeError": "No se pudo actualizar el repositorio"

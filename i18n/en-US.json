@@ -152,6 +152,7 @@
 				"successUpdated": "Task updated successfully",
 				"createError": "Failed to create task",
 				"priority": "Priority",
+				"repositoryAuto": "Automatic (project repository)",
 				"statusFallback": "In Progress",
 				"startDate": "Start date",
 				"dueDate": "Due date",
@@ -2834,7 +2835,7 @@
 			"collaboratorsCount_one": "{{count}} collaborator",
 			"collaboratorsCount_other": "{{count}} collaborators",
 			"repository": "GitHub repository",
-			"repositoryNone": "No issue",
+			"repositoryNone": "No issue or PR",
 			"repositoryLocked": "The task already has a GitHub issue, so its repository is fixed",
 			"repositoryChanged": "Repository updated",
 			"repositoryChangeError": "Failed to update the repository"

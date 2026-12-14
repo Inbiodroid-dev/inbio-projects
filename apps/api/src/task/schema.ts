@@ -121,7 +121,7 @@ export const createTaskBody = z.object({
   }),
   integrationId: taskRepository.optional().openapi({
     description:
-      "The connected GitHub repository (its integration ID) that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one.",
+      "The connected GitHub repository (its integration ID) that receives this task's issue; null keeps the task out of GitHub, so it gets no issue, branch links or pull requests. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one.",
   }),
 });
 
@@ -414,6 +414,6 @@ export const reorderTasksBody = z.object({
 export const updateRepositoryBody = z.object({
   integrationId: taskRepository.openapi({
     description:
-      "The connected GitHub repository (its integration ID) that receives the task's issue, or null for none.",
+      "The connected GitHub repository (its integration ID) that receives the task's issue, or null to disconnect it: no issue, branch links or pull requests.",
   }),
 });
