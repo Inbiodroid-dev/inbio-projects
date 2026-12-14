@@ -153,6 +153,7 @@
 				"createError": "Failed to create task",
 				"priority": "Priority",
 				"repositoryAuto": "Automatic (project repository)",
+				"repositoryInherit": "Inherit from parent",
 				"statusFallback": "In Progress",
 				"startDate": "Start date",
 				"dueDate": "Due date",
@@ -2836,9 +2837,15 @@
 			"collaboratorsCount_other": "{{count}} collaborators",
 			"repository": "GitHub repository",
 			"repositoryNone": "No issue or PR",
-			"repositoryLocked": "The task already has a GitHub issue, so its repository is fixed",
 			"repositoryChanged": "Repository updated",
-			"repositoryChangeError": "Failed to update the repository"
+			"repositoryChangeError": "Failed to update the repository",
+			"repositoryDetachTitle": "Disconnect from GitHub?",
+			"repositoryMoveTitle": "Move to another repository?",
+			"repositoryDetachDescription": "Issue {{issues}} in {{repository}} will be closed on GitHub, and its branch and pull request links will be removed from this task.",
+			"repositoryMoveDescription": "A new issue will be created in {{target}} if the task matches that repository's sync rules.",
+			"repositoryDetach": "Disconnect",
+			"repositoryMove": "Move repository",
+			"repositoryChanging": "Changing..."
 		},
 		"move": {
 			"title": "Move task",

@@ -145,6 +145,7 @@
 				"createError": "Error al crear la tarea",
 				"priority": "Prioridad",
 				"repositoryAuto": "Automático (repositorio del proyecto)",
+				"repositoryInherit": "Heredar del padre",
 				"statusFallback": "En progreso",
 				"startDate": "Fecha de inicio",
 				"dueDate": "Fecha de vencimiento",
@@ -2865,9 +2866,15 @@
 			"collaboratorsCount_other": "{{count}} colaboradores",
 			"repository": "Repositorio de GitHub",
 			"repositoryNone": "Sin issue ni PR",
-			"repositoryLocked": "La tarea ya tiene un issue de GitHub, así que su repositorio no se puede cambiar",
 			"repositoryChanged": "Repositorio actualizado",
-			"repositoryChangeError": "No se pudo actualizar el repositorio"
+			"repositoryChangeError": "No se pudo actualizar el repositorio",
+			"repositoryDetachTitle": "¿Desconectar de GitHub?",
+			"repositoryMoveTitle": "¿Mover a otro repositorio?",
+			"repositoryDetachDescription": "El issue {{issues}} de {{repository}} se cerrará en GitHub y sus enlaces de rama y pull request se eliminarán de esta tarea.",
+			"repositoryMoveDescription": "Se creará un issue nuevo en {{target}} si la tarea cumple las reglas de sincronización de ese repositorio.",
+			"repositoryDetach": "Desconectar",
+			"repositoryMove": "Mover repositorio",
+			"repositoryChanging": "Cambiando..."
 		},
 		"popover": {
 			"assignee": {

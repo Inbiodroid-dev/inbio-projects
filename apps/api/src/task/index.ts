@@ -728,7 +728,7 @@ const updateTaskRepositoryRoute = createRoute({
   tags: ["Tasks"],
   summary: "Update task GitHub repository",
   description:
-    "Choose which connected GitHub repository receives the task's issue, or null for none. Choosing one creates the issue there when the task matches that repository's sync rules. Fixed once the task has a GitHub issue.",
+    "Choose which connected GitHub repository receives the task's issue, or null for none. Moving the task closes the issue it had in the old repository and removes its branch and pull request links; choosing another repository creates the issue there when the task matches that repository's sync rules.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -748,7 +748,9 @@ const updateTaskRepositoryRoute = createRoute({
       "No access to the project, or missing task:update permission",
     ),
     404: errorResponse("Task not found"),
-    409: errorResponse("The task already has a GitHub issue"),
+    502: errorResponse(
+      "The GitHub issue could not be closed, so the repository was not changed",
+    ),
   },
 });
 
