@@ -13657,7 +13657,7 @@
           "Tasks"
         ],
         "summary": "Update task GitHub repository",
-        "description": "Choose which connected GitHub repository receives the task's issue, or null for none. Choosing one creates the issue there when the task matches that repository's sync rules. Fixed once the task has a GitHub issue.",
+        "description": "Choose which connected GitHub repository receives the task's issue, or null for none. Moving the task closes the issue it had in the old repository and removes its branch and pull request links; choosing another repository creates the issue there when the task matches that repository's sync rules.",
         "parameters": [
           {
             "schema": {
@@ -13743,8 +13743,11 @@
               }
             }
           },
-          "409": {
-            "description": "The task already has a GitHub issue",
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          },
+          "502": {
+            "description": "The GitHub issue could not be closed, so the repository was not changed",
             "content": {
               "application/json": {
                 "schema": {
@@ -13752,9 +13755,6 @@
                 }
               }
             }
-          },
-          "429": {
-            "$ref": "#/components/responses/ApiKeyRateLimited"
           }
         }
       }

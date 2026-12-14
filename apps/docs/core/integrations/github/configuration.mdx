@@ -44,8 +44,8 @@ Each task chooses the repository that receives its issue, under **GitHub reposit
 - When the project has a single repository and a task is created without a choice, the task uses that repository, as before. The same applies to subtasks and tasks created through the API, the MCP server or bulk creation, and to existing tasks when the project's first repository is connected.
 - With several repositories, a task without a choice creates no issue until one is chosen. Choosing a repository creates the issue there if the task matches that repository's sync rules.
 - **No issue** keeps the task out of GitHub.
-- A new subtask uses its parent's repository. A task moved to another project takes that project's single repository, or none.
-- Once a task has a GitHub issue, its repository cannot change, because issue numbers belong to their repository.
+- A new subtask inherits its parent's repository unless you choose **No issue** or another repository. A task moved to another project takes that project's single repository, or none.
+- A task's repository can change. The issue in the old repository is closed on GitHub and its branch and pull request links are removed; the new repository receives an issue if the task matches its sync rules. If GitHub cannot close the old issue, the change fails and the task keeps its repository.
 - An issue opened in a repository creates its task with that repository.
 
 Pull requests do not depend on the task's repository: pull requests from any connected repository link to the task they reference, and a task moves to its merged column only when none of its pull requests remain open.

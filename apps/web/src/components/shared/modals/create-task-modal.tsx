@@ -140,6 +140,7 @@ import type {
 } from "./create-task-types";
 
 const REPOSITORY_AUTO = "auto";
+const REPOSITORY_INHERIT = "inherit";
 const REPOSITORY_NONE = "none";
 
 const creationCopy = {
@@ -970,7 +971,7 @@ function CreateTaskModalContent({
             description.includes(`/asset/${id}`),
           ),
           isParentTask,
-          integrationId: parent ? undefined : integrationId,
+          integrationId,
           customFields: Object.entries(customFieldValues)
             .filter(([_, value]) => value.trim() !== "")
             .map(([fieldId, value]) => ({
@@ -1046,14 +1047,21 @@ function CreateTaskModalContent({
 
   const repositoryOptions = useMemo(
     () => [
-      ...(githubRepositories.length === 1
+      ...(parent
         ? [
             {
-              value: REPOSITORY_AUTO,
-              label: t("common:modals.createTask.repositoryAuto"),
+              value: REPOSITORY_INHERIT,
+              label: t("common:modals.createTask.repositoryInherit"),
             },
           ]
-        : []),
+        : githubRepositories.length === 1
+          ? [
+              {
+                value: REPOSITORY_AUTO,
+                label: t("common:modals.createTask.repositoryAuto"),
+              },
+            ]
+          : []),
       {
         value: REPOSITORY_NONE,
         label: t("tasks:properties.repositoryNone"),
@@ -1063,13 +1071,17 @@ function CreateTaskModalContent({
         label: `${repository.repositoryOwner}/${repository.repositoryName}`,
       })),
     ],
-    [githubRepositories, t],
+    [githubRepositories, parent, t],
   );
   const repositoryValue =
-    integrationId === null ||
-    (integrationId === undefined && githubRepositories.length !== 1)
+    integrationId === null
       ? REPOSITORY_NONE
-      : (integrationId ?? REPOSITORY_AUTO);
+      : (integrationId ??
+        (parent
+          ? REPOSITORY_INHERIT
+          : githubRepositories.length === 1
+            ? REPOSITORY_AUTO
+            : REPOSITORY_NONE));
   const selectedRepository = repositoryOptions.find(
     (option) => option.value === repositoryValue,
   );
@@ -1884,7 +1896,7 @@ function CreateTaskModalContent({
                     {statusLabel}
                   </div>
 
-                  {!parent && githubRepositories.length > 0 && (
+                  {githubRepositories.length > 0 && (
                     <Popover>
                       <PopoverTrigger asChild>
                         <button
@@ -1909,7 +1921,8 @@ function CreateTaskModalContent({
                               className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
                               onClick={() =>
                                 setIntegrationId(
-                                  option.value === REPOSITORY_AUTO
+                                  option.value === REPOSITORY_AUTO ||
+                                    option.value === REPOSITORY_INHERIT
                                     ? undefined
                                     : option.value === REPOSITORY_NONE
                                       ? null

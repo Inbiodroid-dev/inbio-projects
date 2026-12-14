@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import { createApp } from "../../apps/api/src/index";
@@ -146,9 +146,14 @@ describe("API integration: the GitHub repository of a task", () => {
     ).json()) as { id: string };
     const child = await createTask({ parentTaskId: parent.id });
     expect(await repositoryOf(child)).toBe(integrations[1]!.id);
+    expect(
+      await repositoryOf(
+        await createTask({ parentTaskId: parent.id, integrationId: null }),
+      ),
+    ).toBeNull();
   });
 
-  it("changes the repository until the task has a GitHub issue", async () => {
+  it("closes the old issue when the task changes repository", async () => {
     const { app, integrations, createTask, setRepository } = await setup([
       101, 102,
     ]);
@@ -168,10 +173,58 @@ describe("API integration: the GitHub repository of a task", () => {
       resourceType: "issue",
       externalId: "7",
       url: "https://github.com/team/repo-101/issues/7",
+      metadata: JSON.stringify({ createdFrom: "github" }),
     });
-    expect((await setRepository(task.id, integrations[1]!.id)).status).toBe(
-      409,
+    const changed = await setRepository(task.id, integrations[1]!.id);
+    expect(changed.status).toBe(200);
+    expect(github.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        owner: "team",
+        repo: "repo-101",
+        issue_number: 7,
+        state: "closed",
+        state_reason: "not_planned",
+      }),
     );
+    const oldLinks = await db
+      .select()
+      .from(schema.externalLinkTable)
+      .where(
+        and(
+          eq(schema.externalLinkTable.taskId, task.id),
+          eq(schema.externalLinkTable.integrationId, integrations[0]!.id),
+        ),
+      );
+    expect(oldLinks).toHaveLength(0);
+  });
+
+  it("keeps the repository when GitHub cannot close the old issue", async () => {
+    const { integrations, createTask, setRepository } = await setup([101, 102]);
+    const task = (await (await createTask()).json()) as { id: string };
+    await db.insert(schema.externalLinkTable).values({
+      taskId: task.id,
+      integrationId: integrations[0]!.id,
+      resourceType: "issue",
+      externalId: "7",
+      url: "https://github.com/team/repo-101/issues/7",
+    });
+    github.update.mockRejectedValueOnce(
+      Object.assign(new Error("GitHub is unavailable"), { status: 500 }),
+    );
+
+    expect((await setRepository(task.id, integrations[1]!.id)).status).toBe(
+      502,
+    );
+    const [row] = await db
+      .select()
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.id, task.id));
+    expect(row!.integrationId).toBe(integrations[0]!.id);
+    const links = await db
+      .select()
+      .from(schema.externalLinkTable)
+      .where(eq(schema.externalLinkTable.taskId, task.id));
+    expect(links).toHaveLength(1);
   });
 
   it("clears the repository when the task moves to another project", async () => {
