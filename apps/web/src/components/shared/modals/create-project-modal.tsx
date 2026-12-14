@@ -352,6 +352,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
           projectId={createdProjectId}
           onClose={handleClose}
           cancelLabel={t("common:modals.createProject.labelsStepSkip")}
+          isParentTask={true}
         />
       )}
     </>
