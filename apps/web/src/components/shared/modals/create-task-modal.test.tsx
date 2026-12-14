@@ -862,6 +862,24 @@ describe("unified bulk creation", () => {
     expect(createTask).not.toHaveBeenCalled();
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
+  it("blocks invalid drafts on confirmation without sending a request", async () => {
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle("First");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("common:batchTask.add"));
+    expect(
+      screen.queryByRole("button", { name: "common:bulkCreate.validate" }),
+    ).toBeNull();
+    submit();
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(createBulkTasks).not.toHaveBeenCalled();
+    expect(createTask).not.toHaveBeenCalled();
+  });
   it("duplicates and removes pending tasks without changing the original", async () => {
     useLocation.mockReturnValue({
       pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
@@ -910,6 +928,7 @@ describe("unified bulk creation", () => {
     submit();
     await screen.findByText(/Invalid row/);
     expect(createBulkTasks).toHaveBeenCalledTimes(1);
+    expect(createBulkTasks.mock.calls[0][0].body.dryRun).toBe(true);
     expect(screen.getByText(/1\. First/)).toBeTruthy();
     expect(
       screen.getByPlaceholderText(
