@@ -64,6 +64,15 @@ let projectColumns:
   | undefined;
 let storedProject: { id: string; columns: unknown[] } | null = null;
 let uploadAsset: ((file: File) => Promise<unknown>) | undefined;
+let repositories: {
+  id: string;
+  repositoryOwner: string;
+  repositoryName: string;
+}[] = [];
+vi.mock(
+  "@/hooks/queries/github-integration/use-list-github-integrations",
+  () => ({ default: () => ({ data: repositories }) }),
+);
 const stageUpload = vi.fn();
 vi.mock("@/lib/upload-draft-asset", () => ({
   uploadDraftAsset: (...args: unknown[]) => stageUpload(...args),
@@ -77,6 +86,7 @@ beforeEach(() => {
   ];
   storedProject = null;
   customFields = [];
+  repositories = [];
   columnsError = false;
   columnsFetching = false;
   refetchColumns.mockImplementation(async () => ({
@@ -1302,6 +1312,24 @@ describe("unified subtask creation", () => {
       }),
     );
     expect(createBulkSubtasks).not.toHaveBeenCalled();
+  });
+  const repository = (id: string) => ({
+    id,
+    repositoryOwner: "acme",
+    repositoryName: id,
+  });
+  it.each([
+    { connected: ["web"], expected: "web" },
+    { connected: ["web", "api"], expected: null },
+  ])("preselects $expected for a subtask", async ({ connected, expected }) => {
+    repositories = connected.map(repository);
+    openParent();
+    enterTitle("First child");
+    submit();
+    await waitFor(() => expect(createTask).toHaveBeenCalledTimes(1));
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({ integrationId: expected }),
+    );
   });
   it("validates required fields and sends default fields with a single subtask", async () => {
     customFields = [

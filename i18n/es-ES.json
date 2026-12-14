@@ -144,8 +144,6 @@
 				"successUpdated": "Tarea actualizada satisfactoriamente",
 				"createError": "Error al crear la tarea",
 				"priority": "Prioridad",
-				"repositoryAuto": "Automático (repositorio del proyecto)",
-				"repositoryInherit": "Heredar del padre",
 				"statusFallback": "En progreso",
 				"startDate": "Fecha de inicio",
 				"dueDate": "Fecha de vencimiento",

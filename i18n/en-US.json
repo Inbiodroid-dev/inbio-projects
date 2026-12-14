@@ -152,8 +152,6 @@
 				"successUpdated": "Task updated successfully",
 				"createError": "Failed to create task",
 				"priority": "Priority",
-				"repositoryAuto": "Automatic (project repository)",
-				"repositoryInherit": "Inherit from parent",
 				"statusFallback": "In Progress",
 				"startDate": "Start date",
 				"dueDate": "Due date",

@@ -127,6 +127,7 @@ import {
   type BatchExecution,
   type TaskDraft,
 } from "./create-task-batch";
+import { defaultRepository, withDefaultRepository } from "./default-repository";
 import { CreateSubtasksStep } from "./create-subtasks-step";
 import { getInitialTaskColumn } from "./initial-task-column";
 import type {
@@ -139,8 +140,6 @@ import type {
   Priority,
 } from "./create-task-types";
 
-const REPOSITORY_AUTO = "auto";
-const REPOSITORY_INHERIT = "inherit";
 const REPOSITORY_NONE = "none";
 
 const creationCopy = {
@@ -385,8 +384,15 @@ function CreateTaskModalContent({
     (candidate) => candidate.id === (explicitProjectId || selectedProjectId),
   );
   const resolvedProjectId = resolvedProject?.id ?? "";
-  const { data: githubRepositories = [] } =
+  const { data: loadedRepositories } =
     useListGithubIntegrations(resolvedProjectId);
+  const githubRepositories = loadedRepositories ?? [];
+  const fallbackRepository = defaultRepository(
+    loadedRepositories,
+    Boolean(parent),
+  );
+  const selectedIntegrationId =
+    integrationId === undefined ? fallbackRepository : integrationId;
   const { data: workspaceLabels = [] } =
     useGetLabelsByProject(resolvedProjectId);
   // Owners and admins create the project's own labels; other members keep
@@ -830,7 +836,10 @@ function CreateTaskModalContent({
           : items;
         if (parent) {
           const tasks = safeItems.map((draft) =>
-            batchSubtask(draft, submitStatus),
+            batchSubtask(
+              withDefaultRepository(draft, fallbackRepository),
+              submitStatus,
+            ),
           );
           await createBulkSubtasks({
             projectId: resolvedProjectId,
@@ -849,7 +858,11 @@ function CreateTaskModalContent({
           };
         } else {
           const tasks = safeItems.map((draft) =>
-            batchTask(draft, submitStatus, isParentTask),
+            batchTask(
+              withDefaultRepository(draft, fallbackRepository),
+              submitStatus,
+              isParentTask,
+            ),
           );
           await createBulkTasks({
             projectId: resolvedProjectId,
@@ -986,7 +999,7 @@ function CreateTaskModalContent({
             description.includes(`/asset/${id}`),
           ),
           isParentTask,
-          integrationId,
+          integrationId: selectedIntegrationId,
           customFields: Object.entries(customFieldValues)
             .filter(([_, value]) => value.trim() !== "")
             .map(([fieldId, value]) => ({
@@ -1062,41 +1075,18 @@ function CreateTaskModalContent({
 
   const repositoryOptions = useMemo(
     () => [
-      ...(parent
-        ? [
-            {
-              value: REPOSITORY_INHERIT,
-              label: t("common:modals.createTask.repositoryInherit"),
-            },
-          ]
-        : githubRepositories.length === 1
-          ? [
-              {
-                value: REPOSITORY_AUTO,
-                label: t("common:modals.createTask.repositoryAuto"),
-              },
-            ]
-          : []),
       {
         value: REPOSITORY_NONE,
         label: t("tasks:properties.repositoryNone"),
       },
-      ...githubRepositories.map((repository) => ({
+      ...(loadedRepositories ?? []).map((repository) => ({
         value: repository.id,
         label: `${repository.repositoryOwner}/${repository.repositoryName}`,
       })),
     ],
-    [githubRepositories, parent, t],
+    [loadedRepositories, t],
   );
-  const repositoryValue =
-    integrationId === null
-      ? REPOSITORY_NONE
-      : (integrationId ??
-        (parent
-          ? REPOSITORY_INHERIT
-          : githubRepositories.length === 1
-            ? REPOSITORY_AUTO
-            : REPOSITORY_NONE));
+  const repositoryValue = selectedIntegrationId ?? REPOSITORY_NONE;
   const selectedRepository = repositoryOptions.find(
     (option) => option.value === repositoryValue,
   );
@@ -1919,7 +1909,7 @@ function CreateTaskModalContent({
                           type="button"
                           className={cn(
                             "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                            integrationId === null
+                            repositoryValue === REPOSITORY_NONE
                               ? "text-muted-foreground"
                               : "bg-accent/30 text-foreground",
                           )}
@@ -1937,12 +1927,9 @@ function CreateTaskModalContent({
                               className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
                               onClick={() =>
                                 setIntegrationId(
-                                  option.value === REPOSITORY_AUTO ||
-                                    option.value === REPOSITORY_INHERIT
-                                    ? undefined
-                                    : option.value === REPOSITORY_NONE
-                                      ? null
-                                      : option.value,
+                                  option.value === REPOSITORY_NONE
+                                    ? null
+                                    : option.value,
                                 )
                               }
                             >
