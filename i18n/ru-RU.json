@@ -3084,7 +3084,6 @@
 			"retry": "Повторить попытку",
 			"save": "Сохранить изменения",
 			"task": "Задача",
-			"applyFirst": "Применить значение первой строки ко всем задачам",
 			"reset": "Сброс",
 			"fields": {
 				"title": "Название",
@@ -3106,7 +3105,12 @@
 			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
 			"repositoryConfirm_few": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
 			"repositoryConfirm_many": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
-			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

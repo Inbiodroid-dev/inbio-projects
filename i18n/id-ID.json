@@ -2902,7 +2902,6 @@
 			"retry": "Coba lagi",
 			"save": "Simpan perubahan",
 			"task": "Tugas",
-			"applyFirst": "Terapkan nilai baris pertama ke semua tugas",
 			"reset": "Mengatur ulang",
 			"fields": {
 				"title": "Deskripsi",
@@ -2918,7 +2917,12 @@
 			"labelUnavailable": "Label yang diubah tidak lagi tersedia. Tutup dan muat ulang tugas.",
 			"success_other": "Memperbarui {{count}} tugas",
 			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
-			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

@@ -1,5 +1,5 @@
 import { type RefObject, useImperativeHandle, useRef, useState } from "react";
-import { ChevronDown, Columns3 } from "lucide-react";
+import { ArrowDownToLine, ChevronDown, Columns3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import RepositoryChoice from "@/components/task/repository-choice";
 import CustomFieldInput from "@/components/task/subtask-custom-fields/custom-field-input";
@@ -24,6 +24,8 @@ import useBulkPatchTasks from "@/hooks/mutations/task/use-bulk-patch-tasks";
 import { HttpError } from "@/lib/http-error";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { toast } from "@/lib/toast";
+import ApplyFirstButton from "./apply-first-button";
+import LabelsCell from "./labels-cell";
 import {
   changesFor,
   fieldChanged,
@@ -57,6 +59,9 @@ const fields: Field[] = [
   "labels",
   "customFields",
 ];
+// One title or description for every task is never what someone wants.
+const sharesValue = (field: Field) =>
+  field !== "title" && field !== "description";
 const priorities = ["no-priority", "low", "medium", "high", "urgent"] as const;
 
 export default function AdvancedEditForm({
@@ -272,39 +277,13 @@ export default function AdvancedEditForm({
       );
     if (field === "labels")
       return (
-        <div className="min-w-36 space-y-1">
-          {labels
-            .filter(
-              (item, index, all) =>
-                item.taskId === null &&
-                all.findIndex(
-                  (candidate) =>
-                    candidate.taskId === null && candidate.name === item.name,
-                ) === index,
-            )
-            .map((item) => (
-              <label key={item.id} className="flex gap-1 text-xs">
-                <input
-                  type="checkbox"
-                  disabled={disabled}
-                  checked={draft.values.labels.includes(item.name)}
-                  onChange={(e) =>
-                    update(
-                      index,
-                      "labels",
-                      (e.target.checked
-                        ? [...draft.values.labels, item.name]
-                        : draft.values.labels.filter(
-                            (name) => name !== item.name,
-                          )
-                      ).sort(),
-                    )
-                  }
-                />
-                {item.name}
-              </label>
-            ))}
-        </div>
+        <LabelsCell
+          label={label}
+          labels={labels}
+          value={draft.values.labels}
+          disabled={disabled}
+          onChange={(names) => update(index, "labels", names)}
+        />
       );
     if (field === "integrationId")
       return (
@@ -365,7 +344,7 @@ export default function AdvancedEditForm({
           })}
         </DialogDescription>
       </DialogHeader>
-      <div className="px-6 pb-2 shrink-0">
+      <div className="flex items-center gap-3 px-6 pb-2 shrink-0">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">
@@ -394,6 +373,10 @@ export default function AdvancedEditForm({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <ArrowDownToLine className="size-3.5" aria-hidden="true" />
+          {t("tasks:advancedEdit.applyFirstHint")}
+        </span>
       </div>
       {drafts.some((draft) => fieldChanged(draft, "integrationId")) && (
         <div className="px-6 pb-2 shrink-0 text-xs text-muted-foreground">
@@ -416,31 +399,30 @@ export default function AdvancedEditForm({
                     className="min-w-40 p-2 text-left align-middle"
                   >
                     {fieldLabel(field)}{" "}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={locked || !permitted(field)}
-                      onClick={() =>
-                        setDrafts((current) =>
-                          current.map((draft, index) =>
-                            index === 0
-                              ? draft
-                              : {
-                                  ...draft,
-                                  values: {
-                                    ...draft.values,
-                                    [field]: structuredClone(
-                                      current[0].values[field],
-                                    ),
+                    {sharesValue(field) && (
+                      <ApplyFirstButton
+                        field={fieldLabel(field)}
+                        count={drafts.length}
+                        disabled={locked || !permitted(field)}
+                        onClick={() =>
+                          setDrafts((current) =>
+                            current.map((draft, index) =>
+                              index === 0
+                                ? draft
+                                : {
+                                    ...draft,
+                                    values: {
+                                      ...draft.values,
+                                      [field]: structuredClone(
+                                        current[0].values[field],
+                                      ),
+                                    },
                                   },
-                                },
-                          ),
-                        )
-                      }
-                    >
-                      {t("tasks:advancedEdit.applyFirst")}
-                    </Button>
+                            ),
+                          )
+                        }
+                      />
+                    )}
                   </th>
                 ))}
               <th />

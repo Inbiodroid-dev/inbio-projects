@@ -122,11 +122,26 @@ describe("advanced edit", () => {
     const second = screen.getByLabelText("tasks:advancedEdit.fields.title 2");
     expect(first).toHaveValue("Task 1");
     expect(second).toHaveValue("Task 2");
+    fireEvent.change(
+      screen.getByLabelText("tasks:advancedEdit.fields.priority 1"),
+      { target: { value: "high" } },
+    );
+    fireEvent.click(
+      screen.getAllByLabelText("tasks:advancedEdit.applyFirstTo")[0],
+    );
+    expect(
+      screen.getByLabelText("tasks:advancedEdit.fields.priority 2"),
+    ).toHaveValue("high");
     fireEvent.change(first, { target: { value: "Shared" } });
-    fireEvent.click(screen.getAllByText("tasks:advancedEdit.applyFirst")[0]);
-    expect(second).toHaveValue("Shared");
     fireEvent.click(screen.getAllByText("tasks:advancedEdit.reset")[1]);
     expect(second).toHaveValue("Task 2");
+  });
+  it("offers apply-first on every column but title and description", () => {
+    setup();
+    // Visible by default: title, priority, repository and due date.
+    expect(
+      screen.getAllByLabelText("tasks:advancedEdit.applyFirstTo"),
+    ).toHaveLength(3);
   });
   it("selects several fields without closing the menu and retains hidden edits", async () => {
     mock.mutate.mockRejectedValueOnce(new Error("validation failed"));

@@ -2902,7 +2902,6 @@
 			"retry": "重试",
 			"save": "保存更改",
 			"task": "任务",
-			"applyFirst": "将第一行的值应用于所有任务",
 			"reset": "重置",
 			"fields": {
 				"title": "标题",
@@ -2918,7 +2917,12 @@
 			"labelUnavailable": "更改后的标签不再可用。关闭并重新加载任务。",
 			"success_other": "更新了 {{count}} 个任务",
 			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
-			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

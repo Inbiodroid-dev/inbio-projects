@@ -3199,7 +3199,6 @@
 			"retry": "Reintentar",
 			"save": "Guardar cambios",
 			"task": "Tarea",
-			"applyFirst": "Aplicar primer valor a todas",
 			"reset": "Restablecer",
 			"fields": {
 				"title": "Título",
@@ -3217,7 +3216,12 @@
 			"repositoryWarning": "Cambiar el repositorio de una tarea cierra su issue en el repositorio anterior y quita sus enlaces de ramas y pull requests. Si GitHub no puede cerrar un issue, no se cambia ninguna tarea.",
 			"repositoryConfirm_one": "{{count}} tarea saldrá de su repositorio actual: su issue se cerrará y se quitarán sus enlaces de ramas y pull requests. ¿Continuar?",
 			"repositoryConfirm_other": "{{count}} tareas saldrán de su repositorio actual: sus issues se cerrarán y se quitarán sus enlaces de ramas y pull requests. ¿Continuar?",
-			"repositoryConfirm_many": "{{count}} tareas saldrán de su repositorio actual: sus issues se cerrarán y se quitarán sus enlaces de ramas y pull requests. ¿Continuar?"
+			"repositoryConfirm_many": "{{count}} tareas saldrán de su repositorio actual: sus issues se cerrarán y se quitarán sus enlaces de ramas y pull requests. ¿Continuar?",
+			"applyFirstTo": "Aplicar «{{field}}» de la primera fila a las {{count}} tareas",
+			"applyFirstHint": "Copia el valor de la primera fila a todas las tareas",
+			"labelsSearch": "Buscar etiquetas…",
+			"labelsEmpty": "No hay etiquetas",
+			"labelsRemove": "Quitar etiqueta"
 		}
 	},
 	"invitations": {

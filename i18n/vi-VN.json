@@ -2902,7 +2902,6 @@
 			"retry": "Thử lại",
 			"save": "Lưu thay đổi",
 			"task": "Nhiệm vụ",
-			"applyFirst": "Áp dụng giá trị của hàng đầu tiên cho tất cả tác vụ",
 			"reset": "Cài lại",
 			"fields": {
 				"title": "Mô tả",
@@ -2918,7 +2917,12 @@
 			"labelUnavailable": "Nhãn đã thay đổi không còn nữa. Đóng và tải lại các nhiệm vụ.",
 			"success_other": "Cập nhật {{count}} nhiệm vụ",
 			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
-			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {
