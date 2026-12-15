@@ -130,6 +130,8 @@ Use `list_project_columns` to find board column slugs. To create a backlog task,
 Use `get_task_by_ticket_id` with a key such as `KAN-12` to fetch a task directly; pass `workspaceId` or `projectId` if the key is ambiguous. `list_workspace_members` resolves the user IDs the assignee tools expect. Time entries have no delete endpoint on the API, so there is no
 `delete_time_entry` tool.
 
+Workspace label definitions require the corresponding `label:create`, `label:update`, or `label:delete` permission. Owners and admins have these by default; members do not. Custom roles may grant them. Use `attach_label_to_task` and `detach_label_from_task` to apply existing labels with `task:update`. Project label management still requires `project:update`.
+
 ### Custom fields
 
 Custom fields are columns a project defines for its tasks (text, number, date, dropdown, multiselect or yes/no), each holding one value per task.

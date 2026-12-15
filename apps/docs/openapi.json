@@ -11746,6 +11746,15 @@
                             "additionalProperties": false
                           }
                         },
+                        "integrationId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "description": "The connected GitHub repository (its integration ID) that receives this task's issue; null creates no issue. When omitted, a subtask uses its parent's repository, and otherwise a project with exactly one GitHub repository uses that one."
+                        },
                         "clientId": {
                           "type": "string",
                           "minLength": 1,
@@ -16983,7 +16992,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing label:update permission",
+            "description": "No access to the project, or missing task:update permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -17066,7 +17075,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing label:update permission",
+            "description": "No access to the project, or missing task:update permission",
             "content": {
               "application/json": {
                 "schema": {

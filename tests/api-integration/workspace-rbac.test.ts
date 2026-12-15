@@ -1008,7 +1008,7 @@ describe("API integration: workspace RBAC enforcement", () => {
   });
 
   describe("resource coverage: label:create / delete", () => {
-    it("allows a member to create a label", async () => {
+    it("blocks a member from creating a workspace label", async () => {
       const member = await createWorkspaceMember({ role: "member" });
       mockAuthenticatedSession(member.user);
       const { app } = createApp();
@@ -1022,7 +1022,7 @@ describe("API integration: workspace RBAC enforcement", () => {
           workspaceId: member.workspace.id,
         }),
       });
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(403);
     });
 
     it("blocks a viewer from creating a label", async () => {
@@ -1042,14 +1042,12 @@ describe("API integration: workspace RBAC enforcement", () => {
       expect(response.status).toBe(403);
     });
 
-    it("allows a member to delete a label", async () => {
+    it("blocks a member from deleting a label", async () => {
       const member = await createWorkspaceMember({ role: "member" });
       const { project, columns } = await createProjectFixture({
         workspaceId: member.workspace.id,
       });
       const task = await seedTask(project.id, columns.todo.id);
-      // deleteLabel requires the label to be attached to a task; without a
-      // taskId the controller rejects with 400 before checking permissions.
       const [label] = await db
         .insert(schema.labelTable)
         .values({
@@ -1066,7 +1064,7 @@ describe("API integration: workspace RBAC enforcement", () => {
       const response = await app.request(`/api/label/${label.id}`, {
         method: "DELETE",
       });
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(403);
     });
 
     it("blocks a viewer from deleting a label", async () => {

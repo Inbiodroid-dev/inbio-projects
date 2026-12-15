@@ -75,13 +75,13 @@ export default function TaskLabelsPopover({
   const { mutateAsync: createWorkspaceLabel } = useCreateWorkspaceLabel();
   const { mutateAsync: createProjectLabel } = useCreateProjectLabel();
   const { mutateAsync: detachLabel } = useDetachLabelFromTask();
-  const { canCreateLabels, canUpdateLabels, canManageProjectLabels } =
+  const { canCreateLabels, canUpdateTasks, canManageProjectLabels } =
     useWorkspacePermission();
   // Owners and admins create the project's own labels; other members keep
   // creating workspace labels when their role allows it.
   const createsProjectLabels = canManageProjectLabels();
   const canCreate = createsProjectLabels || canCreateLabels();
-  const canEdit = canUpdateLabels();
+  const canEdit = canUpdateTasks();
 
   const { data: taskLabels = [] } = useGetLabelsByTask(task.id);
   const { data: labelGroups } = useGetLabelGroupsByProject(task.projectId);
@@ -346,7 +346,7 @@ export default function TaskLabelsPopover({
     </div>
   );
 
-  // Without label-update permission the trigger renders as a plain element,
+  // Without task-update permission the trigger renders as a plain element,
   // so users can still see the existing labels without opening edit controls.
   if (!canEdit) return <>{children}</>;
 

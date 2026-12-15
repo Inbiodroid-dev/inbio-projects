@@ -88,7 +88,9 @@ Add `"dryRun": true` to either JSON object to validate and predict the result wi
 
 HTTP 400 reports invalid requests or resources, 401 requires authentication, 403 indicates missing access or permission, 404 indicates a missing project or task, and 409 reports a conflict. A failed validation or transaction does not consume the key. Events are published after commit; delivery is **not durable** if the process fails between commit and publication, and a replay does not republish them.
 
-Callers need project and workspace access and `task:create` for creation or `task:update` for updates. Changing an assignee in an update requires `task:assign`; creating tasks does not, because every task is created with an assignee. Adding or removing labels requires `label:update`. Creation with a parent reference or custom fields additionally requires `task:update`. API key scopes must grant the same permissions. Cloud entitlement checks apply.
+Callers need project and workspace access and `task:create` for creation or `task:update` for updates. Changing an assignee in an update requires `task:assign`; creating tasks does not, because every task is created with an assignee. Adding or removing existing labels on tasks requires `task:update`, or `task:create` when creating tasks with labels. Creation with a parent reference or custom fields additionally requires `task:update`. API key scopes must grant the same permissions. Cloud entitlement checks apply.
+
+For existing API keys and custom roles, label assignment now uses the task permission instead of `label:update`; update their scopes or permissions if they need to assign labels. Workspace label definitions continue to use `label:create`, `label:update`, and `label:delete`. An upgrade removes those three actions from existing `member` roles, including edited member roles, without changing custom roles.
 
 ## MCP and CLI
 

@@ -87,7 +87,7 @@ describe("API integration: label detach/attach", () => {
   });
 
   it("attaches a label to a task without mutating the workspace definition", async () => {
-    const member = await createWorkspaceMember();
+    const member = await createWorkspaceMember({ role: "owner" });
     const { project } = await createProjectFixture({
       workspaceId: member.workspace.id,
     });

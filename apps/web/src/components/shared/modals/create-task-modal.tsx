@@ -90,6 +90,7 @@ import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { getColumnIcon } from "@/lib/column";
 import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import useCreateProjectLabel from "@/hooks/mutations/label/use-create-project-label";
+import useAttachLabelToTask from "@/hooks/mutations/label/use-attach-label-to-task";
 import useCreateWorkspaceLabel from "@/hooks/mutations/label/use-create-workspace-label";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
@@ -335,6 +336,7 @@ function CreateTaskModalContent({
   );
   const { mutateAsync: createWorkspaceLabel } = useCreateWorkspaceLabel();
   const { mutateAsync: createProjectLabel } = useCreateProjectLabel();
+  const { mutateAsync: attachLabel } = useAttachLabelToTask();
   const {
     canCreateTasks,
     canUpdateTasks,
@@ -966,21 +968,7 @@ function CreateTaskModalContent({
 
       for (const label of labels) {
         try {
-          // A copy keeps the scope of the label it came from.
-          if (label.projectId)
-            await createProjectLabel({
-              projectId: label.projectId,
-              name: label.name,
-              color: label.color,
-              taskId: savedTask.id,
-            });
-          else
-            await createWorkspaceLabel({
-              name: label.name,
-              color: label.color,
-              taskId: savedTask.id,
-              workspaceId: workspace.id,
-            });
+          await attachLabel({ labelId: label.id, taskId: savedTask.id });
         } catch (error) {
           console.error("Failed to create label:", error);
         }

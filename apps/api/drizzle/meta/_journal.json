@@ -512,6 +512,13 @@
       "when": 1797010325262,
       "tag": "0072_workflow_rules_saved",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797274501440,
+      "tag": "0073_member_workspace_label_permissions",
+      "breakpoints": true
     }
   ]
 }

@@ -61,6 +61,7 @@ describe("built-in role privileges", () => {
     expect(member.statements.task).not.toContain("delete");
     expect(member.statements.project).toEqual(["read"]);
     expect(member.statements.project).not.toContain("delete");
+    expect(member.statements.label).toEqual(["read"]);
     expect(member.statements.workspace).toEqual(["read"]);
   });
 

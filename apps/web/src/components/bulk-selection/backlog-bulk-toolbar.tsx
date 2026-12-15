@@ -102,12 +102,12 @@ function BacklogBulkToolbar() {
   const { data: workspaceLabels = [] } = useGetLabelsByProject(
     project?.id ?? "",
   );
-  const { canUpdateTasks, canDeleteTasks, canAssignTasks, canUpdateLabels } =
+  const { canUpdateTasks, canDeleteTasks, canAssignTasks } =
     useWorkspacePermission();
   const canEdit = canUpdateTasks();
   const canDelete = canDeleteTasks();
   const canAssign = canAssignTasks();
-  const canEditLabels = canUpdateLabels();
+  const canEditLabels = canUpdateTasks();
   const [isActionsOpen, setIsActionsOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);

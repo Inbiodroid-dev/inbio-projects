@@ -249,7 +249,7 @@ it("allows idempotency-key in CORS preflight", async () => {
     response.headers.get("access-control-allow-headers")?.toLowerCase(),
   ).toContain("idempotency-key");
 });
-it("requires label and task update permissions for resources and relations", async () => {
+it("uses task permissions for labels, parents and custom fields", async () => {
   const f = await fixture("limited");
   await db.insert(schema.workspaceRoleTable).values({
     workspaceId: f.workspace.id,
@@ -265,7 +265,7 @@ it("requires label and task update permissions for resources and relations", asy
     .returning();
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: f.project.id, title: "task", number: 1 })
+    .values({ projectId: f.project.id, title: "task", number: null })
     .returning();
   expect(
     (
@@ -277,7 +277,7 @@ it("requires label and task update permissions for resources and relations", asy
         "label-create",
       )
     ).status,
-  ).toBe(403);
+  ).toBe(200);
   expect(
     (
       await request(
@@ -292,7 +292,7 @@ it("requires label and task update permissions for resources and relations", asy
         "label-patch",
       )
     ).status,
-  ).toBe(403);
+  ).toBe(200);
   await db
     .update(schema.workspaceRoleTable)
     .set({

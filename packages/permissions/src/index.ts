@@ -28,7 +28,7 @@ export const member = ac.newRole({
   ...memberAc.statements,
   project: ["read"],
   task: ["create", "read", "update"],
-  label: ["create", "read", "update", "delete"],
+  label: ["read"],
   workspace: ["read"],
 });
 

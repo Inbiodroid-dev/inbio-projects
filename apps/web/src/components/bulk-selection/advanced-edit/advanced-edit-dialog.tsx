@@ -37,8 +37,7 @@ export default function AdvancedEditDialog({
   const sessionId = useId();
   const closeRequest = useRef<(() => void) | null>(null);
   const { data: workspace } = useActiveWorkspace();
-  const { canUpdateTasks, canAssignTasks, canUpdateLabels } =
-    useWorkspacePermission();
+  const { canUpdateTasks, canAssignTasks } = useWorkspacePermission();
   const columns = useGetColumns(projectId);
   const definitions = useGetCustomFieldsByProject(projectId);
   const values = useGetCustomFieldValuesByProject(projectId);
@@ -130,7 +129,7 @@ export default function AdvancedEditDialog({
             members={members.data ?? []}
             canEdit={canUpdateTasks()}
             canAssign={canAssignTasks()}
-            canLabels={canUpdateLabels()}
+            canLabels={canUpdateTasks()}
           />
         )}
       </DialogContent>

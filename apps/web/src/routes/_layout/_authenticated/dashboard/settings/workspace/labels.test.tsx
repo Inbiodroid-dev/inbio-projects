@@ -25,6 +25,7 @@ const m = vi.hoisted(() => ({
   error: vi.fn(),
   pending: false,
   manageProjectLabels: false,
+  manageWorkspaceLabels: true,
   move: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
@@ -40,9 +41,9 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     workspace: { id: "workspace" },
-    canCreateLabels: () => true,
-    canUpdateLabels: () => true,
-    canDeleteLabels: () => true,
+    canCreateLabels: () => m.manageWorkspaceLabels,
+    canUpdateLabels: () => m.manageWorkspaceLabels,
+    canDeleteLabels: () => m.manageWorkspaceLabels,
     canManageProjectLabels: () => m.manageProjectLabels,
   }),
 }));
@@ -99,6 +100,20 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.pending = false;
   m.manageProjectLabels = false;
+  m.manageWorkspaceLabels = true;
+});
+it("hides workspace label management from members without permission", () => {
+  m.manageWorkspaceLabels = false;
+  render(<Component />);
+  expect(screen.getByText("bug")).toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Edit Label" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", {
+      name: "settings:workspaceLabels.resumeDeletion",
+    }),
+  ).not.toBeInTheDocument();
 });
 describe("resuming workspace label deletion", () => {
   it("shows persisted deletion state, prevents editing and resumes after confirmation", async () => {

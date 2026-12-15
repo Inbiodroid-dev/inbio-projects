@@ -844,7 +844,7 @@ export function registerTools(
     "create_label",
     {
       description:
-        "Create a workspace label, shared by every project (optionally attach to a task). Names are unique ignoring case: an existing workspace label is returned as is, and a name already used by a project label fails with LABEL_NAME_CONFLICT (use move_project_label_to_workspace instead). For a label that belongs to one project use create_project_label.",
+        "Create a workspace label, shared by every project (optionally attach to a task). Requires label:create permission, granted by default to owners and admins. To apply an existing label use attach_label_to_task, which requires task:update. Names are unique ignoring case: an existing workspace label is returned as is, and a name already used by a project label fails with LABEL_NAME_CONFLICT (use move_project_label_to_workspace instead). For a label that belongs to one project use create_project_label.",
       inputSchema: z.object({
         name: nonEmptyString,
         color: hexColorSchema,

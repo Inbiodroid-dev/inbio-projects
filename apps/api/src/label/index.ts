@@ -176,7 +176,7 @@ const attachLabelToTaskRoute = createRoute({
     "Attach an existing label to a task. A project label can only be attached to tasks of its project.",
   middleware: [
     workspaceAccess.fromLabel(),
-    requireWorkspacePermission({ label: ["update"] }),
+    requireWorkspacePermission({ task: ["update"] }),
   ] as const,
   request: {
     params: labelParam,
@@ -191,7 +191,7 @@ const attachLabelToTaskRoute = createRoute({
       "Label and task belong to different workspaces, or a project label and a task of another project",
     ),
     403: errorResponse(
-      "No access to the project, or missing label:update permission",
+      "No access to the project, or missing task:update permission",
     ),
     404: errorResponse("Label or task not found"),
     409: errorResponse("The workspace label is being deleted"),
@@ -207,14 +207,14 @@ const detachLabelFromTaskRoute = createRoute({
   description: "Detach a label from its current task",
   middleware: [
     workspaceAccess.fromLabel(),
-    requireWorkspacePermission({ label: ["update"] }),
+    requireWorkspacePermission({ task: ["update"] }),
   ] as const,
   request: { params: labelParam },
   responses: {
     200: jsonResponse("Label detached from task successfully", labelSchema),
     400: errorResponse("Label is not assigned to a task"),
     403: errorResponse(
-      "No access to the project, or missing label:update permission",
+      "No access to the project, or missing task:update permission",
     ),
     404: errorResponse("Label or task not found"),
   },
