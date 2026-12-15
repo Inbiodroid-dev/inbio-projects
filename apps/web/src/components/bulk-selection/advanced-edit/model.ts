@@ -9,13 +9,11 @@ export type Task = Pick<
   | "number"
   | "title"
   | "description"
-  | "status"
   | "priority"
-  | "userId"
+  | "integrationId"
   | "startDate"
   | "dueDate"
   | "parentTask"
-  | "assigneeName"
 >;
 export type Label = Awaited<ReturnType<typeof getLabelsByTask>>[number];
 export type Changes = BulkPatchTasksRequest["body"]["tasks"][number]["changes"];
@@ -28,9 +26,9 @@ export type Draft = {
 export type Values = {
   title: string;
   description: string;
-  status: string;
   priority: Priority;
-  userId: string;
+  /** The task's GitHub repository; empty for none. */
+  integrationId: string;
   startDate: string;
   dueDate: string;
   labels: string[];
@@ -46,9 +44,8 @@ export function createDraft(
   const values: Values = {
     title: task.title,
     description: task.description ?? "",
-    status: task.status,
     priority: task.priority as Priority,
-    userId: task.userId ?? "",
+    integrationId: task.integrationId ?? "",
     startDate: task.startDate?.slice(0, 10) ?? "",
     dueDate: task.dueDate?.slice(0, 10) ?? "",
     labels: Array.from(new Set(labels.map((label) => label.name))).sort(),
@@ -72,9 +69,9 @@ export function changesFor(draft: Draft, availableLabels: Label[]): Changes {
   if (before.title !== after.title) changes.title = after.title;
   if (before.description !== after.description)
     changes.description = after.description;
-  if (before.status !== after.status) changes.status = after.status;
   if (before.priority !== after.priority) changes.priority = after.priority;
-  if (before.userId !== after.userId) changes.userId = after.userId;
+  if (before.integrationId !== after.integrationId)
+    changes.integrationId = after.integrationId || null;
   if (before.startDate !== after.startDate)
     changes.startDate = after.startDate || null;
   if (before.dueDate !== after.dueDate) changes.dueDate = after.dueDate || null;

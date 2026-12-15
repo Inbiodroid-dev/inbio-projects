@@ -1,20 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GithubIcon } from "@/components/icons/github-icon";
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { GithubIntegration } from "@/fetchers/github-integration/list-github-integrations";
 import useExternalLinks from "@/hooks/queries/external-link/use-external-links";
 import { useUpdateTaskRepository } from "@/hooks/mutations/task/use-update-task-repository";
 import { toast } from "@/lib/toast";
+import RepositoryChoice, { NO_REPOSITORY } from "./repository-choice";
 import TaskRepositoryDetachDialog from "./task-repository-detach-dialog";
-
-const NONE = "none";
 
 type Props = {
   taskId: string;
@@ -53,21 +44,20 @@ export default function TaskRepositorySelect({
         (repository) => repository.id === issueLinks[0]?.integrationId,
       )
     : undefined;
-  const items = [
-    { value: NONE, label: t("tasks:properties.repositoryNone") },
-    ...repositories.map((repository) => ({
-      value: repository.id,
-      label: `${repository.repositoryOwner}/${repository.repositoryName}`,
-    })),
-  ];
-  const current = value && ids.has(value) ? value : NONE;
+  const nameOf = (id: string) => {
+    const repository = repositories.find((item) => item.id === id);
+    return repository
+      ? `${repository.repositoryOwner}/${repository.repositoryName}`
+      : undefined;
+  };
+  const current = value && ids.has(value) ? value : NO_REPOSITORY;
 
   const change = async (next: string) => {
     try {
       await mutateAsync({
         taskId,
         projectId,
-        integrationId: next === NONE ? null : next,
+        integrationId: next === NO_REPOSITORY ? null : next,
       });
       toast.success(t("tasks:properties.repositoryChanged"));
       return true;
@@ -86,10 +76,7 @@ export default function TaskRepositorySelect({
     if (issueNumbers.length) {
       setConfirmation({
         next,
-        target:
-          next === NONE
-            ? undefined
-            : items.find((item) => item.value === next)?.label,
+        target: next === NO_REPOSITORY ? undefined : nameOf(next),
       });
       return;
     }
@@ -98,35 +85,18 @@ export default function TaskRepositorySelect({
 
   return (
     <>
-      <Select
-        items={items}
-        value={current}
+      <RepositoryChoice
+        value={value}
+        repositories={repositories}
         disabled={disabled || isPending}
-        onValueChange={(next) => {
-          if (typeof next === "string") requestChange(next);
-        }}
-      >
-        <SelectTrigger size="sm" aria-label={t("tasks:properties.repository")}>
-          <GithubIcon aria-hidden="true" className="size-3.5" />
-          <SelectValue>
-            {items.find((item) => item.value === current)?.label}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectPopup>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectPopup>
-      </Select>
+        label={t("tasks:properties.repository")}
+        onChange={(next) => requestChange(next ?? NO_REPOSITORY)}
+      />
       <TaskRepositoryDetachDialog
         open={confirmation !== null}
         issueNumbers={issueNumbers}
         repository={
-          closingIntegration
-            ? `${closingIntegration.repositoryOwner}/${closingIntegration.repositoryName}`
-            : undefined
+          closingIntegration ? nameOf(closingIntegration.id) : undefined
         }
         target={confirmation?.target}
         pending={isPending}

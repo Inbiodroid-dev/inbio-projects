@@ -13,6 +13,8 @@ Every task has an assignee. A task without a parent must set `userId`. A subtask
 
 To choose the GitHub repository that receives a task's issue, set `integrationId` to the integration ID of a repository connected to the project, or `null` to keep the task out of GitHub: no issue, branch links or pull requests. When omitted, a subtask uses its parent's repository (including a parent in the same batch), and a project with exactly one GitHub repository uses that one.
 
+A bulk update changes a task's repository the same way: `{ "taskId": "TASK_ID", "changes": { "integrationId": "REPOSITORY_ID" } }`, or `null` to take it out of GitHub. The repository must be connected to the task's project. Leaving a repository closes the task's issue there and removes its branch and pull request links; if GitHub cannot close one, the whole batch fails and nothing changes. A dry run validates the repository without touching GitHub.
+
 ```json
 {
   "tasks": [

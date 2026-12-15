@@ -6,6 +6,7 @@ import {
   columnTable,
   customFieldDefinitionTable,
   customFieldValueTable,
+  integrationTable,
   labelTable,
   projectTable,
   taskReminderSentTable,
@@ -24,6 +25,7 @@ import { removeAssigneeFromCollaborators } from "./collaborator-rules";
 import { bulkPatchTasksBody } from "../schema";
 import type { z } from "../../openapi";
 import { chunks } from "./bulk-chunks";
+import { detachTaskRepository } from "../detach-task-repository";
 import { planBulkPatch } from "./plan-bulk-patch";
 import { reserveBulkTaskPositions } from "./reserve-bulk-task-positions";
 
@@ -159,6 +161,18 @@ async function patchInTransaction(
         .from(customFieldValueTable)
         .where(inArray(customFieldValueTable.taskId, ids))
     : [];
+  const repositories = new Set<string>();
+  if (input.tasks.some(({ changes }) => changes.integrationId))
+    for (const row of await tx
+      .select({ id: integrationTable.id })
+      .from(integrationTable)
+      .where(
+        and(
+          eq(integrationTable.projectId, projectId),
+          eq(integrationTable.type, "github"),
+        ),
+      ))
+      repositories.add(row.id);
   const plan = planBulkPatch(
     input.tasks,
     tasks,
@@ -168,6 +182,7 @@ async function patchInTransaction(
     values,
     statuses,
     workspaceId,
+    repositories,
   );
   // A subtask takes its parent's assignee, so only other tasks can be reassigned.
   const reassigned = plan.filter(
@@ -215,6 +230,17 @@ async function patchInTransaction(
     await tx.execute(
       sql`UPDATE ${taskTable} AS target SET title = source.title, description = source.description, status = source.status, column_id = source.column_id, priority = source.priority, assignee_id = source.assignee_id, start_date = source.start_date, due_date = source.due_date, position = coalesce(source.position, target.position), updated_at = now() FROM (VALUES ${rows}) AS source(id, title, description, status, column_id, priority, assignee_id, start_date, due_date, position) WHERE target.id = source.id`,
     );
+  }
+  // Leaving a repository closes the task's issue there; a GitHub failure
+  // fails the whole batch, so no task is left half moved.
+  for (const { before, after, repositoryChanged } of plan) {
+    if (!repositoryChanged) continue;
+    if (before.integrationId)
+      await detachTaskRepository(tx, before.id, before.integrationId);
+    await tx
+      .update(taskTable)
+      .set({ integrationId: after.integrationId, updatedAt: new Date() })
+      .where(eq(taskTable.id, before.id));
   }
   // The new assignee stops being a collaborator, and the subtasks of a
   // reassigned parent follow it, in the same transaction.

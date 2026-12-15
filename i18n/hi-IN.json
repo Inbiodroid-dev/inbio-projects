@@ -2930,7 +2930,6 @@
 			"count": "{{count}} चयनित कार्य · {{changed}} परिवर्तित",
 			"count_one": "{{count}} चयनित कार्य · {{changed}} बदला गया",
 			"count_other": "{{count}} चयनित कार्य · {{changed}} परिवर्तित",
-			"unassigned": "असाइन नहीं किया गया",
 			"invalid": "कार्य {{task}} के लिए शीर्षक, दिनांक और आवश्यक फ़ील्ड जांचें।",
 			"error": "परिवर्तन सहेजे नहीं जा सके.",
 			"uncertain": "परिणाम अनिश्चित है। इस ऑपरेशन को हल करने के लिए पुनः प्रयास करें।",
@@ -2938,25 +2937,30 @@
 			"discard": "सहेजे न गए परिवर्तन त्यागें?",
 			"retry": "पुनः प्रयास करें",
 			"save": "परिवर्तन सहेजें",
-			"parentWarning": "मूल कार्य के लिए कौन जिम्मेदार है, इसे बदलने से यह भी बदल जाता है कि इसके उप-कार्यों के लिए कौन जिम्मेदार है। एक उपकार्य अपने मूल कार्य के लिए जिम्मेदार व्यक्ति को विरासत में मिलता है।",
 			"task": "कार्य",
-			"applyFirst": "सभी कार्यों पर पहली पंक्ति का मान लागू करें",
 			"reset": "रीसेट",
 			"fields": {
 				"title": "शीर्षक",
 				"description": "विवरण",
-				"status": "स्थिति",
 				"priority": "प्राथमिकता",
-				"userId": "जिम्मेदार व्यक्ति",
 				"startDate": "आरंभ तिथि",
 				"dueDate": "नियत तिथि",
 				"labels": "लेबल",
-				"customFields": "कस्टम फ़ील्ड"
+				"customFields": "कस्टम फ़ील्ड",
+				"integrationId": "Repository"
 			},
 			"clear": "साफ़ करें",
 			"labelUnavailable": "बदला हुआ लेबल अब उपलब्ध नहीं है। कार्यों को बंद करें और पुनः लोड करें।",
 			"success_one": "अद्यतन {{count}} कार्य",
-			"success_other": "अद्यतन {{count}} कार्य"
+			"success_other": "अद्यतन {{count}} कार्य",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

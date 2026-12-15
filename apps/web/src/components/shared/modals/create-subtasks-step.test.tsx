@@ -35,6 +35,14 @@ vi.mock(
   "@/hooks/queries/github-integration/use-list-github-integrations",
   () => ({ default: () => ({ data: m.repositories }) }),
 );
+vi.mock("@/hooks/queries/github-integration/use-default-repositories", () => ({
+  default: () => ({
+    data: {
+      task: null,
+      subtask: m.repositories.length === 1 ? m.repositories[0].id : null,
+    },
+  }),
+}));
 vi.mock("@/lib/toast", () => ({ toast: { success: m.toast } }));
 
 const tasks: CreatedTask[] = ["a", "b", "c"].map((id, index) => ({

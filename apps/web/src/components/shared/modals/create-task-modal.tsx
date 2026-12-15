@@ -25,6 +25,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { GithubIcon } from "@/components/icons/github-icon";
 import TaskDescriptionEditor from "@/components/task/task-description-editor";
+import useDefaultRepositories from "@/hooks/queries/github-integration/use-default-repositories";
 import useListGithubIntegrations from "@/hooks/queries/github-integration/use-list-github-integrations";
 import {
   Accordion,
@@ -127,7 +128,7 @@ import {
   type BatchExecution,
   type TaskDraft,
 } from "./create-task-batch";
-import { defaultRepository, withDefaultRepository } from "./default-repository";
+import { withDefaultRepository } from "./default-repository";
 import { CreateSubtasksStep } from "./create-subtasks-step";
 import { getInitialTaskColumn } from "./initial-task-column";
 import type {
@@ -384,10 +385,15 @@ function CreateTaskModalContent({
   const { data: loadedRepositories } =
     useListGithubIntegrations(resolvedProjectId);
   const githubRepositories = loadedRepositories ?? [];
-  const fallbackRepository = defaultRepository(
-    loadedRepositories,
-    Boolean(parent),
-  );
+  const { data: defaultRepositories } =
+    useDefaultRepositories(resolvedProjectId);
+  const fallbackRepository = defaultRepositories
+    ? parent
+      ? defaultRepositories.subtask
+      : defaultRepositories.task
+    : undefined;
+  // Without the project's default, the server's own rule would apply instead.
+  const awaitingRepository = Boolean(resolvedProjectId) && !defaultRepositories;
   const selectedIntegrationId =
     integrationId === undefined ? fallbackRepository : integrationId;
   const { data: workspaceLabels = [] } =
@@ -790,6 +796,7 @@ function CreateTaskModalContent({
       !resolvedProjectId ||
       !workspace?.id ||
       awaitingColumns ||
+      awaitingRepository ||
       isPreparingDraft
     )
       return;
@@ -948,6 +955,7 @@ function CreateTaskModalContent({
       pendingUploadsRef.current > 0 ||
       !canCreateTaskCapability ||
       awaitingColumns ||
+      awaitingRepository ||
       !title.trim() ||
       !resolvedProjectId ||
       assigneeUnconfirmed ||
@@ -2360,6 +2368,7 @@ function CreateTaskModalContent({
                       !resolvedProjectId ||
                       isSubmitting ||
                       awaitingColumns ||
+                      awaitingRepository ||
                       isPreparingDraft
                 }
                 aria-busy={

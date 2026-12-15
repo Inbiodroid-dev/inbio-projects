@@ -2930,7 +2930,6 @@
 			"count": "{{count}} ausgewählte Aufgaben · {{changed}} geändert",
 			"count_one": "{{count}} ausgewählte Aufgabe · {{changed}} geändert",
 			"count_other": "{{count}} ausgewählte Aufgaben · {{changed}} geändert",
-			"unassigned": "Nicht zugewiesen",
 			"invalid": "Überprüfen Sie den Titel, die Termine und die erforderlichen Felder für die Aufgabe {{task}}.",
 			"error": "Die Änderungen konnten nicht gespeichert werden.",
 			"uncertain": "Der Ausgang ist ungewiss. Versuchen Sie erneut, diesen Vorgang zu beheben.",
@@ -2938,25 +2937,30 @@
 			"discard": "Nicht gespeicherte Änderungen verwerfen?",
 			"retry": "Wiederholen",
 			"save": "Änderungen speichern",
-			"parentWarning": "Wenn Sie ändern, wer für eine übergeordnete Aufgabe verantwortlich ist, ändert sich auch, wer für die Unteraufgaben verantwortlich ist. Eine Unteraufgabe erbt die Person, die für ihre übergeordnete Aufgabe verantwortlich ist.",
 			"task": "Aufgabe",
-			"applyFirst": "Wenden Sie den Wert der ersten Zeile auf alle Aufgaben an",
 			"reset": "Zurücksetzen",
 			"fields": {
 				"title": "Titel",
 				"description": "Beschreibung",
-				"status": "-Status",
 				"priority": "Priorität",
-				"userId": "Verantwortliche Person",
 				"startDate": "Startdatum",
 				"dueDate": "Fälligkeitsdatum",
 				"labels": "Etiketten",
-				"customFields": "Benutzerdefinierte Felder"
+				"customFields": "Benutzerdefinierte Felder",
+				"integrationId": "Repository"
 			},
 			"clear": "Leeren",
 			"labelUnavailable": "Ein geändertes Label ist nicht mehr verfügbar. Schließen Sie die Aufgaben und laden Sie sie neu.",
 			"success_one": "{{count}} Aufgabe aktualisiert",
-			"success_other": "{{count}} Aufgaben aktualisiert"
+			"success_other": "{{count}} Aufgaben aktualisiert",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

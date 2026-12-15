@@ -2930,7 +2930,6 @@
 			"count": "{{count}} seçilmiş tapşırıqlar · {{changed}} dəyişdirildi",
 			"count_one": "{{count}} seçilmiş tapşırıq · {{changed}} dəyişdirildi",
 			"count_other": "{{count}} seçilmiş tapşırıq · {{changed}} dəyişdirildi",
-			"unassigned": "Təyin olunmayıb",
 			"invalid": "{{task}} tapşırığı üçün başlığı, tarixləri və tələb olunan sahələri yoxlayın.",
 			"error": "Dəyişiklikləri saxlamaq mümkün olmadı.",
 			"uncertain": "Nəticə qeyri-müəyyəndir. Bu əməliyyatı həll etmək üçün yenidən cəhd edin.",
@@ -2938,25 +2937,30 @@
 			"discard": "Yadda saxlanmamış dəyişikliklər ləğv edilsin?",
 			"retry": "Yenidən cəhd edin",
 			"save": "Dəyişiklikləri yadda saxlayın",
-			"parentWarning": "Valideyn tapşırığına kimin cavabdeh olduğunu dəyişmək onun alt tapşırıqlarına kimin cavabdeh olduğunu da dəyişir. Alt tapşırıq, ana vəzifəsinə cavabdeh olan şəxsi miras alır.",
 			"task": "Tapşırığı",
-			"applyFirst": "Birinci cərgənin dəyərini bütün tapşırıqlara tətbiq edin",
 			"reset": "Sıfırla",
 			"fields": {
 				"title": "Başlıq",
 				"description": "Təsviri",
-				"status": "Vəziyyəti",
 				"priority": "Prioritet",
-				"userId": "Cavabdeh",
 				"startDate": "Başlama tarixi",
 				"dueDate": "Son tarix",
 				"labels": "Etiketləri",
-				"customFields": "Fərdi sahələr"
+				"customFields": "Fərdi sahələr",
+				"integrationId": "Repository"
 			},
 			"clear": "Təmizlə",
 			"labelUnavailable": "Dəyişdirilmiş etiket artıq mövcud deyil. Tapşırıqları bağlayın və yenidən yükləyin.",
 			"success_one": "{{count}} tapşırıq yeniləndi",
-			"success_other": "{{count}} tapşırıq yeniləndi"
+			"success_other": "{{count}} tapşırıq yeniləndi",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

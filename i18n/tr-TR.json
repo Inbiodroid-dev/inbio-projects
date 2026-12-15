@@ -2930,7 +2930,6 @@
 			"count": "{{count}} seçilmiş görevler · {{changed}} değiştirildi",
 			"count_one": "{{count}} seçili görev · {{changed}} değiştirildi",
 			"count_other": "{{count}} seçili görev · {{changed}} değiştirildi",
-			"unassigned": "Atanmamış",
 			"invalid": "{{task}} görevi için başlığı, tarihleri ve gerekli alanları kontrol edin.",
 			"error": "Değişiklikler kaydedilemedi.",
 			"uncertain": "Sonuç belirsiz. Bu işlemi çözmeyi yeniden deneyin.",
@@ -2938,25 +2937,30 @@
 			"discard": "Kaydedilmemiş değişiklikler silinsin mi?",
 			"retry": "Tekrar Dene",
 			"save": "Değişiklikleri kaydet",
-			"parentWarning": "Bir üst görevden kimin sorumlu olduğunu değiştirmek aynı zamanda alt görevlerden kimin sorumlu olduğunu da değiştirir. Bir alt görev, üst görevinden sorumlu kişiyi devralır.",
 			"task": "Görev",
-			"applyFirst": "İlk satırın değerini tüm görevlere uygula",
 			"reset": "Sıfırla",
 			"fields": {
 				"title": "Başlık",
 				"description": "Açıklama",
-				"status": "Durumu",
 				"priority": "Öncelik",
-				"userId": "Sorumlu",
 				"startDate": "Başlangıç tarihi",
 				"dueDate": "Son tarih",
 				"labels": "Etiketler",
-				"customFields": "Özel alanlar"
+				"customFields": "Özel alanlar",
+				"integrationId": "Repository"
 			},
 			"clear": "Temizle",
 			"labelUnavailable": "Değiştirilmiş etiket artık mevcut değil. Görevleri kapatın ve yeniden yükleyin.",
 			"success_one": "{{count}} görev güncellendi",
-			"success_other": "{{count}} görev güncellendi"
+			"success_other": "{{count}} görev güncellendi",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

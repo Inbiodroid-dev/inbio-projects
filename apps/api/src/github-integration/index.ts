@@ -30,6 +30,7 @@ import createGithubIntegration from "./controllers/create-github-integration";
 import deleteGithubIntegration from "./controllers/delete-github-integration";
 import getGithubIntegration from "./controllers/get-github-integration";
 import { importIssues } from "./controllers/import-issues";
+import getDefaultRepositories from "./controllers/get-default-repositories";
 import listGithubIntegrations from "./controllers/list-github-integrations";
 import listUserRepositories from "./controllers/list-user-repositories";
 import verifyGithubInstallation from "./controllers/verify-github-installation";
@@ -38,6 +39,7 @@ import {
   createdGithubIntegrationSchema,
   deleteResultSchema,
   githubAppInfoSchema,
+  defaultRepositoriesSchema,
   githubIntegrationSchema,
   githubRepositoryListSchema,
   importResultSchema,
@@ -155,6 +157,23 @@ const listIntegrationsRoute = createRoute({
       "The project's GitHub integrations",
       z.array(githubIntegrationSchema),
     ),
+    403: errorResponse("No access to the project"),
+    404: errorResponse("Project not found"),
+  },
+});
+
+const defaultRepositoriesRoute = createRoute({
+  method: "get",
+  operationId: "getDefaultRepositories",
+  path: "/project/{projectId}/default-repository",
+  tags: ["GitHub"],
+  summary: "Get the default repository for new tasks",
+  description:
+    "The repository a new task or subtask starts in when the client does not choose one. A task starts without a repository; a subtask starts in the project's only repository, or without one when it has none or several. Send integrationId when creating a task to choose another, or null for none.",
+  middleware: [workspaceAccess.fromProject("projectId")] as const,
+  request: { params: projectIdParam },
+  responses: {
+    200: jsonResponse("The default repositories", defaultRepositoriesSchema),
     403: errorResponse("No access to the project"),
     404: errorResponse("Project not found"),
   },
@@ -328,6 +347,10 @@ const githubIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
     const { integrationId } = c.req.valid("query");
     const integration = await getGithubIntegration(projectId, integrationId);
     return c.json(integration, 200);
+  })
+  .openapi(defaultRepositoriesRoute, async (c) => {
+    const { projectId } = c.req.valid("param");
+    return c.json(await getDefaultRepositories(projectId), 200);
   })
   .openapi(listIntegrationsRoute, async (c) => {
     const { projectId } = c.req.valid("param");

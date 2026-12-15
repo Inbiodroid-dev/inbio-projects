@@ -38,6 +38,9 @@ const changes = z.strictObject({
   startDate: id.nullable().optional(),
   dueDate: id.nullable().optional(),
   customFields: customFields.optional(),
+  integrationId: taskRepositorySchema.describe(
+    "The integration ID (see list_project_repositories) of the connected GitHub repository, from the task's own project, that receives the task's issue; null takes the task out of GitHub. Changing it closes the issue the task had in its old repository and removes that repository's branch and pull request links; if GitHub cannot close one, the whole batch fails and nothing changes. Omit to keep the task's repository.",
+  ),
   labels: z
     .strictObject({
       add: z.array(id).optional(),

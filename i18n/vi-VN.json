@@ -2890,7 +2890,6 @@
 			"loading": "Đang tải tác vụ…",
 			"count": "{{count}} nhiệm vụ đã chọn · {{changed}} đã thay đổi",
 			"count_other": "{{count}} nhiệm vụ đã chọn · {{changed}} đã thay đổi",
-			"unassigned": "Chưa được chỉ định",
 			"invalid": "Kiểm tra tiêu đề, ngày tháng và các trường bắt buộc cho nhiệm vụ {{task}}.",
 			"error": "Không thể lưu thay đổi.",
 			"uncertain": "Kết quả không chắc chắn. Hãy thử lại để giải quyết thao tác này.",
@@ -2898,24 +2897,28 @@
 			"discard": "Hủy các thay đổi chưa được lưu?",
 			"retry": "Thử lại",
 			"save": "Lưu thay đổi",
-			"parentWarning": "Việc thay đổi người chịu trách nhiệm về nhiệm vụ chính cũng thay đổi người chịu trách nhiệm về nhiệm vụ con của nó. Một nhiệm vụ con kế thừa người chịu trách nhiệm về nhiệm vụ chính của nó.",
 			"task": "Nhiệm vụ",
-			"applyFirst": "Áp dụng giá trị của hàng đầu tiên cho tất cả tác vụ",
 			"reset": "Cài lại",
 			"fields": {
 				"title": "Mô tả",
 				"description": "Trạng thái",
-				"status": "Ưu tiên",
 				"priority": "Sự ưu tiên",
-				"userId": "Người phụ trách",
 				"startDate": "Ngày bắt đầu",
 				"dueDate": "Ngày đến hạn",
 				"labels": "Nhãn",
-				"customFields": "Trường tùy chỉnh"
+				"customFields": "Trường tùy chỉnh",
+				"integrationId": "Repository"
 			},
 			"clear": "Xóa",
 			"labelUnavailable": "Nhãn đã thay đổi không còn nữa. Đóng và tải lại các nhiệm vụ.",
-			"success_other": "Cập nhật {{count}} nhiệm vụ"
+			"success_other": "Cập nhật {{count}} nhiệm vụ",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

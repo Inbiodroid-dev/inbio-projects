@@ -30,6 +30,12 @@ export default function useBulkPatchTasks() {
           });
         }
       }
+      // Choosing a repository can create the task's issue, and leaving one removes its links.
+      for (const { taskId, changes } of body.tasks)
+        if (changes.integrationId !== undefined)
+          void queryClient.invalidateQueries({
+            queryKey: ["external-links", taskId],
+          });
       if (body.tasks.some(({ changes }) => changes.labels !== undefined)) {
         void queryClient.invalidateQueries({ queryKey: ["labels"] });
       }

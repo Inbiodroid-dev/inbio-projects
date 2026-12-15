@@ -3181,7 +3181,6 @@
 			"loadError": "No se pudieron cargar las tareas del proyecto.",
 			"loading": "Cargando tareas…",
 			"count": "{{count}} tareas seleccionadas · {{changed}} modificadas",
-			"unassigned": "Sin responsable",
 			"invalid": "Revisa el título, las fechas y los campos obligatorios de la tarea {{task}}.",
 			"error": "No se pudieron guardar los cambios.",
 			"success_one": "Se actualizó {{count}} tarea",
@@ -3191,24 +3190,30 @@
 			"discard": "¿Descartar los cambios pendientes?",
 			"retry": "Reintentar",
 			"save": "Guardar cambios",
-			"parentWarning": "Cambiar el responsable de una tarea padre también reasigna sus subtareas. El responsable de una subtarea se hereda del padre.",
 			"task": "Tarea",
-			"applyFirst": "Aplicar primer valor a todas",
 			"reset": "Restablecer",
 			"fields": {
 				"title": "Título",
 				"description": "Descripción",
-				"status": "Estado",
 				"priority": "Prioridad",
-				"userId": "Responsable",
 				"startDate": "Inicio",
 				"dueDate": "Vencimiento",
 				"labels": "Etiquetas",
-				"customFields": "Campos personalizados"
+				"customFields": "Campos personalizados",
+				"integrationId": "Repositorio"
 			},
 			"clear": "Borrar",
 			"labelUnavailable": "Una etiqueta modificada ya no está disponible. Cierra y vuelve a cargar las tareas.",
-			"success_many": "Se actualizaron {{count}} tareas"
+			"success_many": "Se actualizaron {{count}} tareas",
+			"repositoryWarning": "Cambiar el repositorio de una tarea cierra su issue en el repositorio anterior y quita sus enlaces de ramas y pull requests. Si GitHub no puede cerrar un issue, no se cambia ninguna tarea.",
+			"repositoryConfirm_one": "{{count}} tarea saldrá de su repositorio actual: su issue se cerrará y se quitarán sus enlaces de ramas y pull requests. ¿Continuar?",
+			"repositoryConfirm_other": "{{count}} tareas saldrán de su repositorio actual: sus issues se cerrarán y se quitarán sus enlaces de ramas y pull requests. ¿Continuar?",
+			"repositoryConfirm_many": "{{count}} tareas saldrán de su repositorio actual: sus issues se cerrarán y se quitarán sus enlaces de ramas y pull requests. ¿Continuar?",
+			"applyFirstTo": "Aplicar «{{field}}» de la primera fila a las {{count}} tareas",
+			"applyFirstHint": "Copia el valor de la primera fila a todas las tareas",
+			"labelsSearch": "Buscar etiquetas…",
+			"labelsEmpty": "No hay etiquetas",
+			"labelsRemove": "Quitar etiqueta"
 		}
 	},
 	"invitations": {

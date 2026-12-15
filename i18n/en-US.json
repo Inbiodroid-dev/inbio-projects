@@ -3177,7 +3177,6 @@
 			"loadError": "Could not load the project tasks.",
 			"loading": "Loading tasks…",
 			"count": "{{count}} selected tasks · {{changed}} changed",
-			"unassigned": "Unassigned",
 			"invalid": "Check the title, dates and required fields for task {{task}}.",
 			"error": "Could not save changes.",
 			"success_one": "Updated {{count}} task",
@@ -3187,23 +3186,28 @@
 			"discard": "Discard unsaved changes?",
 			"retry": "Retry",
 			"save": "Save changes",
-			"parentWarning": "Reassigning a parent task also reassigns its subtasks. A subtask inherits its assignee from its parent.",
 			"task": "Task",
-			"applyFirst": "Apply first to all",
 			"reset": "Reset",
 			"fields": {
 				"title": "Title",
 				"description": "Description",
-				"status": "Status",
 				"priority": "Priority",
-				"userId": "Assignee",
 				"startDate": "Start date",
 				"dueDate": "Due date",
 				"labels": "Labels",
-				"customFields": "Custom fields"
+				"customFields": "Custom fields",
+				"integrationId": "Repository"
 			},
 			"clear": "Clear",
-			"labelUnavailable": "A changed label is no longer available. Close and reload the tasks."
+			"labelUnavailable": "A changed label is no longer available. Close and reload the tasks.",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

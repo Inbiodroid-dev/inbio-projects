@@ -168,3 +168,15 @@ export const createdGithubIntegrationSchema = githubIntegrationSchema
 export const deleteResultSchema = z
   .object({ success: z.boolean(), message: z.string() })
   .openapi("GitHubDeleteResult");
+
+export const defaultRepositoriesSchema = z
+  .object({
+    task: z.string().nullable().openapi({
+      description: "The repository a new task starts in. Always null.",
+    }),
+    subtask: z.string().nullable().openapi({
+      description:
+        "The repository a new subtask starts in: the project's only repository, or null when it has none or several.",
+    }),
+  })
+  .openapi("DefaultRepositories");

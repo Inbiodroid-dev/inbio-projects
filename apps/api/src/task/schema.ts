@@ -249,6 +249,17 @@ export const bulkTaskChanges = z
       )
       .optional(),
     labels: bulkLabelChanges.optional(),
+    integrationId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(128)
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "The connected GitHub repository of the task's project that receives its issue, or null for none. Changing it closes the issue the task had in its old repository and removes that repository's branch and pull request links.",
+      }),
   })
   .refine((changes) => Object.keys(changes).length > 0, {
     message: "At least one change is required",

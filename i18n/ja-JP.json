@@ -2890,7 +2890,6 @@
 			"loading": "タスクを読み込み中…",
 			"count": "{{count}} 選択されたタスク · {{changed}} が変更されました",
 			"count_other": "{{count}} 個の選択されたタスク · {{changed}} が変更されました",
-			"unassigned": "未割り当て",
 			"invalid": "タスク {{task}} のタイトル、日付、および必須フィールドを確認してください。",
 			"error": "変更を保存できませんでした。",
 			"uncertain": "結果は不確実です。この操作の解決を再試行してください。",
@@ -2898,24 +2897,28 @@
 			"discard": "未保存の変更を破棄しますか?",
 			"retry": "再試行",
 			"save": "変更を保存",
-			"parentWarning": "親タスクの責任者を変更すると、そのサブタスクの責任者も変更されます。サブタスクは、親タスクの責任者を継承します。",
 			"task": "タスク",
-			"applyFirst": "最初の行の値をすべてのタスクに適用します",
 			"reset": "リセット",
 			"fields": {
 				"title": "タイトル",
 				"description": "説明",
-				"status": "ステータス",
 				"priority": "優先",
-				"userId": "担当者",
 				"startDate": "開始日",
 				"dueDate": "期限",
 				"labels": "ラベル",
-				"customFields": "カスタムフィールド"
+				"customFields": "カスタムフィールド",
+				"integrationId": "Repository"
 			},
 			"clear": "クリア",
 			"labelUnavailable": "変更されたラベルは使用できなくなりました。タスクを閉じて再ロードします。",
-			"success_other": "{{count}} 件のタスクを更新しました"
+			"success_other": "{{count}} 件のタスクを更新しました",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"applyFirstTo": "Apply “{{field}}” from the first row to all {{count}} tasks",
+			"applyFirstHint": "Copies the first row's value to every task",
+			"labelsSearch": "Search labels…",
+			"labelsEmpty": "No labels found",
+			"labelsRemove": "Remove label"
 		}
 	},
 	"invitations": {

@@ -8,12 +8,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
 import useGetCustomFieldValuesByProject from "@/hooks/queries/custom-field/use-get-custom-field-values-by-project";
+import useListGithubIntegrations from "@/hooks/queries/github-integration/use-list-github-integrations";
 import useGetLabelsByProject from "@/hooks/queries/label/use-get-labels-by-project";
-import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
-import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import { createDraft } from "./model";
@@ -36,39 +34,37 @@ export default function AdvancedEditDialog({
   const queryClient = useQueryClient();
   const sessionId = useId();
   const closeRequest = useRef<(() => void) | null>(null);
-  const { data: workspace } = useActiveWorkspace();
-  const { canUpdateTasks, canAssignTasks, canUpdateLabels } =
-    useWorkspacePermission();
-  const columns = useGetColumns(projectId);
+  const { canUpdateTasks, canUpdateLabels } = useWorkspacePermission();
   const definitions = useGetCustomFieldsByProject(projectId);
   const values = useGetCustomFieldValuesByProject(projectId);
   const labels = useGetLabelsByProject(projectId);
-  const members = useGetProjectMembers({
-    workspaceId: workspace?.id ?? "",
-    projectId,
-  });
+  const repositories = useListGithubIntegrations(projectId);
+  // A failed list only hides the repository column; the rest still edits.
+  const repositoryList = repositories.data ?? [];
+  const withRepository = repositoryList.length > 0;
   const sourceQuery = useQuery({
-    queryKey: ["advanced-edit-sources", sessionId, projectId, taskIds],
+    queryKey: [
+      "advanced-edit-sources",
+      sessionId,
+      projectId,
+      taskIds,
+      withRepository,
+    ],
     queryFn: ({ signal }) =>
-      loadSources(queryClient, projectId, taskIds, signal),
-    enabled: taskIds.length <= 500,
+      loadSources(queryClient, projectId, taskIds, signal, withRepository),
+    enabled: taskIds.length <= 500 && !repositories.isPending,
     gcTime: 0,
     staleTime: Infinity,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
   });
   const busy =
-    [columns, definitions, values, labels, members].some(
-      (query) => query.isPending,
-    ) || sourceQuery.isPending;
-  const failed = [
-    columns,
-    definitions,
-    values,
-    labels,
-    members,
-    sourceQuery,
-  ].some((query) => query.isError && query.data === undefined);
+    [definitions, values, labels].some((query) => query.isPending) ||
+    repositories.isPending ||
+    sourceQuery.isPending;
+  const failed = [definitions, values, labels, sourceQuery].some(
+    (query) => query.isError && query.data === undefined,
+  );
   const sources = sourceQuery.data ?? [];
   const valuesByTask = new Map<string, Map<string, string | null>>();
   for (const value of values.data ?? []) {
@@ -124,12 +120,10 @@ export default function AdvancedEditDialog({
                 })),
               ),
             )}
-            columns={columns.data ?? []}
             fields={(definitions.data ?? []) as CustomFieldDefinition[]}
             labels={labels.data ?? []}
-            members={members.data ?? []}
+            repositories={repositoryList}
             canEdit={canUpdateTasks()}
-            canAssign={canAssignTasks()}
             canLabels={canUpdateLabels()}
           />
         )}

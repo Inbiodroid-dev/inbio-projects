@@ -46,6 +46,33 @@ describe("advanced edit loading", () => {
     expect(mocks.task).not.toHaveBeenCalled();
     expect(mocks.labels).not.toHaveBeenCalled();
   });
+  it("reads each task's repository from its detail, since the board omits it", async () => {
+    const client = new QueryClient();
+    board(client, [task("one"), task("two")]);
+    mocks.task.mockImplementation(async (id: string) => ({
+      ...task(id),
+      integrationId: "repo",
+    }));
+    const sources = await loadSources(
+      client,
+      "project",
+      ["one", "two"],
+      undefined,
+      true,
+    );
+    expect(mocks.task).toHaveBeenCalledTimes(2);
+    expect(sources.map((source) => source.task.integrationId)).toEqual([
+      "repo",
+      "repo",
+    ]);
+    expect(mocks.labels).not.toHaveBeenCalled();
+  });
+  it("reuses a board task that carries its repository", async () => {
+    const client = new QueryClient();
+    board(client, [{ ...task("one"), integrationId: null } as never]);
+    await loadSources(client, "project", ["one"], undefined, true);
+    expect(mocks.task).not.toHaveBeenCalled();
+  });
   it("loads deferred descriptions while retaining board labels", async () => {
     const client = new QueryClient();
     board(client, [

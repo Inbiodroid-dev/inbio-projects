@@ -1,12 +1,8 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import {
-  externalLinkTable,
-  integrationTable,
-  taskTable,
-} from "../../database/schema";
+import { taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
-import { closeGitHubIssues } from "../../plugins/github/services/close-task-issues";
+import { detachTaskRepository } from "../detach-task-repository";
 import { findProjectRepository } from "../resolve-task-repository";
 import { withLockedTask } from "./with-locked-task";
 
@@ -35,63 +31,8 @@ async function updateTaskRepository({
           "integrationId must be a GitHub repository connected to this project",
       });
 
-    if (task.integrationId) {
-      const integration = await tx.query.integrationTable.findFirst({
-        where: and(
-          eq(integrationTable.id, task.integrationId),
-          eq(integrationTable.type, "github"),
-        ),
-        columns: { config: true },
-      });
-      const links = await tx
-        .select({
-          id: externalLinkTable.id,
-          resourceType: externalLinkTable.resourceType,
-          externalId: externalLinkTable.externalId,
-        })
-        .from(externalLinkTable)
-        .where(
-          and(
-            eq(externalLinkTable.taskId, id),
-            eq(externalLinkTable.integrationId, task.integrationId),
-          ),
-        )
-        .for("update");
-
-      const issueNumbers = links
-        .filter((link) => link.resourceType === "issue")
-        .map((link) => link.externalId);
-
-      if (links.length) {
-        await tx
-          .delete(externalLinkTable)
-          .where(
-            and(
-              eq(externalLinkTable.taskId, id),
-              eq(externalLinkTable.integrationId, task.integrationId),
-            ),
-          );
-      }
-
-      if (issueNumbers.length) {
-        if (!integration?.config)
-          throw new HTTPException(502, {
-            message:
-              "The GitHub issue could not be closed, so the repository was not changed",
-          });
-        try {
-          // Closing before commit lets a failure roll the detachment back. The
-          // locked task keeps the resulting webhook waiting until its link is
-          // gone, so the old issue cannot move the task from GitHub.
-          await closeGitHubIssues(integration.config, issueNumbers);
-        } catch {
-          throw new HTTPException(502, {
-            message:
-              "The GitHub issue could not be closed, so the repository was not changed",
-          });
-        }
-      }
-    }
+    if (task.integrationId)
+      await detachTaskRepository(tx, id, task.integrationId);
 
     const [updated] = await tx
       .update(taskTable)
