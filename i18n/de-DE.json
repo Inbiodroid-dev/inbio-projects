@@ -2933,8 +2933,6 @@
 			"invalid": "Überprüfen Sie den Titel, die Termine und die erforderlichen Felder für die Aufgabe {{task}}.",
 			"error": "Die Änderungen konnten nicht gespeichert werden.",
 			"uncertain": "Der Ausgang ist ungewiss. Versuchen Sie erneut, diesen Vorgang zu beheben.",
-			"uncertainClose": "Der Ausgang ist ungewiss. Beim Schließen geht der Wiederholungsschlüssel verloren und der Vorgang wird möglicherweise wiederholt. Schließen?",
-			"discard": "Nicht gespeicherte Änderungen verwerfen?",
 			"retry": "Wiederholen",
 			"save": "Änderungen speichern",
 			"task": "Aufgabe",
@@ -2960,7 +2958,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

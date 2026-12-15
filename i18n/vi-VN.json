@@ -2893,8 +2893,6 @@
 			"invalid": "Kiểm tra tiêu đề, ngày tháng và các trường bắt buộc cho nhiệm vụ {{task}}.",
 			"error": "Không thể lưu thay đổi.",
 			"uncertain": "Kết quả không chắc chắn. Hãy thử lại để giải quyết thao tác này.",
-			"uncertainClose": "Kết quả không chắc chắn. Việc đóng sẽ làm mất phím thử lại và có thể lặp lại thao tác. Đóng?",
-			"discard": "Hủy các thay đổi chưa được lưu?",
 			"retry": "Thử lại",
 			"save": "Lưu thay đổi",
 			"task": "Nhiệm vụ",
@@ -2918,7 +2916,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

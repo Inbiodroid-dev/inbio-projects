@@ -2893,8 +2893,6 @@
 			"invalid": "Periksa judul, tanggal dan kolom yang wajib diisi untuk tugas {{task}}.",
 			"error": "Tidak dapat menyimpan perubahan.",
 			"uncertain": "Hasilnya tidak pasti. Coba lagi untuk menyelesaikan operasi ini.",
-			"uncertainClose": "Hasilnya tidak pasti. Menutup kehilangan kunci coba lagi dan mungkin mengulangi operasi. Menutup?",
-			"discard": "Buang perubahan yang belum disimpan?",
 			"retry": "Coba lagi",
 			"save": "Simpan perubahan",
 			"task": "Tugas",
@@ -2918,7 +2916,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

@@ -2893,8 +2893,6 @@
 			"invalid": "检查任务 {{task}} 的标题、日期和必填字段。",
 			"error": "无法保存更改。",
 			"uncertain": "结果不确定。重试解决此操作。",
-			"uncertainClose": "结果不确定。关闭会失去重试键，可能会重复操作。关闭？",
-			"discard": "放弃未保存的更改吗？",
 			"retry": "重试",
 			"save": "保存更改",
 			"task": "任务",
@@ -2918,7 +2916,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

@@ -3186,8 +3186,6 @@
 			"success_one": "Se actualizó {{count}} tarea",
 			"success_other": "Se actualizaron {{count}} tareas",
 			"uncertain": "El resultado es incierto. Reintenta para resolver la operación.",
-			"uncertainClose": "El resultado es incierto. Si cierras, perderás la clave de reintento y podrías repetir la operación. ¿Cerrar?",
-			"discard": "¿Descartar los cambios pendientes?",
 			"retry": "Reintentar",
 			"save": "Guardar cambios",
 			"task": "Tarea",
@@ -3213,7 +3211,24 @@
 			"applyFirstHint": "Copia el valor de la primera fila a todas las tareas",
 			"labelsSearch": "Buscar etiquetas…",
 			"labelsEmpty": "No hay etiquetas",
-			"labelsRemove": "Quitar etiqueta"
+			"labelsRemove": "Quitar etiqueta",
+			"confirm": {
+				"discard": {
+					"title": "¿Descartar los cambios sin guardar?",
+					"body": "Las ediciones que hiciste a estas tareas no se han guardado y se perderán.",
+					"action": "Descartar cambios"
+				},
+				"uncertain": {
+					"title": "¿Cerrar sin confirmar?",
+					"body": "El resultado es incierto. Al cerrar se pierde la clave de reintento y, si reintentas más tarde, la operación podría repetirse.",
+					"action": "Cerrar de todos modos"
+				},
+				"repository": {
+					"title": "¿Sacar tareas de su repositorio?",
+					"action": "Continuar"
+				},
+				"keepEditing": "Seguir editando"
+			}
 		}
 	},
 	"invitations": {

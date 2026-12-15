@@ -236,7 +236,6 @@ describe("advanced edit", () => {
       dryRun: false,
       updatedCount: 2,
     });
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     const onSuccess = setup({ second: "repo-a" });
     fireEvent.change(
       screen.getByLabelText("tasks:advancedEdit.fields.integrationId 1"),
@@ -250,28 +249,39 @@ describe("advanced edit", () => {
       screen.getByText("tasks:advancedEdit.repositoryWarning"),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
+    fireEvent.click(
+      await screen.findByText("tasks:advancedEdit.confirm.repository.action"),
+    );
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
     expect(mock.mutate.mock.calls[0][0].body.tasks).toEqual([
       { taskId: "one", changes: { integrationId: "repo-b" } },
       { taskId: "two", changes: { integrationId: null } },
     ]);
-    expect(confirm).toHaveBeenCalledTimes(1);
-    confirm.mockRestore();
   });
-  it("does not save when leaving a repository is not confirmed", () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  it("does not save when leaving a repository is cancelled", async () => {
     setup({ second: "repo-a" });
     fireEvent.change(
       screen.getByLabelText("tasks:advancedEdit.fields.integrationId 2"),
       { target: { value: "" } },
     );
     fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
+    expect(
+      await screen.findByText("tasks:advancedEdit.confirm.repository.title"),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByText("common:actions.cancel", {
+        selector: "[data-slot=alert-dialog-close]",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByText("tasks:advancedEdit.confirm.repository.title"),
+      ).not.toBeInTheDocument(),
+    );
     expect(mock.mutate).not.toHaveBeenCalled();
-    confirm.mockRestore();
   });
   it("asks for no confirmation when a task only joins a repository", async () => {
     mock.mutate.mockResolvedValue({ dryRun: false, updatedCount: 1 });
-    const confirm = vi.spyOn(window, "confirm");
     const onSuccess = setup();
     fireEvent.change(
       screen.getByLabelText("tasks:advancedEdit.fields.integrationId 1"),
@@ -279,8 +289,9 @@ describe("advanced edit", () => {
     );
     fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
-    expect(confirm).not.toHaveBeenCalled();
-    confirm.mockRestore();
+    expect(
+      screen.queryByText("tasks:advancedEdit.confirm.repository.title"),
+    ).not.toBeInTheDocument();
   });
   it("runs a dry run and retries an uncertain execution with identical payload and key", async () => {
     mock.mutate

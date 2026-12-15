@@ -2933,8 +2933,6 @@
 			"invalid": "कार्य {{task}} के लिए शीर्षक, दिनांक और आवश्यक फ़ील्ड जांचें।",
 			"error": "परिवर्तन सहेजे नहीं जा सके.",
 			"uncertain": "परिणाम अनिश्चित है। इस ऑपरेशन को हल करने के लिए पुनः प्रयास करें।",
-			"uncertainClose": "परिणाम अनिश्चित है। बंद करने से पुनः प्रयास कुंजी खो जाती है और ऑपरेशन दोहराया जा सकता है। बंद करना?",
-			"discard": "सहेजे न गए परिवर्तन त्यागें?",
 			"retry": "पुनः प्रयास करें",
 			"save": "परिवर्तन सहेजें",
 			"task": "कार्य",
@@ -2960,7 +2958,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

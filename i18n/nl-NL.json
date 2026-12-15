@@ -2933,8 +2933,6 @@
 			"invalid": "Controleer de titel, datums en verplichte velden voor taak {{task}}.",
 			"error": "Kon de wijzigingen niet opslaan.",
 			"uncertain": "De uitkomst is onzeker. Probeer deze bewerking opnieuw op te lossen.",
-			"uncertainClose": "De uitkomst is onzeker. Bij het sluiten gaat de toets voor opnieuw proberen verloren en wordt de bewerking mogelijk herhaald. Dichtbij?",
-			"discard": "Niet-opgeslagen wijzigingen negeren?",
 			"retry": "Opnieuw proberen",
 			"save": "Wijzigingen opslaan",
 			"task": "Taak",
@@ -2960,7 +2958,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

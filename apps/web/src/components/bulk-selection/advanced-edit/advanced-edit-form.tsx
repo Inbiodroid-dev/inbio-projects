@@ -25,6 +25,7 @@ import { HttpError } from "@/lib/http-error";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { toast } from "@/lib/toast";
 import ApplyFirstButton from "./apply-first-button";
+import ConfirmDialog, { type Prompt } from "./confirm-dialog";
 import LabelsCell from "./labels-cell";
 import {
   changesFor,
@@ -90,6 +91,7 @@ export default function AdvancedEditForm({
   const [error, setError] = useState("");
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([]);
   const [uncertain, setUncertain] = useState<Execution | null>(null);
+  const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -111,35 +113,22 @@ export default function AdvancedEditForm({
   }
   function requestClose() {
     if (busyRef.current) return;
-    if (
-      (changedCount || uncertain) &&
-      !window.confirm(
-        t(
-          uncertain
-            ? "tasks:advancedEdit.uncertainClose"
-            : "tasks:advancedEdit.discard",
-        ),
-      )
-    )
-      return;
-    onClose();
+    if (uncertain) setPrompt({ kind: "uncertain" });
+    else if (changedCount) setPrompt({ kind: "discard" });
+    else onClose();
   }
   useImperativeHandle(closeRequest, () => requestClose);
 
-  async function save() {
+  async function save(confirmed = false) {
     if (busyRef.current || (!changedCount && !uncertain)) return;
     const leaving = drafts.filter(
       (draft) =>
         draft.original.integrationId && fieldChanged(draft, "integrationId"),
     ).length;
-    if (
-      !uncertain &&
-      leaving &&
-      !window.confirm(
-        t("tasks:advancedEdit.repositoryConfirm", { count: leaving }),
-      )
-    )
+    if (!uncertain && leaving && !confirmed) {
+      setPrompt({ kind: "repository", count: leaving });
       return;
+    }
     const unresolvedLabels = drafts.some((draft) =>
       [...draft.original.labels, ...draft.values.labels].some(
         (name) =>
@@ -516,6 +505,16 @@ export default function AdvancedEditForm({
           )}
         </Button>
       </DialogFooter>
+      <ConfirmDialog
+        prompt={prompt}
+        onCancel={() => setPrompt(null)}
+        onConfirm={() => {
+          const confirmed = prompt;
+          setPrompt(null);
+          if (confirmed?.kind === "repository") void save(true);
+          else onClose();
+        }}
+      />
     </>
   );
 }
