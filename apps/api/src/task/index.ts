@@ -166,9 +166,12 @@ const listTasksRoute = createRoute({
   request: { params: projectIdParam, query: listTasksQuery },
   responses: {
     200: jsonResponse("The project board", boardSchema),
+    400: errorResponse(
+      "Both custom field filter parameters are required together",
+    ),
     503: errorResponse("Task list request timed out"),
     403: errorResponse("No access to the project"),
-    404: errorResponse("Project not found"),
+    404: errorResponse("Project or custom field not found"),
   },
 });
 

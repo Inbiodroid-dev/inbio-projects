@@ -50,6 +50,14 @@ export const MAX_BULK_TASKS = 500;
 
 // Required object of optional filters: a RouteParameter cannot itself be optional.
 export const listTasksQuery = z.object({
+  customFieldId: z.string().min(1).optional().openapi({
+    description:
+      "Project custom field ID; provide together with customFieldValue.",
+  }),
+  customFieldValue: z.string().optional().openapi({
+    description:
+      "Exact stored value, or one exact option for multiselect; provide together with customFieldId.",
+  }),
   status: z.string().optional(),
   priority: z.string().optional(),
   assigneeId: z.string().optional(),

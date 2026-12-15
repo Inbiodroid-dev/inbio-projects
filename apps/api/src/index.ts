@@ -337,7 +337,10 @@ export function createApp() {
         security: [],
         request: {
           params: z.object({ id: z.string() }),
-          query: listTasksQuery,
+          query: listTasksQuery.omit({
+            customFieldId: true,
+            customFieldValue: true,
+          }),
         },
         responses: {
           200: jsonResponse(

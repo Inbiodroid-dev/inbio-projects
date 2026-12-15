@@ -41,3 +41,19 @@ clients can use the project detail endpoint; public clients can follow
 `GET /api/public-project/{id}/description` with `offset` and `version`, just like
 public task descriptions. Every database statement in a board read has a
 three-second timeout; expensive counts or offsets return a retryable `503`.
+
+Filter by a project custom field by providing both `customFieldId` and
+`customFieldValue`. For a dropdown named “Mes planeado”, first find its ID in
+the project's custom field definitions, then request:
+
+```http
+GET /api/task/tasks/PROJECT_ID?customFieldId=FIELD_ID&customFieldValue=Marzo
+```
+
+Text, dropdown, number, date and boolean values match the stored text exactly,
+including case (`1` and `1.0` differ). For multiselect, pass one complete option;
+JSON arrays and legacy comma-separated values are supported. An empty value
+matches an explicitly stored empty value, not a missing value. Both parameters
+are required together; an unknown field or one from another project returns 404.
+The filter combines with other filters before counting and pagination, without
+changing parent, subtask, backlog or access rules.

@@ -233,6 +233,15 @@ export function registerTools(
 
   const listTasksSchema = z.object({
     projectId: nonEmptyString,
+    customFieldId: optionalNonEmptyString.describe(
+      "Project custom field ID; provide with customFieldValue.",
+    ),
+    customFieldValue: z
+      .string()
+      .optional()
+      .describe(
+        "Exact stored value, or one exact option for multiselect; provide with customFieldId.",
+      ),
     status: optionalNonEmptyString,
     priority: prioritySchema.optional(),
     assigneeId: optionalNonEmptyString,
@@ -263,7 +272,7 @@ export function registerTools(
     "list_tasks",
     {
       description:
-        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. Set status to planned to list the backlog in data.plannedTasks. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts, parentTask and its collaborators; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
+        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. Provide customFieldId and customFieldValue together to filter by an exact value; for multiselect pass one option. Set status to planned to list the backlog in data.plannedTasks. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Each task carries isParentTask, subtaskCounts, parentTask and its collaborators; filter with parentTaskId to list a parent's subtasks or isParentTask to list only parents.",
       inputSchema: listTasksSchema,
     },
     async (args) => {

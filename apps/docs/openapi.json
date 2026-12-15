@@ -10710,6 +10710,27 @@
           },
           {
             "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Project custom field ID; provide together with customFieldValue."
+            },
+            "required": false,
+            "description": "Project custom field ID; provide together with customFieldValue.",
+            "name": "customFieldId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Exact stored value, or one exact option for multiselect; provide together with customFieldId."
+            },
+            "required": false,
+            "description": "Exact stored value, or one exact option for multiselect; provide together with customFieldId.",
+            "name": "customFieldValue",
+            "in": "query"
+          },
+          {
+            "schema": {
               "type": "string"
             },
             "required": false,
@@ -10852,6 +10873,16 @@
               }
             }
           },
+          "400": {
+            "description": "Both custom field filter parameters are required together",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Missing or invalid credentials",
             "content": {
@@ -10873,7 +10904,7 @@
             }
           },
           "404": {
-            "description": "Project not found",
+            "description": "Project or custom field not found",
             "content": {
               "application/json": {
                 "schema": {

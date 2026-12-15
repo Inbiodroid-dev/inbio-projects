@@ -193,13 +193,15 @@ describe("registerTools", () => {
     const result = await tools.get("list_tasks")?.handler({
       projectId: "project 1",
       status: "open",
+      customFieldId: "field/1",
+      customFieldValue: "Marzo & Abril",
       page: 2,
       relatedPage: 3,
       sortOrder: "desc",
     });
 
     expect(client.json).toHaveBeenCalledWith(
-      "/api/task/tasks/project%201?status=open&page=2&relatedPage=3&sortOrder=desc",
+      "/api/task/tasks/project%201?customFieldId=field%2F1&customFieldValue=Marzo+%26+Abril&status=open&page=2&relatedPage=3&sortOrder=desc",
       { method: "GET" },
     );
     expect(result).toEqual({

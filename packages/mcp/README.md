@@ -136,6 +136,7 @@ Workspace label definitions require the corresponding `label:create`, `label:upd
 
 Custom fields are columns a project defines for its tasks (text, number, date, dropdown, multiselect or yes/no), each holding one value per task.
 
+- Filter `list_tasks` by a project custom field using both `customFieldId` and `customFieldValue`: for example, find the ID of “Mes planeado” with `list_custom_fields`, then pass that ID and `customFieldValue: "Marzo"`. Values match exactly and case-sensitively; for multiselect, pass one complete option. Numbers match their stored text (`1` differs from `1.0`). An empty value matches a stored empty value, not a missing value.
 - `list_custom_fields` returns a project's definitions, including the field IDs and option lists the other tools need. `get_task_custom_fields` reads one task's values.
 - `create_task` and `create_subtask` accept `customFields` as `{ fieldId, value }` pairs; `set_task_custom_field` changes one value later. Values are always strings: numbers as `"2.5"`, yes/no as `"true"` or `"false"`, dates as ISO 8601, and a multiselect as a JSON array string such as `"[\"a\",\"b\"]"`.
 - `update_custom_field` renames a field or edits a dropdown or multiselect's options. Send the complete option list and give each existing option its `originalValue`, so renaming an option also rewrites the values already saved on tasks. An option still in use cannot be removed. The type and the required setting cannot be changed.

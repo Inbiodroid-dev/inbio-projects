@@ -15,6 +15,8 @@ import { alias } from "drizzle-orm/pg-core";
 import { HTTPException } from "hono/http-exception";
 import {
   columnTable,
+  customFieldDefinitionTable,
+  customFieldValueTable,
   externalLinkTable,
   labelTable,
   projectTable,
@@ -37,6 +39,8 @@ import { getTaskCollaborators } from "../get-task-collaborators";
 
 export type GetTasksOptions = {
   publicOnly?: boolean;
+  customFieldId?: string;
+  customFieldValue?: string;
   assigneeId?: string;
   collaboratorId?: string;
   dueAfter?: string;
@@ -123,7 +127,54 @@ async function getTasksPage(
     });
   }
 
+  if (
+    options.publicOnly &&
+    (options.customFieldId !== undefined ||
+      options.customFieldValue !== undefined)
+  ) {
+    throw new HTTPException(400, {
+      message: "Custom field filters require project access",
+    });
+  }
+  if (
+    (options.customFieldId === undefined) !==
+    (options.customFieldValue === undefined)
+  ) {
+    throw new HTTPException(400, {
+      message: "Provide customFieldId and customFieldValue together",
+    });
+  }
+
   const conditions = [eq(taskTable.projectId, projectId)];
+  if (
+    options.customFieldId !== undefined &&
+    options.customFieldValue !== undefined
+  ) {
+    const [field] = await db
+      .select({ type: customFieldDefinitionTable.type })
+      .from(customFieldDefinitionTable)
+      .where(
+        and(
+          eq(customFieldDefinitionTable.id, options.customFieldId),
+          eq(customFieldDefinitionTable.projectId, projectId),
+        ),
+      )
+      .limit(1);
+    if (!field)
+      throw new HTTPException(404, { message: "Custom field not found" });
+    const value = options.customFieldValue;
+    const match =
+      field.type === "multiselect"
+        ? sql`CASE WHEN pg_input_is_valid(custom_value.value, 'jsonb') THEN
+          CASE WHEN jsonb_typeof(custom_value.value::jsonb) = 'array'
+            THEN custom_value.value::jsonb @> jsonb_build_array(${value}::text)
+            ELSE (custom_value.value = ${value} OR ${value} = ANY(string_to_array(custom_value.value, ','))) END
+          ELSE (custom_value.value = ${value} OR ${value} = ANY(string_to_array(custom_value.value, ','))) END`
+        : sql`custom_value.value = ${value}`;
+    conditions.push(sql`EXISTS (SELECT 1 FROM ${customFieldValueTable} AS custom_value
+      WHERE custom_value.task_id = ${taskTable.id}
+        AND custom_value.field_id = ${options.customFieldId} AND ${match})`);
+  }
 
   if (options.status) {
     conditions.push(eq(taskTable.status, options.status));
