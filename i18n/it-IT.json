@@ -2981,8 +2981,6 @@
 			"invalid": "Controllare il titolo, le date e i campi obbligatori per l'attività {{task}}.",
 			"error": "Impossibile salvare le modifiche.",
 			"uncertain": "L'esito è incerto. Riprova a risolvere questa operazione.",
-			"uncertainClose": "L'esito è incerto. Alla chiusura si perde il tasto retry e si potrebbe ripetere l'operazione. Vicino?",
-			"discard": "Eliminare le modifiche non salvate?",
 			"retry": "Riprova",
 			"save": "Salva modifiche",
 			"task": "Compito",
@@ -3010,7 +3008,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

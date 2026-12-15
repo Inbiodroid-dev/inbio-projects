@@ -2981,8 +2981,6 @@
 			"invalid": "Verifique o título, as datas e os campos obrigatórios da tarefa {{task}}.",
 			"error": "Não foi possível salvar as alterações.",
 			"uncertain": "O resultado é incerto. Tente novamente para resolver esta operação.",
-			"uncertainClose": "O resultado é incerto. O fechamento perde a chave de nova tentativa e pode repetir a operação. Fechar?",
-			"discard": "Descartar alterações não salvas?",
 			"retry": "Tentar novamente",
 			"save": "Salvar alterações",
 			"task": "Tarefa",
@@ -3010,7 +3008,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

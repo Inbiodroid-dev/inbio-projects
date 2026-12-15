@@ -3298,8 +3298,6 @@
 			"invalid": "Sprawdź tytuł, daty i wymagane pola dla zadania {{task}}.",
 			"error": "Nie można zapisać zmian.",
 			"uncertain": "Wynik jest niepewny. Spróbuj ponownie rozwiązać tę operację.",
-			"uncertainClose": "Wynik jest niepewny. Zamknięcie powoduje utratę klucza ponownej próby i może powtórzyć operację. Zamknąć?",
-			"discard": "Odrzucić niezapisane zmiany?",
 			"retry": "Ponów próbę",
 			"save": "Zapisz zmiany",
 			"task": "Zadanie",
@@ -3329,7 +3327,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"press": {

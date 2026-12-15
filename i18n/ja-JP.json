@@ -2897,8 +2897,6 @@
 			"invalid": "タスク {{task}} のタイトル、日付、および必須フィールドを確認してください。",
 			"error": "変更を保存できませんでした。",
 			"uncertain": "結果は不確実です。この操作の解決を再試行してください。",
-			"uncertainClose": "結果は不確実です。閉じると再試行キーが失われ、操作が繰り返される可能性があります。近い？",
-			"discard": "未保存の変更を破棄しますか?",
 			"retry": "再試行",
 			"save": "変更を保存",
 			"task": "タスク",
@@ -2922,7 +2920,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

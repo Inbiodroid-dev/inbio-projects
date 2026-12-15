@@ -116,12 +116,8 @@ describe("advanced edit integration", () => {
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
-  it("uses the discard confirmation when Escape closes an edited editor", async () => {
+  it("asks before Escape discards an edited editor", async () => {
     const onClose = vi.fn();
-    const confirm = vi
-      .spyOn(window, "confirm")
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(true);
     render(
       <QueryClientProvider client={new QueryClient()}>
         <AdvancedEditDialog
@@ -137,11 +133,40 @@ describe("advanced edit integration", () => {
     );
     fireEvent.change(input, { target: { value: "Changed" } });
     fireEvent.keyDown(input, { key: "Escape" });
-    expect(confirm).toHaveBeenCalledWith("tasks:advancedEdit.discard");
+    expect(
+      await screen.findByText("tasks:advancedEdit.confirm.discard.title"),
+    ).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("tasks:advancedEdit.confirm.keepEditing"));
+    await waitFor(() =>
+      expect(
+        screen.queryByText("tasks:advancedEdit.confirm.discard.title"),
+      ).not.toBeInTheDocument(),
+    );
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "Escape" });
+    fireEvent.click(
+      await screen.findByText("tasks:advancedEdit.confirm.discard.action"),
+    );
     expect(onClose).toHaveBeenCalledTimes(1);
-    confirm.mockRestore();
+  });
+  it("closes straight away when nothing was edited", async () => {
+    const onClose = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AdvancedEditDialog
+          projectId="project"
+          taskIds={["one", "two"]}
+          onClose={onClose}
+          onSuccess={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    const input = await screen.findByLabelText(
+      "tasks:advancedEdit.fields.title 1",
+    );
+    fireEvent.keyDown(input, { key: "Escape" });
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
   it("blocks Escape while saving and preserves the uncertain retry", async () => {
     let rejectExecution!: (error: Error) => void;
@@ -155,7 +180,6 @@ describe("advanced edit integration", () => {
           }),
       );
     const onClose = vi.fn();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     render(
       <QueryClientProvider client={new QueryClient()}>
         <AdvancedEditDialog
@@ -173,18 +197,22 @@ describe("advanced edit integration", () => {
     fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
     await waitFor(() => expect(mocks.patch).toHaveBeenCalledTimes(2));
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-    expect(confirm).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText("tasks:advancedEdit.confirm.discard.title"),
+    ).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     rejectExecution(new Error("network"));
     expect(await screen.findByRole("alert")).toHaveTextContent("network");
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-    expect(confirm).toHaveBeenCalledWith("tasks:advancedEdit.uncertainClose");
+    expect(
+      await screen.findByText("tasks:advancedEdit.confirm.uncertain.title"),
+    ).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("tasks:advancedEdit.confirm.keepEditing"));
     mocks.patch.mockResolvedValueOnce({ dryRun: false, updatedCount: 1 });
     fireEvent.click(screen.getByText("tasks:advancedEdit.retry"));
     await waitFor(() => expect(mocks.patch).toHaveBeenCalledTimes(3));
     expect(mocks.patch.mock.calls[2][0]).toEqual(mocks.patch.mock.calls[1][0]);
-    confirm.mockRestore();
   });
   it("blocks selections over 500 without loading task details", () => {
     render(

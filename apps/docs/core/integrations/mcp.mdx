@@ -123,6 +123,15 @@ accept as a status. Likewise `list_workspace_members` resolves the user IDs the 
 tools expect. Time entries have no delete endpoint on the API, so there is no
 `delete_time_entry` tool.
 
+## GitHub repositories
+
+`list_project_repositories` lists the GitHub repositories connected to a project and returns each one's `id`. Pass that `id` as `integrationId` to choose the repository that receives a task's issue:
+
+- `create_task`, `create_subtask` and each `bulk_create_tasks` item choose it at creation. Use `null` for a task with no issue, branch links or pull request links. Omitted, a subtask uses its parent's repository and a project with a single repository uses that one; with several, no issue is created.
+- `update_task` and each `bulk_update_tasks` change move a task to another repository, or take it out of GitHub with `null`. The repository must belong to the task's project. Changing it closes the issue in the old repository and removes the task's branch and pull request links; if GitHub cannot close it, nothing changes.
+
+Connecting, editing or disconnecting repositories is only available in the web app.
+
 ## Custom fields
 
 Custom fields are columns a project defines for its tasks (text, number, date, dropdown, multiselect or yes/no), each holding one value per task.

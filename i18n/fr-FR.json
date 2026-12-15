@@ -2981,8 +2981,6 @@
 			"invalid": "Vérifiez le titre, les dates et les champs obligatoires pour la tâche {{task}}.",
 			"error": "Impossible d'enregistrer les modifications.",
 			"uncertain": "L'issue est incertaine. Réessayez de résoudre cette opération.",
-			"uncertainClose": "L'issue est incertaine. La fermeture perd la clé de nouvelle tentative et peut répéter l'opération. Fermer?",
-			"discard": "Supprimer les modifications non enregistrées ?",
 			"retry": "Réessayer",
 			"save": "Enregistrer les modifications",
 			"task": "Tâche",
@@ -3010,7 +3008,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

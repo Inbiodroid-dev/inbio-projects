@@ -3188,8 +3188,6 @@
 			"success_one": "Updated {{count}} task",
 			"success_other": "Updated {{count}} tasks",
 			"uncertain": "The outcome is uncertain. Retry to resolve this operation.",
-			"uncertainClose": "The outcome is uncertain. Closing loses the retry key and may repeat the operation. Close?",
-			"discard": "Discard unsaved changes?",
 			"retry": "Retry",
 			"save": "Save changes",
 			"task": "Task",
@@ -3213,7 +3211,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {

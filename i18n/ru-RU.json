@@ -3079,8 +3079,6 @@
 			"invalid": "Проверьте название, даты и обязательные поля для задачи {{task}}.",
 			"error": "Не удалось сохранить изменения.",
 			"uncertain": "Результат неясен. Повторите попытку выполнить эту операцию.",
-			"uncertainClose": "Результат неясен. При закрытии теряется ключ повтора и операция может быть повторена. Закрывать?",
-			"discard": "Отменить несохраненные изменения?",
 			"retry": "Повторить попытку",
 			"save": "Сохранить изменения",
 			"task": "Задача",
@@ -3110,7 +3108,24 @@
 			"applyFirstHint": "Copies the first row's value to every task",
 			"labelsSearch": "Search labels…",
 			"labelsEmpty": "No labels found",
-			"labelsRemove": "Remove label"
+			"labelsRemove": "Remove label",
+			"confirm": {
+				"discard": {
+					"title": "Discard unsaved changes?",
+					"body": "The edits you made to these tasks haven't been saved and will be lost.",
+					"action": "Discard changes"
+				},
+				"uncertain": {
+					"title": "Close without confirming?",
+					"body": "The outcome is uncertain. Closing loses the retry key, and retrying later may repeat the operation.",
+					"action": "Close anyway"
+				},
+				"repository": {
+					"title": "Take tasks out of their repository?",
+					"action": "Continue"
+				},
+				"keepEditing": "Keep editing"
+			}
 		}
 	},
 	"invitations": {
