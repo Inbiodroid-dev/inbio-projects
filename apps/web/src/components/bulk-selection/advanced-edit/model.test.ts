@@ -12,9 +12,8 @@ const task = {
   projectId: "project",
   title: "Original",
   description: "Description",
-  status: "planned",
   priority: "medium",
-  userId: "user",
+  integrationId: null,
   startDate: "2026-01-01T00:00:00.000Z",
   dueDate: null,
 } as Task;
@@ -39,6 +38,24 @@ describe("advanced bulk changes", () => {
       customFields: [{ fieldId: "custom", value: "" }],
       labels: { remove: ["canonical"] },
     });
+  });
+  it("sends the repository change, and null to leave GitHub", () => {
+    const moved = createDraft({ ...task, integrationId: "repo-a" }, [], []);
+    moved.values.integrationId = "repo-b";
+    const removed = createDraft({ ...task, integrationId: "repo-a" }, [], []);
+    removed.values.integrationId = "";
+    const added = createDraft(task, [], []);
+    added.values.integrationId = "repo-a";
+    const same = createDraft({ ...task, integrationId: "repo-a" }, [], []);
+    expect(fieldChanged(moved, "integrationId")).toBe(true);
+    expect(
+      [moved, removed, added, same].map((draft) => changesFor(draft, labels)),
+    ).toEqual([
+      { integrationId: "repo-b" },
+      { integrationId: null },
+      { integrationId: "repo-a" },
+      {},
+    ]);
   });
   it("sends independent changes for each task", () => {
     const first = createDraft(task, [], []);

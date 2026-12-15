@@ -2936,7 +2936,6 @@
 			"count": "{{count}} избрани задачи · {{changed}} променет",
 			"count_one": "{{count}} избрана задача · {{changed}} е променета",
 			"count_other": "{{count}} избрани задачи · {{changed}} е променет",
-			"unassigned": "Недоделено",
 			"invalid": "Проверете го насловот, датумите и потребните полиња за задачата {{task}}.",
 			"error": "Не може да се зачуваат промените.",
 			"uncertain": "Исходот е неизвесен. Обидете се повторно да ја решите оваа операција.",
@@ -2944,25 +2943,26 @@
 			"discard": "Да се ​​отфрлат незачуваните промени?",
 			"retry": "Обидете се повторно",
 			"save": "Зачувај промени",
-			"parentWarning": "Промената на кој е одговорен за родителската задача, исто така, го менува и кој е одговорен за нејзините подзадачи. Подзадачата го наследува лицето одговорно за нејзината матична задача.",
 			"task": "Задача",
 			"applyFirst": "Применете ја вредноста на првиот ред за сите задачи",
 			"reset": "Ресетирање",
 			"fields": {
 				"title": "Наслов",
 				"description": "Опис",
-				"status": "Статус",
 				"priority": "приоритет",
-				"userId": "Одговорно лице",
 				"startDate": "Датум на почеток",
 				"dueDate": "Рок на достасување",
 				"labels": "Етикети",
-				"customFields": "Прилагодени полиња"
+				"customFields": "Прилагодени полиња",
+				"integrationId": "Repository"
 			},
 			"clear": "Исчисти",
 			"labelUnavailable": "Променетата етикета повеќе не е достапна. Затворете ги и повторно вчитајте ги задачите.",
 			"success_one": "Ажурирано {{count}} задача",
-			"success_other": "Ажурирано {{count}} задачи"
+			"success_other": "Ажурирано {{count}} задачи",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
 		}
 	},
 	"invitations": {

@@ -1,6 +1,7 @@
 import { type RefObject, useImperativeHandle, useRef, useState } from "react";
 import { ChevronDown, Columns3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import RepositoryChoice from "@/components/task/repository-choice";
 import CustomFieldInput from "@/components/task/subtask-custom-fields/custom-field-input";
 import type { CustomFieldDefinition } from "@/components/project/custom-field-editor";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { BulkPatchTasksRequest } from "@/fetchers/task/bulk-patch-tasks";
-import type getColumns from "@/fetchers/column/get-columns";
-import type getProjectMembers from "@/fetchers/workspace-user/get-project-members";
+import type { GithubIntegration } from "@/fetchers/github-integration/list-github-integrations";
 import useBulkPatchTasks from "@/hooks/mutations/task/use-bulk-patch-tasks";
 import { HttpError } from "@/lib/http-error";
 import { getPriorityLabel } from "@/lib/i18n/domain";
@@ -38,12 +38,11 @@ type Props = {
   closeRequest?: RefObject<(() => void) | null>;
   projectId: string;
   initialDrafts: Draft[];
-  columns: Awaited<ReturnType<typeof getColumns>>;
   fields: CustomFieldDefinition[];
   labels: Label[];
-  members: Awaited<ReturnType<typeof getProjectMembers>>;
+  /** The project's connected GitHub repositories; the field hides without any. */
+  repositories: GithubIntegration[];
   canEdit: boolean;
-  canAssign: boolean;
   canLabels: boolean;
   onClose: () => void;
   onSuccess: () => void;
@@ -51,9 +50,8 @@ type Props = {
 const fields: Field[] = [
   "title",
   "description",
-  "status",
   "priority",
-  "userId",
+  "integrationId",
   "startDate",
   "dueDate",
   "labels",
@@ -65,12 +63,10 @@ export default function AdvancedEditForm({
   projectId,
   closeRequest,
   initialDrafts,
-  columns,
   fields: definitions,
   labels,
-  members,
+  repositories,
   canEdit,
-  canAssign,
   canLabels,
   onClose,
   onSuccess,
@@ -78,13 +74,14 @@ export default function AdvancedEditForm({
   const { t } = useTranslation();
   const { mutateAsync } = useBulkPatchTasks();
   const [drafts, setDrafts] = useState(initialDrafts);
-  const [visible, setVisible] = useState<Field[]>([
-    "title",
-    "status",
-    "priority",
-    "userId",
-    "dueDate",
-  ]);
+  const columnsShown = fields.filter(
+    (field) => field !== "integrationId" || repositories.length > 0,
+  );
+  const [visible, setVisible] = useState<Field[]>(
+    repositories.length > 0
+      ? ["title", "priority", "integrationId", "dueDate"]
+      : ["title", "priority", "dueDate"],
+  );
   const [error, setError] = useState("");
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([]);
   const [uncertain, setUncertain] = useState<Execution | null>(null);
@@ -126,6 +123,18 @@ export default function AdvancedEditForm({
 
   async function save() {
     if (busyRef.current || (!changedCount && !uncertain)) return;
+    const leaving = drafts.filter(
+      (draft) =>
+        draft.original.integrationId && fieldChanged(draft, "integrationId"),
+    ).length;
+    if (
+      !uncertain &&
+      leaving &&
+      !window.confirm(
+        t("tasks:advancedEdit.repositoryConfirm", { count: leaving }),
+      )
+    )
+      return;
     const unresolvedLabels = drafts.some((draft) =>
       [...draft.original.labels, ...draft.values.labels].some(
         (name) =>
@@ -142,8 +151,6 @@ export default function AdvancedEditForm({
       (draft, i) =>
         Object.keys(changed[i]).length > 0 &&
         (!draft.values.title.trim() ||
-          !draft.values.status ||
-          (changed[i].userId !== undefined && !draft.values.userId) ||
           (draft.values.startDate &&
             draft.values.dueDate &&
             draft.values.startDate > draft.values.dueDate) ||
@@ -217,18 +224,13 @@ export default function AdvancedEditForm({
     }
   }
   const permitted = (field: Field) =>
-    canEdit &&
-    (field !== "userId" || canAssign) &&
-    (field !== "labels" || canLabels);
+    canEdit && (field !== "labels" || canLabels);
   const fieldLabel = (field: Field) => t(`tasks:advancedEdit.fields.${field}`);
   const selectClass =
     "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
   function cell(draft: Draft, index: number, field: Field) {
     const value = draft.values[field];
-    const disabled =
-      locked ||
-      !permitted(field) ||
-      (field === "userId" && !!draft.task.parentTask);
+    const disabled = locked || !permitted(field);
     const label = `${fieldLabel(field)} ${draft.task.number ?? draft.task.id}`;
     if (field === "customFields")
       return (
@@ -304,7 +306,17 @@ export default function AdvancedEditForm({
             ))}
         </div>
       );
-    if (field === "status" || field === "priority" || field === "userId")
+    if (field === "integrationId")
+      return (
+        <RepositoryChoice
+          label={label}
+          value={draft.values.integrationId || null}
+          repositories={repositories}
+          disabled={disabled}
+          onChange={(next) => update(index, "integrationId", next ?? "")}
+        />
+      );
+    if (field === "priority")
       return (
         <select
           aria-label={label}
@@ -315,37 +327,11 @@ export default function AdvancedEditForm({
             update(index, field, event.target.value as never)
           }
         >
-          {field === "userId" && !value && (
-            <option value="">{t("tasks:advancedEdit.unassigned")}</option>
-          )}
-          {field === "userId" &&
-            value &&
-            !members.some((member) => member.id === value) && (
-              <option value={value as string}>
-                {draft.task.assigneeName ?? (value as string)}
-              </option>
-            )}
-          {field === "status" &&
-            !columns.some((column) => column.slug === value) && (
-              <option value={value as string}>{value as string}</option>
-            )}
-          {field === "status"
-            ? columns.map((column) => (
-                <option key={column.id} value={column.slug}>
-                  {column.name}
-                </option>
-              ))
-            : field === "priority"
-              ? priorities.map((priority) => (
-                  <option key={priority} value={priority}>
-                    {getPriorityLabel(priority)}
-                  </option>
-                ))
-              : members.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.name}
-                  </option>
-                ))}
+          {priorities.map((priority) => (
+            <option key={priority} value={priority}>
+              {getPriorityLabel(priority)}
+            </option>
+          ))}
         </select>
       );
     if (field === "description")
@@ -389,7 +375,7 @@ export default function AdvancedEditForm({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-52">
-            {fields.map((field) => (
+            {columnsShown.map((field) => (
               <DropdownMenuCheckboxItem
                 key={field}
                 checked={visible.includes(field)}
@@ -409,9 +395,11 @@ export default function AdvancedEditForm({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="px-6 pb-2 shrink-0 text-xs text-muted-foreground">
-        {t("tasks:advancedEdit.parentWarning")}
-      </div>
+      {drafts.some((draft) => fieldChanged(draft, "integrationId")) && (
+        <div className="px-6 pb-2 shrink-0 text-xs text-muted-foreground">
+          {t("tasks:advancedEdit.repositoryWarning")}
+        </div>
+      )}
       <div className="flex-1 min-h-0 overflow-auto px-6">
         <table className="w-full text-sm border-collapse">
           <thead className="sticky top-0 z-10 bg-popover">
@@ -419,7 +407,7 @@ export default function AdvancedEditForm({
               <th scope="col" className="min-w-40 p-2 text-left align-middle">
                 {t("tasks:advancedEdit.task")}
               </th>
-              {fields
+              {columnsShown
                 .filter((field) => visible.includes(field))
                 .map((field) => (
                   <th
@@ -436,8 +424,7 @@ export default function AdvancedEditForm({
                       onClick={() =>
                         setDrafts((current) =>
                           current.map((draft, index) =>
-                            index === 0 ||
-                            (field === "userId" && draft.task.parentTask)
+                            index === 0
                               ? draft
                               : {
                                   ...draft,
@@ -484,7 +471,7 @@ export default function AdvancedEditForm({
                       </p>
                     ))}
                 </th>
-                {fields
+                {columnsShown
                   .filter((field) => visible.includes(field))
                   .map((field) => (
                     <td

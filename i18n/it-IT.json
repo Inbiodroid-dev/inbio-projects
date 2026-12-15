@@ -2978,7 +2978,6 @@
 			"count_one": "{{count}} attività selezionata · {{changed}} modificata",
 			"count_many": "{{count}} attività selezionate · {{changed}} modificato",
 			"count_other": "{{count}} attività selezionate · {{changed}} modificato",
-			"unassigned": "Non assegnato",
 			"invalid": "Controllare il titolo, le date e i campi obbligatori per l'attività {{task}}.",
 			"error": "Impossibile salvare le modifiche.",
 			"uncertain": "L'esito è incerto. Riprova a risolvere questa operazione.",
@@ -2986,26 +2985,28 @@
 			"discard": "Eliminare le modifiche non salvate?",
 			"retry": "Riprova",
 			"save": "Salva modifiche",
-			"parentWarning": "Cambiando chi è responsabile di un'attività principale, cambia anche chi è responsabile delle sue sottoattività. Un'attività secondaria eredita la persona responsabile dell'attività principale.",
 			"task": "Compito",
 			"applyFirst": "Applica il valore della prima riga a tutte le attività",
 			"reset": "Reset",
 			"fields": {
 				"title": "Titolo",
 				"description": "Descrizione",
-				"status": "Stato",
 				"priority": "Priorità",
-				"userId": "Responsabile",
 				"startDate": "Data di inizio",
 				"dueDate": "Scadenza",
 				"labels": "Etichette",
-				"customFields": "Campi personalizzati"
+				"customFields": "Campi personalizzati",
+				"integrationId": "Repository"
 			},
 			"clear": "Cancella",
 			"labelUnavailable": "Un'etichetta modificata non è più disponibile. Chiudi e ricarica le attività.",
 			"success_one": "Aggiornata {{count}} attività",
 			"success_many": "Aggiornati i compiti {{count}}",
-			"success_other": "Aggiornate {{count}} attività"
+			"success_other": "Aggiornate {{count}} attività",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_many": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
 		}
 	},
 	"invitations": {

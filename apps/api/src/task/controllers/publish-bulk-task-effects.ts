@@ -120,6 +120,12 @@ export async function publishBulkPatchEffects(events: PatchEvents) {
       status: after.status,
       userId: events.currentUserId,
     });
+    if (before.integrationId !== after.integrationId && after.integrationId)
+      await publishEvent("task.repository_changed", {
+        taskId: after.id,
+        projectId: after.projectId,
+        integrationId: after.integrationId,
+      });
     for (const label of labels) {
       const saved = added.get(`${after.id}\0${label.name}`);
       if (saved)

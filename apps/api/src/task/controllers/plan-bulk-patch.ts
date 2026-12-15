@@ -30,6 +30,7 @@ export function planBulkPatch(
   values: Value[],
   statuses: Map<string, string | null>,
   workspaceId: string,
+  repositories: ReadonlySet<string> = new Set(),
 ) {
   const taskById = new Map(tasks.map((task) => [task.id, task]));
   const labelById = new Map(labels.map((label) => [label.id, label]));
@@ -59,6 +60,14 @@ export function planBulkPatch(
       throw new HTTPException(400, {
         message: `Invalid status "${changes.status}"`,
       });
+    if (
+      changes.integrationId &&
+      changes.integrationId !== before.integrationId &&
+      !repositories.has(changes.integrationId)
+    )
+      throw new HTTPException(400, {
+        message: `Task ${taskId}: integrationId must be a GitHub repository connected to this project`,
+      });
     const status = changes.status ?? before.status;
     const after = {
       ...before,
@@ -70,6 +79,10 @@ export function planBulkPatch(
         changes.status === undefined ? before.columnId : statuses.get(status)!,
       priority: changes.priority ?? before.priority,
       userId: changes.userId === undefined ? before.userId : changes.userId,
+      integrationId:
+        changes.integrationId === undefined
+          ? before.integrationId
+          : changes.integrationId,
     };
     const currentLabels = labelsByTask.get(taskId) ?? new Map<string, Label>();
     const added: Label[] = [];
@@ -143,15 +156,18 @@ export function planBulkPatch(
       before.userId !== after.userId ||
       before.startDate?.getTime() !== after.startDate?.getTime() ||
       before.dueDate?.getTime() !== after.dueDate?.getTime();
+    const repositoryChanged = before.integrationId !== after.integrationId;
     return {
       before,
       after,
       scalarChanged,
+      repositoryChanged,
       added,
       removed,
       fieldChanges,
       changed:
         scalarChanged ||
+        repositoryChanged ||
         added.length > 0 ||
         removed.length > 0 ||
         fieldChanges.length > 0,

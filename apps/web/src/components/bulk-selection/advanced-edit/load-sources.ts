@@ -33,6 +33,8 @@ export async function loadSources(
   projectId: string,
   taskIds: string[],
   signal?: AbortSignal,
+  /** The board does not carry a task's repository, so reading it needs the detail. */
+  withRepository = false,
 ): Promise<Source[]> {
   const now = Date.now();
   const boardKey = ["tasks", projectId] as const;
@@ -80,6 +82,7 @@ export async function loadSources(
       const boardDetailUsable =
         boardTask &&
         completeBoardTask(boardTask) &&
+        (!withRepository || boardTask.integrationId !== undefined) &&
         !detailState?.isInvalidated &&
         detailState?.fetchStatus !== "fetching";
       const boardLabelsUsable =

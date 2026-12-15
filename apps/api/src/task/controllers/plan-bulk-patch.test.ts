@@ -63,12 +63,14 @@ function plan(
   options: {
     assignments?: (typeof labelTable.$inferSelect)[];
     label?: typeof labelTable.$inferSelect;
+    repositories?: string[];
+    current?: typeof taskTable.$inferSelect;
   } = {},
 ) {
   const input = bulkPatchTasksBody.parse({ tasks: [{ taskId: "t", changes }] });
   return planBulkPatch(
     input.tasks,
-    [task],
+    [options.current ?? task],
     [options.label ?? label],
     options.assignments ?? [],
     [field],
@@ -78,8 +80,47 @@ function plan(
       ["done", "done"],
     ]),
     "w",
+    new Set(options.repositories),
   )[0]!;
 }
+describe("bulk patch repository", () => {
+  it("moves a task to a connected repository", () => {
+    const result = plan({ integrationId: "repo" }, { repositories: ["repo"] });
+    expect(result.after.integrationId).toBe("repo");
+    expect(result.repositoryChanged).toBe(true);
+    expect(result.scalarChanged).toBe(false);
+    expect(result.changed).toBe(true);
+  });
+  it("takes a task out of GitHub with null", () => {
+    const result = plan(
+      { integrationId: null },
+      { current: { ...task, integrationId: "repo" } },
+    );
+    expect(result.after.integrationId).toBeNull();
+    expect(result.repositoryChanged).toBe(true);
+  });
+  it("rejects a repository that is not connected to the project", () => {
+    expect(() =>
+      plan({ integrationId: "other" }, { repositories: ["repo"] }),
+    ).toThrow("connected to this project");
+  });
+  it("treats the repository the task already has as a no-op", () => {
+    const result = plan(
+      { integrationId: "repo" },
+      { current: { ...task, integrationId: "repo" } },
+    );
+    expect(result.repositoryChanged).toBe(false);
+    expect(result.changed).toBe(false);
+  });
+  it("preserves the repository when it is omitted", () => {
+    const result = plan(
+      { title: "new" },
+      { current: { ...task, integrationId: "repo" } },
+    );
+    expect(result.after.integrationId).toBe("repo");
+    expect(result.repositoryChanged).toBe(false);
+  });
+});
 describe("bulk patch planning", () => {
   it("merges nullable and omitted values and detects effective changes", () => {
     const result = plan({

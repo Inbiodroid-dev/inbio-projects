@@ -2936,7 +2936,6 @@
 			"count": "{{count}} geselecteerde taken · {{changed}} gewijzigd",
 			"count_one": "{{count}} geselecteerde taak · {{changed}} gewijzigd",
 			"count_other": "{{count}} geselecteerde taken · {{changed}} gewijzigd",
-			"unassigned": "Niet toegewezen",
 			"invalid": "Controleer de titel, datums en verplichte velden voor taak {{task}}.",
 			"error": "Kon de wijzigingen niet opslaan.",
 			"uncertain": "De uitkomst is onzeker. Probeer deze bewerking opnieuw op te lossen.",
@@ -2944,25 +2943,26 @@
 			"discard": "Niet-opgeslagen wijzigingen negeren?",
 			"retry": "Opnieuw proberen",
 			"save": "Wijzigingen opslaan",
-			"parentWarning": "Als u verandert wie verantwoordelijk is voor een bovenliggende taak, verandert ook wie verantwoordelijk is voor de subtaken ervan. Een subtaak erft de persoon die verantwoordelijk is voor de bovenliggende taak.",
 			"task": "Taak",
 			"applyFirst": "Pas de waarde van de eerste rij toe op alle taken",
 			"reset": "Opnieuw instellen",
 			"fields": {
 				"title": "Titel",
 				"description": "Beschrijving",
-				"status": "-status",
 				"priority": "Prioriteit",
-				"userId": "Verantwoordelijke",
 				"startDate": "Startdatum",
 				"dueDate": "Vervaldatum",
 				"labels": "-labels",
-				"customFields": "Aangepaste velden"
+				"customFields": "Aangepaste velden",
+				"integrationId": "Repository"
 			},
 			"clear": "Wissen",
 			"labelUnavailable": "Een gewijzigd label is niet meer beschikbaar. Sluit de taken en laad ze opnieuw.",
 			"success_one": "{{count}} taak bijgewerkt",
-			"success_other": "{{count}} taken bijgewerkt"
+			"success_other": "{{count}} taken bijgewerkt",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
 		}
 	},
 	"invitations": {

@@ -2894,7 +2894,6 @@
 			"loading": "Memuat tugas…",
 			"count": "{{count}} tugas yang dipilih · {{changed}} diubah",
 			"count_other": "{{count}} tugas yang dipilih · {{changed}} diubah",
-			"unassigned": "Belum Ditugaskan",
 			"invalid": "Periksa judul, tanggal dan kolom yang wajib diisi untuk tugas {{task}}.",
 			"error": "Tidak dapat menyimpan perubahan.",
 			"uncertain": "Hasilnya tidak pasti. Coba lagi untuk menyelesaikan operasi ini.",
@@ -2902,24 +2901,24 @@
 			"discard": "Buang perubahan yang belum disimpan?",
 			"retry": "Coba lagi",
 			"save": "Simpan perubahan",
-			"parentWarning": "Mengubah siapa yang bertanggung jawab atas tugas induk juga mengubah siapa yang bertanggung jawab atas subtugasnya. Sebuah subtugas mewarisi orang yang bertanggung jawab atas tugas induknya.",
 			"task": "Tugas",
 			"applyFirst": "Terapkan nilai baris pertama ke semua tugas",
 			"reset": "Mengatur ulang",
 			"fields": {
 				"title": "Deskripsi",
 				"description": "Status",
-				"status": "Prioritas",
 				"priority": "Prioritas",
-				"userId": "Penanggung jawab",
 				"startDate": "Tanggal mulai",
 				"dueDate": "Tenggat waktu",
 				"labels": "Label",
-				"customFields": "Bidang khusus"
+				"customFields": "Bidang khusus",
+				"integrationId": "Repository"
 			},
 			"clear": "Hapus",
 			"labelUnavailable": "Label yang diubah tidak lagi tersedia. Tutup dan muat ulang tugas.",
-			"success_other": "Memperbarui {{count}} tugas"
+			"success_other": "Memperbarui {{count}} tugas",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
 		}
 	},
 	"invitations": {

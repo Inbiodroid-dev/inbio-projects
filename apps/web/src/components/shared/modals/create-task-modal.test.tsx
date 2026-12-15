@@ -73,6 +73,15 @@ vi.mock(
   "@/hooks/queries/github-integration/use-list-github-integrations",
   () => ({ default: () => ({ data: repositories }) }),
 );
+// The API owns the rule: no repository for a task, the only one for a subtask.
+vi.mock("@/hooks/queries/github-integration/use-default-repositories", () => ({
+  default: () => ({
+    data: {
+      task: null,
+      subtask: repositories.length === 1 ? repositories[0].id : null,
+    },
+  }),
+}));
 const stageUpload = vi.fn();
 vi.mock("@/lib/upload-draft-asset", () => ({
   uploadDraftAsset: (...args: unknown[]) => stageUpload(...args),

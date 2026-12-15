@@ -3295,7 +3295,6 @@
 			"count_few": "{{count}} wybrane zadania · {{changed}} zmienione",
 			"count_many": "{{count}} wybrane zadania · {{changed}} zmienione",
 			"count_other": "{{count}} wybrane zadania · {{changed}} zmienione",
-			"unassigned": "Nieprzypisane",
 			"invalid": "Sprawdź tytuł, daty i wymagane pola dla zadania {{task}}.",
 			"error": "Nie można zapisać zmian.",
 			"uncertain": "Wynik jest niepewny. Spróbuj ponownie rozwiązać tę operację.",
@@ -3303,27 +3302,30 @@
 			"discard": "Odrzucić niezapisane zmiany?",
 			"retry": "Ponów próbę",
 			"save": "Zapisz zmiany",
-			"parentWarning": "Zmiana osoby odpowiedzialnej za zadanie nadrzędne powoduje również zmianę osoby odpowiedzialnej za jego podzadania. Podzadanie dziedziczy osobę odpowiedzialną za zadanie nadrzędne.",
 			"task": "Zadanie",
 			"applyFirst": "Zastosuj wartość z pierwszego wiersza do wszystkich zadań",
 			"reset": "Reset",
 			"fields": {
 				"title": "Tytuł",
 				"description": "Opis",
-				"status": "Status",
 				"priority": "Priorytet",
-				"userId": "Osoba odpowiedzialna",
 				"startDate": "Data rozpoczęcia",
 				"dueDate": "Termin",
 				"labels": "Etykiety",
-				"customFields": "Pola niestandardowe"
+				"customFields": "Pola niestandardowe",
+				"integrationId": "Repository"
 			},
 			"clear": "Wyczyść",
 			"labelUnavailable": "Zmieniona etykieta nie jest już dostępna. Zamknij i załaduj ponownie zadania.",
 			"success_one": "Zaktualizowano {{count}} zadanie",
 			"success_few": "Zaktualizowano {{count}} zadania",
 			"success_many": "Zaktualizowano {{count}} zadań",
-			"success_other": "Zaktualizowano zadania {{count}}"
+			"success_other": "Zaktualizowano zadania {{count}}",
+			"repositoryWarning": "Changing a task's repository closes its issue in the old repository and removes its branch and pull request links. If GitHub cannot close an issue, no task changes.",
+			"repositoryConfirm_one": "{{count}} task will leave its current repository: its issue will be closed and its branch and pull request links removed. Continue?",
+			"repositoryConfirm_few": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"repositoryConfirm_many": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?",
+			"repositoryConfirm_other": "{{count}} tasks will leave their current repository: their issues will be closed and their branch and pull request links removed. Continue?"
 		}
 	},
 	"press": {

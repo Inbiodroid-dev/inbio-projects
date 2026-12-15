@@ -38,43 +38,71 @@ vi.mock("@/components/ui/dialog", () => ({
     <div>{children}</div>
   ),
 }));
+vi.mock("@/components/task/repository-choice", () => ({
+  default: ({
+    label,
+    value,
+    repositories,
+    disabled,
+    onChange,
+  }: {
+    label: string;
+    value: string | null;
+    repositories: { id: string }[];
+    disabled?: boolean;
+    onChange: (value: string | null) => void;
+  }) => (
+    <select
+      aria-label={label}
+      value={value ?? ""}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.value || null)}
+    >
+      <option value="">none</option>
+      {repositories.map((repository) => (
+        <option key={repository.id} value={repository.id}>
+          {repository.id}
+        </option>
+      ))}
+    </select>
+  ),
+}));
 vi.mock("@/components/task/subtask-custom-fields/custom-field-input", () => ({
   default: () => <div />,
 }));
-const task = (id: string, number: number, parent = false) =>
+const repositories = [{ id: "repo-a" }, { id: "repo-b" }] as never;
+const task = (
+  id: string,
+  number: number,
+  integrationId: string | null = null,
+) =>
   ({
     id,
     number,
     projectId: "project",
     title: `Task ${number}`,
     description: "details",
-    status: "planned",
     priority: "medium",
-    userId: "user",
+    integrationId,
     startDate: null,
     dueDate: null,
-    parentTask: parent ? { id: "parent" } : null,
+    parentTask: null,
   }) as Task;
-function setup(parent = false, canAssign = true) {
+function setup(
+  options: { repos?: unknown; second?: string | null; canEdit?: boolean } = {},
+) {
   const onSuccess = vi.fn();
   render(
     <AdvancedEditForm
       projectId="project"
       initialDrafts={[
         createDraft(task("one", 1), [], []),
-        createDraft(task("two", 2, parent), [], []),
+        createDraft(task("two", 2, options.second ?? null), [], []),
       ]}
-      columns={[{ id: "planned", slug: "planned", name: "Planned" }] as never}
-      members={
-        [
-          { id: "user", name: "User" },
-          { id: "other", name: "Other" },
-        ] as never
-      }
       fields={[]}
       labels={[]}
-      canEdit
-      canAssign={canAssign}
+      repositories={(options.repos ?? repositories) as never}
+      canEdit={options.canEdit ?? true}
       canLabels
       onClose={vi.fn()}
       onSuccess={onSuccess}
@@ -110,9 +138,9 @@ describe("advanced edit", () => {
     const trigger = screen.getByRole("button", {
       name: /tasks:advancedEdit.visibleFields/,
     });
-    expect(trigger).toHaveTextContent("· 5");
+    expect(trigger).toHaveTextContent("· 4");
     fireEvent.click(trigger);
-    expect(await screen.findAllByRole("menuitemcheckbox")).toHaveLength(9);
+    expect(await screen.findAllByRole("menuitemcheckbox")).toHaveLength(8);
     const title = screen.getByRole("menuitemcheckbox", {
       name: /tasks:advancedEdit.fields.title/,
     });
@@ -129,12 +157,12 @@ describe("advanced edit", () => {
     expect(
       screen.getByLabelText("tasks:advancedEdit.fields.description 1"),
     ).toBeInTheDocument();
-    expect(trigger).toHaveTextContent("· 5");
+    expect(trigger).toHaveTextContent("· 4");
     fireEvent.click(title);
     expect(
       screen.getByLabelText("tasks:advancedEdit.fields.title 1"),
     ).toHaveValue("Edited");
-    expect(trigger).toHaveTextContent("· 6");
+    expect(trigger).toHaveTextContent("· 5");
     fireEvent.click(title);
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
     await waitFor(() =>
@@ -169,20 +197,75 @@ describe("advanced edit", () => {
       screen.getByLabelText("tasks:advancedEdit.fields.title 1").closest("td"),
     ).not.toHaveClass("ring-destructive");
   });
-  it("respects assignment permissions", () => {
-    setup(false, false);
-    expect(
-      screen.getByLabelText("tasks:advancedEdit.fields.userId 1"),
-    ).toBeDisabled();
-    expect(
-      screen.getByLabelText("tasks:advancedEdit.fields.title 1"),
-    ).not.toBeDisabled();
+  it("offers neither status nor assignee", () => {
+    setup();
+    for (const field of ["status", "userId"])
+      expect(
+        screen.queryByLabelText(`tasks:advancedEdit.fields.${field} 1`),
+      ).toBeNull();
   });
-  it("disables editing an inherited assignee", () => {
-    setup(true);
+  it("hides the repository field when the project has no repositories", () => {
+    setup({ repos: [] });
     expect(
-      screen.getByLabelText("tasks:advancedEdit.fields.userId 2"),
+      screen.queryByLabelText("tasks:advancedEdit.fields.integrationId 1"),
+    ).toBeNull();
+  });
+  it("disables the repository field without edit permission", () => {
+    setup({ canEdit: false });
+    expect(
+      screen.getByLabelText("tasks:advancedEdit.fields.integrationId 1"),
     ).toBeDisabled();
+  });
+  it("sends a repository change, with null to leave GitHub", async () => {
+    mock.mutate.mockResolvedValue({
+      dryRun: false,
+      updatedCount: 2,
+    });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const onSuccess = setup({ second: "repo-a" });
+    fireEvent.change(
+      screen.getByLabelText("tasks:advancedEdit.fields.integrationId 1"),
+      { target: { value: "repo-b" } },
+    );
+    fireEvent.change(
+      screen.getByLabelText("tasks:advancedEdit.fields.integrationId 2"),
+      { target: { value: "" } },
+    );
+    expect(
+      screen.getByText("tasks:advancedEdit.repositoryWarning"),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+    expect(mock.mutate.mock.calls[0][0].body.tasks).toEqual([
+      { taskId: "one", changes: { integrationId: "repo-b" } },
+      { taskId: "two", changes: { integrationId: null } },
+    ]);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    confirm.mockRestore();
+  });
+  it("does not save when leaving a repository is not confirmed", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    setup({ second: "repo-a" });
+    fireEvent.change(
+      screen.getByLabelText("tasks:advancedEdit.fields.integrationId 2"),
+      { target: { value: "" } },
+    );
+    fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
+    expect(mock.mutate).not.toHaveBeenCalled();
+    confirm.mockRestore();
+  });
+  it("asks for no confirmation when a task only joins a repository", async () => {
+    mock.mutate.mockResolvedValue({ dryRun: false, updatedCount: 1 });
+    const confirm = vi.spyOn(window, "confirm");
+    const onSuccess = setup();
+    fireEvent.change(
+      screen.getByLabelText("tasks:advancedEdit.fields.integrationId 1"),
+      { target: { value: "repo-a" } },
+    );
+    fireEvent.click(screen.getByText("tasks:advancedEdit.save"));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+    expect(confirm).not.toHaveBeenCalled();
+    confirm.mockRestore();
   });
   it("runs a dry run and retries an uncertain execution with identical payload and key", async () => {
     mock.mutate

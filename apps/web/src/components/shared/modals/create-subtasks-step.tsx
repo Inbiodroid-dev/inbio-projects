@@ -2,11 +2,10 @@ import { type ComponentType, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import useBulkCreateSubtasks from "@/hooks/mutations/task/use-bulk-create-subtasks";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
-import useListGithubIntegrations from "@/hooks/queries/github-integration/use-list-github-integrations";
+import useDefaultRepositories from "@/hooks/queries/github-integration/use-default-repositories";
 import { toast } from "@/lib/toast";
 import type { CreateTaskModalProps } from "./create-task-modal";
 import { CreatedTasksPager } from "./created-tasks-pager";
-import { defaultRepository } from "./default-repository";
 import type { TaskDraft } from "./create-task-batch";
 import type { CreatedTask } from "./create-task-types";
 import { getInitialTaskColumn } from "./initial-task-column";
@@ -44,7 +43,9 @@ export function CreateSubtasksStep({
   const { mutateAsync: createSubtasks } = useBulkCreateSubtasks();
   const { refetch: refetchColumns } = useGetColumns(tasks[0].projectId);
   const task = tasks[current];
-  const { data: repositories } = useListGithubIntegrations(tasks[0].projectId);
+  const { data: defaultRepositories } = useDefaultRepositories(
+    tasks[0].projectId,
+  );
 
   const refreshMarks = () =>
     setWithSubtasks((previous) => {
@@ -79,7 +80,7 @@ export function CreateSubtasksStep({
       const created = await submitSubtaskDrafts({
         projectId: task.projectId,
         status: getInitialTaskColumn(workflow.data)?.slug ?? "planned",
-        defaultIntegrationId: defaultRepository(repositories, true),
+        defaultIntegrationId: defaultRepositories?.subtask,
         tasks,
         draftsByTask: draftsByTask.current,
         createSubtasks,

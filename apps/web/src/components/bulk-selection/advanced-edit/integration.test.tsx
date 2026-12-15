@@ -37,18 +37,13 @@ vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
   default: () => ({ data: { id: "workspace" }, isPending: false }),
 }));
-vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
-  default: () => ({ data: [{ id: "user", name: "User" }], isPending: false }),
-}));
 vi.mock("@/hooks/queries/label/use-get-labels-by-project", () => ({
   default: () => ({ data: [], isPending: false }),
 }));
-vi.mock("@/hooks/queries/column/use-get-columns", () => ({
-  useGetColumns: () => ({
-    data: [{ id: "planned", slug: "planned", name: "Planned" }],
-    isPending: false,
-  }),
-}));
+vi.mock(
+  "@/hooks/queries/github-integration/use-list-github-integrations",
+  () => ({ default: () => ({ data: [], isPending: false }) }),
+);
 vi.mock(
   "@/hooks/queries/custom-field/use-get-custom-fields-by-project",
   () => ({ default: () => ({ data: [], isPending: false }) }),
@@ -88,9 +83,8 @@ beforeEach(() => {
     title: id,
     projectId: "project",
     description: "full",
-    status: "planned",
     priority: "medium",
-    userId: "user",
+    integrationId: null,
     startDate: null,
     dueDate: null,
     parentTask: null,

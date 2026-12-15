@@ -3402,6 +3402,29 @@
           "skipped"
         ]
       },
+      "DefaultRepositories": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The repository a new task starts in. Always null."
+          },
+          "subtask": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The repository a new subtask starts in: the project's only repository, or null when it has none or several."
+          }
+        },
+        "required": [
+          "task",
+          "subtask"
+        ]
+      },
       "CreatedGitHubIntegration": {
         "type": "object",
         "properties": {
@@ -11506,6 +11529,15 @@
                                 }
                               },
                               "additionalProperties": false
+                            },
+                            "integrationId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "The connected GitHub repository of the task's project that receives its issue, or null for none. Changing it closes the issue the task had in its old repository and removes that repository's branch and pull request links."
                             }
                           },
                           "additionalProperties": false
@@ -19456,6 +19488,71 @@
           },
           "409": {
             "description": "Several repositories are connected and integrationId is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/github-integration/project/{projectId}/default-repository": {
+      "get": {
+        "operationId": "getDefaultRepositories",
+        "tags": [
+          "GitHub"
+        ],
+        "summary": "Get the default repository for new tasks",
+        "description": "The repository a new task or subtask starts in when the client does not choose one. A task starts without a repository; a subtask starts in the project's only repository, or without one when it has none or several. Send integrationId when creating a task to choose another, or null for none.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The default repositories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultRepositories"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
             "content": {
               "application/json": {
                 "schema": {

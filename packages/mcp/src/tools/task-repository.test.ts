@@ -105,6 +105,80 @@ describe("task repository", () => {
   });
 });
 
+describe("update_task repository", () => {
+  it.each([["repo-b"], [null]])(
+    "sends integrationId %s to the repository route",
+    async (integrationId) => {
+      const { tools, client } = setup();
+      const result = await tools
+        .get("update_task")!
+        .handler({ taskId: "t/1", integrationId });
+      expect(result.isError).toBeFalsy();
+      expect(client.json).toHaveBeenCalledTimes(1);
+      const [path, init] = client.json.mock.calls[0] as [string, RequestInit];
+      expect(path).toBe("/api/task/repository/t%2F1");
+      expect(init.method).toBe("PUT");
+      expect(JSON.parse(String(init.body))).toEqual({ integrationId });
+    },
+  );
+
+  it("changes the repository before the status", async () => {
+    const { tools, client } = setup();
+    await tools.get("update_task")!.handler({
+      taskId: "t1",
+      integrationId: "repo-b",
+      status: "in-review",
+    });
+    const paths = client.json.mock.calls.map(([path]) => path);
+    expect(paths).toEqual(["/api/task/repository/t1", "/api/task/status/t1"]);
+  });
+
+  it("does not call the repository route when integrationId is omitted", async () => {
+    const { tools, client } = setup();
+    await tools.get("update_task")!.handler({ taskId: "t1", status: "done" });
+    expect(client.json.mock.calls.map(([path]) => path)).not.toContain(
+      "/api/task/repository/t1",
+    );
+  });
+
+  it("rejects an empty integrationId", () => {
+    const { tools } = setup();
+    expect(
+      tools
+        .get("update_task")!
+        .config.inputSchema.safeParse({ taskId: "t1", integrationId: "" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("bulk_update_tasks repository", () => {
+  it("forwards integrationId per task change", async () => {
+    const { tools, client } = setup();
+    const tasks = [
+      { taskId: "a", changes: { integrationId: "repo-b" } },
+      { taskId: "b", changes: { integrationId: null } },
+      { taskId: "c", changes: { priority: "low" } },
+    ];
+    const result = await tools
+      .get("bulk_update_tasks")!
+      .handler({ projectId: "p", dryRun: true, tasks });
+    expect(result.isError).toBeFalsy();
+    expect(client.json.mock.calls[0]![0]).toBe("/api/task/bulk/p");
+    expect(sentBody(client)).toEqual({ dryRun: true, tasks });
+  });
+
+  it("rejects an empty integrationId", () => {
+    const { tools } = setup();
+    expect(
+      tools.get("bulk_update_tasks")!.config.inputSchema.safeParse({
+        projectId: "p",
+        tasks: [{ taskId: "a", changes: { integrationId: "" } }],
+      }).success,
+    ).toBe(false);
+  });
+});
+
 describe("list_project_repositories", () => {
   it("lists a project's repositories with the ids tasks accept", async () => {
     const { tools, client } = setup();

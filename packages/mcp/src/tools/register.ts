@@ -533,6 +533,16 @@ export function registerTools(
     startDate: nullableOptionalIsoDateTimeSchema,
     dueDate: nullableOptionalIsoDateTimeSchema,
     userId: optionalNonEmptyString,
+    integrationId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(128)
+      .nullable()
+      .optional()
+      .describe(
+        "The integration ID (see list_project_repositories) of the connected GitHub repository the task belongs to; it must be one of the task's own project. null takes the task out of GitHub: no issue, branch links or pull requests. Changing it closes the issue the task had in its old repository and removes that repository's branch and pull request links, and creates a new issue in the new repository when the task matches its sync rules. If GitHub cannot close the old issue, the repository is not changed. Connecting or editing repositories is done in the web app.",
+      ),
     isParentTask: z
       .boolean()
       .optional()
@@ -545,11 +555,19 @@ export function registerTools(
     "update_task",
     {
       description:
-        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (the assignee: it can be changed but never cleared, and a subtask's cannot be changed because it is its parent's; changing a parent's assignee changes its subtasks too), dueDate (null clears), and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
+        "Update any task fields in one call: title, description, priority, dates, position, status (column), userId (the assignee: it can be changed but never cleared, and a subtask's cannot be changed because it is its parent's; changing a parent's assignee changes its subtasks too), dueDate (null clears), integrationId (the task's GitHub repository, or null for none) and isParentTask. A task cannot become a subtask through an update: use create_subtask to create one. Only the fields you pass change. Use move_task to change project.",
       inputSchema: updateTaskSchema,
     },
     async (args) => {
-      const { taskId, isParentTask, status, userId, dueDate, ...fields } = args;
+      const {
+        taskId,
+        isParentTask,
+        status,
+        userId,
+        dueDate,
+        integrationId,
+        ...fields
+      } = args;
       const id = encodeURIComponent(taskId);
       const put = (path: string, body: unknown) =>
         client.json(`/api/task/${path}${id}`, {
@@ -566,6 +584,12 @@ export function registerTools(
       // Each field group goes to the narrowest API route that owns it, so
       // permissions and side effects match the dedicated endpoints.
       const steps: Array<() => Promise<unknown>> = [];
+      // First, so a repository change that GitHub rejects leaves the rest of
+      // the update unapplied, and a status change in the same call acts on
+      // the new repository.
+      if (integrationId !== undefined) {
+        steps.push(() => put("repository/", { integrationId }));
+      }
       if (isParentTask !== undefined) {
         steps.push(() => put("hierarchy/", { isParentTask }));
       }
