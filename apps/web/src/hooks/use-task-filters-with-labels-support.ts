@@ -1,3 +1,4 @@
+import { matchesCustomFieldValue } from "./custom-field-filter";
 import { addWeeks, endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isParentTask } from "@/components/kanban-board/task-groups";
@@ -79,7 +80,10 @@ export function useTaskFiltersWithLabelsSupport(
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const storageKey = projectId ? `kaneo:board-filters:${projectId}` : null;
   const [filters, setFilters] = useState<BoardFilters>(DEFAULT_FILTERS);
-  const { getValuesForTask } = useGetCachedCustomFieldValues();
+  const { getValuesForTask } = useGetCachedCustomFieldValues(
+    projectId ?? "",
+    Boolean(filters.customFields && Object.keys(filters.customFields).length),
+  );
 
   useEffect(() => {
     if (!storageKey || typeof window === "undefined") return;
@@ -251,7 +255,7 @@ export function useTaskFiltersWithLabelsSupport(
                 return false;
               }
 
-              return allowedValues.includes(fieldEntry.value);
+              return matchesCustomFieldValue(fieldEntry.value, allowedValues);
             },
           );
 
@@ -300,7 +304,8 @@ export function useTaskFiltersWithLabelsSupport(
           tasks: hasActiveFilters
             ? column.tasks.filter((task) =>
                 isParentTask(task)
-                  ? parentIdsWithMatch.has(task.id)
+                  ? parentIdsWithMatch.has(task.id) ||
+                    filterTasks([task]).length > 0
                   : filterTasks([task]).length > 0,
               )
             : filterTasks(column.tasks),

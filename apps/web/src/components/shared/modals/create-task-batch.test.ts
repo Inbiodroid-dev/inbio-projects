@@ -10,6 +10,42 @@ import {
 } from "./create-task-batch";
 
 describe("task drafts", () => {
+  it("preserves every custom-field default including false and multiple selections in bulk payloads", () => {
+    const fields = [
+      { id: "text", type: "text", defaultValue: "Pendiente" },
+      { id: "number", type: "number", defaultValue: "0" },
+      { id: "date", type: "date", defaultValue: "2026-03-01" },
+      { id: "dropdown", type: "dropdown", defaultValue: "Marzo" },
+      { id: "multi", type: "multiselect", defaultValue: '["Marzo","Abril"]' },
+      { id: "boolean", type: "boolean", defaultValue: "false" },
+    ].map((field) => ({
+      ...field,
+      type: field.type as
+        | "text"
+        | "number"
+        | "date"
+        | "dropdown"
+        | "multiselect"
+        | "boolean",
+      projectId: "p1",
+      name: field.id,
+      required: false,
+      options: null,
+      position: 0,
+      createdAt: "",
+      updatedAt: "",
+    }));
+    const draft = makeDraft(fields);
+    expect(batchTask(draft, "todo").customFields).toEqual(
+      fields.map((field) => ({ fieldId: field.id, value: field.defaultValue })),
+    );
+    draft.customFields.number = "7";
+    expect(batchSubtask(draft, "todo").customFields).toContainEqual({
+      fieldId: "number",
+      value: "7",
+    });
+  });
+
   it("limits a batch to 500 tasks", () => {
     expect(canAddDraft(499)).toBe(true);
     expect(canAddDraft(500)).toBe(false);

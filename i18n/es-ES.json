@@ -128,6 +128,7 @@
 				"errorToast": "Hubo un error al crear el espacio de trabajo"
 			},
 			"createTask": {
+				"missingCustomFields": "Campos personalizados obligatorios: {{fields}}",
 				"breadcrumbTask": "TASK",
 				"selectProject": "Seleccionar proyecto",
 				"title": "Nueva tarea",
@@ -191,10 +192,10 @@
 			}
 		},
 		"boolean": {
-			"false": "False",
-			"notSet": "Not Set",
-			"true": "True",
-			"undefined": "Undefined"
+			"false": "Falso",
+			"notSet": "Sin definir",
+			"true": "Verdadero",
+			"undefined": "Sin definir"
 		},
 		"bulkCreate": {
 			"heading": "Crear en lote",
@@ -1767,14 +1768,14 @@
 			"webhookPlaceholder": "https://your-mattermost-server.com/hooks/..."
 		},
 		"customFields": {
-			"addButton": "Add",
-			"createError": "Failed to create custom field.",
-			"createSuccess": "Custom field created.",
-			"creating": "Creating...",
-			"defaultLabel": "Default",
-			"defaultValuePlaceholder": "Default value",
-			"deleteButton": "Delete",
-			"deleteError": "Failed to delete custom field.",
+			"addButton": "Agregar",
+			"createError": "No se pudo crear el campo personalizado.",
+			"createSuccess": "Campo personalizado creado.",
+			"creating": "Creando...",
+			"defaultLabel": "Predeterminado",
+			"defaultValuePlaceholder": "Valor predeterminado",
+			"deleteButton": "Eliminar",
+			"deleteError": "No se pudo eliminar el campo personalizado.",
 			"editButton": "Editar {{name}}",
 			"editTitle": "Editar campo personalizado",
 			"editDescription": "Cambia el nombre del campo o sus opciones. El tipo y si es obligatorio no se pueden cambiar.",
@@ -1797,31 +1798,32 @@
 			"editError": "No se pudo actualizar el campo personalizado.",
 			"editConflict": "Alguien más cambió este campo. Ya se cargó su versión más reciente; revísala e inténtalo de nuevo.",
 			"editOptionInUse": "No se pudo guardar. Alguna opción que quitaste puede seguir en uso en tareas. Reasigna esas tareas primero.",
-			"deleteSuccess": "Custom field deleted.",
-			"deleting": "Deleting...",
-			"empty": "No custom fields configured yet.",
-			"loading": "Loading custom fields...",
-			"namePlaceholder": "Field name",
-			"noOptionsPlaceholder": "No options",
-			"optionsPlaceholder": "Options separated by commas",
-			"required": "Required",
-			"typePlaceholder": "Select field type",
+			"deleteSuccess": "Campo personalizado eliminado.",
+			"deleting": "Eliminando...",
+			"empty": "Aún no hay campos personalizados configurados.",
+			"loading": "Cargando campos personalizados...",
+			"namePlaceholder": "Nombre del campo",
+			"pickDate": "Seleccionar fecha",
+			"noOptionsPlaceholder": "Sin opciones",
+			"optionsPlaceholder": "Opciones separadas por comas",
+			"required": "Obligatorio",
+			"typePlaceholder": "Seleccionar tipo de campo",
 			"types": {
-				"boolean": "Boolean",
-				"date": "Date",
-				"dropdown": "Dropdown",
-				"number": "Number",
-				"text": "Text",
-				"multiselect": "Multi-Select"
+				"boolean": "Booleano",
+				"date": "Fecha",
+				"dropdown": "Lista desplegable",
+				"number": "Número",
+				"text": "Texto",
+				"multiselect": "Selección múltiple"
 			},
-			"availableOptions": "Available options",
-			"clearDefault": "Clear",
-			"defaultValues": "{{count}} default(s)",
-			"moreOptions": "+{{hiddenCount}} more",
-			"multiple": "Multiple",
-			"options": "{{count}} option(s)",
-			"reorderError": "Failed to reorder fields",
-			"selectPlaceholder": "Select option(s)"
+			"availableOptions": "Opciones disponibles",
+			"clearDefault": "Borrar",
+			"defaultValues": "{{count}} valor(es) predeterminado(s)",
+			"moreOptions": "+{{hiddenCount}} más",
+			"multiple": "Selección múltiple",
+			"options": "{{count}} opción(es)",
+			"reorderError": "No se pudieron reordenar los campos",
+			"selectPlaceholder": "Seleccionar opción(es)"
 		},
 		"administration": "Administration",
 		"adminUsers": {
@@ -2674,7 +2676,7 @@
 			"ticketAmbiguous": "El ID coincide con más de una tarea",
 			"ticketAmbiguousDescription": "{{ticketId}} coincide con tareas de más de un proyecto en este espacio de trabajo. Asigna una clave diferente a uno de esos proyectos para que el enlace funcione.",
 			"ticketNotFoundDescription": "No existe ninguna tarea con el ID {{ticketId}} en este espacio de trabajo, o no tienes acceso a ella.",
-			"customFields": "Custom Fields"
+			"customFields": "Campos personalizados"
 		},
 		"detail": {
 			"subtaskOf": "Subtarea de",
@@ -2793,7 +2795,7 @@
 				"retrySave": "Retry"
 			},
 			"customFieldUpdated": "Field updated",
-			"selectOption": "Select option"
+			"selectOption": "Seleccionar opción"
 		},
 		"entity": {
 			"task": "Tarea"
@@ -2975,7 +2977,7 @@
 				"isAnyOf": "es alguno de",
 				"includeAnyOf": "incluye alguno de"
 			},
-			"all": "All",
+			"all": "Todos",
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
 			"noValuesUsedYet": "No values used yet",

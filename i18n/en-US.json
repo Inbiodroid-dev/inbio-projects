@@ -134,6 +134,7 @@
 				"errorToast": "Failed to create workspace"
 			},
 			"createTask": {
+				"missingCustomFields": "Required custom fields: {{fields}}",
 				"breadcrumbTask": "TASK",
 				"selectProject": "Select project",
 				"title": "New Task",
@@ -1472,6 +1473,7 @@
 		},
 		"customFields": {
 			"namePlaceholder": "Field name",
+			"pickDate": "Select a date",
 			"typePlaceholder": "Select field type",
 			"noOptionsPlaceholder": "No options",
 			"defaultValuePlaceholder": "Default value",

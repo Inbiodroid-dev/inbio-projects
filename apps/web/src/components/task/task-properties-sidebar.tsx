@@ -5,11 +5,17 @@ import {
   CalendarDays,
   CalendarX,
   Plus,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetGiteaIntegration from "@/hooks/queries/gitea-integration/use-get-gitea-integration";
 import useListGithubIntegrations from "@/hooks/queries/github-integration/use-list-github-integrations";
@@ -38,6 +44,7 @@ import { getPriorityIcon } from "@/lib/priority";
 import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
 import TaskActions from "./task-actions";
+import TaskCustomFields from "./task-custom-fields";
 import TaskAssigneePopover from "./task-assignee-popover";
 import TaskCollaboratorsButton from "./task-collaborators-button";
 import TaskDueDatePopover from "./task-due-date-popover";
@@ -310,6 +317,32 @@ export default function TaskPropertiesSidebar({
                   </Button>
                 </TaskDueDatePopover>
               )}
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start h-7 px-1.5 gap-1.5"
+                    >
+                      <SlidersHorizontal className="size-3.5" />
+                      <span className="text-xs font-semibold">
+                        {t("tasks:common.customFields")}
+                      </span>
+                    </Button>
+                  }
+                />
+                <PopoverContent
+                  align="start"
+                  className="w-72 max-w-[calc(100vw-2rem)] max-h-[min(70vh,32rem)] overflow-y-auto"
+                >
+                  <TaskCustomFields
+                    taskId={taskId}
+                    projectId={projectId}
+                    compact
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
         )}
@@ -672,6 +705,9 @@ export default function TaskPropertiesSidebar({
               )}
             </div>
           </div>
+          {!compact && (
+            <TaskCustomFields taskId={taskId} projectId={projectId} />
+          )}
         </div>
       </div>
     </div>

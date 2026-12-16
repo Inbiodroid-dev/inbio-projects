@@ -11,6 +11,7 @@ type OptionRowProps = {
   invalid: boolean;
   disabled: boolean;
   focusOnMount: boolean;
+  showStatus?: boolean;
   onChange: (value: string) => void;
   onRemove: () => void;
   onEnter: () => void;
@@ -22,6 +23,7 @@ function OptionRow({
   invalid,
   disabled,
   focusOnMount,
+  showStatus = true,
   onChange,
   onRemove,
   onEnter,
@@ -67,7 +69,7 @@ function OptionRow({
           <X className="size-4" />
         </Button>
       </div>
-      {(renamed || isNew) && (
+      {showStatus && (renamed || isNew) && (
         <p className="ps-1 text-xs text-muted-foreground">
           {renamed
             ? t("settings:customFields.renamedFrom", {

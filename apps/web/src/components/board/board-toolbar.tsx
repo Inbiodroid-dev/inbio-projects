@@ -734,7 +734,10 @@ export default function BoardToolbar({
                           filters.customFields?.[field.id] ?? [];
 
                         let displayOptions: string[] = [];
-                        if (field.type === "dropdown") {
+                        if (
+                          field.type === "dropdown" ||
+                          field.type === "multiselect"
+                        ) {
                           displayOptions = field.options ?? [];
                         } else if (field.type === "boolean") {
                           displayOptions = ["true", "false"];
@@ -745,7 +748,11 @@ export default function BoardToolbar({
 
                         const labelForOption = (opt: string) => {
                           if (field.type === "boolean")
-                            return opt === "true" ? "True" : "False";
+                            return t(
+                              opt === "true"
+                                ? "common:boolean.true"
+                                : "common:boolean.false",
+                            );
                           return opt;
                         };
 
@@ -997,7 +1004,13 @@ export default function BoardToolbar({
                     operator={t("tasks:boardFilters.operators.isAnyOf")}
                     value={
                       values.length === 1
-                        ? values[0]
+                        ? fieldDef?.type === "boolean"
+                          ? t(
+                              values[0] === "true"
+                                ? "common:boolean.true"
+                                : "common:boolean.false",
+                            )
+                          : values[0]
                         : t("tasks:boardFilters.selectedCount", {
                             count: values.length,
                           })

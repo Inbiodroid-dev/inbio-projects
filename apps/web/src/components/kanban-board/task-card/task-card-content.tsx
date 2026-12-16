@@ -1,11 +1,6 @@
 import { TaskCollaboratorsStack } from "@/components/task/task-collaborators-stack";
 import { format } from "date-fns";
-import {
-  Calendar,
-  CalendarClock,
-  CalendarX,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Calendar, CalendarClock, CalendarX } from "lucide-react";
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TaskProgressBadges } from "@/components/task/task-progress-badges";
@@ -22,13 +17,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/preview-card";
 import { useDeleteTask } from "@/hooks/mutations/task/use-delete-task";
-import useGetCustomFieldValuesByProject from "@/hooks/queries/custom-field/use-get-custom-field-values-by-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { cn } from "@/lib/cn";
@@ -102,34 +91,6 @@ function TaskCardContent({
   );
   const isTaskFocused = useBulkSelectionStore(
     (state) => state.focusedTaskId === task.id,
-  );
-
-  const { data: projectCustomFieldValues = [] } =
-    useGetCustomFieldValuesByProject(task.projectId);
-
-  const customFieldValues = useMemo(
-    () =>
-      projectCustomFieldValues
-        .filter((field) => field.taskId === task.id)
-        .sort((a, b) => a.fieldPosition - b.fieldPosition),
-    [projectCustomFieldValues, task.id],
-  );
-
-  const activeCustomFieldValues = useMemo(
-    () =>
-      customFieldValues.filter((field) => {
-        if (field.value === null || field.value === "") return false;
-        if (field.fieldType === "multiselect") {
-          try {
-            const parsed = JSON.parse(field.value);
-            return Array.isArray(parsed) && parsed.length > 0;
-          } catch {
-            return false;
-          }
-        }
-        return true;
-      }),
-    [customFieldValues],
   );
 
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
@@ -270,71 +231,6 @@ function TaskCardContent({
                 >
                   {getPriorityIcon(task.priority ?? "")}
                 </span>
-              )}
-
-              {activeCustomFieldValues.length > 0 && (
-                <HoverCard openDelay={200} closeDelay={100}>
-                  <HoverCardTrigger asChild>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1 rounded border border-border/70 bg-muted/55 px-2 py-1 text-[10px] font-medium text-muted-foreground cursor-default focus:outline-none focus:ring-2 focus:ring-ring/50 focus:ring-offset-1"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                      }}
-                      onPointerDown={(e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                      }}
-                      aria-label={t("tasks:customFields.ariaLabel", {
-                        count: activeCustomFieldValues.length,
-                      })}
-                    >
-                      <SlidersHorizontal className="w-3 h-3" />
-                      <span>{activeCustomFieldValues.length}</span>
-                    </button>
-                  </HoverCardTrigger>
-                  <HoverCardContent
-                    className="w-fit p-2.5"
-                    side="bottom"
-                    onClick={(e) => e.stopPropagation()}
-                    onPointerDown={(e) => e.stopPropagation()}
-                  >
-                    <div className="space-y-1.5">
-                      {activeCustomFieldValues.map((field) => {
-                        const value = field.value;
-
-                        if (!value) return null;
-
-                        let displayValue: string = value;
-                        if (field.fieldType === "multiselect") {
-                          try {
-                            const parsed = JSON.parse(value);
-                            if (Array.isArray(parsed)) {
-                              displayValue = parsed.join(", ");
-                            }
-                          } catch {
-                            displayValue = value;
-                          }
-                        }
-
-                        return (
-                          <div
-                            key={field.id}
-                            className="flex items-center justify-between gap-2 text-xs"
-                          >
-                            <span className="font-medium text-muted-foreground truncate">
-                              {field.fieldName}
-                            </span>
-                            <span className="text-foreground truncate max-w-24">
-                              {displayValue}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </HoverCardContent>
-                </HoverCard>
               )}
 
               <TaskProgressBadges task={task} />

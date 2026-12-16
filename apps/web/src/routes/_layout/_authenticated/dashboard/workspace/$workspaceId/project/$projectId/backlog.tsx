@@ -1,3 +1,4 @@
+import { matchesCustomFieldValue } from "@/hooks/custom-field-filter";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { produce } from "immer";
 import {
@@ -12,6 +13,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import BacklogListView from "@/components/backlog-list-view";
+import { filterTaskHierarchy } from "@/components/backlog-list-view/filter-task-hierarchy";
 import ProjectLayout from "@/components/common/project-layout";
 import SortControl from "@/components/common/sort-control";
 import SelectionHint from "@/components/bulk-selection/selection-hint";
@@ -89,7 +91,6 @@ function RouteComponent() {
   const { data: rawCustomFields = [] } = useGetCustomFieldsByProject(projectId);
   const { data: filterValuesData = [] } =
     useGetCustomFieldFilterValues(projectId);
-  const { getValuesForTask } = useGetCachedCustomFieldValues();
 
   const usedCustomFieldValues = useMemo<Record<string, string[]>>(
     () =>
@@ -221,6 +222,11 @@ function RouteComponent() {
     return member?.user?.name || t("common:people.unknown");
   };
 
+  const { getValuesForTask } = useGetCachedCustomFieldValues(
+    projectId,
+    Object.keys(filters.customFields).length > 0,
+  );
+
   const filteredProject = useMemo(() => {
     if (!project) return null;
 
@@ -313,7 +319,7 @@ function RouteComponent() {
                 return false;
               }
 
-              return selectedVals.includes(entry.value);
+              return matchesCustomFieldValue(entry.value, selectedVals);
             },
           );
           if (!allMatch) return false;
@@ -323,11 +329,11 @@ function RouteComponent() {
       });
     };
 
-    return {
-      ...project,
-      plannedTasks: filterTasks(project.plannedTasks || []),
-      archivedTasks: filterTasks(project.archivedTasks || []),
-    };
+    const [plannedTasks, archivedTasks] = filterTaskHierarchy(
+      [project.plannedTasks || [], project.archivedTasks || []],
+      filterTasks,
+    );
+    return { ...project, plannedTasks, archivedTasks };
   }, [project, filters, getValuesForTask, workspaceLabels]);
 
   const uniqueLabels = workspaceLabels.reduce(
@@ -645,8 +651,8 @@ function RouteComponent() {
                         {vals.length === 1
                           ? field.type === "boolean"
                             ? vals[0] === "true"
-                              ? "True"
-                              : "False"
+                              ? t("common:boolean.true")
+                              : t("common:boolean.false")
                             : vals[0]
                           : t("tasks:boardFilters.selectedCount", {
                               count: vals.length,
@@ -878,7 +884,7 @@ function RouteComponent() {
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                           <DropdownMenuLabel className="text-[11px] uppercase tracking-wide">
-                            Custom Fields
+                            {t("tasks:common.customFields")}
                           </DropdownMenuLabel>
                         </DropdownMenuGroup>
 
@@ -887,7 +893,10 @@ function RouteComponent() {
                             filters.customFields[field.id] ?? [];
 
                           let displayOptions: string[] = [];
-                          if (field.type === "dropdown") {
+                          if (
+                            field.type === "dropdown" ||
+                            field.type === "multiselect"
+                          ) {
                             displayOptions = Array.isArray(field.options)
                               ? (field.options as string[])
                               : [];
@@ -900,7 +909,11 @@ function RouteComponent() {
 
                           const labelForOption = (opt: string) => {
                             if (field.type === "boolean")
-                              return opt === "true" ? "True" : "False";
+                              return t(
+                                opt === "true"
+                                  ? "common:boolean.true"
+                                  : "common:boolean.false",
+                              );
                             return opt;
                           };
 

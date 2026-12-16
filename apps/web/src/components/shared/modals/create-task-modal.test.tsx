@@ -811,6 +811,101 @@ describe("CreateTaskModal context isolation", () => {
   });
 });
 
+describe("custom fields in task creation", () => {
+  it("shows missing required fields while closed and blocks submission", async () => {
+    customFields = [
+      {
+        id: "field",
+        name: "Required field",
+        type: "text",
+        required: true,
+        defaultValue: null,
+        options: null,
+      },
+    ];
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle();
+    await chooseAssignee();
+    expect(
+      screen.getByText("common:modals.createTask.missingCustomFields"),
+    ).toBeInTheDocument();
+    submit();
+    expect(createTask).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("tasks:common.customFields"));
+    fireEvent.change(await screen.findByLabelText(/Required field/), {
+      target: { value: "Done" },
+    });
+    expect(
+      screen.queryByText("common:modals.createTask.missingCustomFields"),
+    ).not.toBeInTheDocument();
+    submit();
+    await waitFor(() =>
+      expect(createTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customFields: [{ fieldId: "field", value: "Done" }],
+        }),
+      ),
+    );
+  });
+
+  it("preserves independent custom field values across bulk drafts", async () => {
+    customFields = [
+      {
+        id: "field",
+        name: "Field",
+        type: "text",
+        required: false,
+        defaultValue: "default",
+        options: null,
+      },
+    ];
+    createBulkTasks
+      .mockReset()
+      .mockResolvedValueOnce({ dryRun: true })
+      .mockResolvedValueOnce({ dryRun: false, createdCount: 2 });
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    enterTitle("First");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("tasks:common.customFields"));
+    fireEvent.change(await screen.findByLabelText("Field"), {
+      target: { value: "First value" },
+    });
+    fireEvent.click(screen.getByText("tasks:common.customFields"));
+    fireEvent.click(screen.getByText("common:batchTask.add"));
+    enterTitle("Second");
+    await chooseAssignee();
+    fireEvent.click(screen.getByText("tasks:common.customFields"));
+    expect(await screen.findByLabelText("Field")).toHaveValue("default");
+    fireEvent.change(screen.getByLabelText("Field"), {
+      target: { value: "Second value" },
+    });
+    fireEvent.click(screen.getByText("tasks:common.customFields"));
+    fireEvent.click(screen.getByText(/1\. First/));
+    fireEvent.click(screen.getByText("tasks:common.customFields"));
+    expect(await screen.findByLabelText("Field")).toHaveValue("First value");
+    submit();
+    await waitFor(() => expect(createBulkTasks).toHaveBeenCalledTimes(2));
+    expect(
+      createBulkTasks.mock.calls[1][0].body.tasks.map(
+        (task: { customFields: unknown }) => task.customFields,
+      ),
+    ).toEqual([
+      [{ fieldId: "field", value: "First value" }],
+      [{ fieldId: "field", value: "Second value" }],
+    ]);
+  });
+});
+
 describe("unified bulk creation", () => {
   it("keeps drafts while switching and sends a dry run before creation", async () => {
     createBulkTasks

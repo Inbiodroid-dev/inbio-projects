@@ -138,6 +138,7 @@ function CustomFieldInput({
         <Input
           id={id}
           type={field.type}
+          step={field.type === "number" ? "any" : undefined}
           value={value}
           disabled={disabled}
           aria-invalid={invalid || undefined}

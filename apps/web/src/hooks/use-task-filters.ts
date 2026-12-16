@@ -1,3 +1,4 @@
+import { matchesCustomFieldValue } from "./custom-field-filter";
 import { addWeeks, endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
 import { useEffect, useState } from "react";
 import { useUserPreferencesStore } from "@/store/user-preferences";
@@ -186,7 +187,7 @@ export function useTaskFilters(
             return false;
           }
 
-          if (!values.includes(taskValue)) {
+          if (!matchesCustomFieldValue(taskValue, values)) {
             return false;
           }
         }

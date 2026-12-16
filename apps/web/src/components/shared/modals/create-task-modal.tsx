@@ -7,6 +7,7 @@ import {
   Copy,
   Trash2,
   FolderKanban,
+  SlidersHorizontal,
   Globe,
   Plus,
   Search,
@@ -24,12 +25,6 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import TaskDescriptionEditor from "@/components/task/task-description-editor";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -477,6 +472,14 @@ function CreateTaskModalContent({
     Record<string, string>
   >({});
 
+  const missingCustomFields = customFields.filter((field) => {
+    const value = customFieldValues[field.id]?.trim() ?? "";
+    return (
+      field.required &&
+      (!value || (field.type === "multiselect" && value === "[]"))
+    );
+  });
+
   const handleCustomFieldChange = (fieldId: string, value: string) => {
     setCustomFieldValues((prev) => ({
       ...prev,
@@ -916,6 +919,7 @@ function CreateTaskModalContent({
       return;
     }
     if (
+      missingCustomFields.length > 0 ||
       !activeRef.current ||
       submittingRef.current ||
       pendingUploadsRef.current > 0 ||
@@ -1178,7 +1182,11 @@ function CreateTaskModalContent({
               handleCustomFieldChange(field.id, val as string)
             }
           >
-            <SelectTrigger className="h-9 w-full text-sm bg-background">
+            <SelectTrigger
+              id={`custom-field_${field.id}`}
+              aria-required={field.required}
+              className="h-9 w-full text-sm bg-background"
+            >
               <SelectValue
                 placeholder={t(
                   "common:modals.createTask.selectOptionPlaceholder",
@@ -1201,9 +1209,10 @@ function CreateTaskModalContent({
         return (
           <Input
             type="date"
+            id={`custom-field_${field.id}`}
+            aria-required={field.required}
             value={value}
             onChange={(e) => handleCustomFieldChange(field.id, e.target.value)}
-            required={field.required}
             className="h-9 w-full text-sm bg-background"
           />
         );
@@ -1212,10 +1221,12 @@ function CreateTaskModalContent({
         return (
           <Input
             type="number"
+            id={`custom-field_${field.id}`}
+            aria-required={field.required}
+            step="any"
             value={value}
             onChange={(e) => handleCustomFieldChange(field.id, e.target.value)}
             placeholder={field.defaultValue || ""}
-            required={field.required}
             className="h-9 w-full text-sm bg-background"
           />
         );
@@ -1226,6 +1237,8 @@ function CreateTaskModalContent({
             <span className="text-sm text-foreground capitalize">{value}</span>
 
             <Switch
+              id={`custom-field_${field.id}`}
+              aria-required={field.required}
               checked={value === "true"}
               onCheckedChange={(checked) =>
                 handleCustomFieldChange(field.id, checked ? "true" : "false")
@@ -1338,6 +1351,8 @@ function CreateTaskModalContent({
                       )}
 
                       <ComboboxChipsInput
+                        id={`custom-field_${field.id}`}
+                        aria-required={field.required}
                         className={cn(
                           "min-w-0 flex-1 caret-transparent",
                           values.length > 0 && "hidden",
@@ -1390,10 +1405,11 @@ function CreateTaskModalContent({
         return (
           <Input
             type="text"
+            id={`custom-field_${field.id}`}
+            aria-required={field.required}
             value={value}
             onChange={(e) => handleCustomFieldChange(field.id, e.target.value)}
             placeholder={field.defaultValue || ""}
-            required={field.required}
             className="h-9 w-full text-sm bg-background"
           />
         );
@@ -1678,66 +1694,6 @@ function CreateTaskModalContent({
                 </div>
 
                 <CustomFieldsSetupHint projectId={resolvedProjectId} />
-
-                {customFields.length > 0 && (
-                  <div className="mt-2">
-                    <Accordion
-                      key={resolvedProjectId}
-                      className="w-full"
-                      defaultValue={
-                        customFields.some((field) => field.required)
-                          ? ["custom-fields"]
-                          : []
-                      }
-                    >
-                      <AccordionItem
-                        value="custom-fields"
-                        className="rounded-lg border border-border bg-sidebar/30 px-4"
-                      >
-                        <AccordionTrigger className="py-4 hover:no-underline">
-                          <div className="flex items-center gap-2 text-left">
-                            <span className="text-sm font-semibold text-foreground">
-                              {t("tasks:common.customFields")}
-                            </span>
-                            <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                              {customFields.length}
-                            </span>
-                          </div>
-                        </AccordionTrigger>
-
-                        <AccordionContent className="pb-4">
-                          <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="space-y-4 pt-4 border-t border-border sm:col-span-2">
-                              <div className="grid gap-4 sm:grid-cols-2">
-                                {customFields.map((field) => (
-                                  <div
-                                    key={`custom-field_${field.id}`}
-                                    className="space-y-1.5"
-                                  >
-                                    <label
-                                      htmlFor={`custom-field_${field.id}`}
-                                      className="text-xs font-medium text-muted-foreground flex items-center gap-1"
-                                    >
-                                      {field.name}
-                                      {field.required && (
-                                        <span className="text-destructive">
-                                          *
-                                        </span>
-                                      )}
-                                    </label>
-                                    <div className="w-full">
-                                      {renderCustomFieldInput(field)}
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    </Accordion>
-                  </div>
-                )}
 
                 {labels.length > 0 && (
                   <div className="flex flex-wrap mb-2">
@@ -2174,7 +2130,69 @@ function CreateTaskModalContent({
                       )}
                     </PopoverContent>
                   </Popover>
+                  {customFields.length > 0 && (
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          aria-describedby={
+                            missingCustomFields.length > 0
+                              ? "missing-custom-fields"
+                              : undefined
+                          }
+                          className={cn(
+                            "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
+                            missingCustomFields.length > 0
+                              ? "border-destructive text-destructive"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <SlidersHorizontal className="w-3.5 h-3.5" />
+                          <span>{t("tasks:common.customFields")}</span>
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent
+                        className="w-80 max-w-[calc(100vw-2rem)] p-3"
+                        align="end"
+                      >
+                        <div className="max-h-[min(24rem,60vh)] space-y-4 overflow-y-auto overscroll-contain p-1">
+                          {customFields.map((field) => (
+                            <div key={field.id} className="space-y-1.5">
+                              <label
+                                htmlFor={`custom-field_${field.id}`}
+                                className="text-xs font-medium text-muted-foreground flex items-center gap-1"
+                              >
+                                {field.name}
+                                {field.required && (
+                                  <span
+                                    className="text-destructive"
+                                    aria-hidden="true"
+                                  >
+                                    *
+                                  </span>
+                                )}
+                              </label>
+                              {renderCustomFieldInput(field)}
+                            </div>
+                          ))}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  )}
                 </div>
+                {missingCustomFields.length > 0 && (
+                  <p
+                    id="missing-custom-fields"
+                    role="status"
+                    className="text-xs text-destructive"
+                  >
+                    {t("common:modals.createTask.missingCustomFields", {
+                      fields: missingCustomFields
+                        .map((field) => field.name)
+                        .join(", "),
+                    })}
+                  </p>
+                )}
               </fieldset>
             </motion.div>
             {batchError && (

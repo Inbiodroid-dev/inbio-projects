@@ -27,6 +27,12 @@ import {
   ComboboxValue,
 } from "@/components/ui/combobox";
 import EditCustomFieldDialog from "@/components/project/edit-custom-field/edit-custom-field-dialog";
+import OptionRow from "@/components/project/edit-custom-field/option-row";
+import {
+  newOptionDraft,
+  validateEdit,
+  type OptionDraft,
+} from "@/components/project/edit-custom-field/option-drafts";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -112,7 +118,7 @@ export default function CustomFieldEditor({
   const [isMultiple, setIsMultiple] = useState(false);
 
   const [defaultValue, setDefaultValue] = useState<string | string[]>("");
-  const [optionsText, setOptionsText] = useState("");
+  const [optionDrafts, setOptionDrafts] = useState<OptionDraft[]>([]);
   const [deletingFieldId, setDeletingFieldId] = useState<string | null>(null);
 
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -145,17 +151,8 @@ export default function CustomFieldEditor({
     try {
       if (!name.trim()) return;
 
-      const options =
-        type === "dropdown"
-          ? Array.from(
-              new Set(
-                optionsText
-                  .split(",")
-                  .map((v) => v.trim())
-                  .filter(Boolean),
-              ),
-            )
-          : undefined;
+      if (type === "dropdown" && optionError) return;
+      const options = type === "dropdown" ? dropdownOptions : undefined;
 
       let apiDefaultValue: string | undefined;
 
@@ -190,7 +187,7 @@ export default function CustomFieldEditor({
       setRequired(false);
       setIsMultiple(false);
       setDefaultValue("");
-      setOptionsText("");
+      setOptionDrafts([]);
 
       toast.success(t("settings:customFields.createSuccess"));
     } catch (error) {
@@ -327,16 +324,20 @@ export default function CustomFieldEditor({
   const hasExtraInput =
     type === "dropdown" || type === "date" || type === "boolean";
 
-  const dropdownOptions = useMemo(() => {
-    return Array.from(
-      new Set(
-        optionsText
-          .split(",")
-          .map((v) => v.trim())
-          .filter(Boolean),
-      ),
-    );
-  }, [optionsText]);
+  const dropdownOptions = useMemo(
+    () => optionDrafts.map((draft) => draft.value.trim()).filter(Boolean),
+    [optionDrafts],
+  );
+  const optionError =
+    type === "dropdown"
+      ? validateEdit(
+          { type: isMultiple ? "multiselect" : "dropdown" },
+          name,
+          optionDrafts,
+        ).options
+      : undefined;
+  const addOption = () =>
+    setOptionDrafts((drafts) => [...drafts, newOptionDraft()]);
 
   useEffect(() => {
     if (type !== "dropdown") {
@@ -636,15 +637,6 @@ export default function CustomFieldEditor({
           )}
         />
 
-        {type === "dropdown" && (
-          <Input
-            value={optionsText}
-            onChange={(e) => setOptionsText(e.target.value)}
-            placeholder={t("settings:customFields.optionsPlaceholder")}
-            className="h-8 text-sm w-48 flex-[2_0_0]"
-          />
-        )}
-
         {type === "date" && (
           <Popover>
             <PopoverTrigger asChild>
@@ -661,7 +653,7 @@ export default function CustomFieldEditor({
                 defaultValue &&
                 isValid(parseISO(defaultValue))
                   ? format(parseISO(defaultValue), "dd MMM yyyy")
-                  : t("tasks:detail.pickDate", "Pick a date")}
+                  : t("settings:customFields.pickDate")}
               </Button>
             </PopoverTrigger>
             <PopoverContent side="bottom" align="start" className="w-auto p-0">
@@ -935,6 +927,7 @@ export default function CustomFieldEditor({
           <Input
             value={typeof defaultValue === "string" ? defaultValue : ""}
             type="number"
+            step="any"
             onChange={(e) => setDefaultValue(e.target.value)}
             placeholder={t("settings:customFields.defaultValuePlaceholder")}
             className="h-8 text-sm w-48 flex-[2_0_0]"
@@ -977,8 +970,7 @@ export default function CustomFieldEditor({
               (Array.isArray(defaultValue)
                 ? defaultValue.length === 0
                 : !defaultValue)) ||
-            (type === "dropdown" &&
-              dropdownOptions.length < (isMultiple ? 2 : 1))
+            (type === "dropdown" && Boolean(optionError))
           }
           className="h-8 gap-1 shrink-0"
         >
@@ -986,6 +978,59 @@ export default function CustomFieldEditor({
           {t("settings:customFields.addButton")}
         </Button>
       </div>
+
+      {type === "dropdown" && (
+        <div className="space-y-2">
+          <p className="text-sm font-medium">
+            {t("settings:customFields.optionsLabel")}
+          </p>
+          <ul className="w-full max-w-72 space-y-2">
+            {optionDrafts.map((draft, index) => (
+              <OptionRow
+                key={draft.id}
+                draft={draft}
+                number={index + 1}
+                invalid={Boolean(optionError) && !draft.value.trim()}
+                disabled={savingField}
+                focusOnMount={false}
+                showStatus={false}
+                onChange={(value) =>
+                  setOptionDrafts((items) =>
+                    items.map((item) =>
+                      item.id === draft.id ? { ...item, value } : item,
+                    ),
+                  )
+                }
+                onRemove={() =>
+                  setOptionDrafts((items) =>
+                    items.filter((item) => item.id !== draft.id),
+                  )
+                }
+                onEnter={addOption}
+              />
+            ))}
+          </ul>
+          {optionError && optionDrafts.length > 0 && (
+            <p role="alert" className="text-sm text-destructive">
+              {t(
+                `settings:customFields.${optionError === "optionEmpty" ? "errorOptionEmpty" : optionError === "optionDuplicate" ? "errorOptionDuplicate" : "errorMinOptions"}`,
+                { count: isMultiple ? 2 : 1 },
+              )}
+            </p>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={addOption}
+            disabled={savingField}
+            className="gap-1"
+          >
+            <Plus className="size-3.5" />
+            {t("settings:customFields.addOption")}
+          </Button>
+        </div>
+      )}
 
       <EditCustomFieldDialog
         field={editingField}
