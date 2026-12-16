@@ -26,7 +26,12 @@ async function context() {
   });
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: project.id, title: "Private title", number: 1 })
+    .values({
+      isParentTask: true,
+      projectId: project.id,
+      title: "Private title",
+      number: 1,
+    })
     .returning();
   return { ...member, task };
 }
@@ -126,7 +131,12 @@ describe("task relation tenant boundaries", () => {
     });
     const [target] = await db
       .insert(schema.taskTable)
-      .values({ projectId: project.id, title: "Related", number: 1 })
+      .values({
+        isParentTask: true,
+        projectId: project.id,
+        title: "Related",
+        number: 1,
+      })
       .returning();
     mockAuthenticatedSession(own.user);
     const created = await request("", "POST", {

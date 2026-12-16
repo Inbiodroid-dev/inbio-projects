@@ -29,6 +29,7 @@ async function addTask(projectId: string, status = "to-do") {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId,
       title: "Task",
       status,

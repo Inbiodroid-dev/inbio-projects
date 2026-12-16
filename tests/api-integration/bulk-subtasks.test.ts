@@ -34,6 +34,7 @@ async function fixture() {
   const [parent] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "Parent",
       status: "to-do",
@@ -133,6 +134,7 @@ it("keeps independent keys per parent and supports 500 subtasks", async () => {
   const [other] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       title: "Other",
       status: "to-do",
@@ -166,12 +168,14 @@ it("preserves mixed creation and validates forward parent collaborator reference
     {
       ...item,
       clientId: "parent",
+      isParentTask: true,
       userId: f.user.id,
       collaboratorIds: [f.helper.id],
     },
     {
       ...item,
       clientId: "parent-2",
+      isParentTask: true,
       userId: f.user.id,
       collaboratorIds: [f.helper.id],
     },
@@ -203,7 +207,10 @@ it("rechecks permission and parent existence before replay", async () => {
     .update(schema.workspaceUserTable)
     .set({ role: "owner" })
     .where(eq(schema.workspaceUserTable.userId, f.user.id));
-  await db.delete(schema.taskTable).where(eq(schema.taskTable.id, f.parent.id));
+  // Subtasks go with their parent: one left behind would be neither.
+  await db
+    .delete(schema.taskTable)
+    .where(eq(schema.taskTable.projectId, f.project.id));
   expect((await request(f.app, f.parent.id, [item], "key")).status).toBe(404);
 });
 it("serializes concurrent retries with the same key", async () => {
@@ -386,6 +393,7 @@ it("serializes adding a collaborator to an existing subtask against removing the
   const [child] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       title: "Child",
       status: "to-do",

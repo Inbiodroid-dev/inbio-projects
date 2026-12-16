@@ -230,6 +230,7 @@ describe("custom fields API", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Task with custom field",
         description: "",
         status,
@@ -315,6 +316,7 @@ describe("custom fields API", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Boolean field task",
         description: "",
         status,
@@ -389,6 +391,7 @@ describe("custom fields API", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          isParentTask: true,
           title: "Task in another project",
           description: "",
           status: secondStatus,
@@ -539,6 +542,7 @@ describe("custom fields API", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          isParentTask: true,
           title: "Invalid multiselect task",
           description: "",
           status,
@@ -560,6 +564,7 @@ describe("custom fields API", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          isParentTask: true,
           title: "Valid multiselect task",
           description: "",
           status,
@@ -583,6 +588,7 @@ describe("custom fields API", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Existing task",
         description: "",
         status,
@@ -676,6 +682,7 @@ describe("custom fields API", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Task with multiselect",
         description: "",
         status,
@@ -753,6 +760,7 @@ describe("custom fields API", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Task using default",
         description: "",
         status,
@@ -795,6 +803,7 @@ describe("custom fields API", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Task with empty required value",
         description: "",
         status,
@@ -850,6 +859,7 @@ describe("custom fields API", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Multiselect task",
         description: "",
         status,

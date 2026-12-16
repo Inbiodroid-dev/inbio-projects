@@ -166,6 +166,7 @@ describe("bounded resumable GitHub import", () => {
         const [task] = await db
           .insert(schema.taskTable)
           .values({
+            isParentTask: true,
             projectId: project.id,
             title: "Existing task",
             number: 1,
@@ -309,6 +310,7 @@ describe("bounded resumable GitHub import", () => {
         const [task] = await db
           .insert(schema.taskTable)
           .values({
+            isParentTask: true,
             projectId: project.id,
             number: 1,
             title: "Existing imported task",
@@ -1013,6 +1015,7 @@ describe("bounded resumable GitHub import", () => {
       const [task] = await db
         .insert(schema.taskTable)
         .values({
+          isParentTask: true,
           projectId: project.id,
           number: 1,
           title: "Existing task",

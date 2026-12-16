@@ -19,6 +19,7 @@ describe("project detail payload", () => {
       workspaceId: member.workspace.id,
     });
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId: project.id,
       title: "Task",
       description: "x".repeat(100_000),

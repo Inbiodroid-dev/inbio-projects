@@ -27,16 +27,26 @@ async function deleteTaskRelation(
 
   // Check both endpoints in the delete statement itself. Legacy cross-tenant
   // rows must not bypass the same boundary enforced on creation and reads.
-  const [relation] = await db
-    .delete(taskRelationTable)
-    .where(
-      and(
-        eq(taskRelationTable.id, id),
-        inArray(taskRelationTable.sourceTaskId, workspaceTasks),
-        inArray(taskRelationTable.targetTaskId, workspaceTasks),
-      ),
-    )
-    .returning();
+  // A subtask that loses its parent becomes a parent task: every task is one
+  // or the other, so the change is written in the same transaction.
+  const relation = await db.transaction(async (tx) => {
+    const [deleted] = await tx
+      .delete(taskRelationTable)
+      .where(
+        and(
+          eq(taskRelationTable.id, id),
+          inArray(taskRelationTable.sourceTaskId, workspaceTasks),
+          inArray(taskRelationTable.targetTaskId, workspaceTasks),
+        ),
+      )
+      .returning();
+    if (deleted?.relationType === "subtask")
+      await tx
+        .update(taskTable)
+        .set({ isParentTask: true })
+        .where(eq(taskTable.id, deleted.targetTaskId));
+    return deleted;
+  });
 
   if (!relation) {
     throw new HTTPException(404, {

@@ -91,6 +91,7 @@ async function setup(type = "gitea") {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "Private title",
       description: "Private description",

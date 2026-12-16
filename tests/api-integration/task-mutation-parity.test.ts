@@ -25,6 +25,7 @@ it("full updates store title history, assignment events and reset reminders toge
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "old",
       status: "to-do",
@@ -67,6 +68,7 @@ it("bulk due date updates clear claims and preserve claims for unchanged dates",
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "task",
       status: "to-do",
@@ -104,7 +106,12 @@ it("a single-field write does not attribute another concurrent field change to i
   const { project } = await createProjectFixture({ workspaceId: workspace.id });
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: project.id, title: "old", priority: "low" })
+    .values({
+      isParentTask: true,
+      projectId: project.id,
+      title: "old",
+      priority: "low",
+    })
     .returning();
   const transaction = db.transaction.bind(db);
   vi.spyOn(getDatabase(), "transaction").mockImplementationOnce(
@@ -131,6 +138,7 @@ it("bulk due dates use locked current dates before clearing reminder claims", as
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "date race",
       dueDate: new Date("2030-01-01"),
@@ -171,6 +179,7 @@ it("bulk assignment resolves the assignee once and bulk status refreshes each pr
     .insert(schema.taskTable)
     .values(
       Array.from({ length: 3 }, (_, i) => ({
+        isParentTask: true,
         projectId: project.id,
         title: `bulk-${i}`,
         number: i + 1,
@@ -208,6 +217,7 @@ it.each(["single", "bulk"])(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "priority race",
         priority: "low",
@@ -248,7 +258,11 @@ it("validates status and assignment without a second pool client inside the muta
   const { project } = await createProjectFixture({ workspaceId: workspace.id });
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: project.id, title: "pool safety" })
+    .values({
+      isParentTask: true,
+      projectId: project.id,
+      title: "pool safety",
+    })
     .returning();
   let locked = false;
   const select = getDatabase().select.bind(getDatabase());
@@ -298,6 +312,7 @@ it.each(["single", "full"])(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Legacy task",
         status: "to-do",
@@ -355,7 +370,12 @@ it("rejects a bulk due-date update after a task moves out of the authorized proj
   const dueDate = new Date("2030-01-01");
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: project.id, title: "Moved task", dueDate })
+    .values({
+      isParentTask: true,
+      projectId: project.id,
+      title: "Moved task",
+      dueDate,
+    })
     .returning();
   await db
     .insert(schema.taskReminderSentTable)

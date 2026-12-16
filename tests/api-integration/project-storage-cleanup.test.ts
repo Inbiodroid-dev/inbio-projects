@@ -140,6 +140,7 @@ it.each(["single", "bulk"])(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "delete attachment",
         status: "to-do",
@@ -290,6 +291,7 @@ it.each(["single", "bulk"])(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Moved attachment",
         status: "to-do",

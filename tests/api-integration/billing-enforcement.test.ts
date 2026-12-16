@@ -36,6 +36,7 @@ function createTask(
       priority: "low",
       status: "to-do",
       userId,
+      isParentTask: true,
     }),
   });
 }

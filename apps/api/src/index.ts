@@ -26,6 +26,7 @@ import column from "./column";
 import comment from "./comment";
 import config from "./config";
 import customField from "./custom-field";
+import recurrence from "./recurrence";
 import db, { getDatabase, schema } from "./database";
 import { apiErrorSchema } from "./errors/api-error-schema";
 import { httpExceptionResponse } from "./errors/http-exception-response";
@@ -871,6 +872,7 @@ export function createApp() {
   const invitationApi = api.route("/invitation", invitation);
   const workspaceApi = api.route("/workspace", workspace);
   const customFieldApi = api.route("/custom-field", customField);
+  const recurrenceApi = api.route("/recurrence", recurrence);
   const userApi = api.route("/user", user);
   const adminApi = api.route("/admin", admin);
 
@@ -1002,6 +1004,7 @@ export function createApp() {
     workflowRuleApi,
     workspaceApi,
     customFieldApi,
+    recurrenceApi,
     oauthApi,
   };
 }
@@ -1133,6 +1136,7 @@ const {
   workflowRuleApi,
   workspaceApi,
   customFieldApi,
+  recurrenceApi,
   oauthApi,
 } = createdApp;
 
@@ -1175,6 +1179,7 @@ export type AppType =
   | typeof invitationApi
   | typeof workspaceApi
   | typeof customFieldApi
+  | typeof recurrenceApi
   | typeof userApi
   | typeof adminApi
   | typeof publicProjectApi

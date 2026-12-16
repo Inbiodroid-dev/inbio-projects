@@ -17,7 +17,13 @@ beforeEach(async () => {
 async function task(projectId: string, number: number) {
   const [row] = await db
     .insert(schema.taskTable)
-    .values({ projectId, number, title: `Task ${number}`, status: "to-do" })
+    .values({
+      isParentTask: true,
+      projectId,
+      number,
+      title: `Task ${number}`,
+      status: "to-do",
+    })
     .returning();
   return row;
 }

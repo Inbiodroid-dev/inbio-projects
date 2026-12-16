@@ -101,6 +101,7 @@ async function setup(repositories: number[]) {
         status: "to-do",
         priority: "no-priority",
         userId: member.user.id,
+        ...(body.parentTaskId ? {} : { isParentTask: true }),
         ...body,
       }),
     });
@@ -121,7 +122,12 @@ describe("API integration: the GitHub repository of a task", () => {
     const { integrations, createTask } = await setup([101]);
     expect(await repositoryOf(await createTask())).toBe(integrations[0]!.id);
     expect(
-      await repositoryOf(await createTask({ integrationId: null })),
+      await repositoryOf(
+        await createTask({
+          isParentTask: true,
+          integrationId: null,
+        }),
+      ),
     ).toBeNull();
   });
 
@@ -130,10 +136,20 @@ describe("API integration: the GitHub repository of a task", () => {
     expect(await repositoryOf(await createTask())).toBeNull();
     expect(
       await repositoryOf(
-        await createTask({ integrationId: integrations[1]!.id }),
+        await createTask({
+          isParentTask: true,
+          integrationId: integrations[1]!.id,
+        }),
       ),
     ).toBe(integrations[1]!.id);
-    expect((await createTask({ integrationId: "missing" })).status).toBe(400);
+    expect(
+      (
+        await createTask({
+          isParentTask: true,
+          integrationId: "missing",
+        })
+      ).status,
+    ).toBe(400);
   });
 
   it("gives a new subtask its parent's repository", async () => {
@@ -256,7 +272,13 @@ describe("API integration: issues follow the task's repository", () => {
   ) {
     const [task] = await db
       .insert(schema.taskTable)
-      .values({ projectId, title: `Task ${number}`, number, integrationId })
+      .values({
+        isParentTask: true,
+        projectId,
+        title: `Task ${number}`,
+        number,
+        integrationId,
+      })
       .returning();
     return task!;
   }

@@ -3,6 +3,7 @@ import { cleanupDraftUploads } from "./draft-upload-cleanup";
 import { replayDeferredIssueEdits } from "../plugins/github/services/deferred-issue-edits";
 import * as Sentry from "@sentry/node";
 import { Cron } from "croner";
+import { generateDueRecurrences } from "../recurrence/generate-due-recurrences";
 import { checkDueDateReminders } from "./due-date-reminders";
 import { checkProjectWebhookReminders } from "./project-webhook-reminders";
 import { reconcileWorkspaceSeats } from "./seat-reconciliation";
@@ -68,6 +69,13 @@ export function initializeScheduler(): void {
       withCheckIn("draft-upload-cleanup", cleanupDraftUploads),
     ),
   );
+  // Recurring tasks run every minute and once at startup: what an outage
+  // missed is created now, the same way a normal tick creates it.
+  const recurrences = withCheckIn("task-recurrences", () =>
+    generateDueRecurrences(),
+  );
+  jobs.push(new Cron("* * * * *", { protect: true }, recurrences));
+  void recurrences();
   jobs.push(
     new Cron(
       "*/5 * * * *",

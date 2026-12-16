@@ -15,6 +15,7 @@ async function seedTaskFor(workspaceId: string) {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "Tracked task",
       description: "",

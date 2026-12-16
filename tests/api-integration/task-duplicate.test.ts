@@ -48,6 +48,7 @@ async function seedTask({
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId,
       columnId,
       title: "Release checklist",

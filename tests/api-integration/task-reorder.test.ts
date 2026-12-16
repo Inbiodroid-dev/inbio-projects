@@ -22,6 +22,7 @@ describe("atomic card reordering", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Another person's new title",
         description: "latest text",
@@ -60,8 +61,20 @@ describe("atomic card reordering", () => {
     const tasks = await db
       .insert(schema.taskTable)
       .values([
-        { projectId: a.project.id, title: "a", status: "to-do", position: 3 },
-        { projectId: b.project.id, title: "b", status: "to-do", position: 4 },
+        {
+          isParentTask: true,
+          projectId: a.project.id,
+          title: "a",
+          status: "to-do",
+          position: 3,
+        },
+        {
+          isParentTask: true,
+          projectId: b.project.id,
+          title: "b",
+          status: "to-do",
+          position: 4,
+        },
       ])
       .returning();
     await expect(
@@ -89,6 +102,7 @@ it("atomically reorders more than 1,000 supported cards", async () => {
     .insert(schema.taskTable)
     .values(
       Array.from({ length: 1001 }, (_, i) => ({
+        isParentTask: true,
         projectId: project.id,
         title: `card-${i}`,
         number: i + 1,
@@ -119,6 +133,7 @@ it("rejects a second drag from a stale column snapshot without duplicating posit
     .insert(schema.taskTable)
     .values(
       Array.from({ length: 4 }, (_, position) => ({
+        isParentTask: true,
         projectId: project.id,
         title: `card-${position}`,
         number: position + 1,
@@ -166,6 +181,7 @@ it("rejects a legacy full update superseded by an atomic reorder", async () => {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "card",
       status: "to-do",

@@ -30,6 +30,7 @@ const body = (userId: string, title = "task", dryRun = false) =>
         priority: "low",
         description: "",
         userId,
+        isParentTask: true,
       },
     ],
   });

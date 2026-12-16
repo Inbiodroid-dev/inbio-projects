@@ -147,6 +147,7 @@ describe("API integration: one GitHub integration per repository", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Task",
         number: 1,

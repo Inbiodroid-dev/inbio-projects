@@ -70,6 +70,7 @@ async function createTask({
   isParentTask,
   parentTaskId,
   integrationId,
+  recurrence,
 }: {
   projectId: string;
   currentUserId: string;
@@ -86,6 +87,8 @@ async function createTask({
   isParentTask?: boolean;
   parentTaskId?: string;
   integrationId?: string | null;
+  /** Set by the recurrence generator: which rule and occurrence this task is. */
+  recurrence?: { id: string; occurrence: Date; pendingSetup: string[] };
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
@@ -130,6 +133,12 @@ async function createTask({
   if (parentTaskId && isParentTask) {
     throw new HTTPException(400, {
       message: "A subtask cannot also be created as a parent task",
+    });
+  }
+  if (!parentTaskId && !isParentTask) {
+    throw new HTTPException(400, {
+      message:
+        "A task must be a parent task or a subtask: pass isParentTask or parentTaskId",
     });
   }
   const parent = parentTaskId
@@ -225,6 +234,9 @@ async function createTask({
         position: nextPosition,
         isParentTask: isParentTask ?? false,
         integrationId: repository,
+        recurrenceId: recurrence?.id ?? null,
+        recurrenceOccurrence: recurrence?.occurrence ?? null,
+        pendingSetup: recurrence?.pendingSetup ?? [],
       })
       .returning();
 

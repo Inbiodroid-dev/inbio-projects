@@ -42,11 +42,16 @@ function withAssignee(app: object, body: unknown) {
   if (!Array.isArray(tasks)) return body;
   return {
     ...(body as object),
-    tasks: tasks.map((task) =>
-      task.parent || task.userId || !("clientId" in task)
-        ? task
-        : { ...task, userId: userByApp.get(app) },
-    ),
+    tasks: tasks.map((task) => {
+      if (!("clientId" in task)) return task;
+      const assigned =
+        task.parent || task.userId
+          ? task
+          : { ...task, userId: userByApp.get(app) };
+      return assigned.parent || assigned.isParentTask !== undefined
+        ? assigned
+        : { ...assigned, isParentTask: true };
+    }),
   };
 }
 function request(
@@ -207,6 +212,7 @@ it("creates with an assignee without task:assign, requires it to patch and prese
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       title: "existing",
       status: "to-do",
@@ -265,7 +271,12 @@ it("requires label and task update permissions for resources and relations", asy
     .returning();
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: f.project.id, title: "task", number: 1 })
+    .values({
+      isParentTask: true,
+      projectId: f.project.id,
+      title: "task",
+      number: 1,
+    })
     .returning();
   expect(
     (
@@ -333,7 +344,12 @@ it("returns no patch events for dry runs or invalid resources", async () => {
   const f = await fixture();
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: f.project.id, title: "original", number: 1 })
+    .values({
+      isParentTask: true,
+      projectId: f.project.id,
+      title: "original",
+      number: 1,
+    })
     .returning();
   const publish = vi.spyOn(events, "publishEvent").mockResolvedValue(undefined);
   expect(

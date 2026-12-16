@@ -172,7 +172,12 @@ describe("GitHub import project workflow validation", () => {
     });
     const [task] = await db
       .insert(schema.taskTable)
-      .values({ projectId: other.id, title: "Untouched", number: 1 })
+      .values({
+        isParentTask: true,
+        projectId: other.id,
+        title: "Untouched",
+        number: 1,
+      })
       .returning();
     await db.insert(schema.externalLinkTable).values({
       taskId: task.id,

@@ -25,6 +25,7 @@ describe("API integration: external link integration secrets", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Task with a linked Gitea issue",
         status: "to-do",

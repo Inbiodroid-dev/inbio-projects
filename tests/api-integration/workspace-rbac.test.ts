@@ -37,6 +37,7 @@ async function seedTask(
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId,
       title: "Seeded task",
       description: "Existing",
@@ -73,6 +74,7 @@ async function postCreateTask(
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
+      isParentTask: true,
       title: "RBAC probe",
       description: "",
       priority: "low",

@@ -200,6 +200,7 @@ async function setup(type: "github" | "gitea" | "gitlab") {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       integrationId: integration!.id,
       title: "Export task",
@@ -351,6 +352,7 @@ describe.each(["github", "gitea", "gitlab"] as const)(
       await reconcileTaskSync(f.project.id, f.task.id);
       await db.insert(schema.taskTable).values(
         Array.from({ length: 30 }, (_, index) => ({
+          isParentTask: true,
           projectId: f.project.id,
           integrationId: f.integration.id,
           title: "Unmatched task",
@@ -1487,6 +1489,7 @@ it("exports a burst larger than the database pool without exhausting lease conne
     .insert(schema.taskTable)
     .values(
       Array.from({ length: 20 }, (_, index) => ({
+        isParentTask: true,
         projectId: f.project.id,
         integrationId: f.integration.id,
         number: index + 2,
@@ -1522,6 +1525,7 @@ it("lets an unrelated export proceed while two provider calls are slow", async (
   const [other] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       integrationId: f.integration.id,
       number: 2,
@@ -1556,6 +1560,7 @@ it("lets an unrelated export proceed while two provider calls are slow", async (
   const [secondSlow] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       integrationId: f.integration.id,
       number: 3,
@@ -1664,6 +1669,7 @@ it("refreshes scope once after a bulk run pauses multiple links", async () => {
   const [other] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       integrationId: f.integration.id,
       title: "Other linked task",
@@ -1728,6 +1734,7 @@ it("continues after a task export throws and leaves failed tasks available for e
   const [other] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       integrationId: f.integration.id,
       title: "Other task",

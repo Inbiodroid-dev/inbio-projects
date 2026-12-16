@@ -148,6 +148,7 @@ describe("API integration: project labels", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: b.id,
         userId: admin.id,
         title: "Elsewhere",
@@ -181,6 +182,7 @@ describe("API integration: project labels", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: a.id,
         userId: admin.id,
         title: "Tagged",

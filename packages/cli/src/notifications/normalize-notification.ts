@@ -81,6 +81,11 @@ function describe(
         title: "Task due soon",
         message: `${named} is due in ${leadTime(data)}`,
       };
+    case "recurrence_pending_setup":
+      return {
+        title: "Recurring task needs setup",
+        message: `${named} was created with details that are still missing`,
+      };
     case "task_overdue":
       return {
         title: "Task overdue",

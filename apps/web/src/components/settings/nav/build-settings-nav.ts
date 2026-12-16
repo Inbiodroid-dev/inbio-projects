@@ -33,6 +33,7 @@ const PROJECT_SECTIONS = [
   { id: "fields", labelKey: "settings:projectFields.title" },
   { id: "visibility", labelKey: "settings:projectVisibility.title" },
   { id: "integrations", labelKey: "settings:projectIntegrations.title" },
+  { id: "recurrences", labelKey: "settings:recurrences.title" },
   { id: "calendar", labelKey: "settings:calendarFeeds.title" },
 ] as const;
 

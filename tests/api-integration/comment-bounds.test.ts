@@ -20,6 +20,7 @@ it.each(["comment", "activity"])(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Comment bounds",
         status: "to-do",

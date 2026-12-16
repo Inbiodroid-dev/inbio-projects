@@ -166,6 +166,15 @@ function buildDeliveryContent(notification: {
           : `A task is due ${label}.`,
       };
     }
+    case "recurrence_pending_setup": {
+      const taskTitle = getStringValue(notification.eventData, "taskTitle");
+      return {
+        title: "Recurring task needs setup",
+        body: taskTitle
+          ? `"${taskTitle}" was created with details that are still missing.`
+          : "A recurring task was created with details that are still missing.",
+      };
+    }
     case "task_overdue": {
       const taskTitle = getStringValue(notification.eventData, "taskTitle");
       return {

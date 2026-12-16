@@ -34,6 +34,7 @@ async function fixture(count = 2) {
     .insert(schema.taskTable)
     .values(
       Array.from({ length: count }, (_, index) => ({
+        isParentTask: true,
         projectId: project.id,
         number: index + 1,
         title: `old ${index}`,
@@ -254,6 +255,7 @@ it("allocates distinct destination positions concurrently with bulk creation", a
           status: "done",
           priority: "low" as const,
           userId: f.user.id,
+          isParentTask: true,
         })),
       },
     }),

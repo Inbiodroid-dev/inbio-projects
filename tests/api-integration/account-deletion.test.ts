@@ -271,6 +271,7 @@ describe("API integration: account deletion", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         userId: guest.id,
         title: "Assigned to the leaving user",

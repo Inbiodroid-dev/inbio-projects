@@ -1,8 +1,10 @@
 import { and, between, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import db from "../database";
 import {
   columnTable,
   projectTable,
+  taskRecurrenceTable,
   taskReminderSentTable,
   taskTable,
   userNotificationPreferenceTable,
@@ -17,7 +19,9 @@ import {
   REMINDER_WINDOW_MINUTES,
 } from "./reminder-timing";
 
-type ReminderType = "configured_before" | "overdue";
+// "creator_before" tells the person who set up a recurring task that one of its
+// tasks is about to end. It follows that person's own reminder preferences.
+type ReminderType = "configured_before" | "overdue" | "creator_before";
 
 const MINUTE_MS = 60 * 1000;
 
@@ -27,6 +31,12 @@ function buildWindows(now: Date) {
   const windowEnd = new Date(nowMs);
 
   return {
+    creator: {
+      start: new Date(nowMs - REMINDER_WINDOW_MINUTES * MINUTE_MS),
+      end: windowEnd,
+      type: "creator_before" as ReminderType,
+      notificationType: "due_date_reminder" as const,
+    },
     upcoming: {
       start: new Date(nowMs - REMINDER_WINDOW_MINUTES * MINUTE_MS),
       end: windowEnd,
@@ -47,11 +57,14 @@ async function getTasksNeedingReminder(
   windowEnd: Date,
   reminderType: ReminderType,
 ) {
+  const forCreator = reminderType === "creator_before";
+  const recipient = alias(taskRecurrenceTable, "recipient_recurrence");
+  const recipientId = forCreator ? recipient.createdBy : taskTable.userId;
   const results = await db
     .select({
       id: taskTable.id,
       title: taskTable.title,
-      userId: taskTable.userId,
+      userId: recipientId,
       dueDate: taskTable.dueDate,
       projectId: taskTable.projectId,
       leadTimeMinutes:
@@ -59,17 +72,18 @@ async function getTasksNeedingReminder(
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+    .leftJoin(recipient, eq(recipient.id, taskTable.recurrenceId))
     .innerJoin(
       workspaceUserTable,
       and(
         eq(workspaceUserTable.workspaceId, projectTable.workspaceId),
-        eq(workspaceUserTable.userId, taskTable.userId),
+        eq(workspaceUserTable.userId, recipientId),
       ),
     )
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .leftJoin(
       userNotificationPreferenceTable,
-      eq(userNotificationPreferenceTable.userId, taskTable.userId),
+      eq(userNotificationPreferenceTable.userId, recipientId),
     )
     .leftJoin(
       taskReminderSentTable,
@@ -80,11 +94,13 @@ async function getTasksNeedingReminder(
     )
     .where(
       and(
-        isNotNull(taskTable.userId),
+        isNotNull(recipientId),
         isNotNull(taskTable.dueDate),
-        reminderType === "configured_before"
-          ? sql`${taskTable.dueDate} - (COALESCE(${userNotificationPreferenceTable.dueDateReminderLeadTimeMinutes}, 1440) * interval '1 minute') BETWEEN ${windowStart.toISOString()} AND ${windowEnd.toISOString()}`
-          : between(taskTable.dueDate, windowStart, windowEnd),
+        // The creator hears about it only when someone else is the assignee.
+        forCreator ? ne(recipientId, taskTable.userId) : undefined,
+        reminderType === "overdue"
+          ? between(taskTable.dueDate, windowStart, windowEnd)
+          : sql`${taskTable.dueDate} - (COALESCE(${userNotificationPreferenceTable.dueDateReminderLeadTimeMinutes}, 1440) * interval '1 minute') BETWEEN ${windowStart.toISOString()} AND ${windowEnd.toISOString()}`,
         isNull(taskReminderSentTable.id),
         or(
           isNull(userNotificationPreferenceTable.id),

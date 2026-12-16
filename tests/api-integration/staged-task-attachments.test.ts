@@ -58,6 +58,7 @@ describe("staged task attachments", () => {
     });
     expect(publish).not.toHaveBeenCalled();
     const task = await createTask({
+      isParentTask: true,
       projectId: project.id,
       currentUserId: user.id,
       userId: user.id,
@@ -98,6 +99,7 @@ describe("staged task attachments", () => {
       .returning();
     await expect(
       createTask({
+        isParentTask: true,
         projectId: project.id,
         currentUserId: user.id,
         userId: user.id,
@@ -123,6 +125,7 @@ describe("staged task attachments", () => {
     const [asset] = await db.query.assetTable.findMany();
     await expect(
       createTask({
+        isParentTask: true,
         projectId: project.id,
         currentUserId: user.id,
         userId: user.id,
@@ -180,6 +183,7 @@ it("leaves removed draft attachments private and eligible for expiry", async () 
     size: 12,
   });
   await createTask({
+    isParentTask: true,
     projectId: project.id,
     currentUserId: user.id,
     userId: user.id,
@@ -254,6 +258,7 @@ it("records and claims assets in the current workspace after a move during presi
     .set({ workspaceId: source.workspace.id })
     .where(eq(schema.assetTable.id, asset.id));
   await createTask({
+    isParentTask: true,
     projectId: project.id,
     currentUserId: source.user.id,
     // The project now lives in the destination workspace, so the assignee has

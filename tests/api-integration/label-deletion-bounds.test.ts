@@ -74,6 +74,7 @@ async function fixture(count: number) {
         .insert(schema.taskTable)
         .values(
           Array.from({ length: count }, (_, i) => ({
+            isParentTask: true,
             projectId: project.id,
             title: `Task ${i}`,
             status: "to-do",

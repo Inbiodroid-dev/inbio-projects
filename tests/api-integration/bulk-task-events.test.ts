@@ -25,13 +25,20 @@ describe("bulk task event snapshots", () => {
       .insert(schema.taskTable)
       .values([
         {
+          isParentTask: true,
           projectId: project.id,
           title: "Completed",
           status: "done",
           userId: user.id,
           number: 1,
         },
-        { projectId: project.id, title: "Queued", status: "to-do", number: 2 },
+        {
+          isParentTask: true,
+          projectId: project.id,
+          title: "Queued",
+          status: "to-do",
+          number: 2,
+        },
       ])
       .returning();
     await bulkUpdateTasks({
@@ -70,8 +77,20 @@ describe("bulk task event snapshots", () => {
     const tasks = await db
       .insert(schema.taskTable)
       .values([
-        { projectId: project.id, title: "Low", priority: "low", number: 1 },
-        { projectId: project.id, title: "High", priority: "high", number: 2 },
+        {
+          isParentTask: true,
+          projectId: project.id,
+          title: "Low",
+          priority: "low",
+          number: 1,
+        },
+        {
+          isParentTask: true,
+          projectId: project.id,
+          title: "High",
+          priority: "high",
+          number: 2,
+        },
       ])
       .returning();
     await bulkUpdateTasks({

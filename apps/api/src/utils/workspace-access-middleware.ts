@@ -14,7 +14,8 @@ type LookupResource =
   | "comment"
   | "column"
   | "workflowRule"
-  | "customField";
+  | "customField"
+  | "recurrence";
 
 type WorkspaceIdSource =
   | { type: "query"; key: string }
@@ -44,6 +45,7 @@ const RESOURCE_NOT_FOUND: Record<LookupResource, string> = {
   column: "Column not found",
   workflowRule: "Workflow rule not found",
   customField: "Custom field not found",
+  recurrence: "Recurrence not found",
 };
 
 type WorkspaceAccessMiddlewareConfig = {
@@ -324,6 +326,22 @@ async function lookupScope(
       return workflowRule ?? null;
     }
 
+    case "recurrence": {
+      const [recurrence] = await db
+        .select({
+          workspaceId: schema.projectTable.workspaceId,
+          projectId: schema.projectTable.id,
+        })
+        .from(schema.taskRecurrenceTable)
+        .innerJoin(
+          schema.projectTable,
+          eq(schema.taskRecurrenceTable.projectId, schema.projectTable.id),
+        )
+        .where(eq(schema.taskRecurrenceTable.id, id))
+        .limit(1);
+      return recurrence ?? null;
+    }
+
     case "customField": {
       const [field] = await db
         .select({
@@ -430,6 +448,11 @@ export const workspaceAccess = {
         { type: "lookup", resource: "workflowRule", idKey },
         { type: "query", key: "workspaceId" },
       ],
+    }),
+
+  fromRecurrence: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [{ type: "lookup", resource: "recurrence", idKey }],
     }),
 
   fromCustomField: (idKey = "id") =>

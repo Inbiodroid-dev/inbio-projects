@@ -57,6 +57,7 @@ async function fixture() {
     const [row] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         number,
         title: `task ${number}`,

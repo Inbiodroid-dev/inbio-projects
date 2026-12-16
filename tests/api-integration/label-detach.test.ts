@@ -33,6 +33,7 @@ async function seedTask(userId: string, projectId: string) {
   return db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId,
       userId,
       title: "Seed",
@@ -417,6 +418,7 @@ describe("API integration: label detach/attach", () => {
     const [taskA] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         userId: member.user.id,
         title: "Task A",
@@ -431,6 +433,7 @@ describe("API integration: label detach/attach", () => {
     const [taskB] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         userId: member.user.id,
         title: "Task B",

@@ -28,7 +28,12 @@ async function context(role = "member") {
   });
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: project.id, title: "Task", number: 1 })
+    .values({
+      isParentTask: true,
+      projectId: project.id,
+      title: "Task",
+      number: 1,
+    })
     .returning();
   return { ...member, project, task };
 }
@@ -195,7 +200,12 @@ describe("manual external resource links", () => {
     const own = await context();
     const [other] = await db
       .insert(schema.taskTable)
-      .values({ projectId: own.project.id, title: "Other", number: 2 })
+      .values({
+        isParentTask: true,
+        projectId: own.project.id,
+        title: "Other",
+        number: 2,
+      })
       .returning();
     const entry = await link(other.id);
     mockAuthenticatedSession(own.user);

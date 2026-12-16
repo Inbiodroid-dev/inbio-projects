@@ -19,6 +19,7 @@ describe("short task ID search bounds", () => {
       slug: "DEP",
     });
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId: project.id,
       title: "Boundary",
       number: 2_147_483_647,

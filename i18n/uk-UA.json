@@ -2203,6 +2203,106 @@
 			"workspaceCount_many": "{{count}} workspaces",
 			"workspaceCount_one": "{{count}} workspace",
 			"workspaceCount_other": "{{count}} workspaces"
+		},
+		"recurrences": {
+			"title": "Recurring tasks",
+			"subtitle": "Schedule tasks that are created again on their own, such as reviewing inventory at the start of every month.",
+			"new": "New recurring task",
+			"createTitle": "New recurring task",
+			"editTitle": "Edit recurring task",
+			"dialogDescription": "Each time it comes due, a new task is created from this template. The template itself does not appear on the board.",
+			"titleLabel": "Title",
+			"titlePlaceholder": "Review inventory {YYYY}-{MM}",
+			"titleHint": "You can use {YYYY}, {MM}, {DD}, {WW} (ISO week) and {n} (occurrence number).",
+			"titlePreview": "The first task will be called: {{title}}",
+			"unknownPlaceholders": "Unknown placeholders: {{list}}",
+			"descriptionLabel": "Description",
+			"repeats": "Repeats",
+			"preset": {
+				"everyNDays": "Every N days",
+				"weekly": "Every week, on the start day",
+				"weekStart": "Start of the week (Monday)",
+				"weekEnd": "End of the week (Saturday and Sunday)",
+				"monthStart": "Start of the month",
+				"monthEnd": "End of the month",
+				"monthly": "Every month, on the start day",
+				"yearly": "Every year"
+			},
+			"presetOther": "Custom rule",
+			"everyDays": "Every how many days",
+			"everyTimes": "Every how many times",
+			"startLabel": "First task starts",
+			"dueLabel": "First task is due",
+			"endsLabel": "Stop repeating after",
+			"windowError": "The due date must be after the start date. It sets how long each task lasts.",
+			"statusLabel": "Column",
+			"priorityLabel": "Priority",
+			"assigneeLabel": "Assignee",
+			"collaboratorsLabel": "Collaborators",
+			"collaboratorsPlaceholder": "Search people…",
+			"labelsLabel": "Labels",
+			"labelsPlaceholder": "Search labels…",
+			"repositoryLabel": "Repository",
+			"noMatches": "No matches",
+			"requiredLegend": "Always needed",
+			"requiredHint": "If one of these is empty when a task is created, the task is still created and marked as pending so you can complete it quickly.",
+			"required": {
+				"collaborators": "Collaborators",
+				"labels": "Labels",
+				"integration": "Repository"
+			},
+			"save": "Save",
+			"saving": "Saving…",
+			"saveError": "The recurring task could not be saved.",
+			"intervalBadge": "every {{count}}",
+			"nextRun": "next: {{date}}",
+			"finished": "Finished",
+			"paused": "Paused",
+			"toggle": "Repeat “{{title}}”",
+			"edit": "Edit “{{title}}”",
+			"delete": "Delete “{{title}}”",
+			"deleteTitle": "Delete this recurring task?",
+			"deleteDescription": "“{{title}}” will stop being created. Tasks it already created stay on the board.",
+			"deleteConfirm": "Delete",
+			"deleted": "Recurring task deleted",
+			"deleteError": "The recurring task could not be deleted.",
+			"empty": "There are no recurring tasks in this project yet.",
+			"loadError": "The recurring tasks could not be loaded.",
+			"kind": {
+				"legend": "What each occurrence creates",
+				"parent": {
+					"title": "A parent task",
+					"hint": "A task on its own that can get subtasks later."
+				},
+				"parentWithSubtasks": {
+					"title": "A parent with subtasks",
+					"hint": "A parent task created together with the subtasks you list."
+				},
+				"subtask": {
+					"title": "A subtask",
+					"hint": "A subtask of a parent task you choose."
+				}
+			},
+			"step": {
+				"what": "What should it create?",
+				"name": "Name it",
+				"when": "When does it repeat?",
+				"details": "More options",
+				"detailsHint": "Column, priority, people, labels and what must never be left empty"
+			},
+			"parentLabel": "Parent task",
+			"parentPlaceholder": "Choose the parent task",
+			"parentHint": "Every occurrence is created as a subtask of this task and takes its assignee.",
+			"noParents": "This project has no parent tasks yet. Create one first.",
+			"subtasksLabel": "Subtasks",
+			"subtasksPlaceholder": "Count the shelves\nCompare with the system",
+			"subtasksHint": "One subtask per line. Each occurrence creates them under the new parent task.",
+			"durationNote": "Each task lasts {{duration}}. Times use the {{timeZone}} time zone.",
+			"endsHint": "Leave empty to repeat with no end.",
+			"assigneeInherited": "Same as the parent",
+			"assigneeInheritedHint": "A subtask always has its parent's assignee.",
+			"subtaskOf": "Subtask of “{{title}}”",
+			"parentUnknown": "a task that no longer exists"
 		}
 	},
 	"navigation": {
@@ -2367,6 +2467,10 @@
 			"task_overdue": {
 				"title": "Завдання прострочено",
 				"content": "Дата завершення {{taskTitle}} вже минула"
+			},
+			"recurrence_pending_setup": {
+				"title": "Recurring task needs setup",
+				"content": "{{taskTitle}} was created with details that are still missing"
 			}
 		},
 		"reminderLeadTime": {
@@ -3059,6 +3163,24 @@
 					"action": "Continue"
 				},
 				"keepEditing": "Keep editing"
+			}
+		},
+		"recurrence": {
+			"marker": "Recurring task"
+		},
+		"recurrencePending": {
+			"title": "This recurring task is missing details",
+			"description": "It was created without: {{fields}}. Complete them in the recurring task, then apply them here.",
+			"openRecurrence": "Open recurring tasks",
+			"apply": "Apply from recurrence",
+			"applied": "The task is up to date",
+			"stillMissing": "Still missing in the recurring task: {{fields}}",
+			"error": "The task could not be updated from its recurrence.",
+			"fields": {
+				"collaborators": "collaborators",
+				"labels": "labels",
+				"customFields": "custom fields",
+				"integration": "repository"
 			}
 		}
 	},

@@ -2325,6 +2325,106 @@
 			"workspaceCount_many": "{{count}} workspaces",
 			"workspaceCount_one": "{{count}} workspace",
 			"workspaceCount_other": "{{count}} workspaces"
+		},
+		"recurrences": {
+			"title": "Tareas recurrentes",
+			"subtitle": "Programa tareas que se crean de nuevo solas, por ejemplo revisar el inventario cada inicio de mes.",
+			"new": "Nueva tarea recurrente",
+			"createTitle": "Nueva tarea recurrente",
+			"editTitle": "Editar tarea recurrente",
+			"dialogDescription": "Cada vez que toca, se crea una tarea nueva a partir de esta plantilla. La plantilla no aparece en el tablero.",
+			"titleLabel": "Título",
+			"titlePlaceholder": "Revisar inventario {YYYY}-{MM}",
+			"titleHint": "Puedes usar {YYYY}, {MM}, {DD}, {WW} (semana ISO) y {n} (número de ocurrencia).",
+			"titlePreview": "La primera tarea se llamará: {{title}}",
+			"unknownPlaceholders": "Marcadores desconocidos: {{list}}",
+			"descriptionLabel": "Descripción",
+			"repeats": "Se repite",
+			"preset": {
+				"everyNDays": "Cada N días",
+				"weekly": "Cada semana, el día de inicio",
+				"weekStart": "Inicio de semana (lunes)",
+				"weekEnd": "Fin de semana (sábado y domingo)",
+				"monthStart": "Inicio de mes",
+				"monthEnd": "Fin de mes",
+				"monthly": "Cada mes, el día de inicio",
+				"yearly": "Cada año"
+			},
+			"presetOther": "Regla personalizada",
+			"everyDays": "Cada cuántos días",
+			"everyTimes": "Cada cuántas veces",
+			"startLabel": "La primera tarea empieza",
+			"dueLabel": "La primera tarea vence",
+			"endsLabel": "Dejar de repetir después de",
+			"windowError": "La fecha de vencimiento debe ser posterior al inicio. Define cuánto dura cada tarea.",
+			"statusLabel": "Columna",
+			"priorityLabel": "Prioridad",
+			"assigneeLabel": "Responsable",
+			"collaboratorsLabel": "Colaboradores",
+			"collaboratorsPlaceholder": "Buscar personas…",
+			"labelsLabel": "Etiquetas",
+			"labelsPlaceholder": "Buscar etiquetas…",
+			"repositoryLabel": "Repositorio",
+			"noMatches": "Sin resultados",
+			"requiredLegend": "Siempre necesario",
+			"requiredHint": "Si alguno de estos está vacío al crear una tarea, la tarea se crea igual y queda marcada como pendiente para completarla rápido.",
+			"required": {
+				"collaborators": "Colaboradores",
+				"labels": "Etiquetas",
+				"integration": "Repositorio"
+			},
+			"save": "Guardar",
+			"saving": "Guardando…",
+			"saveError": "No se pudo guardar la tarea recurrente.",
+			"intervalBadge": "cada {{count}}",
+			"nextRun": "siguiente: {{date}}",
+			"finished": "Terminada",
+			"paused": "En pausa",
+			"toggle": "Repetir «{{title}}»",
+			"edit": "Editar «{{title}}»",
+			"delete": "Eliminar «{{title}}»",
+			"deleteTitle": "¿Eliminar esta tarea recurrente?",
+			"deleteDescription": "«{{title}}» dejará de crearse. Las tareas que ya creó se quedan en el tablero.",
+			"deleteConfirm": "Eliminar",
+			"deleted": "Tarea recurrente eliminada",
+			"deleteError": "No se pudo eliminar la tarea recurrente.",
+			"empty": "Este proyecto todavía no tiene tareas recurrentes.",
+			"loadError": "No se pudieron cargar las tareas recurrentes.",
+			"kind": {
+				"legend": "Qué crea cada ocurrencia",
+				"parent": {
+					"title": "Una tarea padre",
+					"hint": "Una tarea por sí sola a la que luego se le pueden agregar subtareas."
+				},
+				"parentWithSubtasks": {
+					"title": "Un padre con subtareas",
+					"hint": "Una tarea padre que se crea junto con las subtareas que indiques."
+				},
+				"subtask": {
+					"title": "Una subtarea",
+					"hint": "Una subtarea de una tarea padre que elijas."
+				}
+			},
+			"step": {
+				"what": "¿Qué debe crear?",
+				"name": "Ponle nombre",
+				"when": "¿Cuándo se repite?",
+				"details": "Más opciones",
+				"detailsHint": "Columna, prioridad, personas, etiquetas y lo que nunca debe quedar vacío"
+			},
+			"parentLabel": "Tarea padre",
+			"parentPlaceholder": "Elige la tarea padre",
+			"parentHint": "Cada ocurrencia se crea como subtarea de esta tarea y toma su responsable.",
+			"noParents": "Este proyecto todavía no tiene tareas padre. Crea una primero.",
+			"subtasksLabel": "Subtareas",
+			"subtasksPlaceholder": "Contar los estantes\nComparar con el sistema",
+			"subtasksHint": "Una subtarea por línea. Cada ocurrencia las crea dentro de la nueva tarea padre.",
+			"durationNote": "Cada tarea dura {{duration}}. Las horas usan la zona horaria {{timeZone}}.",
+			"endsHint": "Déjalo vacío para repetir sin fin.",
+			"assigneeInherited": "Igual que el padre",
+			"assigneeInheritedHint": "Una subtarea siempre tiene el responsable de su padre.",
+			"subtaskOf": "Subtarea de «{{title}}»",
+			"parentUnknown": "una tarea que ya no existe"
 		}
 	},
 	"navigation": {
@@ -2497,6 +2597,10 @@
 			"project_lead_assigned": {
 				"title": "Ahora eres responsable de un proyecto",
 				"content": "Ahora eres el responsable de {{projectName}}"
+			},
+			"recurrence_pending_setup": {
+				"title": "Tarea recurrente por configurar",
+				"content": "{{taskTitle}} se creó con datos que todavía faltan"
 			}
 		},
 		"reminderLeadTime": {
@@ -3228,6 +3332,24 @@
 					"action": "Continuar"
 				},
 				"keepEditing": "Seguir editando"
+			}
+		},
+		"recurrence": {
+			"marker": "Tarea recurrente"
+		},
+		"recurrencePending": {
+			"title": "A esta tarea recurrente le faltan datos",
+			"description": "Se creó sin: {{fields}}. Complétalos en la tarea recurrente y aplícalos aquí.",
+			"openRecurrence": "Abrir tareas recurrentes",
+			"apply": "Aplicar desde la recurrencia",
+			"applied": "La tarea quedó al día",
+			"stillMissing": "Aún faltan en la tarea recurrente: {{fields}}",
+			"error": "No se pudo actualizar la tarea desde su recurrencia.",
+			"fields": {
+				"collaborators": "colaboradores",
+				"labels": "etiquetas",
+				"customFields": "campos personalizados",
+				"integration": "repositorio"
 			}
 		}
 	},

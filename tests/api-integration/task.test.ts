@@ -31,6 +31,7 @@ describe("API integration: task creation", () => {
         "content-type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Unauthorized task",
         description: "Should not be created",
         priority: "low",
@@ -54,6 +55,7 @@ describe("API integration: task creation", () => {
     });
 
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId: project.id,
       userId: member.user.id,
       title: "Existing task",
@@ -78,6 +80,7 @@ describe("API integration: task creation", () => {
         "content-type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Ship integration flow",
         description: "Cover the first create-task path",
         priority: "high",
@@ -155,6 +158,7 @@ describe("API integration: task creation", () => {
         "content-type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Forbidden task",
         description: "Should not be created",
         priority: "low",
@@ -193,6 +197,7 @@ describe("API integration: task creation", () => {
         "content-type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Plan release cut",
         description: "Track optional fields too",
         priority: "medium",
@@ -254,6 +259,7 @@ describe("API integration: task creation", () => {
         "content-type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Future status task",
         description: "Status does not map to a seeded column",
         priority: "low",
@@ -304,6 +310,7 @@ describe("API integration: task creation", () => {
         "content-type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Ghost assignee task",
         description: "Should fail because the assignee does not exist",
         priority: "low",
@@ -345,6 +352,7 @@ describe("API integration: task creation", () => {
         "content-type": "application/json",
       },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Padded assignee task",
         description: "Whitespace around userId should be trimmed",
         priority: "medium",
@@ -398,6 +406,7 @@ describe("API integration: task creation", () => {
           "content-type": "application/json",
         },
         body: JSON.stringify({
+          isParentTask: true,
           title,
           description: "Every task needs an assignee",
           priority: "low",
@@ -428,6 +437,7 @@ describe("API integration: task creation", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Keep my assignee",
         description: "",
         priority: "low",
@@ -462,6 +472,7 @@ describe("API integration: task creation", () => {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          ...(body.parentTaskId ? {} : { isParentTask: true }),
           description: "",
           priority: "low",
           status: "to-do",

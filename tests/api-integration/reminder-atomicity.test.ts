@@ -37,6 +37,7 @@ async function createReminderTask() {
     workspaceId: workspace.id,
   });
   await db.insert(schema.taskTable).values({
+    isParentTask: true,
     projectId: project.id,
     userId: user.id,
     title: "test reminder",

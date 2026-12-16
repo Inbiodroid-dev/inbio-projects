@@ -28,6 +28,7 @@ async function fixture(description: string | null, isPublic = false) {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "Task",
       description,
@@ -47,6 +48,7 @@ describe("large task descriptions", () => {
     const [small] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "At boundary",
         number: 2,
@@ -222,6 +224,7 @@ describe("large task descriptions", () => {
     const body = `${"x".repeat(70000)} Needle%_tail`;
     await db.insert(schema.taskTable).values(
       Array.from({ length: 203 }, (_, i) => ({
+        isParentTask: true,
         id: `match-${String(i).padStart(3, "0")}`,
         projectId: project.id,
         number: i + 2,
@@ -231,6 +234,7 @@ describe("large task descriptions", () => {
       })),
     );
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId: other.id,
       title: "Other",
       status: "to-do",

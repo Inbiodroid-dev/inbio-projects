@@ -21,6 +21,7 @@ describe("external comment attribution", () => {
       const [task] = await db
         .insert(schema.taskTable)
         .values({
+          isParentTask: true,
           projectId: project.id,
           title: "Task",
           status: "to-do",
@@ -63,6 +64,7 @@ describe("external comment attribution", () => {
       const [task] = await db
         .insert(schema.taskTable)
         .values({
+          isParentTask: true,
           projectId: project.id,
           title: "Task",
           status: "to-do",

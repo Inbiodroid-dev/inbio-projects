@@ -23,6 +23,7 @@ async function seedTasks(
 ) {
   for (const task of tasks) {
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId,
       title: task.title,
       status: task.status,

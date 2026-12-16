@@ -32,6 +32,7 @@ async function fixture() {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "Late column task",
       number: 1,
@@ -157,6 +158,7 @@ describe("bounded board related pages", () => {
   it("keeps association counts scoped to the selected task page", async () => {
     const { project } = await fixture();
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId: project.id,
       title: "No related records",
       number: 2,

@@ -23,6 +23,7 @@ async function fixture() {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       columnId: columns.todo.id,
       title: "Local task",

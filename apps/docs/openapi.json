@@ -353,6 +353,13 @@
           "isParentTask": {
             "type": "boolean",
             "description": "True when the task was explicitly created as a parent task."
+          },
+          "recurrenceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The recurrence that generated this task, so the board can mark it as recurring."
           }
         },
         "required": [
@@ -1380,6 +1387,20 @@
             ],
             "description": "The connected GitHub repository (integration ID) that receives the task's issue; null when the task creates no issue."
           },
+          "recurrenceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The recurrence that generated this task; null for tasks nobody scheduled."
+          },
+          "pendingSetup": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Details the recurrence marked as required that were empty when this task was generated: collaborators, labels, customFields or integration. Empty once completed."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -2296,7 +2317,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, task_collaborator_added, project_lead_assigned, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment."
+            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, task_collaborator_added, project_lead_assigned, time_entry_created, due_date_reminder, task_overdue, recurrence_pending_setup, task_mention, task_comment."
           },
           "eventData": {
             "description": "Type-specific payload, e.g. { taskTitle, oldStatus, newStatus, projectId, workspaceId }."
@@ -5118,6 +5139,276 @@
           "taskId",
           "fieldId",
           "value"
+        ]
+      },
+      "RecurrenceTitlePreview": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "unknownPlaceholders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "unknownPlaceholders"
+        ]
+      },
+      "Recurrence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ]
+          },
+          "interval": {
+            "type": "number"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "monthDay": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "anchorAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMinutes": {
+            "type": "number"
+          },
+          "template": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 100000,
+                "default": null
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "no-priority",
+                  "low",
+                  "medium",
+                  "high",
+                  "urgent"
+                ],
+                "default": "low"
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "userId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "default": null
+              },
+              "parentTaskId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "default": null
+              },
+              "collaboratorIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 50,
+                "default": []
+              },
+              "labelIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 50,
+                "default": []
+              },
+              "customFields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fieldId": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fieldId",
+                    "value"
+                  ]
+                },
+                "maxItems": 100,
+                "default": []
+              },
+              "integrationId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "default": null
+              },
+              "subtasks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "title"
+                  ]
+                },
+                "maxItems": 50,
+                "default": []
+              },
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "collaborators",
+                    "labels",
+                    "customFields",
+                    "integration"
+                  ]
+                },
+                "default": []
+              }
+            },
+            "required": [
+              "title",
+              "status"
+            ]
+          },
+          "nextRunAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastRunAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "createdBy",
+          "frequency",
+          "interval",
+          "weekdays",
+          "monthDay",
+          "timeZone",
+          "startTime",
+          "anchorAt",
+          "durationMinutes",
+          "template",
+          "nextRunAt",
+          "lastRunAt",
+          "endsAt",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "RecurrenceApplyResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pendingSetup": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "pendingSetup"
         ]
       },
       "CurrentUser": {
@@ -25020,6 +25311,874 @@
           },
           "404": {
             "description": "Custom field not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/recurrence/project/{projectId}/title-preview": {
+      "get": {
+        "operationId": "previewRecurrenceTitle",
+        "tags": [
+          "Recurrences"
+        ],
+        "summary": "Preview a recurring task's title",
+        "description": "Fills a title template for one occurrence, and lists the placeholders it does not know. The same rendering creates the real tasks, so the preview is what will be created.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "required": true,
+            "name": "title",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "ISO 8601 moment of the occurrence to preview, usually the start date."
+            },
+            "required": true,
+            "description": "ISO 8601 moment of the occurrence to preview, usually the start date.",
+            "name": "date",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "default": "UTC"
+            },
+            "required": false,
+            "name": "timeZone",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1,
+              "description": "The value {n} takes."
+            },
+            "required": false,
+            "description": "The value {n} takes.",
+            "name": "count",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rendered title",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurrenceTitlePreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date or time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/recurrence/project/{projectId}": {
+      "get": {
+        "operationId": "getRecurrencesByProject",
+        "tags": [
+          "Recurrences"
+        ],
+        "summary": "List recurring tasks",
+        "description": "The recurring task rules of a project, soonest next occurrence first. The template of a rule is not a task: it never appears on the board.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project's recurrences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recurrence"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/recurrence": {
+      "post": {
+        "operationId": "createRecurrence",
+        "tags": [
+          "Recurrences"
+        ],
+        "summary": "Create a recurring task",
+        "description": "Schedules a task to be created again on every occurrence of a rule. `startDate` and `dueDate` are required and set when the first occurrence starts and how long each lasts. The assignee, column, collaborators, labels, custom fields and repository are validated against the project.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "frequency": {
+                    "type": "string",
+                    "enum": [
+                      "daily",
+                      "weekly",
+                      "monthly",
+                      "yearly"
+                    ],
+                    "description": "The unit of the rule: every N days, weeks, months or years."
+                  },
+                  "interval": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 1,
+                    "description": "Every N units, counted from the start date. 2 with `weekly` is every other week."
+                  },
+                  "weekdays": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    },
+                    "maxItems": 7,
+                    "default": [],
+                    "description": "Weekly rules: ISO weekdays, 1 Monday to 7 Sunday. Empty uses the start date's weekday."
+                  },
+                  "monthDay": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": -1,
+                    "maximum": 31,
+                    "default": null,
+                    "description": "Monthly and yearly rules: the day of the month, 1 to 31 (short months use their last day), or -1 for the last day. Null uses the start date's day."
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "default": "UTC",
+                    "description": "IANA time zone the rule is evaluated in, such as America/Mexico_City."
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "description": "ISO 8601 start of the first occurrence. Required: every occurrence starts at this local time of day."
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "description": "ISO 8601 end of the first occurrence. Required and after `startDate`: it sets how long each generated task lasts."
+                  },
+                  "endsAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null,
+                    "description": "ISO 8601 moment after which no more tasks are generated."
+                  },
+                  "template": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "description": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 100000,
+                        "default": null
+                      },
+                      "priority": {
+                        "type": "string",
+                        "enum": [
+                          "no-priority",
+                          "low",
+                          "medium",
+                          "high",
+                          "urgent"
+                        ],
+                        "default": "low"
+                      },
+                      "status": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "userId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "default": null
+                      },
+                      "parentTaskId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "default": null
+                      },
+                      "collaboratorIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "maxItems": 50,
+                        "default": []
+                      },
+                      "labelIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "maxItems": 50,
+                        "default": []
+                      },
+                      "customFields": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fieldId": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "fieldId",
+                            "value"
+                          ]
+                        },
+                        "maxItems": 100,
+                        "default": []
+                      },
+                      "integrationId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "default": null
+                      },
+                      "subtasks": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "title"
+                          ]
+                        },
+                        "maxItems": 50,
+                        "default": []
+                      },
+                      "required": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "collaborators",
+                            "labels",
+                            "customFields",
+                            "integration"
+                          ]
+                        },
+                        "default": []
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "status"
+                    ],
+                    "description": "The task each occurrence creates. `title` may use {YYYY}, {MM}, {DD}, {WW} and {n}. Fields listed in `required` that are empty create the task flagged as pending setup."
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "frequency",
+                  "startDate",
+                  "dueDate",
+                  "template"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created recurrence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recurrence"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid dates, rule, title placeholder or template reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:create",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/recurrence/{id}": {
+      "patch": {
+        "operationId": "updateRecurrence",
+        "tags": [
+          "Recurrences"
+        ],
+        "summary": "Edit or pause a recurring task",
+        "description": "Changes the rule, the template or `enabled`. Changing the rule, or resuming a paused one, looks forward from now: occurrences in between are not created. Send `startDate` and `dueDate` together.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "frequency": {
+                    "type": "string",
+                    "enum": [
+                      "daily",
+                      "weekly",
+                      "monthly",
+                      "yearly"
+                    ],
+                    "description": "The unit of the rule: every N days, weeks, months or years."
+                  },
+                  "interval": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 1,
+                    "description": "Every N units, counted from the start date. 2 with `weekly` is every other week."
+                  },
+                  "weekdays": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    },
+                    "maxItems": 7,
+                    "default": [],
+                    "description": "Weekly rules: ISO weekdays, 1 Monday to 7 Sunday. Empty uses the start date's weekday."
+                  },
+                  "monthDay": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": -1,
+                    "maximum": 31,
+                    "default": null,
+                    "description": "Monthly and yearly rules: the day of the month, 1 to 31 (short months use their last day), or -1 for the last day. Null uses the start date's day."
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "default": "UTC",
+                    "description": "IANA time zone the rule is evaluated in, such as America/Mexico_City."
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "description": "ISO 8601 start of the first occurrence. Required: every occurrence starts at this local time of day."
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "description": "ISO 8601 end of the first occurrence. Required and after `startDate`: it sets how long each generated task lasts."
+                  },
+                  "endsAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null,
+                    "description": "ISO 8601 moment after which no more tasks are generated."
+                  },
+                  "template": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "description": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 100000
+                      },
+                      "priority": {
+                        "type": "string",
+                        "enum": [
+                          "no-priority",
+                          "low",
+                          "medium",
+                          "high",
+                          "urgent"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "userId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1
+                      },
+                      "parentTaskId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1
+                      },
+                      "collaboratorIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "maxItems": 50
+                      },
+                      "labelIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "maxItems": 50
+                      },
+                      "customFields": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fieldId": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "fieldId",
+                            "value"
+                          ]
+                        },
+                        "maxItems": 100
+                      },
+                      "integrationId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1
+                      },
+                      "subtasks": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "title"
+                          ]
+                        },
+                        "maxItems": 50
+                      },
+                      "required": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "collaborators",
+                            "labels",
+                            "customFields",
+                            "integration"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated recurrence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recurrence"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid dates, rule or template",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurrence not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteRecurrence",
+        "tags": [
+          "Recurrences"
+        ],
+        "summary": "Delete a recurring task",
+        "description": "Stops the rule. Tasks it already generated stay, no longer linked to it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted recurrence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recurrence"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:delete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurrence not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/recurrence/{id}/apply/{taskId}": {
+      "post": {
+        "operationId": "applyRecurrenceToTask",
+        "tags": [
+          "Recurrences"
+        ],
+        "summary": "Complete a generated task from its recurrence",
+        "description": "Fills the details a generated task was created without (the ones listed in its `pendingSetup`) from the recurrence as it is now: collaborators, labels, custom fields or repository. Edit the recurrence first, then call this for the task already created. Details that are still empty stay pending.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What is still pending on the task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurrenceApplyResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurrence or task not found",
             "content": {
               "application/json": {
                 "schema": {

@@ -4,6 +4,7 @@ import {
   Calendar,
   CalendarClock,
   CalendarX,
+  Repeat,
   SlidersHorizontal,
 } from "lucide-react";
 import { memo, useMemo, useState } from "react";
@@ -335,6 +336,17 @@ function TaskCardContent({
                     </div>
                   </HoverCardContent>
                 </HoverCard>
+              )}
+
+              {task.recurrenceId && (
+                <span
+                  role="img"
+                  title={t("tasks:recurrence.marker")}
+                  aria-label={t("tasks:recurrence.marker")}
+                  className="flex h-5.5 items-center text-muted-foreground"
+                >
+                  <Repeat aria-hidden="true" className="size-3" />
+                </span>
               )}
 
               <TaskProgressBadges task={task} />

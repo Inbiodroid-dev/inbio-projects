@@ -18,6 +18,7 @@ async function createTaskFixture() {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "Original title",
       description: "Activity test task",

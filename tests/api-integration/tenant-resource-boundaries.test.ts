@@ -40,6 +40,7 @@ async function context() {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       title: "Private task",
       projectId: project.id,
       number: 1,

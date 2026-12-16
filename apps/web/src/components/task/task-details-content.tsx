@@ -8,6 +8,7 @@ import CommentInput from "@/components/activity/comment-input";
 import { isCommentActivity } from "@/components/activity/utils";
 import { ExternalLinksAccordion } from "@/components/external-links/external-links-accordion";
 import { isParentTask } from "@/components/kanban-board/task-groups";
+import RecurrencePendingSetup from "@/components/task/recurrence-pending-setup";
 import CustomFieldsSetupHint from "@/components/project/custom-fields-setup/custom-fields-setup-hint";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import {
@@ -246,6 +247,13 @@ export default function TaskDetailsContent({
         <TaskTitle taskId={taskId} />
         <TaskDescription taskId={taskId} />
       </div>
+      <RecurrencePendingSetup
+        taskId={taskId ?? ""}
+        projectId={projectId}
+        recurrenceId={task?.recurrenceId}
+        pendingSetup={task?.pendingSetup}
+        className="mt-2"
+      />
       <CustomFieldsSetupHint projectId={projectId} className="mt-2" />
       {customFields.length > 0 && (
         <div className="mt-2">

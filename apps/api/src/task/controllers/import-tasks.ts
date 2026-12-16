@@ -171,6 +171,7 @@ async function importTasks(
           .values({
             projectId,
             userId: assigneeId,
+            isParentTask: true,
             title: taskData.title,
             status,
             columnId: column?.id ?? null,

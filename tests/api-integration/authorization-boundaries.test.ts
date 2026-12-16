@@ -102,6 +102,7 @@ describe("task assignees stay inside the workspace", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        isParentTask: true,
         title: "Cross-workspace assignment",
         description: "",
         priority: "low",
@@ -123,6 +124,7 @@ describe("task assignees stay inside the workspace", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Seeded",
         description: "",
@@ -158,6 +160,7 @@ describe("activity attribution", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Seeded",
         description: "",
@@ -201,6 +204,7 @@ describe("every assignee write path is workspace scoped", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Seeded",
         description: "",
@@ -346,6 +350,7 @@ describe("every assignee write path is workspace scoped", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Seeded",
         description: "",
@@ -386,6 +391,7 @@ describe("every assignee write path is workspace scoped", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Seeded",
         description: "",
@@ -426,6 +432,7 @@ describe("every assignee write path is workspace scoped", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Seeded",
         description: "",

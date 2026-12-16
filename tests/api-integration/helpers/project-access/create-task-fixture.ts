@@ -10,6 +10,7 @@ export async function createTaskFixture(
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.project.id,
       title,
       status: project.columns.todo.slug,

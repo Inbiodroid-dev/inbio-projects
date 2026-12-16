@@ -326,6 +326,7 @@ describe("API integration: moving a project between workspaces", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Ship it",
         columnId: columns.todo.id,
@@ -447,6 +448,7 @@ describe("API integration: moving a project between workspaces", () => {
     const [keptTask] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Stays assigned",
         columnId: columns.todo.id,
@@ -458,6 +460,7 @@ describe("API integration: moving a project between workspaces", () => {
     const [droppedTask] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Loses its assignee",
         columnId: columns.todo.id,
@@ -526,6 +529,7 @@ describe("API integration: moving a project between workspaces", () => {
     const [movedTask] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Loses its assignee",
         columnId: columns.todo.id,
@@ -537,6 +541,7 @@ describe("API integration: moving a project between workspaces", () => {
     const [untouchedTask] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: other.project.id,
         title: "Belongs to another project",
         columnId: other.columns.todo.id,
@@ -588,8 +593,14 @@ describe("project move task relationships", () => {
       const tasks = await db
         .insert(schema.taskTable)
         .values([
-          { title: "Moving", projectId: project.id, number: 1 },
           {
+            isParentTask: true,
+            title: "Moving",
+            projectId: project.id,
+            number: 1,
+          },
+          {
+            isParentTask: true,
             title: "Related",
             projectId: direction === "internal" ? project.id : other.id,
             number: 2,
@@ -677,8 +688,18 @@ describe("project move concurrency and realtime access", () => {
     const tasks = await db
       .insert(schema.taskTable)
       .values([
-        { title: "Moving", projectId: project.id, number: 1 },
-        { title: "Staying", projectId: other.id, number: 1 },
+        {
+          isParentTask: true,
+          title: "Moving",
+          projectId: project.id,
+          number: 1,
+        },
+        {
+          isParentTask: true,
+          title: "Staying",
+          projectId: other.id,
+          number: 1,
+        },
       ])
       .returning();
     let locked!: () => void;

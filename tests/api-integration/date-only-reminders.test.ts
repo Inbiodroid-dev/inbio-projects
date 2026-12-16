@@ -50,6 +50,7 @@ async function seedReminder({
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       title: "Due all day",
       projectId: project.id,
       userId: user.id,

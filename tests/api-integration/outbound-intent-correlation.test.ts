@@ -35,7 +35,12 @@ it.each([
     });
     const [task] = await db
       .insert(schema.taskTable)
-      .values({ projectId: project.id, number: 1, title: "B" })
+      .values({
+        isParentTask: true,
+        projectId: project.id,
+        number: 1,
+        title: "B",
+      })
       .returning();
     const [integration] = await db
       .insert(schema.integrationTable)
@@ -148,7 +153,12 @@ it("stops correction when a disconnect races the post-response task read", async
   const { project } = await createProjectFixture({ workspaceId: workspace.id });
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: project.id, number: 1, title: "B" })
+    .values({
+      isParentTask: true,
+      projectId: project.id,
+      number: 1,
+      title: "B",
+    })
     .returning();
   const [integration] = await db
     .insert(schema.integrationTable)
@@ -202,6 +212,7 @@ it.each(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         number: 1,
         title: "B",
@@ -310,6 +321,7 @@ it.each(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         number: 1,
         title: "B",
@@ -408,7 +420,12 @@ it.each(["github", "gitea"])(
     });
     const [task] = await db
       .insert(schema.taskTable)
-      .values({ projectId: project.id, number: 1, title: "A" })
+      .values({
+        isParentTask: true,
+        projectId: project.id,
+        number: 1,
+        title: "A",
+      })
       .returning();
     const [integration] = await db
       .insert(schema.integrationTable)

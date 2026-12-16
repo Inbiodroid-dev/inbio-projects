@@ -36,7 +36,7 @@ function createTask(
   return app.request(`/api/task/${projectId}`, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ isParentTask: true, ...(body as object) }),
   });
 }
 

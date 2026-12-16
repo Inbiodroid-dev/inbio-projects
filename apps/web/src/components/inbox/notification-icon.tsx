@@ -7,6 +7,7 @@ import {
   History,
   type LucideIcon,
   MessageSquare,
+  Repeat,
   SquarePlus,
   Timer,
   UserRound,
@@ -24,6 +25,7 @@ const icons: Record<string, LucideIcon> = {
   task_created: SquarePlus,
   due_date_reminder: CalendarClock,
   task_overdue: CalendarX,
+  recurrence_pending_setup: Repeat,
   time_entry_created: Timer,
 };
 

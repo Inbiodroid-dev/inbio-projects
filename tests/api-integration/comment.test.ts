@@ -22,6 +22,7 @@ describe("API integration: task comments", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Shared comments",
         status: "to-do",
@@ -110,6 +111,7 @@ describe("API integration: task comments", () => {
       const [task] = await db
         .insert(schema.taskTable)
         .values({
+          isParentTask: true,
           projectId: project.id,
           title: "Comment length limit",
           status: "to-do",
@@ -147,6 +149,7 @@ describe("API integration: task comments", () => {
       const [task] = await db
         .insert(schema.taskTable)
         .values({
+          isParentTask: true,
           projectId: project.id,
           title: "Comment length limit",
           status: "to-do",
@@ -188,6 +191,7 @@ describe("API integration: task comments", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Generic comment activity",
         status: "to-do",
@@ -227,6 +231,7 @@ describe("API integration: task comments", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Imported",
         status: "to-do",
@@ -267,6 +272,7 @@ describe("API integration: task comments", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Unattributed",
         status: "to-do",
@@ -301,6 +307,7 @@ describe("API integration: task comments", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Bad source",
         status: "to-do",

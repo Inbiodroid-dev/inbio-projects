@@ -27,6 +27,7 @@ async function fixture(count = 237, publicProject = false) {
         .insert(schema.taskTable)
         .values(
           Array.from({ length: count }, (_, index) => ({
+            isParentTask: true,
             id: `page-task-${String(index).padStart(4, "0")}`,
             projectId: project.id,
             title: `Task ${index}`,
@@ -221,6 +222,7 @@ it.each(["create", "delete", "move", "reorder"])(
     expect((await stable.json()).pagination.revision).toBe(before);
     if (change === "create")
       await db.insert(schema.taskTable).values({
+        isParentTask: true,
         id: "new-public-task",
         projectId: project.id,
         title: "new",
@@ -308,7 +310,12 @@ it.each(["label", "link", "assignee", "project", "subtask"])(
       .where(eq(schema.projectTable.id, childProject.id));
     const [child] = await db
       .insert(schema.taskTable)
-      .values({ projectId: childProject.id, title: "Child", status: "to-do" })
+      .values({
+        isParentTask: true,
+        projectId: childProject.id,
+        title: "Child",
+        status: "to-do",
+      })
       .returning();
     await db.insert(schema.taskRelationTable).values({
       sourceTaskId: task.id,

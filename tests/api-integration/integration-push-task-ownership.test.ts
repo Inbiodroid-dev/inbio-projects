@@ -39,6 +39,7 @@ it.each(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         number: 1,
         title: "card",

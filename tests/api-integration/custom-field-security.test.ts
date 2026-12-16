@@ -19,6 +19,7 @@ async function fixture(role = "admin") {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "Private task",
       number: 1,
@@ -181,6 +182,7 @@ describe("date defaults", () => {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          isParentTask: true,
           title: "New task",
           description: "",
           priority: "low",

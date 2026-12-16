@@ -327,6 +327,14 @@ export async function executeBulkCreateInTransaction(
   tx: Transaction,
   params: BulkCreateParams,
 ) {
+  if (
+    !params.parentTaskId &&
+    params.body.tasks.some((t) => !t.isParentTask && !t.parent)
+  )
+    throw new HTTPException(400, {
+      message:
+        "A task must be a parent task or a subtask: pass isParentTask on each task or a parent task",
+    });
   const preparedTasks = prepareBulkTasks(params.body.tasks);
   const project = await lockProject(tx, params.projectId);
   if (

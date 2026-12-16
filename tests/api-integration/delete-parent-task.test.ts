@@ -12,7 +12,13 @@ import {
 async function addTask(projectId: string) {
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId, title: "Task", status: "to-do", number: null })
+    .values({
+      isParentTask: true,
+      projectId,
+      title: "Task",
+      status: "to-do",
+      number: null,
+    })
     .returning();
   return task;
 }

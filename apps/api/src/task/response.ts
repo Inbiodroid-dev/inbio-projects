@@ -36,6 +36,14 @@ export const taskSchema = z
       description:
         "The connected GitHub repository (integration ID) that receives the task's issue; null when the task creates no issue.",
     }),
+    recurrenceId: z.string().nullable().optional().openapi({
+      description:
+        "The recurrence that generated this task; null for tasks nobody scheduled.",
+    }),
+    pendingSetup: z.array(z.string()).optional().openapi({
+      description:
+        "Details the recurrence marked as required that were empty when this task was generated: collaborators, labels, customFields or integration. Empty once completed.",
+    }),
     createdAt: responseTimestamp,
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))
@@ -184,6 +192,10 @@ export const boardTaskSchema = z
     isParentTask: z.boolean().openapi({
       description:
         "True when the task was explicitly created as a parent task.",
+    }),
+    recurrenceId: z.string().nullable().optional().openapi({
+      description:
+        "The recurrence that generated this task, so the board can mark it as recurring.",
     }),
   })
   .openapi("BoardTask");

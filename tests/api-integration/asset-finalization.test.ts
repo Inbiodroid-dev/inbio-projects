@@ -28,7 +28,11 @@ async function fixture() {
   });
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ title: "Upload task", projectId: project.id })
+    .values({
+      isParentTask: true,
+      title: "Upload task",
+      projectId: project.id,
+    })
     .returning();
   mockAuthenticatedSession(member.user);
   const { app } = createApp();

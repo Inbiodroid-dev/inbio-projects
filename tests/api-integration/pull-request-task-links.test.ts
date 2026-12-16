@@ -104,6 +104,7 @@ async function createFixture(
     .insert(schema.taskTable)
     .values(
       [42, 61].map((number) => ({
+        isParentTask: true,
         projectId: project.id,
         number,
         title: `Task ${number}`,

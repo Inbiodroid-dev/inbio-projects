@@ -62,6 +62,7 @@ async function seedTaskReminderSentRow(): Promise<string> {
     isFinal: false,
   });
   await db.insert(schema.taskTable).values({
+    isParentTask: true,
     id: taskId,
     projectId,
     title: "Reminder task",

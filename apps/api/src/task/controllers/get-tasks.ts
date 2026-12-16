@@ -229,6 +229,7 @@ async function getTasksPage(
     assigneeImage: userTable.image,
     projectId: taskTable.projectId,
     isParentTask: taskTable.isParentTask,
+    recurrenceId: taskTable.recurrenceId,
   };
 
   const query = db

@@ -46,6 +46,7 @@ describe("API integration: workspace activity", () => {
       .insert(schema.taskTable)
       .values([
         {
+          isParentTask: true,
           projectId: web.project.id,
           title: "Fix reconnect loop",
           status: "to-do",
@@ -55,6 +56,7 @@ describe("API integration: workspace activity", () => {
           position: 1,
         },
         {
+          isParentTask: true,
           projectId: foreign.project.id,
           title: "Another workspace's task",
           status: "to-do",
@@ -169,7 +171,12 @@ describe("API integration: workspace activity", () => {
     });
     const [task] = await db
       .insert(schema.taskTable)
-      .values({ projectId: project.id, title: "Busy task", status: "to-do" })
+      .values({
+        isParentTask: true,
+        projectId: project.id,
+        title: "Busy task",
+        status: "to-do",
+      })
       .returning();
     const now = Date.now();
     await db.insert(schema.activityTable).values(
@@ -211,6 +218,7 @@ describe("API integration: workspace activity", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Historical status",
         status: "in-progress",

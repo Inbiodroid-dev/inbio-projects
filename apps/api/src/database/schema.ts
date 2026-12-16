@@ -16,6 +16,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import type { GitHubImportState } from "../github-integration/import-state";
+import type { RecurrenceTemplate } from "../recurrence/template";
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
@@ -535,6 +536,18 @@ export const taskTable = pgTable(
       () => integrationTable.id,
       { onDelete: "set null", onUpdate: "cascade" },
     ),
+    /** The recurrence that generated this task; null for every other task. */
+    recurrenceId: text("recurrence_id").references(
+      () => taskRecurrenceTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    /** Which scheduled occurrence this is, so a retry cannot create it twice. */
+    recurrenceOccurrence: timestamp("recurrence_occurrence", { mode: "date" }),
+    /** Required recurrence fields that were empty when the task was generated. */
+    pendingSetup: jsonb("pending_setup")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" })
       .defaultNow()
@@ -543,6 +556,11 @@ export const taskTable = pgTable(
   },
   (table) => [
     index("task_projectId_idx").on(table.projectId),
+    index("task_recurrenceId_idx").on(table.recurrenceId),
+    unique("task_recurrence_occurrence_unique").on(
+      table.recurrenceId,
+      table.recurrenceOccurrence,
+    ),
     index("task_integrationId_idx").on(table.integrationId),
     index("task_project_scheduled_id_idx")
       .on(table.projectId, table.id)
@@ -553,6 +571,66 @@ export const taskTable = pgTable(
     index("task_assigneeId_idx").on(table.userId),
     index("task_columnId_idx").on(table.columnId),
     unique("task_project_number_unique").on(table.projectId, table.number),
+  ],
+);
+
+export const taskRecurrenceTable = pgTable(
+  "task_recurrence",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    /** Whoever configured it; also notified when a generated task is about to end. */
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    frequency: text("frequency", {
+      enum: ["daily", "weekly", "monthly", "yearly"],
+    }).notNull(),
+    /** Every N days, weeks, months or years. */
+    interval: integer("interval").notNull().default(1),
+    /** Weekly rules: 1 (Monday) to 7 (Sunday). Empty uses the first start date's weekday. */
+    weekdays: jsonb("weekdays").$type<number[]>().notNull().default([]),
+    /** Monthly rules: 1 to 31, or -1 for the last day. Null uses the first start date's day. */
+    monthDay: integer("month_day"),
+    timeZone: text("time_zone").notNull().default("UTC"),
+    /** Local time of day each occurrence starts, as HH:mm. */
+    startTime: text("start_time").notNull().default("00:00"),
+    /** The first occurrence: intervals such as "every 2 weeks" count from it. */
+    anchorAt: timestamp("anchor_at", { mode: "date" }).notNull(),
+    /** How long each generated task lasts, from its start to its due date. */
+    durationMinutes: integer("duration_minutes").notNull(),
+    template: jsonb("template").$type<RecurrenceTemplate>().notNull(),
+    /** The next occurrence the scheduler has to generate. */
+    nextRunAt: timestamp("next_run_at", { mode: "date" }).notNull(),
+    lastRunAt: timestamp("last_run_at", { mode: "date" }),
+    /** Tasks generated so far; the {n} of the next title. */
+    occurrencesCreated: integer("occurrences_created").notNull().default(0),
+    endsAt: timestamp("ends_at", { mode: "date" }),
+    enabled: boolean("enabled").notNull().default(true),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("task_recurrence_projectId_idx").on(table.projectId),
+    index("task_recurrence_due_idx")
+      .on(table.nextRunAt)
+      .where(sql`${table.enabled}`),
+    check("task_recurrence_interval_positive", sql`${table.interval} >= 1`),
+    check(
+      "task_recurrence_month_day_range",
+      sql`${table.monthDay} is null or ${table.monthDay} = -1 or ${table.monthDay} between 1 and 31`,
+    ),
   ],
 );
 

@@ -57,6 +57,7 @@ describe("API integration: assigned tasks", () => {
       .insert(schema.taskTable)
       .values([
         {
+          isParentTask: true,
           ...base,
           projectId: web.project.id,
           title: "Due later",
@@ -67,6 +68,7 @@ describe("API integration: assigned tasks", () => {
           dueDate: new Date("2030-02-01T00:00:00.000Z"),
         },
         {
+          isParentTask: true,
           ...base,
           projectId: api.project.id,
           title: "Due soon",
@@ -77,6 +79,7 @@ describe("API integration: assigned tasks", () => {
           dueDate: new Date("2030-01-01T00:00:00.000Z"),
         },
         {
+          isParentTask: true,
           ...base,
           projectId: web.project.id,
           title: "No due date",
@@ -86,6 +89,7 @@ describe("API integration: assigned tasks", () => {
           number: 2,
         },
         {
+          isParentTask: true,
           ...base,
           projectId: web.project.id,
           title: "Already done",
@@ -95,6 +99,7 @@ describe("API integration: assigned tasks", () => {
           number: 3,
         },
         {
+          isParentTask: true,
           ...base,
           projectId: web.project.id,
           title: "Archived task",
@@ -103,6 +108,7 @@ describe("API integration: assigned tasks", () => {
           number: 4,
         },
         {
+          isParentTask: true,
           ...base,
           projectId: web.project.id,
           title: "Someone else's",
@@ -112,6 +118,7 @@ describe("API integration: assigned tasks", () => {
           number: 5,
         },
         {
+          isParentTask: true,
           ...base,
           projectId: archived.project.id,
           title: "In an archived project",
@@ -174,6 +181,7 @@ describe("API integration: assigned tasks", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Once only",
         status: columns.todo.slug,
@@ -183,6 +191,7 @@ describe("API integration: assigned tasks", () => {
       .returning();
     await db.insert(schema.taskTable).values([
       {
+        isParentTask: true,
         projectId: project.id,
         title: "In the final duplicate",
         status: columns.todo.slug,
@@ -191,6 +200,7 @@ describe("API integration: assigned tasks", () => {
         number: 2,
       },
       {
+        isParentTask: true,
         projectId: project.id,
         title: "Legacy ambiguous status",
         status: columns.todo.slug,

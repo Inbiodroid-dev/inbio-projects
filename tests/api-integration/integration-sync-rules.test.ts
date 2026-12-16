@@ -92,6 +92,7 @@ async function setup(role = "owner") {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       title: "Kaneo title",
       description: "Kaneo body",
@@ -611,6 +612,7 @@ it("pages a large paused scope and preserves metadata across batched rule saves"
     .insert(schema.taskTable)
     .values(
       Array.from({ length: 205 }, (_, index) => ({
+        isParentTask: true,
         projectId: f.project.id,
         number: index + 2,
         title: `Task ${index}`,

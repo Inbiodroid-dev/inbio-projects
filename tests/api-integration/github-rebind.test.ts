@@ -49,7 +49,12 @@ async function setup() {
     .returning();
   const [task] = await db
     .insert(schema.taskTable)
-    .values({ projectId: project.id, title: "Existing task", number: 1 })
+    .values({
+      isParentTask: true,
+      projectId: project.id,
+      title: "Existing task",
+      number: 1,
+    })
     .returning();
   const [link] = await db
     .insert(schema.externalLinkTable)

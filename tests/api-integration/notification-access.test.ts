@@ -60,6 +60,7 @@ async function fixture() {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       columnId: columns.todo.id,
       title: "Private task",
@@ -232,6 +233,7 @@ describe("notification recipient boundaries", () => {
     ).rejects.toMatchObject({ status: 403 });
     await expect(
       createTask({
+        isParentTask: true,
         projectId: project.id,
         title: "Invalid",
         status: "to-do",

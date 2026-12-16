@@ -32,6 +32,7 @@ async function setup() {
         description: "",
         priority: "low",
         status: "to-do",
+        ...(body.parentTaskId ? {} : { isParentTask: true }),
         ...body,
       }),
     });
@@ -282,29 +283,6 @@ describe("API integration: subtask assignees", () => {
 
     expect(response.status).toBe(200);
     expect(await ctx.assigneeOf(ctx.childId)).toBe(ctx.other.id);
-  });
-
-  it("aligns an existing task that is linked as a subtask", async () => {
-    const ctx = await setup();
-    const loose = await ctx.idOf(
-      await ctx.createTask({ title: "Loose", userId: ctx.helper.id }),
-    );
-
-    const response = await ctx.app.request("/api/task-relation", {
-      method: "POST",
-      headers: json,
-      body: JSON.stringify({
-        sourceTaskId: ctx.parentId,
-        targetTaskId: loose,
-        relationType: "subtask",
-      }),
-    });
-
-    expect(response.status).toBe(200);
-    expect(await ctx.assigneeOf(loose)).toBe(ctx.admin.user.id);
-    expect(await ctx.collaboratorsOf(loose)).toEqual([ctx.helper.id]);
-    // The previous holder now helps with a subtask, so also with its parent.
-    expect(await ctx.collaboratorsOf(ctx.parentId)).toEqual([ctx.helper.id]);
   });
 
   it("realigns subtasks when the parent is given the same assignee again", async () => {

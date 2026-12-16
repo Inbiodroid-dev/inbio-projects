@@ -24,6 +24,9 @@ const task: typeof taskTable.$inferSelect = {
   dueDate: new Date("2026-01-10"),
   isParentTask: false,
   integrationId: null,
+  recurrenceId: null,
+  recurrenceOccurrence: null,
+  pendingSetup: [],
   createdAt: date,
   updatedAt: date,
 };

@@ -75,24 +75,33 @@ describe("API integration: calendar feeds", () => {
         .insert(schema.taskTable)
         .values([
           {
+            isParentTask: true,
             title: "Scheduled labeled",
             projectId: project.id,
             number: 1,
             dueDate: new Date(),
           },
           {
+            isParentTask: true,
             title: "Scheduled unlabeled",
             projectId: project.id,
             number: 2,
             startDate: new Date(),
           },
-          { title: "Unscheduled", projectId: project.id, number: 3 },
           {
+            isParentTask: true,
+            title: "Unscheduled",
+            projectId: project.id,
+            number: 3,
+          },
+          {
+            isParentTask: true,
             title: "Other project",
             projectId: otherProject.id,
             dueDate: new Date(),
           },
           {
+            isParentTask: true,
             title: "Foreign workspace",
             projectId: foreignProject.id,
             dueDate: new Date(),
@@ -144,6 +153,7 @@ describe("API integration: calendar feeds", () => {
       .insert(schema.taskTable)
       .values([
         {
+          isParentTask: true,
           title: "Both labels",
           projectId: project.id,
           number: 1,
@@ -151,25 +161,34 @@ describe("API integration: calendar feeds", () => {
           dueDate: new Date("2026-09-24T22:00:00Z"),
         },
         {
+          isParentTask: true,
           title: "Only maintenance",
           projectId: project.id,
           number: 2,
           dueDate: new Date("2026-09-25T22:00:00Z"),
         },
         {
+          isParentTask: true,
           title: "Start only",
           projectId: project.id,
           number: 3,
           startDate: new Date("2026-09-27T22:00:00Z"),
         },
-        { title: "Unscheduled", projectId: project.id, number: 4 },
         {
+          isParentTask: true,
+          title: "Unscheduled",
+          projectId: project.id,
+          number: 4,
+        },
+        {
+          isParentTask: true,
           title: "No matching label",
           projectId: project.id,
           number: 5,
           dueDate: new Date(),
         },
         {
+          isParentTask: true,
           title: "Another project",
           projectId: otherProject.id,
           number: 1,
@@ -246,6 +265,7 @@ describe("API integration: calendar feeds", () => {
         .insert(schema.taskTable)
         .values(
           Array.from({ length: count }, (_, i) => ({
+            isParentTask: true,
             title: i === 0 ? "T".repeat(1100) : `Task ${i}`,
             description:
               i === 0 ? description : i === 1 ? "Short description" : null,
@@ -291,6 +311,7 @@ describe("API integration: calendar feeds", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         title: "Release task",
         projectId: project.id,
         dueDate: new Date(),
@@ -325,12 +346,14 @@ describe("API integration: calendar feeds", () => {
         .insert(schema.taskTable)
         .values([
           {
+            isParentTask: true,
             title: "Original assignment",
             projectId: project.id,
             number: 1,
             dueDate: new Date(),
           },
           {
+            isParentTask: true,
             title: "Remaining assignment",
             projectId: project.id,
             number: 2,
@@ -394,7 +417,11 @@ describe("API integration: calendar feeds", () => {
     expect((await create({ labelIds: [labels[0].id] })).status).toBe(201);
     const [task] = await db
       .insert(schema.taskTable)
-      .values({ title: "Legacy assignment", projectId: project.id })
+      .values({
+        isParentTask: true,
+        title: "Legacy assignment",
+        projectId: project.id,
+      })
       .returning();
     const [copy] = await db
       .insert(schema.labelTable)

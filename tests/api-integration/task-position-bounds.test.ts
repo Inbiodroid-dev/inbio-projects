@@ -28,6 +28,7 @@ async function setup() {
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: project.id,
       columnId: columns.todo.id,
       title: "Original",
@@ -80,6 +81,7 @@ describe("task position bounds and legacy recovery", () => {
       .insert(schema.taskTable)
       .values([
         {
+          isParentTask: true,
           projectId: project.id,
           columnId: columns.todo.id,
           title: "Earlier",
@@ -88,6 +90,7 @@ describe("task position bounds and legacy recovery", () => {
           position: 10,
         },
         {
+          isParentTask: true,
           projectId: project.id,
           columnId: columns.done.id,
           title: "Other column",
@@ -102,6 +105,7 @@ describe("task position bounds and legacy recovery", () => {
       .set({ lastTaskNumber: 3 })
       .where(eq(schema.projectTable.id, project.id));
     const appended = await createTask({
+      isParentTask: true,
       projectId: project.id,
       currentUserId: user.id,
       userId: user.id,
@@ -129,6 +133,7 @@ describe("task position bounds and legacy recovery", () => {
     const added = await Promise.all(
       Array.from({ length: 4 }, (_, index) =>
         createTask({
+          isParentTask: true,
           projectId: project.id,
           currentUserId: user.id,
           userId: user.id,
@@ -149,6 +154,7 @@ describe("task position bounds and legacy recovery", () => {
     const [poisoned] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: destination.id,
         columnId: columns.todo.id,
         title: "Existing",

@@ -32,7 +32,7 @@ const { checkProjectWebhookReminders } =
 const { DUE_DATE_DURATION_MS } =
   await import("../../apps/api/src/scheduler/reminder-timing");
 const { resetTestDatabase } = await import("./helpers/database");
-const { createProjectFixture, createWorkspaceMember } =
+const { addMemberToWorkspace, createProjectFixture, createWorkspaceMember } =
   await import("./helpers/fixtures");
 
 const MINUTE_MS = 60 * 1000;
@@ -80,6 +80,7 @@ async function seedTask(
   const [task] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: scene.project.id,
       columnId: column.id,
       userId: scene.user.id,
@@ -169,6 +170,85 @@ describe("due date reminders", () => {
     await checkDueDateReminders();
 
     expect(await notificationsFor(task.id)).toHaveLength(0);
+  });
+});
+
+describe("recurring task reminders", () => {
+  beforeEach(async () => {
+    await resetTestDatabase();
+    nextTaskNumber = 1;
+    sendDueDateReminder.mockClear();
+  });
+
+  async function recurringTask(scene: Scene, createdBy: string) {
+    const [recurrence] = await db
+      .insert(schema.taskRecurrenceTable)
+      .values({
+        projectId: scene.project.id,
+        createdBy,
+        frequency: "daily",
+        timeZone: "UTC",
+        startTime: "09:00",
+        anchorAt: new Date("2026-01-01T09:00:00Z"),
+        durationMinutes: 1440,
+        template: {
+          title: "Inventory",
+          description: null,
+          priority: "low",
+          status: "to-do",
+          userId: scene.user.id,
+          collaboratorIds: [],
+          labelIds: [],
+          customFields: [],
+          integrationId: null,
+          subtasks: [],
+          required: [],
+        },
+        nextRunAt: new Date("2099-01-01T09:00:00Z"),
+      })
+      .returning();
+    const task = await seedTask(scene, { status: "to-do" });
+    await db
+      .update(schema.taskTable)
+      .set({
+        recurrenceId: recurrence?.id,
+        recurrenceOccurrence: new Date("2026-01-01T09:00:00Z"),
+      })
+      .where(eq(schema.taskTable.id, task?.id ?? ""));
+    return task;
+  }
+
+  it("also warns the person who created the recurrence", async () => {
+    const scene = await seedScene();
+    const creator = await addMemberToWorkspace(scene.workspace.id);
+    const task = await recurringTask(scene, creator.id);
+
+    await checkDueDateReminders();
+
+    const recipients = (await notificationsFor(task?.id ?? ""))
+      .map((item) => item.userId)
+      .sort();
+    expect(recipients).toEqual([creator.id, scene.user.id].sort());
+  });
+
+  it("sends one reminder when the creator is also the assignee", async () => {
+    const scene = await seedScene();
+    const task = await recurringTask(scene, scene.user.id);
+
+    await checkDueDateReminders();
+
+    expect(await notificationsFor(task?.id ?? "")).toHaveLength(1);
+  });
+
+  it("does not repeat the creator's reminder on the next run", async () => {
+    const scene = await seedScene();
+    const creator = await addMemberToWorkspace(scene.workspace.id);
+    const task = await recurringTask(scene, creator.id);
+
+    await checkDueDateReminders();
+    await checkDueDateReminders();
+
+    expect(await notificationsFor(task?.id ?? "")).toHaveLength(2);
   });
 });
 

@@ -58,6 +58,12 @@ async function updateTaskHierarchy({
       });
     }
 
+    if (!isParentTask && !(await hasSubtaskRelation(tx, "targetTaskId", id))) {
+      throw new HTTPException(400, {
+        message: "A task must be a parent task or a subtask",
+      });
+    }
+
     const [updated] = await tx
       .update(taskTable)
       .set({ isParentTask })

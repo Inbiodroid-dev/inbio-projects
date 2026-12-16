@@ -103,6 +103,7 @@ it.each(
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: source.project.id,
         title: "Moved task",
         number: 1,

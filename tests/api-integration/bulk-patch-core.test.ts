@@ -46,6 +46,7 @@ it("persists heterogeneous changes in one transaction and rolls them back", asyn
       ]);
       await tx.insert(schema.taskTable).values(
         ids.map((id, index) => ({
+          isParentTask: true,
           id,
           projectId,
           title: `old ${index}`,

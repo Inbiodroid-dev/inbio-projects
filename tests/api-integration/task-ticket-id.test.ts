@@ -32,6 +32,7 @@ describe("API integration: task ticket ID lookup", () => {
     const [task] = await db
       .insert(schema.taskTable)
       .values({
+        isParentTask: true,
         projectId: project.id,
         title: "Direct match",
         description: "Full description",
@@ -40,8 +41,18 @@ describe("API integration: task ticket ID lookup", () => {
       })
       .returning();
     await db.insert(schema.taskTable).values([
-      { projectId: nearMatch.id, title: "Wildcard match", number: 23 },
-      { projectId: privateProject.id, title: "Private match", number: 23 },
+      {
+        isParentTask: true,
+        projectId: nearMatch.id,
+        title: "Wildcard match",
+        number: 23,
+      },
+      {
+        isParentTask: true,
+        projectId: privateProject.id,
+        title: "Private match",
+        number: 23,
+      },
     ]);
 
     mockAuthenticatedSession(member.user);
@@ -92,9 +103,24 @@ describe("API integration: task ticket ID lookup", () => {
       slug: "KAN",
     });
     await db.insert(schema.taskTable).values([
-      { projectId: first.project.id, title: "First", number: 12 },
-      { projectId: duplicate.project.id, title: "Duplicate", number: 12 },
-      { projectId: second.project.id, title: "Second", number: 12 },
+      {
+        isParentTask: true,
+        projectId: first.project.id,
+        title: "First",
+        number: 12,
+      },
+      {
+        isParentTask: true,
+        projectId: duplicate.project.id,
+        title: "Duplicate",
+        number: 12,
+      },
+      {
+        isParentTask: true,
+        projectId: second.project.id,
+        title: "Second",
+        number: 12,
+      },
     ]);
 
     mockAuthenticatedSession(member.user);
@@ -143,6 +169,7 @@ describe("API integration: task ticket ID lookup", () => {
       slug: "123",
     });
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId: project.id,
       title: "Numeric key",
       number: 1,
@@ -181,8 +208,18 @@ describe("API integration: task ticket ID lookup", () => {
       slug: "KAN",
     });
     await db.insert(schema.taskTable).values([
-      { projectId: lower.project.id, title: "Lower", number: 12 },
-      { projectId: upper.project.id, title: "Upper", number: 12 },
+      {
+        isParentTask: true,
+        projectId: lower.project.id,
+        title: "Lower",
+        number: 12,
+      },
+      {
+        isParentTask: true,
+        projectId: upper.project.id,
+        title: "Upper",
+        number: 12,
+      },
     ]);
 
     mockAuthenticatedSession(member.user);
@@ -208,6 +245,7 @@ describe("API integration: task ticket ID lookup", () => {
       slug: "OPS.2",
     });
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId: project.id,
       title: "Dotted key",
       number: 12,
@@ -227,6 +265,7 @@ describe("API integration: task ticket ID lookup", () => {
       slug: "ＡＢＣ",
     });
     await db.insert(schema.taskTable).values({
+      isParentTask: true,
       projectId: project.id,
       title: "Full-width key",
       number: 1,
@@ -263,11 +302,36 @@ describe("API integration: task ticket ID lookup", () => {
       .set({ archivedAt: new Date() })
       .where(inArray(schema.projectTable.id, [archived.id, alsoArchived.id]));
     await db.insert(schema.taskTable).values([
-      { projectId: active.id, title: "Active", number: 5 },
-      { projectId: archived.id, title: "Archived", number: 5 },
-      { projectId: alsoArchived.id, title: "Also archived", number: 5 },
-      { projectId: archived.id, title: "Archived only", number: 6 },
-      { projectId: alsoArchived.id, title: "Also archived only", number: 6 },
+      {
+        isParentTask: true,
+        projectId: active.id,
+        title: "Active",
+        number: 5,
+      },
+      {
+        isParentTask: true,
+        projectId: archived.id,
+        title: "Archived",
+        number: 5,
+      },
+      {
+        isParentTask: true,
+        projectId: alsoArchived.id,
+        title: "Also archived",
+        number: 5,
+      },
+      {
+        isParentTask: true,
+        projectId: archived.id,
+        title: "Archived only",
+        number: 6,
+      },
+      {
+        isParentTask: true,
+        projectId: alsoArchived.id,
+        title: "Also archived only",
+        number: 6,
+      },
     ]);
 
     mockAuthenticatedSession(member.user);

@@ -60,6 +60,7 @@ describe("Gitea import task numbers", () => {
     const { user, project } = await setup();
     expect(await importGiteaIssues(project.id)).toMatchObject({ imported: 1 });
     const task = await createTask({
+      isParentTask: true,
       projectId: project.id,
       currentUserId: user.id,
       userId: user.id,
@@ -80,6 +81,7 @@ describe("Gitea import task numbers", () => {
       importGiteaIssues(project.id),
       ...Array.from({ length: 3 }, (_, index) =>
         createTask({
+          isParentTask: true,
           projectId: project.id,
           currentUserId: user.id,
           userId: user.id,
@@ -96,12 +98,23 @@ describe("Gitea import task numbers", () => {
   it("repairs a legacy counter without renumbering existing references, and is idempotent", async () => {
     const { user, project } = await setup();
     await db.insert(schema.taskTable).values([
-      { projectId: project.id, title: "Legacy import", number: 42 },
-      { projectId: project.id, title: "Earlier task", number: 41 },
+      {
+        isParentTask: true,
+        projectId: project.id,
+        title: "Legacy import",
+        number: 42,
+      },
+      {
+        isParentTask: true,
+        projectId: project.id,
+        title: "Earlier task",
+        number: 41,
+      },
     ]);
     await db.execute(sql.raw(repair));
     await db.execute(sql.raw(repair));
     const task = await createTask({
+      isParentTask: true,
       projectId: project.id,
       currentUserId: user.id,
       userId: user.id,
@@ -119,9 +132,12 @@ describe("Gitea import task numbers", () => {
       .update(schema.projectTable)
       .set({ lastTaskNumber: 100 })
       .where(eq(schema.projectTable.id, project.id));
-    await db
-      .insert(schema.taskTable)
-      .values({ projectId: project.id, title: "Older task", number: 1 });
+    await db.insert(schema.taskTable).values({
+      isParentTask: true,
+      projectId: project.id,
+      title: "Older task",
+      number: 1,
+    });
     await db.execute(sql.raw(repair));
     expect(await importGiteaIssues(project.id)).toMatchObject({ imported: 1 });
     expect(

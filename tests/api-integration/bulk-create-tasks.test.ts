@@ -40,9 +40,13 @@ function withAssignee(
   f: Awaited<ReturnType<typeof fixture>>,
   tasks: unknown[],
 ) {
-  return (tasks as Record<string, unknown>[]).map((task) =>
-    task.parent || task.userId ? task : { ...task, userId: f.user.id },
-  );
+  return (tasks as Record<string, unknown>[]).map((task) => {
+    const assigned =
+      task.parent || task.userId ? task : { ...task, userId: f.user.id };
+    return assigned.parent || assigned.isParentTask !== undefined
+      ? assigned
+      : { ...assigned, isParentTask: true };
+  });
 }
 function run(
   f: Awaited<ReturnType<typeof fixture>>,
@@ -104,6 +108,7 @@ it("persists 150 ordered tasks, forward and existing parents, labels, fields and
   const [parent] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       title: "existing",
       status: "to-do",
@@ -197,6 +202,7 @@ it("dry run leaves tasks, numbers, assets and poisoned positions untouched", asy
   const f = await fixture();
   const { label, field, asset } = await resources(f);
   await db.insert(schema.taskTable).values({
+    isParentTask: true,
     projectId: f.project.id,
     title: "poisoned",
     status: "to-do",
@@ -245,6 +251,7 @@ it("compacts positions and rolls the repair back if a later insert fails", async
   const [old] = await db
     .insert(schema.taskTable)
     .values({
+      isParentTask: true,
       projectId: f.project.id,
       title: "old",
       status: "to-do",
@@ -414,6 +421,7 @@ it("enforces hierarchy rules in the PostgreSQL trigger", async () => {
     .insert(schema.taskTable)
     .values(
       items(4).map((t, index) => ({
+        isParentTask: true,
         number: index + 1,
         projectId: f.project.id,
         title: t.title,
@@ -447,6 +455,7 @@ it("checks a repairable dry run without issuing writes or planning IDs", async (
   const f = await fixture();
   const { label, field, asset } = await resources(f);
   await db.insert(schema.taskTable).values({
+    isParentTask: true,
     projectId: f.project.id,
     title: "existing",
     status: "to-do",
@@ -517,6 +526,7 @@ it.each(["overflow", "collision"] as const)(
         .where(eq(schema.projectTable.id, f.project.id));
     } else {
       await db.insert(schema.taskTable).values({
+        isParentTask: true,
         projectId: f.project.id,
         title: "occupied",
         status: "to-do",
@@ -569,12 +579,19 @@ it.each([
       .insert(schema.taskTable)
       .values([
         {
+          isParentTask: true,
           projectId: f.project.id,
           title: "parent",
           status: "to-do",
           number: 1,
         },
-        { projectId: f.project.id, title: "child", status: "to-do", number: 2 },
+        {
+          isParentTask: true,
+          projectId: f.project.id,
+          title: "child",
+          status: "to-do",
+          number: 2,
+        },
       ])
       .returning();
     await db.insert(schema.taskRelationTable).values({
