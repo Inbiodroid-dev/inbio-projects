@@ -2389,7 +2389,8 @@
 				"detailsHint": "Column, priority, people, labels and what must never be left empty"
 			},
 			"parentLabel": "Parent task",
-			"parentPlaceholder": "Choose the parent task",
+			"parentPlaceholder": "Search by title, number or status",
+			"parentNoMatches": "No parent task matches your search.",
 			"parentHint": "Every occurrence is created as a subtask of this task and takes its assignee.",
 			"noParents": "This project has no parent tasks yet. Create one first.",
 			"subtasksLabel": "Subtasks",

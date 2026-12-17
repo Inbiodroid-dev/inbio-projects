@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://kaneo.app/i18n/schema.json",
-	"title": "Inbioprojects locale schema",
+	"title": "Kaneo locale schema",
 	"type": "object",
 	"additionalProperties": false,
 	"properties": {
@@ -386,6 +386,99 @@
 								},
 								"errorToast": {
 									"type": "string"
+								},
+								"fieldsStepTitle": {
+									"type": "string"
+								},
+								"fieldsStepDescription": {
+									"type": "string"
+								},
+								"fieldsStepSkip": {
+									"type": "string"
+								},
+								"fieldsStepDone": {
+									"type": "string"
+								},
+								"leadLabel": {
+									"type": "string"
+								},
+								"leadPlaceholder": {
+									"type": "string"
+								},
+								"repositoryStepTitle": {
+									"type": "string"
+								},
+								"repositoryStepDescription": {
+									"type": "string"
+								},
+								"repositoryStepLinkHint": {
+									"type": "string"
+								},
+								"repositoryStepSkip": {
+									"type": "string"
+								},
+								"repositoryStepBrowse": {
+									"type": "string"
+								},
+								"repositoryStepBrowseOther": {
+									"type": "string"
+								},
+								"repositoryStepContinue": {
+									"type": "string"
+								},
+								"repositoryStepConnected": {
+									"type": "string"
+								},
+								"repositoryStepRemove": {
+									"type": "string"
+								},
+								"labelsStepTitle": {
+									"type": "string"
+								},
+								"labelsStepDescription": {
+									"type": "string"
+								},
+								"labelsStepName": {
+									"type": "string"
+								},
+								"labelsStepAdd": {
+									"type": "string"
+								},
+								"labelsStepEmpty": {
+									"type": "string"
+								},
+								"labelsStepAddError": {
+									"type": "string"
+								},
+								"labelsStepSkip": {
+									"type": "string"
+								},
+								"labelsStepDone": {
+									"type": "string"
+								},
+								"labelsStepExisting_one": {
+									"type": "string"
+								},
+								"labelsStepExisting_zero": {
+									"type": "string"
+								},
+								"labelsStepExisting_two": {
+									"type": "string"
+								},
+								"labelsStepExisting_few": {
+									"type": "string"
+								},
+								"labelsStepExisting_many": {
+									"type": "string"
+								},
+								"labelsStepExisting_other": {
+									"type": "string"
+								},
+								"labelsStepClash": {
+									"type": "string"
+								},
+								"refreshError": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -400,7 +493,32 @@
 								"keyHint",
 								"createButton",
 								"successToast",
-								"errorToast"
+								"errorToast",
+								"fieldsStepTitle",
+								"fieldsStepDescription",
+								"fieldsStepSkip",
+								"fieldsStepDone",
+								"leadLabel",
+								"leadPlaceholder",
+								"repositoryStepTitle",
+								"repositoryStepDescription",
+								"repositoryStepLinkHint",
+								"repositoryStepSkip",
+								"repositoryStepBrowse",
+								"repositoryStepBrowseOther",
+								"repositoryStepContinue",
+								"repositoryStepConnected",
+								"repositoryStepRemove",
+								"labelsStepTitle",
+								"labelsStepDescription",
+								"labelsStepName",
+								"labelsStepAdd",
+								"labelsStepEmpty",
+								"labelsStepAddError",
+								"labelsStepSkip",
+								"labelsStepDone",
+								"labelsStepClash",
+								"refreshError"
 							]
 						},
 						"createWorkspace": {
@@ -456,6 +574,9 @@
 								"title": {
 									"type": "string"
 								},
+								"titleParent": {
+									"type": "string"
+								},
 								"description": {
 									"type": "string"
 								},
@@ -475,6 +596,18 @@
 									"type": "string"
 								},
 								"successCreated": {
+									"type": "string"
+								},
+								"subtasksPage": {
+									"type": "string"
+								},
+								"subtasksAdded": {
+									"type": "string"
+								},
+								"subtasksCreate": {
+									"type": "string"
+								},
+								"subtasksPagerLabel": {
 									"type": "string"
 								},
 								"successUpdated": {
@@ -592,12 +725,70 @@
 										"rose",
 										"crimson"
 									]
+								},
+								"assignNeededHint": {
+									"type": "string"
+								},
+								"discardTitle_one": {
+									"type": "string"
+								},
+								"discardTitle_zero": {
+									"type": "string"
+								},
+								"discardTitle_two": {
+									"type": "string"
+								},
+								"discardTitle_few": {
+									"type": "string"
+								},
+								"discardTitle_many": {
+									"type": "string"
+								},
+								"discardTitle_other": {
+									"type": "string"
+								},
+								"discardDescription_one": {
+									"type": "string"
+								},
+								"discardDescription_zero": {
+									"type": "string"
+								},
+								"discardDescription_two": {
+									"type": "string"
+								},
+								"discardDescription_few": {
+									"type": "string"
+								},
+								"discardDescription_many": {
+									"type": "string"
+								},
+								"discardDescription_other": {
+									"type": "string"
+								},
+								"discardButton_one": {
+									"type": "string"
+								},
+								"discardButton_zero": {
+									"type": "string"
+								},
+								"discardButton_two": {
+									"type": "string"
+								},
+								"discardButton_few": {
+									"type": "string"
+								},
+								"discardButton_many": {
+									"type": "string"
+								},
+								"discardButton_other": {
+									"type": "string"
 								}
 							},
 							"required": [
 								"breadcrumbTask",
 								"selectProject",
 								"title",
+								"titleParent",
 								"description",
 								"statusLoadError",
 								"taskTitlePlaceholder",
@@ -605,6 +796,10 @@
 								"chooseProjectForImages",
 								"prepareTaskError",
 								"successCreated",
+								"subtasksPage",
+								"subtasksAdded",
+								"subtasksCreate",
+								"subtasksPagerLabel",
 								"successUpdated",
 								"createError",
 								"priority",
@@ -629,11 +824,696 @@
 								"discardDescription",
 								"discardButton",
 								"untitledTask",
-								"labelColors"
+								"labelColors",
+								"assignNeededHint"
 							]
 						}
 					},
 					"required": ["createProject", "createWorkspace", "createTask"]
+				},
+				"bulkCreate": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"heading": {
+							"type": "string"
+						},
+						"descriptionHelp": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"titleRow": {
+							"type": "string"
+						},
+						"duplicateRow": {
+							"type": "string"
+						},
+						"removeRow": {
+							"type": "string"
+						},
+						"status": {
+							"type": "string"
+						},
+						"priority": {
+							"type": "string"
+						},
+						"assignee": {
+							"type": "string"
+						},
+						"select": {
+							"type": "string"
+						},
+						"details": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"startDate": {
+							"type": "string"
+						},
+						"dueDate": {
+							"type": "string"
+						},
+						"collaborators": {
+							"type": "string"
+						},
+						"labels": {
+							"type": "string"
+						},
+						"applyAll": {
+							"type": "string"
+						},
+						"add": {
+							"type": "string"
+						},
+						"count": {
+							"type": "string"
+						},
+						"count_zero": {
+							"type": "string"
+						},
+						"count_one": {
+							"type": "string"
+						},
+						"count_two": {
+							"type": "string"
+						},
+						"count_few": {
+							"type": "string"
+						},
+						"count_many": {
+							"type": "string"
+						},
+						"count_other": {
+							"type": "string"
+						},
+						"required": {
+							"type": "string"
+						},
+						"validated": {
+							"type": "string"
+						},
+						"validated_zero": {
+							"type": "string"
+						},
+						"validated_one": {
+							"type": "string"
+						},
+						"validated_two": {
+							"type": "string"
+						},
+						"validated_few": {
+							"type": "string"
+						},
+						"validated_many": {
+							"type": "string"
+						},
+						"validated_other": {
+							"type": "string"
+						},
+						"confirm": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						},
+						"uncertain": {
+							"type": "string"
+						},
+						"created": {
+							"type": "string"
+						},
+						"created_zero": {
+							"type": "string"
+						},
+						"created_one": {
+							"type": "string"
+						},
+						"created_two": {
+							"type": "string"
+						},
+						"created_few": {
+							"type": "string"
+						},
+						"created_many": {
+							"type": "string"
+						},
+						"created_other": {
+							"type": "string"
+						},
+						"done": {
+							"type": "string"
+						},
+						"discard": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"loading": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"heading",
+						"descriptionHelp",
+						"title",
+						"titleRow",
+						"duplicateRow",
+						"removeRow",
+						"status",
+						"priority",
+						"assignee",
+						"select",
+						"details",
+						"description",
+						"startDate",
+						"dueDate",
+						"collaborators",
+						"labels",
+						"applyAll",
+						"add",
+						"required",
+						"confirm",
+						"retry",
+						"error",
+						"uncertain",
+						"done",
+						"discard",
+						"loadError",
+						"loading"
+					]
+				},
+				"batchTask": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"add": {
+							"type": "string"
+						},
+						"untitled": {
+							"type": "string"
+						},
+						"missingAssignee": {
+							"type": "string"
+						},
+						"missing": {
+							"type": "string"
+						},
+						"duplicate": {
+							"type": "string"
+						},
+						"attachmentDuplicate": {
+							"type": "string"
+						},
+						"required": {
+							"type": "string"
+						},
+						"create": {
+							"type": "string"
+						},
+						"create_zero": {
+							"type": "string"
+						},
+						"create_one": {
+							"type": "string"
+						},
+						"create_two": {
+							"type": "string"
+						},
+						"create_few": {
+							"type": "string"
+						},
+						"create_many": {
+							"type": "string"
+						},
+						"create_other": {
+							"type": "string"
+						},
+						"created": {
+							"type": "string"
+						},
+						"created_zero": {
+							"type": "string"
+						},
+						"created_one": {
+							"type": "string"
+						},
+						"created_two": {
+							"type": "string"
+						},
+						"created_few": {
+							"type": "string"
+						},
+						"created_many": {
+							"type": "string"
+						},
+						"created_other": {
+							"type": "string"
+						},
+						"uncertainClose": {
+							"type": "string"
+						},
+						"row": {
+							"type": "string"
+						},
+						"count": {
+							"type": "string"
+						},
+						"count_zero": {
+							"type": "string"
+						},
+						"count_one": {
+							"type": "string"
+						},
+						"count_two": {
+							"type": "string"
+						},
+						"count_few": {
+							"type": "string"
+						},
+						"count_many": {
+							"type": "string"
+						},
+						"count_other": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"add",
+						"untitled",
+						"missingAssignee",
+						"missing",
+						"duplicate",
+						"attachmentDuplicate",
+						"required",
+						"uncertainClose",
+						"row"
+					]
+				},
+				"subtaskBatch": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"add": {
+							"type": "string"
+						},
+						"create": {
+							"type": "string"
+						},
+						"createMany": {
+							"type": "string"
+						},
+						"createMany_zero": {
+							"type": "string"
+						},
+						"createMany_one": {
+							"type": "string"
+						},
+						"createMany_two": {
+							"type": "string"
+						},
+						"createMany_few": {
+							"type": "string"
+						},
+						"createMany_many": {
+							"type": "string"
+						},
+						"createMany_other": {
+							"type": "string"
+						},
+						"count_one": {
+							"type": "string"
+						},
+						"count_zero": {
+							"type": "string"
+						},
+						"count_two": {
+							"type": "string"
+						},
+						"count_few": {
+							"type": "string"
+						},
+						"count_many": {
+							"type": "string"
+						},
+						"count_other": {
+							"type": "string"
+						},
+						"untitled": {
+							"type": "string"
+						},
+						"attachmentDuplicate": {
+							"type": "string"
+						},
+						"required": {
+							"type": "string"
+						},
+						"created_one": {
+							"type": "string"
+						},
+						"created_zero": {
+							"type": "string"
+						},
+						"created_two": {
+							"type": "string"
+						},
+						"created_few": {
+							"type": "string"
+						},
+						"created_many": {
+							"type": "string"
+						},
+						"created_other": {
+							"type": "string"
+						},
+						"uncertainClose_one": {
+							"type": "string"
+						},
+						"uncertainClose_zero": {
+							"type": "string"
+						},
+						"uncertainClose_two": {
+							"type": "string"
+						},
+						"uncertainClose_few": {
+							"type": "string"
+						},
+						"uncertainClose_many": {
+							"type": "string"
+						},
+						"uncertainClose_other": {
+							"type": "string"
+						},
+						"row": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"titlePlaceholder": {
+							"type": "string"
+						},
+						"descriptionPlaceholder": {
+							"type": "string"
+						},
+						"prepareError": {
+							"type": "string"
+						},
+						"success": {
+							"type": "string"
+						},
+						"createError": {
+							"type": "string"
+						},
+						"assignHint": {
+							"type": "string"
+						},
+						"discardTitle_one": {
+							"type": "string"
+						},
+						"discardTitle_zero": {
+							"type": "string"
+						},
+						"discardTitle_two": {
+							"type": "string"
+						},
+						"discardTitle_few": {
+							"type": "string"
+						},
+						"discardTitle_many": {
+							"type": "string"
+						},
+						"discardTitle_other": {
+							"type": "string"
+						},
+						"discardDescription_one": {
+							"type": "string"
+						},
+						"discardDescription_zero": {
+							"type": "string"
+						},
+						"discardDescription_two": {
+							"type": "string"
+						},
+						"discardDescription_few": {
+							"type": "string"
+						},
+						"discardDescription_many": {
+							"type": "string"
+						},
+						"discardDescription_other": {
+							"type": "string"
+						},
+						"discardButton_one": {
+							"type": "string"
+						},
+						"discardButton_zero": {
+							"type": "string"
+						},
+						"discardButton_two": {
+							"type": "string"
+						},
+						"discardButton_few": {
+							"type": "string"
+						},
+						"discardButton_many": {
+							"type": "string"
+						},
+						"discardButton_other": {
+							"type": "string"
+						},
+						"duplicate": {
+							"type": "string"
+						},
+						"remove": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"add",
+						"create",
+						"untitled",
+						"attachmentDuplicate",
+						"required",
+						"row",
+						"description",
+						"titlePlaceholder",
+						"descriptionPlaceholder",
+						"prepareError",
+						"success",
+						"createError",
+						"assignHint",
+						"duplicate",
+						"remove"
+					]
+				},
+				"parentTaskBatch": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"count_one": {
+							"type": "string"
+						},
+						"count_zero": {
+							"type": "string"
+						},
+						"count_two": {
+							"type": "string"
+						},
+						"count_few": {
+							"type": "string"
+						},
+						"count_many": {
+							"type": "string"
+						},
+						"count_other": {
+							"type": "string"
+						},
+						"untitled": {
+							"type": "string"
+						},
+						"attachmentDuplicate": {
+							"type": "string"
+						},
+						"required": {
+							"type": "string"
+						},
+						"created_one": {
+							"type": "string"
+						},
+						"created_zero": {
+							"type": "string"
+						},
+						"created_two": {
+							"type": "string"
+						},
+						"created_few": {
+							"type": "string"
+						},
+						"created_many": {
+							"type": "string"
+						},
+						"created_other": {
+							"type": "string"
+						},
+						"uncertainClose_one": {
+							"type": "string"
+						},
+						"uncertainClose_zero": {
+							"type": "string"
+						},
+						"uncertainClose_two": {
+							"type": "string"
+						},
+						"uncertainClose_few": {
+							"type": "string"
+						},
+						"uncertainClose_many": {
+							"type": "string"
+						},
+						"uncertainClose_other": {
+							"type": "string"
+						},
+						"row": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"titlePlaceholder": {
+							"type": "string"
+						},
+						"descriptionPlaceholder": {
+							"type": "string"
+						},
+						"prepareError": {
+							"type": "string"
+						},
+						"success": {
+							"type": "string"
+						},
+						"createError": {
+							"type": "string"
+						},
+						"assignHint": {
+							"type": "string"
+						},
+						"discardTitle_one": {
+							"type": "string"
+						},
+						"discardTitle_zero": {
+							"type": "string"
+						},
+						"discardTitle_two": {
+							"type": "string"
+						},
+						"discardTitle_few": {
+							"type": "string"
+						},
+						"discardTitle_many": {
+							"type": "string"
+						},
+						"discardTitle_other": {
+							"type": "string"
+						},
+						"discardDescription_one": {
+							"type": "string"
+						},
+						"discardDescription_zero": {
+							"type": "string"
+						},
+						"discardDescription_two": {
+							"type": "string"
+						},
+						"discardDescription_few": {
+							"type": "string"
+						},
+						"discardDescription_many": {
+							"type": "string"
+						},
+						"discardDescription_other": {
+							"type": "string"
+						},
+						"discardButton_one": {
+							"type": "string"
+						},
+						"discardButton_zero": {
+							"type": "string"
+						},
+						"discardButton_two": {
+							"type": "string"
+						},
+						"discardButton_few": {
+							"type": "string"
+						},
+						"discardButton_many": {
+							"type": "string"
+						},
+						"discardButton_other": {
+							"type": "string"
+						},
+						"add": {
+							"type": "string"
+						},
+						"create": {
+							"type": "string"
+						},
+						"createMany": {
+							"type": "string"
+						},
+						"createMany_zero": {
+							"type": "string"
+						},
+						"createMany_one": {
+							"type": "string"
+						},
+						"createMany_two": {
+							"type": "string"
+						},
+						"createMany_few": {
+							"type": "string"
+						},
+						"createMany_many": {
+							"type": "string"
+						},
+						"createMany_other": {
+							"type": "string"
+						},
+						"duplicate": {
+							"type": "string"
+						},
+						"remove": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"untitled",
+						"attachmentDuplicate",
+						"required",
+						"row",
+						"description",
+						"titlePlaceholder",
+						"descriptionPlaceholder",
+						"prepareError",
+						"success",
+						"createError",
+						"assignHint",
+						"add",
+						"create",
+						"duplicate",
+						"remove"
+					]
 				}
 			},
 			"required": [
@@ -649,7 +1529,11 @@
 				"people",
 				"error",
 				"formats",
-				"modals"
+				"modals",
+				"bulkCreate",
+				"batchTask",
+				"subtaskBatch",
+				"parentTaskBatch"
 			]
 		},
 		"auth": {
@@ -979,114 +1863,6 @@
 						"instanceStatusError",
 						"instanceAdminTitle",
 						"instanceAdminSubtitle"
-					]
-				},
-				"verifyOtp": {
-					"type": "object",
-					"additionalProperties": false,
-					"properties": {
-						"pageTitle": {
-							"type": "string"
-						},
-						"title": {
-							"type": "string"
-						},
-						"subtitle": {
-							"type": "string"
-						},
-						"codeSentTo": {
-							"type": "string"
-						},
-						"verificationCodeLabel": {
-							"type": "string"
-						},
-						"verifying": {
-							"type": "string"
-						},
-						"verifyAndSignIn": {
-							"type": "string"
-						},
-						"changeEmail": {
-							"type": "string"
-						},
-						"resend": {
-							"type": "string"
-						},
-						"validation": {
-							"type": "object",
-							"additionalProperties": false,
-							"properties": {
-								"codeLength": {
-									"type": "string"
-								}
-							},
-							"required": ["codeLength"]
-						},
-						"toast": {
-							"type": "object",
-							"additionalProperties": false,
-							"properties": {
-								"invalidCode": {
-									"type": "string"
-								},
-								"signedInSuccess": {
-									"type": "string"
-								},
-								"verifyFailed": {
-									"type": "string"
-								},
-								"resendFailed": {
-									"type": "string"
-								},
-								"resendSuccess": {
-									"type": "string"
-								}
-							},
-							"required": [
-								"invalidCode",
-								"signedInSuccess",
-								"verifyFailed",
-								"resendFailed",
-								"resendSuccess"
-							]
-						}
-					},
-					"required": [
-						"pageTitle",
-						"title",
-						"subtitle",
-						"codeSentTo",
-						"verificationCodeLabel",
-						"verifying",
-						"verifyAndSignIn",
-						"changeEmail",
-						"resend",
-						"validation",
-						"toast"
-					]
-				},
-				"otpSignIn": {
-					"type": "object",
-					"additionalProperties": false,
-					"properties": {
-						"sendFailed": {
-							"type": "string"
-						},
-						"codeSent": {
-							"type": "string"
-						},
-						"sending": {
-							"type": "string"
-						},
-						"sendVerificationCode": {
-							"type": "string"
-						}
-					},
-					"required": [
-						"sendFailed",
-						"codeSent",
-						"sending",
-						"sendVerificationCode"
 					]
 				},
 				"signInForm": {
@@ -1691,8 +2467,6 @@
 				"checkEmail",
 				"cloud",
 				"signUp",
-				"verifyOtp",
-				"otpSignIn",
 				"signInForm",
 				"signUpForm",
 				"invitation",
@@ -4674,6 +5448,33 @@
 						},
 						"resumeDeletion": {
 							"type": "string"
+						},
+						"workspaceSection": {
+							"type": "string"
+						},
+						"workspaceSectionDescription": {
+							"type": "string"
+						},
+						"projectSection": {
+							"type": "string"
+						},
+						"projectSectionDescription": {
+							"type": "string"
+						},
+						"moveToWorkspace": {
+							"type": "string"
+						},
+						"moveConfirmTitle": {
+							"type": "string"
+						},
+						"moveConfirmDescription": {
+							"type": "string"
+						},
+						"moveSuccess": {
+							"type": "string"
+						},
+						"moveError": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -4701,7 +5502,16 @@
 						"deleteError",
 						"nameRequired",
 						"deletionPending",
-						"resumeDeletion"
+						"resumeDeletion",
+						"workspaceSection",
+						"workspaceSectionDescription",
+						"projectSection",
+						"projectSectionDescription",
+						"moveToWorkspace",
+						"moveConfirmTitle",
+						"moveConfirmDescription",
+						"moveSuccess",
+						"moveError"
 					]
 				},
 				"projectGeneral": {
@@ -4884,6 +5694,24 @@
 						},
 						"toastMoveError": {
 							"type": "string"
+						},
+						"leadLabel": {
+							"type": "string"
+						},
+						"leadHint": {
+							"type": "string"
+						},
+						"leadReadOnlyHint": {
+							"type": "string"
+						},
+						"leadUnassigned": {
+							"type": "string"
+						},
+						"leadUpdated": {
+							"type": "string"
+						},
+						"leadUpdateError": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -4938,7 +5766,13 @@
 						"moveModalConfirm",
 						"toastMoved",
 						"toastMovedWithUnassigned",
-						"toastMoveError"
+						"toastMoveError",
+						"leadLabel",
+						"leadHint",
+						"leadReadOnlyHint",
+						"leadUnassigned",
+						"leadUpdated",
+						"leadUpdateError"
 					]
 				},
 				"projectIntegrations": {
@@ -5113,6 +5947,22 @@
 						"toastUpdateError"
 					]
 				},
+				"projectFields": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						}
+					},
+					"required": ["pageTitle", "title", "subtitle"]
+				},
 				"projectWorkflow": {
 					"type": "object",
 					"additionalProperties": false,
@@ -5198,6 +6048,12 @@
 						"toastIconUpdated": {
 							"type": "string"
 						},
+						"toastColorUpdated": {
+							"type": "string"
+						},
+						"resetColor": {
+							"type": "string"
+						},
 						"toastDeleted": {
 							"type": "string"
 						},
@@ -5208,6 +6064,9 @@
 							"type": "string"
 						},
 						"pickIconTitle": {
+							"type": "string"
+						},
+						"pickColorTitle": {
 							"type": "string"
 						},
 						"searchIconsPlaceholder": {
@@ -5244,10 +6103,13 @@
 						"toastFinalOff",
 						"toastUpdateError",
 						"toastIconUpdated",
+						"toastColorUpdated",
+						"resetColor",
 						"toastDeleted",
 						"toastDeleteError",
 						"loading",
 						"pickIconTitle",
+						"pickColorTitle",
 						"searchIconsPlaceholder",
 						"doneColumnTooltip",
 						"doneColumn",
@@ -5335,6 +6197,90 @@
 							"type": "string"
 						},
 						"deleteError": {
+							"type": "string"
+						},
+						"editButton": {
+							"type": "string"
+						},
+						"editTitle": {
+							"type": "string"
+						},
+						"editDescription": {
+							"type": "string"
+						},
+						"nameLabel": {
+							"type": "string"
+						},
+						"optionsLabel": {
+							"type": "string"
+						},
+						"optionsHint": {
+							"type": "string"
+						},
+						"optionAria": {
+							"type": "string"
+						},
+						"optionPlaceholder": {
+							"type": "string"
+						},
+						"removeOption": {
+							"type": "string"
+						},
+						"addOption": {
+							"type": "string"
+						},
+						"renamedFrom": {
+							"type": "string"
+						},
+						"newOption": {
+							"type": "string"
+						},
+						"errorNameRequired": {
+							"type": "string"
+						},
+						"errorOptionEmpty": {
+							"type": "string"
+						},
+						"errorOptionDuplicate": {
+							"type": "string"
+						},
+						"errorMinOptions": {
+							"type": "string"
+						},
+						"errorMinOptions_zero": {
+							"type": "string"
+						},
+						"errorMinOptions_one": {
+							"type": "string"
+						},
+						"errorMinOptions_two": {
+							"type": "string"
+						},
+						"errorMinOptions_few": {
+							"type": "string"
+						},
+						"errorMinOptions_many": {
+							"type": "string"
+						},
+						"errorMinOptions_other": {
+							"type": "string"
+						},
+						"save": {
+							"type": "string"
+						},
+						"saving": {
+							"type": "string"
+						},
+						"editSuccess": {
+							"type": "string"
+						},
+						"editError": {
+							"type": "string"
+						},
+						"editConflict": {
+							"type": "string"
+						},
+						"editOptionInUse": {
 							"type": "string"
 						},
 						"reorderError": {
@@ -5425,6 +6371,27 @@
 						"deleting",
 						"deleteSuccess",
 						"deleteError",
+						"editButton",
+						"editTitle",
+						"editDescription",
+						"nameLabel",
+						"optionsLabel",
+						"optionsHint",
+						"optionAria",
+						"optionPlaceholder",
+						"removeOption",
+						"addOption",
+						"renamedFrom",
+						"newOption",
+						"errorNameRequired",
+						"errorOptionEmpty",
+						"errorOptionDuplicate",
+						"save",
+						"saving",
+						"editSuccess",
+						"editError",
+						"editConflict",
+						"editOptionInUse",
 						"reorderError",
 						"moreOptions",
 						"clearDefault",
@@ -5510,13 +6477,25 @@
 								"commentOnDisabled": {
 									"type": "string"
 								},
+								"defaultAssigneeSaved": {
+									"type": "string"
+								},
+								"defaultAssigneeCleared": {
+									"type": "string"
+								},
 								"settingsUpdateError": {
+									"type": "string"
+								},
+								"issueDirectionSaved": {
 									"type": "string"
 								},
 								"pullRequestDirectionSaved": {
 									"type": "string"
 								},
 								"targetBranchSaved": {
+									"type": "string"
+								},
+								"branchSaved": {
 									"type": "string"
 								}
 							},
@@ -5536,9 +6515,13 @@
 								"importError",
 								"commentOnEnabled",
 								"commentOnDisabled",
+								"defaultAssigneeSaved",
+								"defaultAssigneeCleared",
 								"settingsUpdateError",
+								"issueDirectionSaved",
 								"pullRequestDirectionSaved",
-								"targetBranchSaved"
+								"targetBranchSaved",
+								"branchSaved"
 							]
 						},
 						"connectionStatus": {
@@ -5566,6 +6549,18 @@
 							"type": "string"
 						},
 						"commentTaskLinkHint": {
+							"type": "string"
+						},
+						"defaultAssigneeTitle": {
+							"type": "string"
+						},
+						"defaultAssigneeHint": {
+							"type": "string"
+						},
+						"defaultAssigneePlaceholder": {
+							"type": "string"
+						},
+						"defaultAssigneeClear": {
 							"type": "string"
 						},
 						"appStatusTitle": {
@@ -5664,22 +6659,50 @@
 						"importSummary": {
 							"type": "string"
 						},
+						"repositoriesTitle": {
+							"type": "string"
+						},
+						"repositoriesHint": {
+							"type": "string"
+						},
+						"addRepositoryTitle": {
+							"type": "string"
+						},
+						"addRepositoryHint": {
+							"type": "string"
+						},
+						"openRepository": {
+							"type": "string"
+						},
+						"issueDirectionTitle": {
+							"type": "string"
+						},
+						"issueDirectionHint": {
+							"type": "string"
+						},
+						"issueDirection": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"both": {
+									"type": "string"
+								},
+								"incoming": {
+									"type": "string"
+								},
+								"outgoing": {
+									"type": "string"
+								},
+								"off": {
+									"type": "string"
+								}
+							},
+							"required": ["both", "incoming", "outgoing", "off"]
+						},
 						"pullRequestDirectionTitle": {
 							"type": "string"
 						},
 						"pullRequestDirectionHint": {
-							"type": "string"
-						},
-						"targetBranchTitle": {
-							"type": "string"
-						},
-						"targetBranchHint": {
-							"type": "string"
-						},
-						"targetBranchPlaceholder": {
-							"type": "string"
-						},
-						"targetBranchSave": {
 							"type": "string"
 						},
 						"pullRequestDirection": {
@@ -5700,6 +6723,18 @@
 								}
 							},
 							"required": ["both", "incoming", "outgoing", "off"]
+						},
+						"targetBranchTitle": {
+							"type": "string"
+						},
+						"targetBranchHint": {
+							"type": "string"
+						},
+						"targetBranchPlaceholder": {
+							"type": "string"
+						},
+						"targetBranchSave": {
+							"type": "string"
 						},
 						"branchBuilder": {
 							"type": "object",
@@ -5796,6 +6831,77 @@
 								"advancedHide",
 								"advancedOnly"
 							]
+						},
+						"branchTemplateTitle": {
+							"type": "string"
+						},
+						"branchTemplateHint": {
+							"type": "string"
+						},
+						"branchTemplateError": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"required": {
+									"type": "string"
+								},
+								"number": {
+									"type": "string"
+								},
+								"characters": {
+									"type": "string"
+								}
+							},
+							"required": ["required", "number", "characters"]
+						},
+						"branchExample": {
+							"type": "string"
+						},
+						"branchRegexTitle": {
+							"type": "string"
+						},
+						"branchRegexHint": {
+							"type": "string"
+						},
+						"branchRegexSample": {
+							"type": "string"
+						},
+						"branchRegexMatch": {
+							"type": "string"
+						},
+						"branchRegexNoMatch": {
+							"type": "string"
+						},
+						"branchRegexInvalid": {
+							"type": "string"
+						},
+						"saveBranchSettings": {
+							"type": "string"
+						},
+						"importDirectionHint": {
+							"type": "string"
+						},
+						"linkError": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"alreadyLinked": {
+									"type": "string"
+								},
+								"emailMismatch": {
+									"type": "string"
+								},
+								"generic": {
+									"type": "string"
+								}
+							},
+							"required": ["alreadyLinked", "emailMismatch", "generic"]
+						},
+						"showRepositorySettings": {
+							"type": "string"
+						},
+						"hideRepositorySettings": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -5810,6 +6916,10 @@
 						"repositoryHint",
 						"commentTaskLinkTitle",
 						"commentTaskLinkHint",
+						"defaultAssigneeTitle",
+						"defaultAssigneeHint",
+						"defaultAssigneePlaceholder",
+						"defaultAssigneeClear",
 						"appStatusTitle",
 						"appStatusHint",
 						"statusProperlyConfigured",
@@ -5842,14 +6952,37 @@
 						"resumeImport",
 						"importPaused",
 						"importSummary",
+						"repositoriesTitle",
+						"repositoriesHint",
+						"addRepositoryTitle",
+						"addRepositoryHint",
+						"openRepository",
+						"issueDirectionTitle",
+						"issueDirectionHint",
+						"issueDirection",
 						"pullRequestDirectionTitle",
 						"pullRequestDirectionHint",
+						"pullRequestDirection",
 						"targetBranchTitle",
 						"targetBranchHint",
 						"targetBranchPlaceholder",
 						"targetBranchSave",
-						"pullRequestDirection",
-						"branchBuilder"
+						"branchBuilder",
+						"branchTemplateTitle",
+						"branchTemplateHint",
+						"branchTemplateError",
+						"branchExample",
+						"branchRegexTitle",
+						"branchRegexHint",
+						"branchRegexSample",
+						"branchRegexMatch",
+						"branchRegexNoMatch",
+						"branchRegexInvalid",
+						"saveBranchSettings",
+						"importDirectionHint",
+						"linkError",
+						"showRepositorySettings",
+						"hideRepositorySettings"
 					]
 				},
 				"giteaIntegration": {
@@ -7411,6 +8544,9 @@
 						},
 						"relativeDaysAgo_other": {
 							"type": "string"
+						},
+						"allConnected": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -7427,7 +8563,8 @@
 						"footerSummary",
 						"manageInstallations",
 						"updatedPrefix",
-						"relativeJustNow"
+						"relativeJustNow",
+						"allConnected"
 					]
 				},
 				"tasksImportExport": {
@@ -7630,11 +8767,11 @@
 						"gitlabHeading",
 						"gitlabHint",
 						"selectColumnPlaceholder",
-						"toastUpdated",
-						"toastError",
-						"events",
 						"noRule",
-						"toastCleared"
+						"toastUpdated",
+						"toastCleared",
+						"toastError",
+						"events"
 					]
 				},
 				"externalLinks": {
@@ -7766,6 +8903,86 @@
 							},
 							"required": ["title", "description"]
 						},
+						"emailVerification": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"subtitle": {
+									"type": "string"
+								},
+								"verifiedTitle": {
+									"type": "string"
+								},
+								"verifiedDescription": {
+									"type": "string"
+								},
+								"unverifiedTitle": {
+									"type": "string"
+								},
+								"unverifiedDescription": {
+									"type": "string"
+								},
+								"noEmailDelivery": {
+									"type": "string"
+								},
+								"sendCode": {
+									"type": "string"
+								},
+								"sending": {
+									"type": "string"
+								},
+								"codeSent": {
+									"type": "string"
+								},
+								"sendError": {
+									"type": "string"
+								},
+								"codeLabel": {
+									"type": "string"
+								},
+								"codePlaceholder": {
+									"type": "string"
+								},
+								"verify": {
+									"type": "string"
+								},
+								"verifying": {
+									"type": "string"
+								},
+								"resend": {
+									"type": "string"
+								},
+								"verified": {
+									"type": "string"
+								},
+								"verifyError": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"subtitle",
+								"verifiedTitle",
+								"verifiedDescription",
+								"unverifiedTitle",
+								"unverifiedDescription",
+								"noEmailDelivery",
+								"sendCode",
+								"sending",
+								"codeSent",
+								"sendError",
+								"codeLabel",
+								"codePlaceholder",
+								"verify",
+								"verifying",
+								"resend",
+								"verified",
+								"verifyError"
+							]
+						},
 						"validation": {
 							"type": "object",
 							"additionalProperties": false,
@@ -7812,6 +9029,7 @@
 						"updateSuccess",
 						"updateError",
 						"noPassword",
+						"emailVerification",
 						"validation"
 					]
 				},
@@ -8349,6 +9567,410 @@
 						"expiredCallout",
 						"openFailed"
 					]
+				},
+				"recurrences": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"new": {
+							"type": "string"
+						},
+						"createTitle": {
+							"type": "string"
+						},
+						"editTitle": {
+							"type": "string"
+						},
+						"dialogDescription": {
+							"type": "string"
+						},
+						"titleLabel": {
+							"type": "string"
+						},
+						"titlePlaceholder": {
+							"type": "string"
+						},
+						"titleHint": {
+							"type": "string"
+						},
+						"titlePreview": {
+							"type": "string"
+						},
+						"unknownPlaceholders": {
+							"type": "string"
+						},
+						"descriptionLabel": {
+							"type": "string"
+						},
+						"repeats": {
+							"type": "string"
+						},
+						"preset": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"everyNDays": {
+									"type": "string"
+								},
+								"weekly": {
+									"type": "string"
+								},
+								"weekStart": {
+									"type": "string"
+								},
+								"weekEnd": {
+									"type": "string"
+								},
+								"monthStart": {
+									"type": "string"
+								},
+								"monthEnd": {
+									"type": "string"
+								},
+								"monthly": {
+									"type": "string"
+								},
+								"yearly": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"everyNDays",
+								"weekly",
+								"weekStart",
+								"weekEnd",
+								"monthStart",
+								"monthEnd",
+								"monthly",
+								"yearly"
+							]
+						},
+						"presetOther": {
+							"type": "string"
+						},
+						"everyDays": {
+							"type": "string"
+						},
+						"everyTimes": {
+							"type": "string"
+						},
+						"startLabel": {
+							"type": "string"
+						},
+						"dueLabel": {
+							"type": "string"
+						},
+						"endsLabel": {
+							"type": "string"
+						},
+						"windowError": {
+							"type": "string"
+						},
+						"statusLabel": {
+							"type": "string"
+						},
+						"priorityLabel": {
+							"type": "string"
+						},
+						"assigneeLabel": {
+							"type": "string"
+						},
+						"collaboratorsLabel": {
+							"type": "string"
+						},
+						"collaboratorsPlaceholder": {
+							"type": "string"
+						},
+						"labelsLabel": {
+							"type": "string"
+						},
+						"labelsPlaceholder": {
+							"type": "string"
+						},
+						"repositoryLabel": {
+							"type": "string"
+						},
+						"noMatches": {
+							"type": "string"
+						},
+						"requiredLegend": {
+							"type": "string"
+						},
+						"requiredHint": {
+							"type": "string"
+						},
+						"required": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"collaborators": {
+									"type": "string"
+								},
+								"labels": {
+									"type": "string"
+								},
+								"integration": {
+									"type": "string"
+								}
+							},
+							"required": ["collaborators", "labels", "integration"]
+						},
+						"save": {
+							"type": "string"
+						},
+						"saving": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						},
+						"intervalBadge": {
+							"type": "string"
+						},
+						"intervalBadge_zero": {
+							"type": "string"
+						},
+						"intervalBadge_one": {
+							"type": "string"
+						},
+						"intervalBadge_two": {
+							"type": "string"
+						},
+						"intervalBadge_few": {
+							"type": "string"
+						},
+						"intervalBadge_many": {
+							"type": "string"
+						},
+						"intervalBadge_other": {
+							"type": "string"
+						},
+						"nextRun": {
+							"type": "string"
+						},
+						"finished": {
+							"type": "string"
+						},
+						"paused": {
+							"type": "string"
+						},
+						"toggle": {
+							"type": "string"
+						},
+						"edit": {
+							"type": "string"
+						},
+						"delete": {
+							"type": "string"
+						},
+						"deleteTitle": {
+							"type": "string"
+						},
+						"deleteDescription": {
+							"type": "string"
+						},
+						"deleteConfirm": {
+							"type": "string"
+						},
+						"deleted": {
+							"type": "string"
+						},
+						"deleteError": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"kind": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"legend": {
+									"type": "string"
+								},
+								"parent": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"hint": {
+											"type": "string"
+										}
+									},
+									"required": ["title", "hint"]
+								},
+								"parentWithSubtasks": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"hint": {
+											"type": "string"
+										}
+									},
+									"required": ["title", "hint"]
+								},
+								"subtask": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"hint": {
+											"type": "string"
+										}
+									},
+									"required": ["title", "hint"]
+								}
+							},
+							"required": ["legend", "parent", "parentWithSubtasks", "subtask"]
+						},
+						"step": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"what": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"when": {
+									"type": "string"
+								},
+								"details": {
+									"type": "string"
+								},
+								"detailsHint": {
+									"type": "string"
+								}
+							},
+							"required": ["what", "name", "when", "details", "detailsHint"]
+						},
+						"parentLabel": {
+							"type": "string"
+						},
+						"parentPlaceholder": {
+							"type": "string"
+						},
+						"parentNoMatches": {
+							"type": "string"
+						},
+						"parentHint": {
+							"type": "string"
+						},
+						"noParents": {
+							"type": "string"
+						},
+						"subtasksLabel": {
+							"type": "string"
+						},
+						"subtasksPlaceholder": {
+							"type": "string"
+						},
+						"subtasksHint": {
+							"type": "string"
+						},
+						"durationNote": {
+							"type": "string"
+						},
+						"endsHint": {
+							"type": "string"
+						},
+						"assigneeInherited": {
+							"type": "string"
+						},
+						"assigneeInheritedHint": {
+							"type": "string"
+						},
+						"subtaskOf": {
+							"type": "string"
+						},
+						"parentUnknown": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"subtitle",
+						"new",
+						"createTitle",
+						"editTitle",
+						"dialogDescription",
+						"titleLabel",
+						"titlePlaceholder",
+						"titleHint",
+						"titlePreview",
+						"unknownPlaceholders",
+						"descriptionLabel",
+						"repeats",
+						"preset",
+						"presetOther",
+						"everyDays",
+						"everyTimes",
+						"startLabel",
+						"dueLabel",
+						"endsLabel",
+						"windowError",
+						"statusLabel",
+						"priorityLabel",
+						"assigneeLabel",
+						"collaboratorsLabel",
+						"collaboratorsPlaceholder",
+						"labelsLabel",
+						"labelsPlaceholder",
+						"repositoryLabel",
+						"noMatches",
+						"requiredLegend",
+						"requiredHint",
+						"required",
+						"save",
+						"saving",
+						"saveError",
+						"nextRun",
+						"finished",
+						"paused",
+						"toggle",
+						"edit",
+						"delete",
+						"deleteTitle",
+						"deleteDescription",
+						"deleteConfirm",
+						"deleted",
+						"deleteError",
+						"empty",
+						"loadError",
+						"kind",
+						"step",
+						"parentLabel",
+						"parentPlaceholder",
+						"parentNoMatches",
+						"parentHint",
+						"noParents",
+						"subtasksLabel",
+						"subtasksPlaceholder",
+						"subtasksHint",
+						"durationNote",
+						"endsHint",
+						"assigneeInherited",
+						"assigneeInheritedHint",
+						"subtaskOf",
+						"parentUnknown"
+					]
 				}
 			},
 			"required": [
@@ -8375,6 +9997,7 @@
 				"projectGeneral",
 				"projectIntegrations",
 				"projectVisibility",
+				"projectFields",
 				"projectWorkflow",
 				"projectSwitcher",
 				"columnEditor",
@@ -8395,7 +10018,8 @@
 				"securityPage",
 				"calendarFeeds",
 				"invitationEmailFailed",
-				"billing"
+				"billing",
+				"recurrences"
 			]
 		},
 		"navigation": {
@@ -8540,6 +10164,9 @@
 						"projectSettings": {
 							"type": "string"
 						},
+						"customFields": {
+							"type": "string"
+						},
 						"linkCopied": {
 							"type": "string"
 						},
@@ -8563,6 +10190,7 @@
 						"viewProject",
 						"shareProject",
 						"projectSettings",
+						"customFields",
 						"linkCopied",
 						"addProject",
 						"deleteConfirmTitle",
@@ -9080,6 +10708,48 @@
 								}
 							},
 							"required": ["title", "contentWithTask", "contentWithoutTask"]
+						},
+						"task_collaborator_added": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"content": {
+									"type": "string"
+								},
+								"contentMany": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "content", "contentMany"]
+						},
+						"project_lead_assigned": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"content": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "content"]
+						},
+						"recurrence_pending_setup": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"content": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "content"]
 						}
 					},
 					"required": [
@@ -9091,7 +10761,10 @@
 						"task_comment",
 						"due_date_reminder",
 						"task_overdue",
-						"time_entry_created"
+						"time_entry_created",
+						"task_collaborator_added",
+						"project_lead_assigned",
+						"recurrence_pending_setup"
 					]
 				},
 				"inbox": {
@@ -9626,6 +11299,18 @@
 						"importedFrom",
 						"importedBy"
 					]
+				},
+				"collaboratorAdded": {
+					"type": "string"
+				},
+				"collaboratorRemoved": {
+					"type": "string"
+				},
+				"collaboratorJoined": {
+					"type": "string"
+				},
+				"collaboratorLeft": {
+					"type": "string"
 				}
 			},
 			"required": [
@@ -9642,7 +11327,11 @@
 				"movedFromOtherProject",
 				"created",
 				"githubUser",
-				"comment"
+				"comment",
+				"collaboratorAdded",
+				"collaboratorRemoved",
+				"collaboratorJoined",
+				"collaboratorLeft"
 			]
 		},
 		"tasks": {
@@ -10327,6 +12016,34 @@
 						"types"
 					]
 				},
+				"customFieldsSetup": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"action": {
+							"type": "string"
+						},
+						"dialogTitle": {
+							"type": "string"
+						},
+						"dialogDescription": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"description",
+						"action",
+						"dialogTitle",
+						"dialogDescription"
+					]
+				},
 				"subtasks": {
 					"type": "object",
 					"additionalProperties": false,
@@ -10350,6 +12067,15 @@
 							"type": "string"
 						},
 						"createError": {
+							"type": "string"
+						},
+						"customFields": {
+							"type": "string"
+						},
+						"customFieldsPanel": {
+							"type": "string"
+						},
+						"fieldsRequired": {
 							"type": "string"
 						},
 						"deleteSuccess": {
@@ -10379,6 +12105,9 @@
 						"addAction",
 						"empty",
 						"createError",
+						"customFields",
+						"customFieldsPanel",
+						"fieldsRequired",
 						"deleteSuccess",
 						"deleteError",
 						"deleteDialogTitle",
@@ -10417,6 +12146,60 @@
 						},
 						"noDate": {
 							"type": "string"
+						},
+						"collaborators": {
+							"type": "string"
+						},
+						"collaboratorsCount_one": {
+							"type": "string"
+						},
+						"collaboratorsCount_zero": {
+							"type": "string"
+						},
+						"collaboratorsCount_two": {
+							"type": "string"
+						},
+						"collaboratorsCount_few": {
+							"type": "string"
+						},
+						"collaboratorsCount_many": {
+							"type": "string"
+						},
+						"collaboratorsCount_other": {
+							"type": "string"
+						},
+						"repository": {
+							"type": "string"
+						},
+						"repositoryNone": {
+							"type": "string"
+						},
+						"repositoryChanged": {
+							"type": "string"
+						},
+						"repositoryChangeError": {
+							"type": "string"
+						},
+						"repositoryDetachTitle": {
+							"type": "string"
+						},
+						"repositoryMoveTitle": {
+							"type": "string"
+						},
+						"repositoryDetachDescription": {
+							"type": "string"
+						},
+						"repositoryMoveDescription": {
+							"type": "string"
+						},
+						"repositoryDetach": {
+							"type": "string"
+						},
+						"repositoryMove": {
+							"type": "string"
+						},
+						"repositoryChanging": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -10428,7 +12211,19 @@
 						"taskBranchCopied",
 						"start",
 						"startDate",
-						"noDate"
+						"noDate",
+						"collaborators",
+						"repository",
+						"repositoryNone",
+						"repositoryChanged",
+						"repositoryChangeError",
+						"repositoryDetachTitle",
+						"repositoryMoveTitle",
+						"repositoryDetachDescription",
+						"repositoryMoveDescription",
+						"repositoryDetach",
+						"repositoryMove",
+						"repositoryChanging"
 					]
 				},
 				"move": {
@@ -10488,9 +12283,12 @@
 								},
 								"updateError": {
 									"type": "string"
+								},
+								"inheritedFromParent": {
+									"type": "string"
 								}
 							},
-							"required": ["unassigned", "updateError"]
+							"required": ["unassigned", "updateError", "inheritedFromParent"]
 						},
 						"status": {
 							"type": "object",
@@ -10618,6 +12416,15 @@
 										"rose",
 										"crimson"
 									]
+								},
+								"projectLabels": {
+									"type": "string"
+								},
+								"workspaceLabels": {
+									"type": "string"
+								},
+								"projectLabelsNamed": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -10630,8 +12437,27 @@
 								"updateError",
 								"createSuccess",
 								"createError",
-								"colors"
+								"colors",
+								"projectLabels",
+								"workspaceLabels",
+								"projectLabelsNamed"
 							]
+						},
+						"collaborators": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"updateError": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"emptyForSubtask": {
+									"type": "string"
+								}
+							},
+							"required": ["updateError", "empty", "emptyForSubtask"]
 						}
 					},
 					"required": [
@@ -10640,7 +12466,8 @@
 						"priority",
 						"dueDate",
 						"startDate",
-						"labels"
+						"labels",
+						"collaborators"
 					]
 				},
 				"backlog": {
@@ -10753,6 +12580,9 @@
 								},
 								"noDueDate": {
 									"type": "string"
+								},
+								"collaborator": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -10762,7 +12592,8 @@
 								"label",
 								"dueThisWeek",
 								"dueNextWeek",
-								"noDueDate"
+								"noDueDate",
+								"collaborator"
 							]
 						}
 					},
@@ -10857,6 +12688,12 @@
 						"allAssignees": {
 							"type": "string"
 						},
+						"myTasks": {
+							"type": "string"
+						},
+						"unassigned": {
+							"type": "string"
+						},
 						"allDueDates": {
 							"type": "string"
 						},
@@ -10914,6 +12751,9 @@
 								},
 								"labels": {
 									"type": "string"
+								},
+								"collaborator": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -10921,7 +12761,8 @@
 								"priority",
 								"assignee",
 								"dueDate",
-								"labels"
+								"labels",
+								"collaborator"
 							]
 						},
 						"operators": {
@@ -10936,6 +12777,12 @@
 								}
 							},
 							"required": ["isAnyOf", "includeAnyOf"]
+						},
+						"allCollaborators": {
+							"type": "string"
+						},
+						"myCollaborations": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -10943,6 +12790,8 @@
 						"allStatuses",
 						"allPriorities",
 						"allAssignees",
+						"myTasks",
+						"unassigned",
 						"allDueDates",
 						"allLabels",
 						"noValuesUsedYet",
@@ -10950,7 +12799,9 @@
 						"allCustomFieldValues",
 						"all",
 						"subjects",
-						"operators"
+						"operators",
+						"allCollaborators",
+						"myCollaborations"
 					]
 				},
 				"calendar": {
@@ -11197,9 +13048,30 @@
 						},
 						"automaticallySortedHint": {
 							"type": "string"
+						},
+						"emptyColumn": {
+							"type": "string"
+						},
+						"otherParents_one": {
+							"type": "string"
+						},
+						"otherParents_zero": {
+							"type": "string"
+						},
+						"otherParents_two": {
+							"type": "string"
+						},
+						"otherParents_few": {
+							"type": "string"
+						},
+						"otherParents_many": {
+							"type": "string"
+						},
+						"otherParents_other": {
+							"type": "string"
 						}
 					},
-					"required": ["addTask", "automaticallySortedHint"]
+					"required": ["addTask", "automaticallySortedHint", "emptyColumn"]
 				},
 				"pr": {
 					"type": "object",
@@ -11596,6 +13468,18 @@
 						},
 						"changeStatus": {
 							"type": "string"
+						},
+						"selectionHint": {
+							"type": "string"
+						},
+						"selectVisible": {
+							"type": "string"
+						},
+						"clearSelection": {
+							"type": "string"
+						},
+						"rangeHint": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -11619,7 +13503,11 @@
 						"actions",
 						"searchActions",
 						"noActionsFound",
-						"changeStatus"
+						"changeStatus",
+						"selectionHint",
+						"selectVisible",
+						"clearSelection",
+						"rangeHint"
 					]
 				},
 				"editor": {
@@ -11696,9 +13584,477 @@
 					"properties": {
 						"reorderFailed": {
 							"type": "string"
+						},
+						"taskGroups": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"clear": {
+									"type": "string"
+								},
+								"noSubtasks": {
+									"type": "string"
+								},
+								"preview": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"done": {
+											"type": "string"
+										}
+									},
+									"required": ["done"]
+								},
+								"searchPlaceholder": {
+									"type": "string"
+								},
+								"clearSearch": {
+									"type": "string"
+								},
+								"noResults": {
+									"type": "string"
+								},
+								"filterSubject": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"progressCompact": {
+									"type": "string"
+								},
+								"segment": {
+									"type": "string"
+								},
+								"segment_zero": {
+									"type": "string"
+								},
+								"segment_one": {
+									"type": "string"
+								},
+								"segment_two": {
+									"type": "string"
+								},
+								"segment_few": {
+									"type": "string"
+								},
+								"segment_many": {
+									"type": "string"
+								},
+								"segment_other": {
+									"type": "string"
+								},
+								"open": {
+									"type": "string"
+								},
+								"addParentTask": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"clear",
+								"noSubtasks",
+								"preview",
+								"searchPlaceholder",
+								"clearSearch",
+								"noResults",
+								"filterSubject",
+								"empty",
+								"progressCompact",
+								"open",
+								"addParentTask"
+							]
+						},
+						"parentTask": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"open": {
+									"type": "string"
+								}
+							},
+							"required": ["open"]
 						}
 					},
-					"required": ["reorderFailed"]
+					"required": ["reorderFailed", "taskGroups", "parentTask"]
+				},
+				"projectLead": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"none": {
+							"type": "string"
+						},
+						"open": {
+							"type": "string"
+						}
+					},
+					"required": ["label", "none", "open"]
+				},
+				"collaborators": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"listLabel_one": {
+							"type": "string"
+						},
+						"listLabel_zero": {
+							"type": "string"
+						},
+						"listLabel_two": {
+							"type": "string"
+						},
+						"listLabel_few": {
+							"type": "string"
+						},
+						"listLabel_many": {
+							"type": "string"
+						},
+						"listLabel_other": {
+							"type": "string"
+						},
+						"label": {
+							"type": "string"
+						}
+					},
+					"required": ["label"]
+				},
+				"advancedEdit": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"visibleFields": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"limit": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"loading": {
+							"type": "string"
+						},
+						"count": {
+							"type": "string"
+						},
+						"count_zero": {
+							"type": "string"
+						},
+						"count_one": {
+							"type": "string"
+						},
+						"count_two": {
+							"type": "string"
+						},
+						"count_few": {
+							"type": "string"
+						},
+						"count_many": {
+							"type": "string"
+						},
+						"count_other": {
+							"type": "string"
+						},
+						"invalid": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						},
+						"success_one": {
+							"type": "string"
+						},
+						"success_zero": {
+							"type": "string"
+						},
+						"success_two": {
+							"type": "string"
+						},
+						"success_few": {
+							"type": "string"
+						},
+						"success_many": {
+							"type": "string"
+						},
+						"success_other": {
+							"type": "string"
+						},
+						"uncertain": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						},
+						"save": {
+							"type": "string"
+						},
+						"task": {
+							"type": "string"
+						},
+						"reset": {
+							"type": "string"
+						},
+						"fields": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"priority": {
+									"type": "string"
+								},
+								"startDate": {
+									"type": "string"
+								},
+								"dueDate": {
+									"type": "string"
+								},
+								"labels": {
+									"type": "string"
+								},
+								"customFields": {
+									"type": "string"
+								},
+								"integrationId": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"priority",
+								"startDate",
+								"dueDate",
+								"labels",
+								"customFields",
+								"integrationId"
+							]
+						},
+						"clear": {
+							"type": "string"
+						},
+						"labelUnavailable": {
+							"type": "string"
+						},
+						"repositoryWarning": {
+							"type": "string"
+						},
+						"repositoryConfirm_one": {
+							"type": "string"
+						},
+						"repositoryConfirm_zero": {
+							"type": "string"
+						},
+						"repositoryConfirm_two": {
+							"type": "string"
+						},
+						"repositoryConfirm_few": {
+							"type": "string"
+						},
+						"repositoryConfirm_many": {
+							"type": "string"
+						},
+						"repositoryConfirm_other": {
+							"type": "string"
+						},
+						"applyFirstTo": {
+							"type": "string"
+						},
+						"applyFirstTo_zero": {
+							"type": "string"
+						},
+						"applyFirstTo_one": {
+							"type": "string"
+						},
+						"applyFirstTo_two": {
+							"type": "string"
+						},
+						"applyFirstTo_few": {
+							"type": "string"
+						},
+						"applyFirstTo_many": {
+							"type": "string"
+						},
+						"applyFirstTo_other": {
+							"type": "string"
+						},
+						"applyFirstHint": {
+							"type": "string"
+						},
+						"labelsSearch": {
+							"type": "string"
+						},
+						"labelsEmpty": {
+							"type": "string"
+						},
+						"labelsRemove": {
+							"type": "string"
+						},
+						"confirm": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"discard": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"body": {
+											"type": "string"
+										},
+										"action": {
+											"type": "string"
+										}
+									},
+									"required": ["title", "body", "action"]
+								},
+								"uncertain": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"body": {
+											"type": "string"
+										},
+										"action": {
+											"type": "string"
+										}
+									},
+									"required": ["title", "body", "action"]
+								},
+								"repository": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"action": {
+											"type": "string"
+										}
+									},
+									"required": ["title", "action"]
+								},
+								"keepEditing": {
+									"type": "string"
+								}
+							},
+							"required": ["discard", "uncertain", "repository", "keepEditing"]
+						}
+					},
+					"required": [
+						"visibleFields",
+						"title",
+						"limit",
+						"loadError",
+						"loading",
+						"invalid",
+						"error",
+						"uncertain",
+						"retry",
+						"save",
+						"task",
+						"reset",
+						"fields",
+						"clear",
+						"labelUnavailable",
+						"repositoryWarning",
+						"applyFirstHint",
+						"labelsSearch",
+						"labelsEmpty",
+						"labelsRemove",
+						"confirm"
+					]
+				},
+				"recurrence": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"marker": {
+							"type": "string"
+						}
+					},
+					"required": ["marker"]
+				},
+				"recurrencePending": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"openRecurrence": {
+							"type": "string"
+						},
+						"apply": {
+							"type": "string"
+						},
+						"applied": {
+							"type": "string"
+						},
+						"stillMissing": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						},
+						"fields": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"collaborators": {
+									"type": "string"
+								},
+								"labels": {
+									"type": "string"
+								},
+								"customFields": {
+									"type": "string"
+								},
+								"integration": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"collaborators",
+								"labels",
+								"customFields",
+								"integration"
+							]
+						}
+					},
+					"required": [
+						"title",
+						"description",
+						"openRecurrence",
+						"apply",
+						"applied",
+						"stillMissing",
+						"error",
+						"fields"
+					]
 				}
 			},
 			"required": [
@@ -11712,6 +14068,7 @@
 				"detail",
 				"entity",
 				"relations",
+				"customFieldsSetup",
 				"subtasks",
 				"properties",
 				"move",
@@ -11741,7 +14098,12 @@
 				"descriptionRetry",
 				"descriptionLoading",
 				"descriptionLoadError",
-				"board"
+				"board",
+				"projectLead",
+				"collaborators",
+				"advancedEdit",
+				"recurrence",
+				"recurrencePending"
 			]
 		},
 		"invitations": {
@@ -12346,12 +14708,183 @@
 						},
 						"truncated": {
 							"type": "string"
+						},
+						"role": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"assignee": {
+									"type": "string"
+								},
+								"collaborator": {
+									"type": "string"
+								}
+							},
+							"required": ["label", "assignee", "collaborator"]
+						},
+						"emptyCollaboratorDescription": {
+							"type": "string"
 						}
 					},
-					"required": ["pageTitle", "emptyDescription", "groupBy", "truncated"]
+					"required": [
+						"pageTitle",
+						"emptyDescription",
+						"groupBy",
+						"truncated",
+						"role",
+						"emptyCollaboratorDescription"
+					]
+				},
+				"ownershipGaps": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"goToProjects": {
+							"type": "string"
+						},
+						"dismiss": {
+							"type": "string"
+						},
+						"projectsLabel_one": {
+							"type": "string"
+						},
+						"projectsLabel_zero": {
+							"type": "string"
+						},
+						"projectsLabel_two": {
+							"type": "string"
+						},
+						"projectsLabel_few": {
+							"type": "string"
+						},
+						"projectsLabel_many": {
+							"type": "string"
+						},
+						"projectsLabel_other": {
+							"type": "string"
+						},
+						"tasksLabel_one": {
+							"type": "string"
+						},
+						"tasksLabel_zero": {
+							"type": "string"
+						},
+						"tasksLabel_two": {
+							"type": "string"
+						},
+						"tasksLabel_few": {
+							"type": "string"
+						},
+						"tasksLabel_many": {
+							"type": "string"
+						},
+						"tasksLabel_other": {
+							"type": "string"
+						}
+					},
+					"required": ["title", "description", "goToProjects", "dismiss"]
+				},
+				"subtaskAssigneeNotice": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"assigneeTitle": {
+							"type": "string"
+						},
+						"assigneeBody": {
+							"type": "string"
+						},
+						"helpersTitle": {
+							"type": "string"
+						},
+						"helpersBody": {
+							"type": "string"
+						},
+						"dismiss": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"description",
+						"assigneeTitle",
+						"assigneeBody",
+						"helpersTitle",
+						"helpersBody",
+						"dismiss"
+					]
+				},
+				"labelScopeNotice": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"projectTitle": {
+							"type": "string"
+						},
+						"projectBody": {
+							"type": "string"
+						},
+						"workspaceTitle": {
+							"type": "string"
+						},
+						"workspaceBody": {
+							"type": "string"
+						},
+						"namesTitle": {
+							"type": "string"
+						},
+						"namesBody": {
+							"type": "string"
+						},
+						"dismiss": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"description",
+						"projectTitle",
+						"projectBody",
+						"workspaceTitle",
+						"workspaceBody",
+						"namesTitle",
+						"namesBody",
+						"dismiss"
+					]
 				}
 			},
-			"required": ["projects", "search", "create", "home", "myWork", "myTasks"]
+			"required": [
+				"projects",
+				"search",
+				"create",
+				"home",
+				"myWork",
+				"myTasks",
+				"ownershipGaps",
+				"subtaskAssigneeNotice",
+				"labelScopeNotice"
+			]
 		},
 		"team": {
 			"type": "object",

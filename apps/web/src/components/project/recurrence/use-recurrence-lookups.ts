@@ -7,6 +7,7 @@ import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import type { PickOption } from "./multi-pick";
+import type { ParentOption } from "./parent-picker";
 
 /** What the recurrence form can choose from in this project. */
 export default function useRecurrenceLookups(projectId: string) {
@@ -39,12 +40,19 @@ export default function useRecurrenceLookups(projectId: string) {
     () => columns.map((column) => ({ value: column.slug, label: column.name })),
     [columns],
   );
-  const parents = useMemo<PickOption[]>(
+  const parents = useMemo<ParentOption[]>(
     () =>
-      (board?.columns ?? [])
-        .flatMap((column) => column.tasks)
-        .filter((task) => isParentTask(task))
-        .map((task) => ({ value: task.id, label: task.title })),
+      (board?.columns ?? []).flatMap((column) =>
+        column.tasks
+          .filter((task) => isParentTask(task))
+          .map((task) => ({
+            value: task.id,
+            label: task.title,
+            hint: [task.number != null ? `#${task.number}` : null, column.name]
+              .filter(Boolean)
+              .join(" · "),
+          })),
+      ),
     [board],
   );
 

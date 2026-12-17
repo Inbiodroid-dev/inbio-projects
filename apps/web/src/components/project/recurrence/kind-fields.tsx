@@ -2,13 +2,13 @@ import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { RecurrenceFormState } from "./form-state";
-import type { PickOption } from "./multi-pick";
-import OptionSelect from "./option-select";
+import type { ParentOption } from "./parent-picker";
+import ParentPicker from "./parent-picker";
 
 type Props = {
   state: RecurrenceFormState;
   patch: (changes: Partial<RecurrenceFormState>) => void;
-  parents: PickOption[];
+  parents: ParentOption[];
 };
 
 /** The extra field a kind needs: the parent to hang from, or the subtasks to create. */
@@ -18,11 +18,12 @@ export default function KindFields({ state, patch, parents }: Props) {
     return (
       <div className="space-y-2">
         <Label>{t("settings:recurrences.parentLabel")}</Label>
-        <OptionSelect
-          value={state.parentTaskId ?? ""}
+        <ParentPicker
+          value={state.parentTaskId}
           options={parents}
           label={t("settings:recurrences.parentLabel")}
           placeholder={t("settings:recurrences.parentPlaceholder")}
+          emptyText={t("settings:recurrences.parentNoMatches")}
           onChange={(parentTaskId) => patch({ parentTaskId })}
         />
         <p className="text-xs text-muted-foreground">

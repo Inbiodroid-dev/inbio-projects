@@ -2413,7 +2413,8 @@
 				"detailsHint": "Columna, prioridad, personas, etiquetas y lo que nunca debe quedar vacío"
 			},
 			"parentLabel": "Tarea padre",
-			"parentPlaceholder": "Elige la tarea padre",
+			"parentPlaceholder": "Busca por título, número o estado",
+			"parentNoMatches": "Ninguna tarea padre coincide con tu búsqueda.",
 			"parentHint": "Cada ocurrencia se crea como subtarea de esta tarea y toma su responsable.",
 			"noParents": "Este proyecto todavía no tiene tareas padre. Crea una primero.",
 			"subtasksLabel": "Subtareas",
